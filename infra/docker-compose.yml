@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: ../backend
+    environment:
+      API_KEY: ${API_KEY:?Set API_KEY in .env}
+      SQLITE_DATA_DIR: ${SQLITE_DATA_DIR:-/app/data}
+    volumes:
+      - sqlite_data:${SQLITE_DATA_DIR:-/app/data}
+
+  caddy:
+    image: caddy:2
+    depends_on:
+      - backend
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  sqlite_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,16 @@
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+UserSettings/
+*.apk
+*.aab
+.venv/
+__pycache__/
+.pytest_cache/
+*.sqlite3
+.env
+/ml/data/
+/ml/runs/

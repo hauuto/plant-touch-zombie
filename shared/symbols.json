@@ -1,0 +1,19 @@
+{
+  "symbols": [
+    {"id": "dash", "label_vi": "gạch", "introduced_at_level": 1},
+    {"id": "I", "label_vi": "I", "introduced_at_level": 1},
+    {"id": "circle", "label_vi": "tròn", "introduced_at_level": 1},
+    {"id": "wave", "label_vi": "gợn sóng", "introduced_at_level": 1},
+    {"id": "V", "label_vi": "V", "introduced_at_level": 2},
+    {"id": "L", "label_vi": "L", "introduced_at_level": 2},
+    {"id": "heart", "label_vi": "tim", "introduced_at_level": 2},
+    {"id": "triangle", "label_vi": "tam giác", "introduced_at_level": 3},
+    {"id": "N", "label_vi": "N", "introduced_at_level": 3},
+    {"id": "lightning", "label_vi": "sấm", "introduced_at_level": 3},
+    {"id": "M", "label_vi": "M", "introduced_at_level": 4},
+    {"id": "square", "label_vi": "vuông", "introduced_at_level": 4},
+    {"id": "E", "label_vi": "E", "introduced_at_level": 4},
+    {"id": "star", "label_vi": "sao", "introduced_at_level": 5},
+    {"id": "hexagon", "label_vi": "hexagon", "introduced_at_level": 6}
+  ]
+}
