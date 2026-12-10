@@ -1,0 +1,1270 @@
+fileFormatVersion: 2
+guid: f9fbfde4f9a450d4f83b090a999215b6
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Gargantuar_Walk_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2368
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f852a91be6ee55460800000000000000
+      internalID: 7229946936006681999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_01
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 2368
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 106d5ca6f73714f30800000000000000
+      internalID: 4558051288965043713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_02
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 2368
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bef23e2b64d963b50800000000000000
+      internalID: 6572613633168322539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_03
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 2368
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28169ad9b3acc8fe0800000000000000
+      internalID: -1185350244508278398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_04
+      rect:
+        serializedVersion: 2
+        x: 1492
+        y: 2368
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbc67c03a33cccd60800000000000000
+      internalID: 7911913300077014207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_05
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 2368
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3ce5a7cba27ab490800000000000000
+      internalID: -7729739728313521090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_06
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2072
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3c2c96347ccfa5d0800000000000000
+      internalID: -3048993623202059206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_07
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 2072
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf63ea74d20aff920800000000000000
+      internalID: 3026313590952834811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_08
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 2072
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 132260ac48eea5710800000000000000
+      internalID: 1682919664868794929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_09
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 2072
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea7a7963104b48360800000000000000
+      internalID: 7171054423984547758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_10
+      rect:
+        serializedVersion: 2
+        x: 1492
+        y: 2072
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62f114e5c03c776a0800000000000000
+      internalID: -6451473483296596186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_11
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 2072
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df998da82600bcdd0800000000000000
+      internalID: -2464875947818968579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1776
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 888dd19ea16cda160800000000000000
+      internalID: 7038499611532449928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_13
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 1776
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df685219c552284d0800000000000000
+      internalID: -3133901311194069251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_14
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 1776
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 475de1f110f2fd780800000000000000
+      internalID: -8656148276919216780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_15
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 1776
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcbd9da39a55443c0800000000000000
+      internalID: -4376278752572089395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_16
+      rect:
+        serializedVersion: 2
+        x: 1492
+        y: 1776
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 018bc2614e48fe1c0800000000000000
+      internalID: -4472209789796173808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_17
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 1776
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 464d5634c462487b0800000000000000
+      internalID: -5223007558852815772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1480
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7283aa6c194ef290800000000000000
+      internalID: -7854760313690553729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_19
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 1480
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c911ea275ab895b0800000000000000
+      internalID: -5361330472840259129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_20
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 1480
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8688b3beae60cddc0800000000000000
+      internalID: -3613005195019319192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_21
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 1480
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a8e0e433893f7330800000000000000
+      internalID: 3710747853667231904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_22
+      rect:
+        serializedVersion: 2
+        x: 1492
+        y: 1480
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efe358fa9d02340b0800000000000000
+      internalID: -5745712580269883650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_23
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 1480
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f422aa71b6ab8d00800000000000000
+      internalID: 976057025452713200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1184
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 871eeebd2cc82f7c0800000000000000
+      internalID: -4039011147256503944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_25
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 1184
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac1121ca3c2c0a850800000000000000
+      internalID: 6386318417272639946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_26
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 1184
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fd44af680c7dc480800000000000000
+      internalID: -8877302914802758155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_27
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 1184
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cde5483cd3ec03f60800000000000000
+      internalID: 8012130501760671452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_28
+      rect:
+        serializedVersion: 2
+        x: 1492
+        y: 1184
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83280a00319bd69b0800000000000000
+      internalID: -5085204912965385672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_29
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 1184
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5cdf948d9e63ac20800000000000000
+      internalID: 3216536181686656095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 888
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d31b3b41001687a00800000000000000
+      internalID: 754459590559772989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_31
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 888
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ec49cda2c431ffe0800000000000000
+      internalID: -1157085618513556247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_32
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 888
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 510a184ff7fccadb0800000000000000
+      internalID: -4779216956077006827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_33
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 888
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17281978e46db3630800000000000000
+      internalID: 3907952734444290673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_34
+      rect:
+        serializedVersion: 2
+        x: 1492
+        y: 888
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ac54ff23a08895c0800000000000000
+      internalID: -4208472413405160284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_35
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 888
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3483b0ca7b5f7f8b0800000000000000
+      internalID: -5118352282269042621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 592
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20e59f1cb7655ad40800000000000000
+      internalID: 5594973201613020674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_37
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 592
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b94b648de3aba0130800000000000000
+      internalID: 3533841636704826523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_38
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 592
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dffdaf70e58cff8d0800000000000000
+      internalID: -2810307336269537283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_39
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 592
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e77315f0aecc65980800000000000000
+      internalID: -8550421536864913538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_40
+      rect:
+        serializedVersion: 2
+        x: 1492
+        y: 592
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad5b78e376fc3c720800000000000000
+      internalID: 2865361830275429850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_41
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 592
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7d639dfd175c9f30800000000000000
+      internalID: 4583634307076287870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 296
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd72e692d606b2cf0800000000000000
+      internalID: -276020930190366755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_43
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 296
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68f8005b22b755370800000000000000
+      internalID: 8310684076377935750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_44
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 296
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86b390b8cc0757ca0800000000000000
+      internalID: -6019781303102522520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_45
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 296
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 691a2f3980ca35670800000000000000
+      internalID: 8526347672384348566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_46
+      rect:
+        serializedVersion: 2
+        x: 1492
+        y: 296
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9735273492c3cc470800000000000000
+      internalID: 8416167951571506041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_47
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 296
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7575dc01d55f5fcf0800000000000000
+      internalID: -218999226794944681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Walk_48
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 373
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da0919612394926d0800000000000000
+      internalID: -3014797996072005459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Gargantuar_Walk_00: 7229946936006681999
+      Gargantuar_Walk_01: 4558051288965043713
+      Gargantuar_Walk_02: 6572613633168322539
+      Gargantuar_Walk_03: -1185350244508278398
+      Gargantuar_Walk_04: 7911913300077014207
+      Gargantuar_Walk_05: -7729739728313521090
+      Gargantuar_Walk_06: -3048993623202059206
+      Gargantuar_Walk_07: 3026313590952834811
+      Gargantuar_Walk_08: 1682919664868794929
+      Gargantuar_Walk_09: 7171054423984547758
+      Gargantuar_Walk_10: -6451473483296596186
+      Gargantuar_Walk_11: -2464875947818968579
+      Gargantuar_Walk_12: 7038499611532449928
+      Gargantuar_Walk_13: -3133901311194069251
+      Gargantuar_Walk_14: -8656148276919216780
+      Gargantuar_Walk_15: -4376278752572089395
+      Gargantuar_Walk_16: -4472209789796173808
+      Gargantuar_Walk_17: -5223007558852815772
+      Gargantuar_Walk_18: -7854760313690553729
+      Gargantuar_Walk_19: -5361330472840259129
+      Gargantuar_Walk_20: -3613005195019319192
+      Gargantuar_Walk_21: 3710747853667231904
+      Gargantuar_Walk_22: -5745712580269883650
+      Gargantuar_Walk_23: 976057025452713200
+      Gargantuar_Walk_24: -4039011147256503944
+      Gargantuar_Walk_25: 6386318417272639946
+      Gargantuar_Walk_26: -8877302914802758155
+      Gargantuar_Walk_27: 8012130501760671452
+      Gargantuar_Walk_28: -5085204912965385672
+      Gargantuar_Walk_29: 3216536181686656095
+      Gargantuar_Walk_30: 754459590559772989
+      Gargantuar_Walk_31: -1157085618513556247
+      Gargantuar_Walk_32: -4779216956077006827
+      Gargantuar_Walk_33: 3907952734444290673
+      Gargantuar_Walk_34: -4208472413405160284
+      Gargantuar_Walk_35: -5118352282269042621
+      Gargantuar_Walk_36: 5594973201613020674
+      Gargantuar_Walk_37: 3533841636704826523
+      Gargantuar_Walk_38: -2810307336269537283
+      Gargantuar_Walk_39: -8550421536864913538
+      Gargantuar_Walk_40: 2865361830275429850
+      Gargantuar_Walk_41: 4583634307076287870
+      Gargantuar_Walk_42: -276020930190366755
+      Gargantuar_Walk_43: 8310684076377935750
+      Gargantuar_Walk_44: -6019781303102522520
+      Gargantuar_Walk_45: 8526347672384348566
+      Gargantuar_Walk_46: 8416167951571506041
+      Gargantuar_Walk_47: -218999226794944681
+      Gargantuar_Walk_48: -3014797996072005459
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

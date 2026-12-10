@@ -1,0 +1,1224 @@
+fileFormatVersion: 2
+guid: 038e45eb40e74bc4689b7b55effffc61
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Buckethead_Walk_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1038
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c1aa13f4620aceb0800000000000000
+      internalID: -4698940628609097280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_01
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 1038
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03ae2afd2594cadf0800000000000000
+      internalID: -167678465831409104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_02
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 1038
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20bc211cb4be108b0800000000000000
+      internalID: -5187606585159791870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_03
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 1038
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87b1715cb35c94f70800000000000000
+      internalID: 9172078976617094008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_04
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 1038
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1354b8b8ca55585d0800000000000000
+      internalID: -3060946172164487887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_05
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 1038
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 337c8cd2b208e1dc0800000000000000
+      internalID: -3666352123692923085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_06
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 1038
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a361667fe5e6f200800000000000000
+      internalID: 213610848992715685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_07
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 865
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9066a9c7e30dc9b20800000000000000
+      internalID: 3142615606794806793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_08
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 865
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b1fe2ec4d0000dc0800000000000000
+      internalID: -3674936381942074959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_09
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 865
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0b2436708847ece0800000000000000
+      internalID: -1376051444562253041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_10
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 865
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25406985d55d48350800000000000000
+      internalID: 6018169598968726610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_11
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 865
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef158a7ef8e9bee20800000000000000
+      internalID: 3380970286175769086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_12
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 865
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e25e4649f1881c9d0800000000000000
+      internalID: -2755771827759028946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_13
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 865
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b07a2577815749ac0800000000000000
+      internalID: -3849323033553361141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 692
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32131771591221440800000000000000
+      internalID: 4905019868387029283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_15
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 692
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 488a80b69550baab0800000000000000
+      internalID: -4995893480031475580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_16
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 692
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0625e4b236ac1c470800000000000000
+      internalID: 8413228106181923424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_17
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 692
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50835455ca5772c90800000000000000
+      internalID: -7194652496675653627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_18
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 692
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d63255ca984359a0800000000000000
+      internalID: -6245568428660082990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_19
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 692
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a20db3f60ba98690800000000000000
+      internalID: -7599354849863597401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_20
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 692
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 489de0b84f0b21010800000000000000
+      internalID: 1158182618539153796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 519
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e7b316578353c620800000000000000
+      internalID: 2793168034629662693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_22
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 519
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5bda1b1055e7d160800000000000000
+      internalID: 7050355873886690141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_23
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 519
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59f86bf6e2b7111b0800000000000000
+      internalID: -5687629415019278443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_24
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 519
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ffbfd1f160985960800000000000000
+      internalID: 7590975922277171192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_25
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 519
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4abf22bb47ca18690800000000000000
+      internalID: -7601605078668870748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_26
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 519
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c9173450dd0c98f0800000000000000
+      internalID: -532535467519305274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_27
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 519
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c108d9c3396519d0800000000000000
+      internalID: -2804219521817640506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 346
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 364b1e61e0468af70800000000000000
+      internalID: 9198712250580448355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_29
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 346
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d021bf4375aa9cd50800000000000000
+      internalID: 6758120007373885965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_30
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 346
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cd6bf4bcc5986510800000000000000
+      internalID: 1542647578816638409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_31
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 346
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8798b65567aba230800000000000000
+      internalID: 3651195976602392459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_32
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 346
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 545f62893066ab020800000000000000
+      internalID: 2358309520505500997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_33
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 346
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a0c4a5cd092a2480800000000000000
+      internalID: -8923274572553994075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_34
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 346
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09b41a559bfcb6bf0800000000000000
+      internalID: -329941752769066096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_35
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 173
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f95995b53f2971390800000000000000
+      internalID: -7847642251762494049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_36
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 173
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6199f26c9cc98aad0800000000000000
+      internalID: -2690728386926503658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_37
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 173
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfbba93f7b8239010800000000000000
+      internalID: 1194343096714443771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_38
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 173
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62bc2900b4fc48540800000000000000
+      internalID: 5009356606581951270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_39
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 173
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae615d402f25d2750800000000000000
+      internalID: 6281768254668347114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_40
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 173
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79fbcef0afda3bc20800000000000000
+      internalID: 3221109448020639639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_41
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 173
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 822210f767e845630800000000000000
+      internalID: 3914910615679869480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c6b1e5b5f1467cc0800000000000000
+      internalID: -3713708319146133816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_43
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 0
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e667dd5d1b42c3290800000000000000
+      internalID: -7909406499353561490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_44
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 0
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8257b1f5ab47caef0800000000000000
+      internalID: -95573148273248984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_45
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 0
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 061bb1235b9b3e3e0800000000000000
+      internalID: -2025571219505696416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buckethead_Walk_46
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 0
+        width: 145
+        height: 173
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fd2d35bba482d610800000000000000
+      internalID: 1644522686958611952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Buckethead_Walk_00: -4698940628609097280
+      Buckethead_Walk_01: -167678465831409104
+      Buckethead_Walk_02: -5187606585159791870
+      Buckethead_Walk_03: 9172078976617094008
+      Buckethead_Walk_04: -3060946172164487887
+      Buckethead_Walk_05: -3666352123692923085
+      Buckethead_Walk_06: 213610848992715685
+      Buckethead_Walk_07: 3142615606794806793
+      Buckethead_Walk_08: -3674936381942074959
+      Buckethead_Walk_09: -1376051444562253041
+      Buckethead_Walk_10: 6018169598968726610
+      Buckethead_Walk_11: 3380970286175769086
+      Buckethead_Walk_12: -2755771827759028946
+      Buckethead_Walk_13: -3849323033553361141
+      Buckethead_Walk_14: 4905019868387029283
+      Buckethead_Walk_15: -4995893480031475580
+      Buckethead_Walk_16: 8413228106181923424
+      Buckethead_Walk_17: -7194652496675653627
+      Buckethead_Walk_18: -6245568428660082990
+      Buckethead_Walk_19: -7599354849863597401
+      Buckethead_Walk_20: 1158182618539153796
+      Buckethead_Walk_21: 2793168034629662693
+      Buckethead_Walk_22: 7050355873886690141
+      Buckethead_Walk_23: -5687629415019278443
+      Buckethead_Walk_24: 7590975922277171192
+      Buckethead_Walk_25: -7601605078668870748
+      Buckethead_Walk_26: -532535467519305274
+      Buckethead_Walk_27: -2804219521817640506
+      Buckethead_Walk_28: 9198712250580448355
+      Buckethead_Walk_29: 6758120007373885965
+      Buckethead_Walk_30: 1542647578816638409
+      Buckethead_Walk_31: 3651195976602392459
+      Buckethead_Walk_32: 2358309520505500997
+      Buckethead_Walk_33: -8923274572553994075
+      Buckethead_Walk_34: -329941752769066096
+      Buckethead_Walk_35: -7847642251762494049
+      Buckethead_Walk_36: -2690728386926503658
+      Buckethead_Walk_37: 1194343096714443771
+      Buckethead_Walk_38: 5009356606581951270
+      Buckethead_Walk_39: 6281768254668347114
+      Buckethead_Walk_40: 3221109448020639639
+      Buckethead_Walk_41: 3914910615679869480
+      Buckethead_Walk_42: -3713708319146133816
+      Buckethead_Walk_43: -7909406499353561490
+      Buckethead_Walk_44: -95573148273248984
+      Buckethead_Walk_45: -2025571219505696416
+      Buckethead_Walk_46: 1644522686958611952
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

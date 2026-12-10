@@ -1,0 +1,1040 @@
+fileFormatVersion: 2
+guid: a56bc396409e93e45a260f702bab1bba
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Conehead_Death_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 900
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f4bdace7069f1010800000000000000
+      internalID: 1161812189664621810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_01
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 900
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32f4c6b5bcf466370800000000000000
+      internalID: 8315421496816979747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_02
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 900
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64fc324426b5dac80800000000000000
+      internalID: -8309885259820576954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_03
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 900
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf3fb2fe36a9fab20800000000000000
+      internalID: 3147904418560340988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_04
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 900
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caa5f015007984630800000000000000
+      internalID: 3911542303987030700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_05
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 900
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd9244ac9f915c600800000000000000
+      internalID: 487824695270582749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_06
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 900
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50ea5e6edd5e8d8a0800000000000000
+      internalID: -6280016939143811579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_07
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 720
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ef7b7bf3b1bc40a0800000000000000
+      internalID: -6895941542834634781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_08
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 720
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5807fc1da12ff4c40800000000000000
+      internalID: 5498879867045769349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_09
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 720
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36fca5f97b3017320800000000000000
+      internalID: 2553826550883209059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_10
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 720
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c97acb0c799782be0800000000000000
+      internalID: -1501816783047448676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_11
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 720
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfde01dde3843ef70800000000000000
+      internalID: 9215288697364213243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_12
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 720
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f733264b1d4a69e0800000000000000
+      internalID: -1627403535804844042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_13
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 720
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58c7e99ed3a731de0800000000000000
+      internalID: -1363611855832056699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 540
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df38230101dc2fd90800000000000000
+      internalID: -7065359396515970051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_15
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 540
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73c7eee18496ad1b0800000000000000
+      internalID: -5631072625595876297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_16
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 540
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eac8a7035e621a9b0800000000000000
+      internalID: -5070728939639763794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_17
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 540
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79e0a2d8410506610800000000000000
+      internalID: 1612376715796549271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_18
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 540
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5846fb4b5d9cf10c0800000000000000
+      internalID: -4602738374451698555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_19
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 540
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5de70b549788b4c50800000000000000
+      internalID: 6650559329184284373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_20
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 540
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 401c61307e81b61a0800000000000000
+      internalID: -6815326230626778876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 360
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8b5192c886ec63f0800000000000000
+      internalID: -906095949954065526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_22
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 360
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fec70036bc0fde810800000000000000
+      internalID: 1796356582720699631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_23
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 360
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58c18f69b1efd6630800000000000000
+      internalID: 3922070244959984773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_24
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 360
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 217efde91672539d0800000000000000
+      internalID: -2795284693482739950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_25
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 360
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89eaf075942441e30800000000000000
+      internalID: 4473273212646436504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_26
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 360
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc8119cf5b9e27fb0800000000000000
+      internalID: -4651398497284581171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_27
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 360
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2bc76083267fe1c0800000000000000
+      internalID: -4472226010105394389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 180
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d95138da7271d280800000000000000
+      internalID: -9020302706707703337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_29
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 180
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e52f350dbfadcaa50800000000000000
+      internalID: 6533837934474555998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_30
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 180
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fedab8ee67d260fe0800000000000000
+      internalID: -1223240259952988689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_31
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 180
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96656648741926700800000000000000
+      internalID: 532147442333144681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_32
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 180
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8122cd41b6f375a0800000000000000
+      internalID: -6524600193755504242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_33
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 180
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3804f47c7e169d6b0800000000000000
+      internalID: -5271074240751255421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_34
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 180
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfcc1ddc3e2b941a0800000000000000
+      internalID: -6824727068822876931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_35
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 073d4634273a62640800000000000000
+      internalID: 5054907342922240880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_36
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 0
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c076561318fa4aa0800000000000000
+      internalID: -6175851178122383162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_37
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 0
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d005a7fe481e46e40800000000000000
+      internalID: 5648887793699147789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Death_38
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 0
+        width: 143
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 133fe288f8db76b50800000000000000
+      internalID: 6586441404215391025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Conehead_Death_00: 1161812189664621810
+      Conehead_Death_01: 8315421496816979747
+      Conehead_Death_02: -8309885259820576954
+      Conehead_Death_03: 3147904418560340988
+      Conehead_Death_04: 3911542303987030700
+      Conehead_Death_05: 487824695270582749
+      Conehead_Death_06: -6280016939143811579
+      Conehead_Death_07: -6895941542834634781
+      Conehead_Death_08: 5498879867045769349
+      Conehead_Death_09: 2553826550883209059
+      Conehead_Death_10: -1501816783047448676
+      Conehead_Death_11: 9215288697364213243
+      Conehead_Death_12: -1627403535804844042
+      Conehead_Death_13: -1363611855832056699
+      Conehead_Death_14: -7065359396515970051
+      Conehead_Death_15: -5631072625595876297
+      Conehead_Death_16: -5070728939639763794
+      Conehead_Death_17: 1612376715796549271
+      Conehead_Death_18: -4602738374451698555
+      Conehead_Death_19: 6650559329184284373
+      Conehead_Death_20: -6815326230626778876
+      Conehead_Death_21: -906095949954065526
+      Conehead_Death_22: 1796356582720699631
+      Conehead_Death_23: 3922070244959984773
+      Conehead_Death_24: -2795284693482739950
+      Conehead_Death_25: 4473273212646436504
+      Conehead_Death_26: -4651398497284581171
+      Conehead_Death_27: -4472226010105394389
+      Conehead_Death_28: -9020302706707703337
+      Conehead_Death_29: 6533837934474555998
+      Conehead_Death_30: -1223240259952988689
+      Conehead_Death_31: 532147442333144681
+      Conehead_Death_32: -6524600193755504242
+      Conehead_Death_33: -5271074240751255421
+      Conehead_Death_34: -6824727068822876931
+      Conehead_Death_35: 5054907342922240880
+      Conehead_Death_36: -6175851178122383162
+      Conehead_Death_37: 5648887793699147789
+      Conehead_Death_38: 6586441404215391025
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
