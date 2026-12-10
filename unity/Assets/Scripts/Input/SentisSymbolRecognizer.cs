@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 #if UNITY_SENTIS
@@ -9,21 +10,24 @@ namespace PlantTouchZombie.Input
 {
     /// <summary>
     /// On-device offline recognizer using Unity Inference Engine (Sentis) with the
-    /// exported fused ViT-B/16 + StandardScaler + LogisticRegression + kNN OOD ONNX model.
-    /// Install package `com.unity.ai.inference` (or `com.unity.sentis`) and add `UNITY_SENTIS`
-    /// Scripting Define Symbol to activate.
+    /// exported fused DINOv2-small + StandardScaler + LogisticRegression + kNN OOD ONNX model.
+    /// Uses frame-sliced ScheduleIterable on CPU so 60 FPS animations never stutter during inference.
     /// </summary>
     public class SentisSymbolRecognizer : MonoBehaviour, ISymbolRecognizer
     {
-        [Header("Rejection Thresholds (from DINOv2-small lopo_summary.json)")]
-        public float probThreshold = 0.9431f;
-        public float distThreshold = 0.1494f;
-        public int minInkPixels = 40;
+        [Header("Rejection Thresholds (tuned for Sentis DINOv2-small)")]
+        [Range(0.1f, 0.99f)] public float probThreshold = 0.70f;
+        [Range(0.1f, 1.0f)] public float distThreshold = 0.35f;
+        public int minInkPixels = 35;
+
+        [Header("Performance (Frame-Slicing)")]
+        [Tooltip("Number of ONNX layers executed per frame to keep animations smooth.")]
+        public int layersPerFrame = 25;
 
 #if UNITY_SENTIS
         [Header("ONNX Model Asset")]
         public ModelAsset modelAsset;
-        public BackendType backendType = BackendType.GPUCompute;
+        public BackendType backendType = BackendType.CPU;
 
         private Worker _worker;
         private Model _runtimeModel;
@@ -53,7 +57,6 @@ namespace PlantTouchZombie.Input
                 return;
             }
 
-            // Ink pixel check matching reject.py (g < 128)
             int inkCount = CountInkPixels(raster);
             if (inkCount < minInkPixels)
             {
@@ -71,65 +74,83 @@ namespace PlantTouchZombie.Input
                 onResult?.Invoke(new RecognitionResult { isValid = false, rejectReason = "Sentis worker not initialized" });
                 return;
             }
+            StartCoroutine(RunInferenceCoroutine(raster, onResult));
+#else
+            onResult?.Invoke(new RecognitionResult { isValid = false, rejectReason = "UNITY_SENTIS not enabled" });
+#endif
+        }
 
-            using (var inputTensor = new Tensor<float>(new TensorShape(1, 3, 224, 224)))
+#if UNITY_SENTIS
+        private IEnumerator RunInferenceCoroutine(Texture2D raster, Action<RecognitionResult> onResult)
+        {
+            var inputTensor = new Tensor<float>(new TensorShape(1, 3, 224, 224));
+            TextureConverter.ToTensor(raster, inputTensor, new TextureTransform().SetCoordOrigin(CoordOrigin.TopLeft));
+
+            var schedule = _worker.ScheduleIterable(inputTensor);
+            int step = 0;
+            int budget = Mathf.Max(5, layersPerFrame);
+            while (schedule.MoveNext())
             {
-                TextureConverter.ToTensor(raster, inputTensor, new TextureTransform());
-                _worker.Schedule(inputTensor);
-                using (var probsOut = (_worker.PeekOutput("probs") as Tensor<float>).ReadbackAndClone())
-                using (var distOut = (_worker.PeekOutput("knn_dist") as Tensor<float>).ReadbackAndClone())
+                step++;
+                if (step % budget == 0)
                 {
-                    int bestIdx = 0;
-                    float bestProb = probsOut[0];
-                    for (int i = 1; i < probsOut.count; i++)
+                    yield return null;
+                }
+            }
+
+            inputTensor.Dispose();
+
+            using (var probsOut = (_worker.PeekOutput("probs") as Tensor<float>).ReadbackAndClone())
+            using (var distOut = (_worker.PeekOutput("knn_dist") as Tensor<float>).ReadbackAndClone())
+            {
+                int bestIdx = 0;
+                float bestProb = probsOut[0];
+                for (int i = 1; i < probsOut.count; i++)
+                {
+                    if (probsOut[i] > bestProb)
                     {
-                        if (probsOut[i] > bestProb)
-                        {
-                            bestProb = probsOut[i];
-                            bestIdx = i;
-                        }
+                        bestProb = probsOut[i];
+                        bestIdx = i;
                     }
+                }
 
-                    float knnDist = distOut[0];
-                    string canonicalId = SymbolSlugMapper.FromModelClassIndex(bestIdx);
+                float knnDist = distOut[0];
+                string canonicalId = SymbolSlugMapper.FromModelClassIndex(bestIdx);
+                Debug.Log($"[Sentis] pred={canonicalId} prob={bestProb:F3} dist={knnDist:F3}");
 
-                    if (knnDist > distThreshold)
-                    {
-                        onResult?.Invoke(new RecognitionResult
-                        {
-                            symbolId = canonicalId,
-                            confidence = bestProb,
-                            isValid = false,
-                            rejectReason = "Ngoài phân phối (OOD)"
-                        });
-                        return;
-                    }
-
-                    if (bestProb < probThreshold)
-                    {
-                        onResult?.Invoke(new RecognitionResult
-                        {
-                            symbolId = canonicalId,
-                            confidence = bestProb,
-                            isValid = false,
-                            rejectReason = "Độ tin cậy thấp"
-                        });
-                        return;
-                    }
-
+                if (knnDist > distThreshold)
+                {
                     onResult?.Invoke(new RecognitionResult
                     {
                         symbolId = canonicalId,
                         confidence = bestProb,
-                        isValid = true
+                        isValid = false,
+                        rejectReason = $"Ngoài phân phối (dist={knnDist:F2})"
                     });
+                    yield break;
                 }
+
+                if (bestProb < probThreshold)
+                {
+                    onResult?.Invoke(new RecognitionResult
+                    {
+                        symbolId = canonicalId,
+                        confidence = bestProb,
+                        isValid = false,
+                        rejectReason = $"Độ tin cậy thấp ({bestProb * 100f:F0}%)"
+                    });
+                    yield break;
+                }
+
+                onResult?.Invoke(new RecognitionResult
+                {
+                    symbolId = canonicalId,
+                    confidence = bestProb,
+                    isValid = true
+                });
             }
-#else
-            Debug.LogWarning("[SentisSymbolRecognizer] UNITY_SENTIS define not enabled; install com.unity.ai.inference first.");
-            onResult?.Invoke(new RecognitionResult { isValid = false, rejectReason = "UNITY_SENTIS not enabled" });
-#endif
         }
+#endif
 
         private static int CountInkPixels(Texture2D tex)
         {

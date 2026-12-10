@@ -195,7 +195,7 @@ namespace PlantTouchZombie.Input
             _strokes.Clear();
             _currentStroke = null;
 
-            Texture2D raster = StrokeRasterizer.Rasterize(snapshotStrokes, 224, 0.12f, 5);
+            Texture2D raster = StrokeRasterizer.Rasterize(snapshotStrokes, 224, 0.12f, 3);
             _isRecognizing = true;
 
             GetActiveRecognizer().Recognize(snapshotStrokes, raster, res =>

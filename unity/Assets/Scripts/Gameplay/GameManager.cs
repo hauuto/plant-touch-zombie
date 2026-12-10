@@ -35,6 +35,11 @@ namespace PlantTouchZombie.Gameplay
         private LevelData _currentLevel;
         private List<SymbolEntry> _levelSymbolPool = new List<SymbolEntry>();
 
+        private void Awake()
+        {
+            Application.targetFrameRate = 60;
+        }
+
         private void Start()
         {
             if (levels.Count > 0)
