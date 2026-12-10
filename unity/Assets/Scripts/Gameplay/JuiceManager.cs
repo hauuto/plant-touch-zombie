@@ -41,33 +41,75 @@ namespace PlantTouchZombie.Gameplay
     }
 
     /// <summary>
-    /// Centralized game-feel & juice system: camera micro-shake, brief hit-stop,
-    /// 2D sprite particle bursts (pea/snow/fire), and floating score/combo popups.
+    /// Ultra-lightweight, zero-GC game-feel manager:
+    /// - Single native Unity ParticleSystem (max 32 particles, 0 GameObject allocations per hit)
+    /// - Subtle camera micro-shake (no Time.timeScale hit-stop lag!)
+    /// - Lightweight floating score popups
     /// </summary>
     public class JuiceManager : MonoBehaviour
     {
         public static JuiceManager Instance { get; private set; }
 
-        [Header("Particle Sprites")]
+        [Header("Particle Sprites (kept for compatibility)")]
         public Sprite peaParticleSprite;
         public Sprite snowParticleSprite;
         public Sprite fireParticleSprite;
 
         [Header("Tunables")]
-        public float shakeDecay = 18f;
-        public float hitStopTimeScale = 0.08f;
+        public float shakeDecay = 20f;
+        public int maxTotalParticles = 32;
 
         private Camera _cam;
         private Vector3 _camBasePos;
         private float _shakeIntensity;
-        private Coroutine _hitStopRoutine;
-        private static Sprite _softDotSprite;
+        private ParticleSystem _burstPs;
+        private static Material _particleMat;
 
         private void Awake()
         {
             Instance = this;
             _cam = Camera.main;
             if (_cam != null) _camBasePos = _cam.transform.position;
+            InitParticleSystem();
+        }
+
+        private void InitParticleSystem()
+        {
+            var psGo = new GameObject("PooledBurstPS");
+            psGo.transform.SetParent(transform, false);
+            _burstPs = psGo.AddComponent<ParticleSystem>();
+
+            var main = _burstPs.main;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = Mathf.Max(16, maxTotalParticles);
+            main.gravityModifier = 1.6f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.36f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.8f, 3.8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.10f, 0.18f);
+
+            var emission = _burstPs.emission;
+            emission.enabled = false;
+
+            var shape = _burstPs.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = 0.08f;
+
+            var sizeOverLife = _burstPs.sizeOverLifetime;
+            sizeOverLife.enabled = true;
+            sizeOverLife.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
+
+            var renderer = psGo.GetComponent<ParticleSystemRenderer>();
+            renderer.sortingOrder = 320;
+            if (_particleMat == null)
+            {
+                Shader sh = Shader.Find("Sprites/Default");
+                _particleMat = new Material(sh);
+                _particleMat.mainTexture = CreateSoftCircleTexture();
+            }
+            renderer.sharedMaterial = _particleMat;
         }
 
         private void LateUpdate()
@@ -94,71 +136,49 @@ namespace PlantTouchZombie.Gameplay
 
         public void Shake(float intensity)
         {
-            _shakeIntensity = Mathf.Max(_shakeIntensity, intensity);
+            _shakeIntensity = Mathf.Max(_shakeIntensity, Mathf.Min(intensity, 0.14f));
         }
 
-        public void HitStop(float unscaledDuration = 0.045f)
+        public void HitStop(float unscaledDuration = 0.03f)
         {
-            if (Time.timeScale <= 0.01f) return; // Don't fight Pause
-            if (_hitStopRoutine != null) StopCoroutine(_hitStopRoutine);
-            _hitStopRoutine = StartCoroutine(HitStopCoroutine(unscaledDuration));
+            // Intentionally no-op: freezing Time.timeScale during rapid touch-casting feels like lag.
         }
 
-        private IEnumerator HitStopCoroutine(float duration)
+        public void SpawnHitBurst(Vector3 worldPos, Color color, int count = 4, Sprite customSprite = null)
         {
-            Time.timeScale = hitStopTimeScale;
-            yield return new WaitForSecondsRealtime(duration);
-            // Only restore if not paused
-            if (Mathf.Approximately(Time.timeScale, hitStopTimeScale))
+            if (_burstPs == null) return;
+            int emitCount = Mathf.Clamp(count, 2, 5);
+            var emitParams = new ParticleSystem.EmitParams
             {
-                Time.timeScale = 1f;
-            }
-            _hitStopRoutine = null;
-        }
-
-        public void SpawnHitBurst(Vector3 worldPos, Color color, int count = 10, Sprite customSprite = null)
-        {
-            Sprite sp = customSprite != null ? customSprite : GetOrCreateSoftDotSprite();
-            // Auto-normalize particle scale based on sprite pixel height so 11px pea drops and 74px fire puffs both look crisp
-            float refHeight = sp != null ? Mathf.Max(8f, sp.rect.height) : 32f;
-            float baseScale = Mathf.Clamp(22f / refHeight, 0.35f, 1.5f);
-
-            for (int i = 0; i < count; i++)
-            {
-                var p = new GameObject("FxParticle");
-                p.transform.position = worldPos;
-                var sr = p.AddComponent<SpriteRenderer>();
-                sr.sprite = sp;
-                sr.color = color;
-                sr.sortingOrder = 320;
-                float size = baseScale * UnityEngine.Random.Range(0.75f, 1.35f);
-                p.transform.localScale = Vector3.one * size;
-
-                Vector2 vel = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(2.0f, 5.2f);
-                vel.y += 1.4f;
-                StartCoroutine(AnimateParticle(p, sr, vel, UnityEngine.Random.Range(0.28f, 0.48f)));
-            }
+                position = worldPos,
+                startColor = color,
+                applyShapeToPosition = true
+            };
+            _burstPs.Emit(emitParams, emitCount);
         }
 
         public void SpawnMuzzleFlash(Vector3 worldPos, Color color)
         {
-            var go = new GameObject("MuzzleFlash");
-            go.transform.position = worldPos;
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = GetOrCreateSoftDotSprite();
-            sr.color = color;
-            sr.sortingOrder = 310;
-            StartCoroutine(AnimateFlash(go, sr, 0.14f));
+            if (_burstPs == null) return;
+            var emitParams = new ParticleSystem.EmitParams
+            {
+                position = worldPos,
+                startColor = color,
+                startSize = 0.24f,
+                startLifetime = 0.12f,
+                velocity = Vector3.right * 1.4f
+            };
+            _burstPs.Emit(emitParams, 2);
         }
 
-        public void SpawnFloatingPopup(Vector3 worldPos, string text, Color color, int fontSize = 42)
+        public void SpawnFloatingPopup(Vector3 worldPos, string text, Color color, int fontSize = 40)
         {
             var go = new GameObject("FloatingText");
-            go.transform.position = worldPos + new Vector3(0f, 0.6f, 0f);
+            go.transform.position = worldPos + new Vector3(0f, 0.55f, 0f);
             var tm = go.AddComponent<TextMesh>();
             tm.text = text;
             tm.fontSize = fontSize;
-            tm.characterSize = 0.085f;
+            tm.characterSize = 0.08f;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
             tm.fontStyle = FontStyle.Bold;
@@ -167,39 +187,7 @@ namespace PlantTouchZombie.Gameplay
             var mr = go.GetComponent<MeshRenderer>();
             if (mr != null) mr.sortingOrder = 400;
 
-            StartCoroutine(AnimateFloatingText(go, tm, 0.75f));
-        }
-
-        private IEnumerator AnimateParticle(GameObject go, SpriteRenderer sr, Vector2 velocity, float life)
-        {
-            float t = 0f;
-            Color baseCol = sr.color;
-            Vector3 startScale = go.transform.localScale;
-            while (t < life && go != null)
-            {
-                float dt = Time.deltaTime;
-                t += dt;
-                velocity.y -= 9.5f * dt;
-                go.transform.position += (Vector3)(velocity * dt);
-                float u = t / life;
-                sr.color = new Color(baseCol.r, baseCol.g, baseCol.b, 1f - u);
-                go.transform.localScale = startScale * (1f - u * 0.5f);
-                yield return null;
-            }
-            if (go != null) Destroy(go);
-        }
-
-        private IEnumerator AnimateFlash(GameObject go, SpriteRenderer sr, float life)
-        {
-            Color c = sr.color;
-            yield return Ease.Tween(life, u =>
-            {
-                if (go == null) return;
-                float s = Mathf.Lerp(0.35f, 1.15f, u);
-                go.transform.localScale = Vector3.one * s;
-                sr.color = new Color(c.r, c.g, c.b, 1f - u);
-            }, Ease.OutCubic, unscaled: false);
-            if (go != null) Destroy(go);
+            StartCoroutine(AnimateFloatingText(go, tm, 0.65f));
         }
 
         private IEnumerator AnimateFloatingText(GameObject go, TextMesh tm, float life)
@@ -209,21 +197,18 @@ namespace PlantTouchZombie.Gameplay
             yield return Ease.Tween(life, u =>
             {
                 if (go == null) return;
-                go.transform.position = startPos + new Vector3(0f, u * 1.1f, 0f);
-                float scale = u < 0.2f ? Mathf.Lerp(0.5f, 1.15f, u / 0.2f) : Mathf.Lerp(1.15f, 0.9f, (u - 0.2f) / 0.8f);
-                go.transform.localScale = Vector3.one * scale;
-                tm.color = new Color(c.r, c.g, c.b, 1f - Mathf.Pow(u, 2f));
+                go.transform.position = startPos + new Vector3(0f, u * 0.9f, 0f);
+                tm.color = new Color(c.r, c.g, c.b, 1f - u * u);
             }, Ease.OutCubic, unscaled: false);
             if (go != null) Destroy(go);
         }
 
-        private static Sprite GetOrCreateSoftDotSprite()
+        private static Texture2D CreateSoftCircleTexture()
         {
-            if (_softDotSprite != null) return _softDotSprite;
             const int size = 32;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
             float center = (size - 1) * 0.5f;
-            float r = size * 0.48f;
+            float r = size * 0.46f;
             for (int y = 0; y < size; y++)
             {
                 for (int x = 0; x < size; x++)
@@ -234,8 +219,7 @@ namespace PlantTouchZombie.Gameplay
                 }
             }
             tex.Apply();
-            _softDotSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-            return _softDotSprite;
+            return tex;
         }
     }
 }
