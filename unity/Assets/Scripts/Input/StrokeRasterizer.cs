@@ -5,22 +5,22 @@ namespace PlantTouchZombie.Input
 {
     /// <summary>
     /// Normalizes raw touch strokes into a square bounding box with padding and
-    /// rasterizes them onto a binary Texture2D (white stroke on black background)
-    /// so runtime inference matches training preprocessing.
+    /// rasterizes them onto a Texture2D (black stroke on white background, pad=0.12)
+    /// to match ml/best_vit_b16_lr/common.py Preprocess 1-to-1.
     /// </summary>
     public static class StrokeRasterizer
     {
         public static Texture2D Rasterize(
             List<List<Vector2>> strokes,
             int size = 224,
-            float paddingRatio = 0.14f,
-            int brushRadius = 4)
+            float paddingRatio = 0.12f,
+            int brushRadius = 5)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
             var pixels = new Color32[size * size];
-            var black = new Color32(0, 0, 0, 255);
-            var white = new Color32(255, 255, 255, 255);
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = black;
+            var bgWhite = new Color32(255, 255, 255, 255);
+            var inkBlack = new Color32(0, 0, 0, 255);
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = bgWhite;
 
             if (strokes == null || strokes.Count == 0)
             {
@@ -55,9 +55,9 @@ namespace PlantTouchZombie.Input
             float w = Mathf.Max(1f, maxX - minX);
             float h = Mathf.Max(1f, maxY - minY);
             float span = Mathf.Max(w, h);
-            float pad = size * paddingRatio;
-            float drawSpan = size - pad * 2f;
-            float scale = drawSpan / span;
+            // Match common.py: side = max(w, h) * (1 + 2 * pad)
+            float side = span * (1f + 2f * paddingRatio);
+            float scale = (size - 1f) / side;
 
             float offsetX = (size - w * scale) * 0.5f;
             float offsetY = (size - h * scale) * 0.5f;
@@ -72,7 +72,7 @@ namespace PlantTouchZombie.Input
                     int ay = Mathf.RoundToInt((a.y - minY) * scale + offsetY);
                     int bx = Mathf.RoundToInt((b.x - minX) * scale + offsetX);
                     int by = Mathf.RoundToInt((b.y - minY) * scale + offsetY);
-                    DrawLine(pixels, size, ax, ay, bx, by, brushRadius, white);
+                    DrawLine(pixels, size, ax, ay, bx, by, brushRadius, inkBlack);
                 }
             }
 

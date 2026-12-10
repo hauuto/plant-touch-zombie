@@ -243,6 +243,8 @@ GameObject:
   m_Component:
   - component: {fileID: 806882275}
   - component: {fileID: 806882274}
+  - component: {fileID: 806882277}
+  - component: {fileID: 806882276}
   m_Layer: 0
   m_Name: TouchDrawCanvas
   m_TagString: Untagged
@@ -264,6 +266,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Input.TouchDrawCanvas
   gameManager: {fileID: 568049175}
   mainCamera: {fileID: 1657612001}
+  recognizerMode: 1
+  httpRecognizer: {fileID: 806882277}
+  sentisRecognizer: {fileID: 806882276}
   lineWidth: 0.12
   minPointDistancePx: 8
   multiStrokeGraceSeconds: 0.08
@@ -285,6 +290,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &806882276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 806882273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55b8b2d054f18814089fc865900ee40f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Input.SentisSymbolRecognizer
+  probThreshold: 0.9258
+  distThreshold: 0.1646
+  minInkPixels: 40
+--- !u!114 &806882277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 806882273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 490f738a544f37443baba59a6304cfbe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Input.HttpSymbolRecognizer
+  predictUrl: http://127.0.0.1:18100/predict
+  timeoutSeconds: 5
 --- !u!1 &928085029
 GameObject:
   m_ObjectHideFlags: 0

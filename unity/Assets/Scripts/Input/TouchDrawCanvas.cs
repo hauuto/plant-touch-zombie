@@ -4,10 +4,17 @@ using PlantTouchZombie.Gameplay;
 
 namespace PlantTouchZombie.Input
 {
+    public enum RecognizerMode
+    {
+        SentisOnDevice,
+        HttpPredict,
+        SimpleFallback
+    }
+
     /// <summary>
     /// Captures single-finger touch (and mouse in Editor) strokes across the screen,
-    /// renders a glowing trail, rasterizes to 224x224 binary image, and dispatches
-    /// recognized symbol IDs to GameManager.
+    /// renders a glowing trail, rasterizes to 224x224 black-on-white image (pad=0.12),
+    /// and dispatches recognized symbol IDs to GameManager.
     /// </summary>
     public class TouchDrawCanvas : MonoBehaviour
     {
@@ -15,20 +22,25 @@ namespace PlantTouchZombie.Input
         public GameManager gameManager;
         public Camera mainCamera;
 
+        [Header("Recognizer Mode")]
+        public RecognizerMode recognizerMode = RecognizerMode.HttpPredict;
+        public HttpSymbolRecognizer httpRecognizer;
+        public SentisSymbolRecognizer sentisRecognizer;
+
         [Header("Drawing Style")]
         public float lineWidth = 0.12f;
         public float minPointDistancePx = 8f;
-        public float multiStrokeGraceSeconds = 0.08f;
+        public float multiStrokeGraceSeconds = 0.14f;
         public Color drawingColor = new Color(1f, 0.96f, 0.55f, 0.95f);
         public Color successColor = new Color(0.35f, 1f, 0.45f, 0.95f);
         public Color failColor = new Color(1f, 0.32f, 0.32f, 0.9f);
 
-        public ISymbolRecognizer Recognizer { get; set; }
-
+        private readonly SimpleGestureRecognizer _fallbackRecognizer = new SimpleGestureRecognizer();
         private LineRenderer _line;
         private readonly List<List<Vector2>> _strokes = new List<List<Vector2>>();
         private List<Vector2> _currentStroke;
         private bool _isDrawing;
+        private bool _isRecognizing;
         private float _submitTimer = -1f;
         private float _fadeTimer = 0f;
         private Color _fadeColor;
@@ -36,7 +48,8 @@ namespace PlantTouchZombie.Input
         private void Awake()
         {
             if (mainCamera == null) mainCamera = Camera.main;
-            if (Recognizer == null) Recognizer = new SimpleGestureRecognizer();
+            if (httpRecognizer == null) httpRecognizer = GetComponent<HttpSymbolRecognizer>();
+            if (sentisRecognizer == null) sentisRecognizer = GetComponent<SentisSymbolRecognizer>();
 
             _line = gameObject.GetComponent<LineRenderer>();
             if (_line == null) _line = gameObject.AddComponent<LineRenderer>();
@@ -103,13 +116,11 @@ namespace PlantTouchZombie.Input
             bool held = false;
             bool up = false;
             Vector2 screenPos = Vector2.zero;
-            int pointerId = -1;
 
             if (UnityEngine.Input.touchCount > 0)
             {
                 Touch t = UnityEngine.Input.GetTouch(0);
                 screenPos = t.position;
-                pointerId = t.fingerId;
                 down = t.phase == TouchPhase.Began;
                 held = t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary;
                 up = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
@@ -152,27 +163,45 @@ namespace PlantTouchZombie.Input
             }
         }
 
+        private ISymbolRecognizer GetActiveRecognizer()
+        {
+            switch (recognizerMode)
+            {
+                case RecognizerMode.SentisOnDevice:
+                    if (sentisRecognizer != null) return sentisRecognizer;
+                    break;
+                case RecognizerMode.HttpPredict:
+                    if (httpRecognizer != null) return httpRecognizer;
+                    break;
+            }
+            return _fallbackRecognizer;
+        }
+
         private void SubmitStrokes()
         {
-            if (_strokes.Count == 0) return;
+            if (_strokes.Count == 0 || _isRecognizing) return;
 
-            Texture2D raster = StrokeRasterizer.Rasterize(_strokes, 224);
-            RecognitionResult res = Recognizer != null
-                ? Recognizer.Recognize(_strokes, raster)
-                : new RecognitionResult { isValid = false };
-
-            Destroy(raster);
+            var snapshotStrokes = new List<List<Vector2>>(_strokes);
             _strokes.Clear();
             _currentStroke = null;
 
-            if (res.isValid && !string.IsNullOrEmpty(res.symbolId))
+            Texture2D raster = StrokeRasterizer.Rasterize(snapshotStrokes, 224, 0.12f, 5);
+            _isRecognizing = true;
+
+            GetActiveRecognizer().Recognize(snapshotStrokes, raster, res =>
             {
-                gameManager.OnSymbolRecognized(res.symbolId);
-            }
-            else
-            {
-                TriggerFade(failColor);
-            }
+                _isRecognizing = false;
+                if (raster != null) Destroy(raster);
+
+                if (res.isValid && !string.IsNullOrEmpty(res.symbolId))
+                {
+                    gameManager.OnSymbolRecognized(res.symbolId);
+                }
+                else
+                {
+                    TriggerFade(failColor);
+                }
+            });
         }
 
         private void HandleCastFeedback(string symbolId, bool matched)
@@ -199,7 +228,6 @@ namespace PlantTouchZombie.Input
         private void HandleDebugKeyboard()
         {
 #if UNITY_EDITOR
-            // Quick keyboard testing in Unity Editor matching shared/symbols.json order
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha1)) gameManager.OnSymbolRecognized("dash");
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha2)) gameManager.OnSymbolRecognized("I");
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha3)) gameManager.OnSymbolRecognized("circle");
