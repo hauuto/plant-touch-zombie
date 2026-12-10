@@ -1,0 +1,10 @@
+torch>=2.0
+torchvision>=0.15
+pyyaml
+pillow
+numpy
+matplotlib
+scikit-learn
+opencv-python-headless
+transformers>=4.47,<5
+scikit-learn==1.9.1

@@ -15,9 +15,9 @@ namespace PlantTouchZombie.Input
     /// </summary>
     public class SentisSymbolRecognizer : MonoBehaviour, ISymbolRecognizer
     {
-        [Header("Rejection Thresholds (from lopo_summary.json)")]
-        public float probThreshold = 0.9258f;
-        public float distThreshold = 0.1646f;
+        [Header("Rejection Thresholds (from DINOv2-small lopo_summary.json)")]
+        public float probThreshold = 0.9431f;
+        public float distThreshold = 0.1494f;
         public int minInkPixels = 40;
 
 #if UNITY_SENTIS
@@ -72,8 +72,9 @@ namespace PlantTouchZombie.Input
                 return;
             }
 
-            using (var inputTensor = TextureConverter.ToTensor(raster, 224, 224, 3))
+            using (var inputTensor = new Tensor<float>(new TensorShape(1, 3, 224, 224)))
             {
+                TextureConverter.ToTensor(raster, inputTensor, new TextureTransform());
                 _worker.Schedule(inputTensor);
                 using (var probsOut = (_worker.PeekOutput("probs") as Tensor<float>).ReadbackAndClone())
                 using (var distOut = (_worker.PeekOutput("knn_dist") as Tensor<float>).ReadbackAndClone())

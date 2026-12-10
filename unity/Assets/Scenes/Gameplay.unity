@@ -257,7 +257,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 44
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1812,7 +1812,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 52
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1936,7 +1936,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Input.TouchDrawCanvas
   gameManager: {fileID: 568049175}
   mainCamera: {fileID: 1657612001}
-  recognizerMode: 1
+  recognizerMode: 0
   httpRecognizer: {fileID: 806882277}
   sentisRecognizer: {fileID: 806882276}
   lineWidth: 0.12
@@ -1972,9 +1972,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55b8b2d054f18814089fc865900ee40f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Input.SentisSymbolRecognizer
-  probThreshold: 0.9258
-  distThreshold: 0.1646
+  probThreshold: 0.9431
+  distThreshold: 0.1494
   minInkPixels: 40
+  modelAsset: {fileID: 5022602860645237092, guid: aa52848f7bf4db94c8d8fe884483e55b, type: 3}
+  backendType: 256
 --- !u!114 &806882277
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3951,7 +3953,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 58
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
