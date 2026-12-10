@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using PlantTouchZombie.Data;
@@ -24,6 +25,12 @@ namespace PlantTouchZombie.Gameplay
         public int Score { get; private set; }
         public int ComboCount { get; private set; }
         public bool IsPlaying { get; private set; }
+        public int Mistakes { get; private set; }
+        public bool IsStunned => Time.time < _stunUntil;
+
+        [Header("Balance")]
+        [Tooltip("Wrong stroke punishment: the plant is dazed and ignores input for this long.")]
+        public float misfireStunSeconds = 0.6f;
 
         public event Action<int> OnScoreChanged;
         public event Action<float> OnProgressChanged;
@@ -31,11 +38,15 @@ namespace PlantTouchZombie.Gameplay
         public event Action<int> OnVictory;
         public event Action OnGameOver;
         public event Action<string, bool> OnSymbolCastFeedback;
+        public event Action<bool> OnHugeWave;            // arg: isFinal
+        public event Action<int> OnCountdownStep;        // 0 = Ready, 1 = Set, 2 = Plant
 
         private PlantController _activePlant;
         private LevelData _currentLevel;
         private List<SymbolEntry> _levelSymbolPool = new List<SymbolEntry>();
         private float _lastMatchTime = -10f;
+        private float _stunUntil;
+        private Coroutine _countdown;
 
         private void Awake()
         {
@@ -58,7 +69,12 @@ namespace PlantTouchZombie.Gameplay
             CurrentLevelIndex = levelIndex;
             _currentLevel = levels[levelIndex];
             Score = 0;
+            ComboCount = 0;
+            Mistakes = 0;
+            _stunUntil = 0f;
+            _lastMatchTime = -10f;
             IsPlaying = true;
+            if (_countdown != null) { StopCoroutine(_countdown); _countdown = null; }
             OnScoreChanged?.Invoke(Score);
 
             // Background Day/Night
@@ -83,12 +99,14 @@ namespace PlantTouchZombie.Gameplay
             waveSpawner.OnAllZombiesCleared -= HandleVictory;
             waveSpawner.OnZombieReachedLoseLine -= HandleGameOver;
             waveSpawner.OnZombieDefeated -= HandleZombieDefeated;
+            waveSpawner.OnHugeWaveIncoming -= HandleHugeWave;
 
             waveSpawner.OnProgressChanged += HandleProgressChanged;
             waveSpawner.OnFinalWaveStarted += HandleFinalWave;
             waveSpawner.OnAllZombiesCleared += HandleVictory;
             waveSpawner.OnZombieReachedLoseLine += HandleGameOver;
             waveSpawner.OnZombieDefeated += HandleZombieDefeated;
+            waveSpawner.OnHugeWaveIncoming += HandleHugeWave;
 
             if (AudioManager.Instance != null)
             {
@@ -104,20 +122,33 @@ namespace PlantTouchZombie.Gameplay
                 camFitter.PlayIntroPan(() =>
                 {
                     if (!IsPlaying) return;
-                    if (JuiceManager.Instance != null)
-                        JuiceManager.Instance.SpawnFloatingPopup(new Vector3(-0.55f, 0.2f, 0f), "CHIẾN ĐẤU!", new Color(1f, 0.92f, 0.3f), 58);
-                    waveSpawner.StartLevel(_currentLevel, laneLayout, impZombieData, PickSymbolForZombie);
+                    _countdown = StartCoroutine(ReadySetPlantThenStart());
                 });
             }
             else
             {
-                waveSpawner.StartLevel(_currentLevel, laneLayout, impZombieData, PickSymbolForZombie);
+                _countdown = StartCoroutine(ReadySetPlantThenStart());
             }
+        }
+
+        // PvZ "Ready... Set... PLANT!" beat before the first wave timer begins.
+        private IEnumerator ReadySetPlantThenStart()
+        {
+            OnCountdownStep?.Invoke(0);
+            yield return new WaitForSeconds(0.75f);
+            OnCountdownStep?.Invoke(1);
+            yield return new WaitForSeconds(0.75f);
+            OnCountdownStep?.Invoke(2);
+            yield return new WaitForSeconds(0.6f);
+            _countdown = null;
+            if (!IsPlaying) yield break;
+            waveSpawner.StartLevel(_currentLevel, laneLayout, impZombieData, PickSymbolForZombie);
         }
 
         public void OnSymbolRecognized(string symbolId)
         {
             if (!IsPlaying || _activePlant == null || _currentLevel == null) return;
+            if (IsStunned) return; // dazed after a wrong stroke
 
             var matching = new List<ZombieController>();
             var active = waveSpawner.ActiveZombies;
@@ -133,6 +164,9 @@ namespace PlantTouchZombie.Gameplay
             if (matching.Count == 0)
             {
                 ComboCount = 0;
+                Mistakes++;
+                _stunUntil = Time.time + misfireStunSeconds;
+                _activePlant.Daze(misfireStunSeconds);
                 OnSymbolCastFeedback?.Invoke(symbolId, false);
                 return;
             }
@@ -213,7 +247,7 @@ namespace PlantTouchZombie.Gameplay
                 var extraTargets = FindNearestLivingZombies(origin, plantData.extraSplashTargets, primaryTarget);
                 for (int i = 0; i < extraTargets.Count; i++)
                 {
-                    extraTargets[i].TakeDamage(plantData.damage, PickSymbolForZombie);
+                    extraTargets[i].TakeDamage(Mathf.Max(0, plantData.splashDamage), PickSymbolForZombie);
                     if (JuiceManager.Instance != null)
                         JuiceManager.Instance.SpawnHitBurst(extraTargets[i].HitPoint, new Color(1f, 0.45f, 0.1f, 1f), 10, JuiceManager.Instance.fireParticleSprite);
                 }
@@ -278,19 +312,22 @@ namespace PlantTouchZombie.Gameplay
             {
                 float mult = 1f + Mathf.Max(0, ComboCount - 1) * 0.2f;
                 int gained = Mathf.RoundToInt(z.Data.scoreValue * mult);
+                // Score is kept only for the backend leaderboard; PvZ shows no on-screen score.
                 Score += gained;
                 OnScoreChanged?.Invoke(Score);
-
-                if (JuiceManager.Instance != null)
-                {
-                    string label = ComboCount >= 2 ? $"+{gained}\nCOMBO x{ComboCount}!" : $"+{gained}";
-                    Color col = ComboCount >= 2 ? new Color(1f, 0.90f, 0.25f) : Color.white;
-                    JuiceManager.Instance.SpawnFloatingPopup(z.HitPoint, label, col, ComboCount >= 2 ? 46 : 38);
-                }
             }
         }
 
         private void HandleProgressChanged(float progress) => OnProgressChanged?.Invoke(progress);
+
+        private void HandleHugeWave(bool isFinal)
+        {
+            if (!isFinal && AudioManager.Instance != null) AudioManager.Instance.PlayHugeWaveSfx();
+            OnHugeWave?.Invoke(isFinal);
+        }
+
+        /// <summary>1-3 stars based on wrong strokes (accuracy is the skill in this game).</summary>
+        public int ComputeStars() => Mistakes <= 2 ? 3 : (Mistakes <= 6 ? 2 : 1);
 
         private void HandleFinalWave()
         {

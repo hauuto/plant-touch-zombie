@@ -10,7 +10,18 @@ namespace PlantTouchZombie.Gameplay
     {
         public PlantData Data { get; private set; }
         public float heroScale = 1.28f;
-        public Vector3 MuzzlePosition => transform.position + new Vector3(0.55f, 0.68f, 0f);
+        public Vector3 MuzzlePosition => GetMuzzle(0);
+
+        /// <summary>World position of head i's mouth; follows the plant's squash, sway and recoil.</summary>
+        public Vector3 GetMuzzle(int index)
+        {
+            Vector2 local = new Vector2(0.19f, 0.47f);
+            if (Data != null && Data.muzzleOffsets != null && Data.muzzleOffsets.Length > 0)
+                local = Data.muzzleOffsets[Mathf.Abs(index) % Data.muzzleOffsets.Length];
+            var p = transform.TransformPoint(local);
+            p.z = 0f;
+            return p;
+        }
 
         private SpriteRenderer _sr;
         private Animator _animator;
@@ -18,6 +29,10 @@ namespace PlantTouchZombie.Gameplay
         private float _aimAngle;
         private float _recoilTimer;
         private Vector3 _recoilScale = Vector3.one;
+        private float _dazeTimer;
+
+        /// <summary>Wrong-stroke feedback: plant shudders and greys out while it can't shoot.</summary>
+        public void Daze(float duration) { _dazeTimer = Mathf.Max(_dazeTimer, duration); }
 
         public void Initialize(PlantData data, int sortingOrder)
         {
@@ -61,12 +76,21 @@ namespace PlantTouchZombie.Gameplay
 
             _aimAngle = Mathf.Lerp(_aimAngle, 0f, Time.deltaTime * 6f);
 
+            float dazeWobble = 0f;
+            if (_dazeTimer > 0f)
+            {
+                _dazeTimer -= Time.deltaTime;
+                dazeWobble = Mathf.Sin(Time.time * 45f) * 7f * Mathf.Clamp01(_dazeTimer / 0.3f);
+            }
+            if (_sr != null && Data != null)
+                _sr.color = _dazeTimer > 0f ? Color.Lerp(Data.tintColor, new Color(0.55f, 0.55f, 0.55f, 1f), 0.6f) : Data.tintColor;
+
             transform.localScale = new Vector3(
                 heroScale * sx * _recoilScale.x,
                 heroScale * sy * _recoilScale.y,
                 1f
             );
-            transform.localRotation = Quaternion.Euler(0f, 0f, swayZ + _aimAngle);
+            transform.localRotation = Quaternion.Euler(0f, 0f, swayZ + _aimAngle + dazeWobble);
         }
 
         public void FireAtTargets(
@@ -110,7 +134,7 @@ namespace PlantTouchZombie.Gameplay
                 if (target == null || !target.IsAlive) continue;
 
                 var projObj = new GameObject("Projectile_" + Data.plantType);
-                projObj.transform.position = MuzzlePosition + new Vector3(0f, (i - (targets.Count - 1) * 0.5f) * 0.16f, 0f);
+                projObj.transform.position = GetMuzzle(i);
                 var proj = projObj.AddComponent<Projectile>();
                 proj.Launch(Data, target, onProjectileImpact);
             }

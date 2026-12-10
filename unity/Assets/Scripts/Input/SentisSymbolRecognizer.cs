@@ -20,9 +20,15 @@ namespace PlantTouchZombie.Input
         [Range(0.1f, 1.0f)] public float distThreshold = 0.35f;
         public int minInkPixels = 35;
 
-        [Header("Performance (Time-Budgeted Slicing)")]
-        [Tooltip("Max milliseconds spent per frame running ONNX ops. 14ms keeps 60 FPS while finishing in ~0.2s.")]
-        public float maxMsPerFrame = 14f;
+        [Header("Performance (Non-blocking)")]
+        [Tooltip("Run on GPU compute when the device supports it. Inference is scheduled once and the result is read back asynchronously, so the main thread never waits.")]
+        public bool preferGpu = true;
+        [Tooltip("Run one dummy inference at startup so shader compile / Burst warm-up doesn't hitch the first shot.")]
+        public bool warmUpOnStart = true;
+        [Tooltip("Main-thread ms per frame spent DISPATCHING layers. On GPU this is just command recording (cheap), so a small budget keeps every frame smooth while the GPU does the math in parallel.")]
+        public float maxMsPerFrame = 2.5f;
+        [Tooltip("Log per-inference timing (frames + ms) to diagnose hitches on device.")]
+        public bool logTiming = true;
 
 #if UNITY_SENTIS
         [Header("ONNX Model Asset")]
@@ -40,8 +46,25 @@ namespace PlantTouchZombie.Input
                 return;
             }
             _runtimeModel = ModelLoader.Load(modelAsset);
-            _worker = new Worker(_runtimeModel, backendType);
+            var backend = (preferGpu && SystemInfo.supportsComputeShaders) ? BackendType.GPUCompute : backendType;
+            _worker = new Worker(_runtimeModel, backend);
+            Debug.Log($"[SentisSymbolRecognizer] backend={backend}");
+            if (warmUpOnStart) StartCoroutine(WarmUp());
         }
+
+        private IEnumerator WarmUp()
+        {
+            _busy = true;
+            var input = new Tensor<float>(new TensorShape(1, 3, 224, 224));
+            _worker.Schedule(input);
+            var probs = _worker.PeekOutput("probs") as Tensor<float>;
+            probs.ReadbackRequest();
+            while (!probs.IsReadbackRequestDone()) yield return null;
+            input.Dispose();
+            _busy = false;
+        }
+
+        private bool _busy;
 
         private void OnDestroy()
         {
@@ -86,19 +109,39 @@ namespace PlantTouchZombie.Input
             var inputTensor = new Tensor<float>(new TensorShape(1, 3, 224, 224));
             TextureConverter.ToTensor(raster, inputTensor, new TextureTransform().SetCoordOrigin(CoordOrigin.TopLeft));
 
-            var schedule = _worker.ScheduleIterable(inputTensor);
+            while (_busy) yield return null; // warm-up still running
+            _busy = true;
+
+            // Schedule the whole graph at once (GPU queue / CPU worker-thread jobs), then poll an
+            // async readback. The main thread never blocks, unlike the old time-sliced loop which
+            // burned ~14ms of every frame and stalled when a single DINOv2 op exceeded the budget.
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            double budgetMs = Mathf.Max(4f, maxMsPerFrame);
+            float t0 = Time.realtimeSinceStartup;
+            int frames = 0;
+            double maxSlice = 0;
+            var schedule = _worker.ScheduleIterable(inputTensor);
+            double budget = Mathf.Clamp(maxMsPerFrame, 0.5f, 8f);
             while (schedule.MoveNext())
             {
-                if (sw.Elapsed.TotalMilliseconds >= budgetMs)
+                if (sw.Elapsed.TotalMilliseconds >= budget)
                 {
+                    maxSlice = System.Math.Max(maxSlice, sw.Elapsed.TotalMilliseconds);
+                    frames++;
                     yield return null;
                     sw.Restart();
                 }
             }
+            maxSlice = System.Math.Max(maxSlice, sw.Elapsed.TotalMilliseconds);
+            var probsT = _worker.PeekOutput("probs") as Tensor<float>;
+            var distT = _worker.PeekOutput("knn_dist") as Tensor<float>;
+            probsT.ReadbackRequest();
+            distT.ReadbackRequest();
+            while (!probsT.IsReadbackRequestDone() || !distT.IsReadbackRequestDone()) { frames++; yield return null; }
+            if (logTiming)
+                Debug.Log($"[Sentis] {(Time.realtimeSinceStartup - t0) * 1000f:F0}ms over {frames} frames, worst main-thread slice {maxSlice:F1}ms");
 
             inputTensor.Dispose();
+            _busy = false;
 
             using (var probsOut = (_worker.PeekOutput("probs") as Tensor<float>).ReadbackAndClone())
             using (var distOut = (_worker.PeekOutput("knn_dist") as Tensor<float>).ReadbackAndClone())
@@ -116,7 +159,7 @@ namespace PlantTouchZombie.Input
 
                 float knnDist = distOut[0];
                 string canonicalId = SymbolSlugMapper.FromModelClassIndex(bestIdx);
-                Debug.Log($"[Sentis] pred={canonicalId} prob={bestProb:F3} dist={knnDist:F3}");
+                if (Debug.isDebugBuild) Debug.Log($"[Sentis] pred={canonicalId} prob={bestProb:F3} dist={knnDist:F3}");
 
                 if (knnDist > distThreshold)
                 {

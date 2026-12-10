@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieData
   zombieType: 6
   displayNameVi: Guarantula
-  maxHp: 10
+  maxHp: 16
   speedMultiplier: 0.5
   scoreValue: 1000
   canThrowImps: 1
-  throwHpThreshold: 5
+  throwHpThreshold: 8
   throwImpCount: 3
   animatorController: {fileID: 9100000, guid: c04000c0c54e5e3408000e852ab87611, type: 2}
   defaultSprite: {fileID: 7229946936006681999, guid: f9fbfde4f9a450d4f83b090a999215b6, type: 3}

@@ -17,17 +17,24 @@ namespace PlantTouchZombie.Gameplay
         public float playableWorldWidth = 8.4f; // 8.4 / 14.0 = 60% of full PvZ map
         public Vector2 playableCenter = new Vector2(-0.55f, -0.05f);
 
+        [Header("Vertical Framing")]
+        [Tooltip("Minimum ortho size so all 5 lanes (top lane zombie + symbol badge down to bottom lane feet) fit.")]
+        public float minFrameSize = 2.8f;
+        [Tooltip("World Y of the background's top edge. Camera is pushed up until its top touches this, revealing the top lane.")]
+        public float backgroundTopY = 3.0f;
+
         [Header("PvZ Intro Camera Pan")]
         public float introStartX = 2.45f;
         public float introHoldSeconds = 0.45f;
         public float introPanSeconds = 1.05f;
 
-        public Vector3 BasePosition => new Vector3(_currentCenterX, playableCenter.y, -10f);
+        public Vector3 BasePosition => new Vector3(_currentCenterX, _centerY, -10f);
 
         private Camera _cam;
         private int _lastW;
         private int _lastH;
         private float _currentCenterX;
+        private float _centerY;
         private Coroutine _panRoutine;
 
         private void Awake()
@@ -57,7 +64,12 @@ namespace PlantTouchZombie.Gameplay
             float halfW = playableWorldWidth * 0.5f;
             float sizeByWidth = halfW / Mathf.Max(0.5f, aspect);
             float maxSafeHeightSize = 3.0f; // background height is 6.0 -> max orthoSize = 3.0
-            _cam.orthographicSize = Mathf.Clamp(Mathf.Min(targetWorldHeight * 0.5f, sizeByWidth), 2.35f, maxSafeHeightSize);
+            float size = Mathf.Max(Mathf.Min(targetWorldHeight * 0.5f, sizeByWidth), minFrameSize);
+            _cam.orthographicSize = Mathf.Clamp(size, 2.35f, maxSafeHeightSize);
+
+            // Raise the view so its top edge sits at the background top: the top lane's zombies
+            // and symbol badges are fully visible instead of being clipped like before.
+            _centerY = Mathf.Max(playableCenter.y, backgroundTopY - _cam.orthographicSize);
 
             transform.position = BasePosition;
         }

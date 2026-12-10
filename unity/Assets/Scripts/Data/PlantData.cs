@@ -27,8 +27,14 @@ namespace PlantTouchZombie.Data
 
         [Header("Fire Peashooter Splash")]
         public int extraSplashTargets = 0;
+        [Tooltip("Damage dealt to each splash target (kept lower than the main hit so splash never replaces drawing).")]
+        public int splashDamage = 1;
         [Tooltip("True = 2 nearest zombies to the hit target; False = 2 nearest zombies to the plant.")]
         public bool splashNearHitTarget = true;
+
+        [Header("Muzzle")]
+        [Tooltip("Mouth positions in the plant's local sprite space (units, relative to the feet pivot). One per head; projectile i uses entry i % length.")]
+        public Vector2[] muzzleOffsets = { new Vector2(0.19f, 0.47f) };
 
         [Header("Visuals & Audio")]
         public RuntimeAnimatorController animatorController;

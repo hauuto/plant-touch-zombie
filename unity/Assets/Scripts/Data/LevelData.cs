@@ -17,6 +17,9 @@ namespace PlantTouchZombie.Data
     {
         public float delayBeforeWave = 2f;
         public bool isFinalWave = false;
+        [Tooltip("PvZ-style flag wave: banner + short pause, then a dense burst. Final waves are always huge.")]
+        public bool isHugeWave = false;
+        public bool IsHuge => isHugeWave || isFinalWave;
         public List<WaveSpawnEntry> entries = new List<WaveSpawnEntry>();
     }
 

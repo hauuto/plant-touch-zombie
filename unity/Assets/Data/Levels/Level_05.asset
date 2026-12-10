@@ -17,44 +17,88 @@ MonoBehaviour:
   isNight: 1
   plant: {fileID: 11400000, guid: 1f666664abf553c46bad75a75b0b9005, type: 2}
   cumulativeSymbols: 1
-  duplicateSymbolBias: 0.22
+  duplicateSymbolBias: 0.15
   waves:
-  - delayBeforeWave: 0.2
+  - delayBeforeWave: 9
     isFinalWave: 0
+    isHugeWave: 0
     entries:
     - zombie: {fileID: 11400000, guid: 93efcd2c1ef05ef46ab9ba5ca766cc59, type: 2}
-      count: 6
+      count: 1
+      interval: 3
+    - zombie: {fileID: 11400000, guid: 53d0ec02ef6557d42b7b28c260c4ec20, type: 2}
+      count: 1
+      interval: 0
+  - delayBeforeWave: 7
+    isFinalWave: 0
+    isHugeWave: 0
+    entries:
+    - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
+      count: 2
+      interval: 3.5
+  - delayBeforeWave: 5
+    isFinalWave: 0
+    isHugeWave: 1
+    entries:
+    - zombie: {fileID: 11400000, guid: 93efcd2c1ef05ef46ab9ba5ca766cc59, type: 2}
+      count: 4
+      interval: 0.7
+    - zombie: {fileID: 11400000, guid: 53d0ec02ef6557d42b7b28c260c4ec20, type: 2}
+      count: 3
+      interval: 0.8
+  - delayBeforeWave: 7
+    isFinalWave: 0
+    isHugeWave: 0
+    entries:
+    - zombie: {fileID: 11400000, guid: 8344a3fbdc45d5a4a8119e5a88c1b10b, type: 2}
+      count: 1
+      interval: 3
+    - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
+      count: 1
+      interval: 0
+  - delayBeforeWave: 6
+    isFinalWave: 0
+    isHugeWave: 0
+    entries:
+    - zombie: {fileID: 11400000, guid: 6bc23626ee029d948854d2f7aca8ed5e, type: 2}
+      count: 3
+      interval: 1.4
+    - zombie: {fileID: 11400000, guid: 93efcd2c1ef05ef46ab9ba5ca766cc59, type: 2}
+      count: 1
+      interval: 0
+  - delayBeforeWave: 5
+    isFinalWave: 0
+    isHugeWave: 1
+    entries:
+    - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
+      count: 3
       interval: 0.9
     - zombie: {fileID: 11400000, guid: 53d0ec02ef6557d42b7b28c260c4ec20, type: 2}
-      count: 4
-      interval: 1
-  - delayBeforeWave: 1.2
+      count: 3
+      interval: 0.7
+  - delayBeforeWave: 6
     isFinalWave: 0
-    entries:
-    - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
-      count: 6
-      interval: 1.05
-    - zombie: {fileID: 11400000, guid: 6bc23626ee029d948854d2f7aca8ed5e, type: 2}
-      count: 6
-      interval: 0.65
-  - delayBeforeWave: 1.5
-    isFinalWave: 0
+    isHugeWave: 0
     entries:
     - zombie: {fileID: 11400000, guid: 8344a3fbdc45d5a4a8119e5a88c1b10b, type: 2}
-      count: 4
-      interval: 1.35
+      count: 1
+      interval: 3
     - zombie: {fileID: 11400000, guid: 93efcd2c1ef05ef46ab9ba5ca766cc59, type: 2}
-      count: 6
-      interval: 0.8
-  - delayBeforeWave: 2
+      count: 2
+      interval: 2
+  - delayBeforeWave: 5
     isFinalWave: 1
+    isHugeWave: 1
     entries:
     - zombie: {fileID: 11400000, guid: 8344a3fbdc45d5a4a8119e5a88c1b10b, type: 2}
-      count: 4
-      interval: 1.15
+      count: 3
+      interval: 1
     - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
-      count: 4
-      interval: 0.95
+      count: 3
+      interval: 0.9
+    - zombie: {fileID: 11400000, guid: 93efcd2c1ef05ef46ab9ba5ca766cc59, type: 2}
+      count: 3
+      interval: 0.6
     - zombie: {fileID: 11400000, guid: 6bc23626ee029d948854d2f7aca8ed5e, type: 2}
-      count: 4
-      interval: 0.55
+      count: 3
+      interval: 0.5

@@ -24,6 +24,13 @@ namespace PlantTouchZombie.Data
         public float speedMultiplier = 1f;
         public int scoreValue = 100;
 
+        [Header("Movement Style")]
+        [Tooltip("Pogo-style: travels in discrete hops (moves only while airborne) instead of walking.")]
+        public bool hops = false;
+        public float hopHeight = 0.55f;
+        public float hopAirTime = 0.55f;
+        public float hopGroundTime = 0.16f;
+
         [Header("Boss Special (Gargantuar)")]
         public bool canThrowImps = false;
         public int throwHpThreshold = 5;

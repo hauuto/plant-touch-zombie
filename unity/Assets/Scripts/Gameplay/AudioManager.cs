@@ -16,6 +16,8 @@ namespace PlantTouchZombie.Gameplay
         public AudioClip victorySfx;
         public AudioClip gameOverSfx;
         public AudioClip screamSfx;
+        [Tooltip("Played when a non-final huge wave is announced. Falls back to finalWaveSfx.")]
+        public AudioClip hugeWaveSfx;
 
         [Range(0f, 1f)] public float bgmVolume = 0.18f;
         [Range(0f, 1f)] public float sfxVolume = 0.55f;
@@ -61,6 +63,7 @@ namespace PlantTouchZombie.Gameplay
 
         public void PlayButtonClick() => PlaySfx(buttonClickSfx);
         public void PlayFinalWaveSfx() => PlaySfx(finalWaveSfx);
+        public void PlayHugeWaveSfx() => PlaySfx(hugeWaveSfx != null ? hugeWaveSfx : finalWaveSfx, 0.8f);
 
         public void PlayVictorySfx()
         {

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieData
   zombieType: 1
   displayNameVi: "Th\u01B0\u1EDDng"
-  maxHp: 1
+  maxHp: 2
   speedMultiplier: 1
   scoreValue: 100
   canThrowImps: 0

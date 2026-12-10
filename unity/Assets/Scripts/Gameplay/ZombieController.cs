@@ -31,6 +31,8 @@ namespace PlantTouchZombie.Gameplay
         private float _hitFlashTimer = 0f;
         private float _symbolPopTimer = 0f;
         private bool _hasThrownImps = false;
+        private float _laneY;
+        private float _hopClock;
 
         private static Sprite _circleBadgeSprite;
 
@@ -48,6 +50,8 @@ namespace PlantTouchZombie.Gameplay
             _baseWalkSpeed = baseWalkSpeed;
             _loseLineX = loseLineX;
             IsAlive = true;
+            _laneY = transform.position.y;
+            _hopClock = UnityEngine.Random.Range(0f, 0.3f);
 
             transform.localScale = Vector3.one * data.visualScale;
 
@@ -102,8 +106,7 @@ namespace PlantTouchZombie.Gameplay
 
             CurrentHp -= amount;
             _hitFlashTimer = 0.14f;
-            // Subtle knockback jolt on hit for snappy tactile feel
-            transform.position += Vector3.right * 0.18f;
+            // No knockback: pushing zombies back made multi-HP zombies effectively slower (too easy).
 
             if (CurrentHp <= 0)
             {
@@ -138,6 +141,11 @@ namespace PlantTouchZombie.Gameplay
         private void Die()
         {
             IsAlive = false;
+            if (Data.hops)
+            {
+                transform.position = new Vector3(transform.position.x, _laneY, transform.position.z);
+                transform.localScale = Vector3.one * Data.visualScale;
+            }
             if (_symbolBadgeBg != null) _symbolBadgeBg.gameObject.SetActive(false);
             if (_animator != null) _animator.SetTrigger("Die");
             OnDied?.Invoke(this);
@@ -196,13 +204,34 @@ namespace PlantTouchZombie.Gameplay
 
             // Move right-to-left
             float speed = _baseWalkSpeed * Data.speedMultiplier * _slowMultiplier;
-            transform.position += Vector3.left * (speed * Time.deltaTime);
+            if (Data.hops) UpdateHop(speed);
+            else transform.position += Vector3.left * (speed * Time.deltaTime);
 
             if (transform.position.x <= _loseLineX)
             {
                 IsAlive = false;
                 OnReachedLoseLine?.Invoke(this);
             }
+        }
+
+        // PvZ pogo: bounces continuously (no resting on the ground), moving forward at a constant
+        // pace; quick squash at each stick contact, slight stretch at the top of the bounce.
+        private void UpdateHop(float speed)
+        {
+            float air = Mathf.Max(0.1f, Data.hopAirTime);
+            float slowStretch = 1f / Mathf.Max(0.2f, _slowMultiplier);
+            _hopClock += Time.deltaTime / slowStretch;
+            float u = (_hopClock % air) / air;
+
+            Vector3 pos = transform.position;
+            pos.x -= speed * Time.deltaTime;
+            pos.y = _laneY + 4f * Data.hopHeight * u * (1f - u);
+            transform.position = pos;
+
+            float s = Data.visualScale;
+            float contact = Mathf.Max(0f, 1f - Mathf.Min(u, 1f - u) / 0.12f); // 1 at contact, 0 mid-air
+            float squash = contact * 0.12f - (1f - contact) * 0.03f;
+            transform.localScale = new Vector3(s * (1f + squash), s * (1f - squash), 1f);
         }
 
         private static Sprite GetOrCreateCircleBadgeSprite()

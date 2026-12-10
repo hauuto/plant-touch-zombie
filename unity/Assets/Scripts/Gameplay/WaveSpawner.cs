@@ -11,10 +11,17 @@ namespace PlantTouchZombie.Gameplay
         public int TotalZombiesPlanned { get; private set; }
         public int ZombiesDefeated { get; private set; }
         public bool AllWavesFinished { get; private set; }
+        public int ZombiesSpawned { get; private set; }
+        /// <summary>Normalized (0..1) meter positions where each huge/final wave begins.</summary>
+        public IReadOnlyList<float> FlagPositions => _flagPositions;
+
+        [Tooltip("Pause after the huge-wave banner before the burst starts (PvZ siren beat).")]
+        public float hugeWaveWarningSeconds = 2.5f;
         public IReadOnlyList<ZombieController> ActiveZombies => _activeZombies;
 
         public event Action<float> OnProgressChanged;
         public event Action OnFinalWaveStarted;
+        public event Action<bool> OnHugeWaveIncoming; // arg: isFinal
         public event Action OnAllZombiesCleared;
         public event Action<ZombieController> OnZombieReachedLoseLine;
         public event Action<ZombieController> OnZombieDefeated;
@@ -26,6 +33,9 @@ namespace PlantTouchZombie.Gameplay
         private Func<ZombieController, SymbolEntry> _symbolPicker;
         private Coroutine _spawnRoutine;
         private bool _isRunning;
+        private readonly List<float> _flagPositions = new List<float>();
+        private readonly List<int> _recentLanes = new List<int>();
+        private int _plannedFromWaves;
 
         public void StartLevel(
             LevelData levelData,
@@ -43,6 +53,9 @@ namespace PlantTouchZombie.Gameplay
 
             TotalZombiesPlanned = 0;
             ZombiesDefeated = 0;
+            ZombiesSpawned = 0;
+            _recentLanes.Clear();
+            _flagPositions.Clear();
             AllWavesFinished = false;
             _isRunning = true;
 
@@ -52,6 +65,14 @@ namespace PlantTouchZombie.Gameplay
                 {
                     TotalZombiesPlanned += Mathf.Max(0, entry.count);
                 }
+            }
+
+            _plannedFromWaves = Mathf.Max(1, TotalZombiesPlanned);
+            int before = 0;
+            foreach (var wave in _levelData.waves)
+            {
+                if (wave.IsHuge) _flagPositions.Add((float)before / _plannedFromWaves);
+                foreach (var entry in wave.entries) before += Mathf.Max(0, entry.count);
             }
 
             OnProgressChanged?.Invoke(0f);
@@ -90,9 +111,12 @@ namespace PlantTouchZombie.Gameplay
                     yield return new WaitForSeconds(wave.delayBeforeWave);
                 }
 
-                if (wave.isFinalWave)
+                if (!_isRunning) yield break;
+                if (wave.IsHuge)
                 {
-                    OnFinalWaveStarted?.Invoke();
+                    OnHugeWaveIncoming?.Invoke(wave.isFinalWave);
+                    if (wave.isFinalWave) OnFinalWaveStarted?.Invoke();
+                    if (hugeWaveWarningSeconds > 0f) yield return new WaitForSeconds(hugeWaveWarningSeconds);
                 }
 
                 foreach (var entry in wave.entries)
@@ -101,8 +125,10 @@ namespace PlantTouchZombie.Gameplay
                     for (int i = 0; i < entry.count; i++)
                     {
                         if (!_isRunning) yield break;
-                        int lane = UnityEngine.Random.Range(0, LaneLayout.LaneCount);
+                        int lane = PickLane();
                         SpawnZombie(entry.zombie, lane, _laneLayout.GetSpawnPosition(lane));
+                        ZombiesSpawned++;
+                        OnProgressChanged?.Invoke(Mathf.Clamp01((float)ZombiesSpawned / _plannedFromWaves));
                         if (entry.interval > 0f)
                         {
                             yield return new WaitForSeconds(entry.interval);
@@ -113,6 +139,18 @@ namespace PlantTouchZombie.Gameplay
 
             AllWavesFinished = true;
             CheckVictory();
+        }
+
+        // Avoid the two most recently used lanes so zombies spread across the lawn like PvZ.
+        private int PickLane()
+        {
+            var options = new List<int>(LaneLayout.LaneCount);
+            for (int l = 0; l < LaneLayout.LaneCount; l++)
+                if (!_recentLanes.Contains(l)) options.Add(l);
+            int lane = options.Count > 0 ? options[UnityEngine.Random.Range(0, options.Count)] : UnityEngine.Random.Range(0, LaneLayout.LaneCount);
+            _recentLanes.Add(lane);
+            if (_recentLanes.Count > 2) _recentLanes.RemoveAt(0);
+            return lane;
         }
 
         private ZombieController SpawnZombie(ZombieData data, int laneIndex, Vector3 worldPos)
@@ -158,8 +196,6 @@ namespace PlantTouchZombie.Gameplay
             }
 
             OnZombieDefeated?.Invoke(zombie);
-            float progress = TotalZombiesPlanned > 0 ? Mathf.Clamp01((float)ZombiesDefeated / TotalZombiesPlanned) : 1f;
-            OnProgressChanged?.Invoke(progress);
 
             CheckVictory();
         }

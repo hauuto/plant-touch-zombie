@@ -189,7 +189,8 @@ namespace PlantTouchZombie.Input
 
         private void SubmitStrokes()
         {
-            if (_strokes.Count == 0 || _isRecognizing) return;
+            if (_strokes.Count == 0) return;
+            if (_isRecognizing) { _submitTimer = 0.02f; return; } // queue instead of silently dropping the stroke
 
             var snapshotStrokes = new List<List<Vector2>>(_strokes);
             _strokes.Clear();
