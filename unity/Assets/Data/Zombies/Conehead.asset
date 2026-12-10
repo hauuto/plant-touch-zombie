@@ -22,8 +22,8 @@ MonoBehaviour:
   throwImpCount: 3
   animatorController: {fileID: 9100000, guid: d0996c35e6c1ae94dba01d6572abd27e, type: 2}
   defaultSprite: {fileID: 733120500320451902, guid: 442ae481ff457f34fa791bc4dc5eaa4a, type: 3}
-  visualScale: 1
-  symbolOffset: {x: 0, y: 1.85}
+  visualScale: 0.8
+  symbolOffset: {x: 0, y: 1.48}
   spawnSfx: {fileID: 0}
   deathSfx: {fileID: 8300000, guid: 4927ccfcdeb1976428b7c97b682aa7f1, type: 3}
   specialSfx: {fileID: 0}

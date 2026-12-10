@@ -17,8 +17,8 @@ namespace PlantTouchZombie.Gameplay
         public AudioClip gameOverSfx;
         public AudioClip screamSfx;
 
-        [Range(0f, 1f)] public float bgmVolume = 0.55f;
-        [Range(0f, 1f)] public float sfxVolume = 0.85f;
+        [Range(0f, 1f)] public float bgmVolume = 0.18f;
+        [Range(0f, 1f)] public float sfxVolume = 0.55f;
 
         private AudioSource _bgmSource;
         private AudioSource _sfxSource;

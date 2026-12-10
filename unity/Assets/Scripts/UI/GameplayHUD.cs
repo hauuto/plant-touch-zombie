@@ -13,6 +13,7 @@ namespace PlantTouchZombie.UI
         public GameManager gameManager;
 
         [Header("HUD Elements")]
+        public Image activePlantIcon;
         public Text levelTitleText;
         public Text scoreText;
         public Text castFeedbackText;
@@ -90,6 +91,7 @@ namespace PlantTouchZombie.UI
             {
                 var lv = gameManager.levels[gameManager.CurrentLevelIndex];
                 if (levelTitleText != null && lv != null) levelTitleText.text = lv.levelTitle;
+                if (activePlantIcon != null && lv != null && lv.plant != null) activePlantIcon.sprite = lv.plant.defaultSprite;
             }
         }
 

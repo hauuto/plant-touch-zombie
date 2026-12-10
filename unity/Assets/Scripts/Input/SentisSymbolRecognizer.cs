@@ -21,8 +21,8 @@ namespace PlantTouchZombie.Input
         public int minInkPixels = 35;
 
         [Header("Performance (Frame-Slicing)")]
-        [Tooltip("Number of ONNX layers executed per frame to keep animations smooth.")]
-        public int layersPerFrame = 25;
+        [Tooltip("Number of ONNX layers executed per frame to keep animations smooth at 60 FPS.")]
+        public int layersPerFrame = 6;
 
 #if UNITY_SENTIS
         [Header("ONNX Model Asset")]
