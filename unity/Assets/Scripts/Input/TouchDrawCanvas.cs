@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using PlantTouchZombie.Gameplay;
 
 namespace PlantTouchZombie.Input
@@ -117,10 +118,13 @@ namespace PlantTouchZombie.Input
             bool up = false;
             Vector2 screenPos = Vector2.zero;
 
+            int pointerId = -1;
+
             if (UnityEngine.Input.touchCount > 0)
             {
                 Touch t = UnityEngine.Input.GetTouch(0);
                 screenPos = t.position;
+                pointerId = t.fingerId;
                 down = t.phase == TouchPhase.Began;
                 held = t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary;
                 up = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
@@ -135,6 +139,12 @@ namespace PlantTouchZombie.Input
 
             if (down)
             {
+                if (EventSystem.current != null &&
+                    (pointerId >= 0 ? EventSystem.current.IsPointerOverGameObject(pointerId) : EventSystem.current.IsPointerOverGameObject()))
+                {
+                    return;
+                }
+
                 _isDrawing = true;
                 _submitTimer = -1f;
                 _fadeTimer = 0f;

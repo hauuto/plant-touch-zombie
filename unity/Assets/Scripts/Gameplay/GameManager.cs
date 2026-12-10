@@ -39,7 +39,8 @@ namespace PlantTouchZombie.Gameplay
         {
             if (levels.Count > 0)
             {
-                StartLevel(Mathf.Clamp(startLevelIndex, 0, levels.Count - 1));
+                int idx = GameSession.HasExplicitSelection ? GameSession.SelectedLevelIndex : startLevelIndex;
+                StartLevel(Mathf.Clamp(idx, 0, levels.Count - 1));
             }
         }
 
