@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24bd2cc5aa6de814290b6a2c1f5d9fbb, type: 3}
+  m_Name: SnowPea
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.PlantData
+  plantType: 1
+  displayNameVi: "\u0110\u1EADu b\u0103ng"
+  damage: 1
+  maxMatchingTargets: 1
+  slowNearestOnKill: 1
+  slowSpeedMultiplier: 0.6
+  slowDuration: 4
+  extraSplashTargets: 0
+  splashNearHitTarget: 1
+  animatorController: {fileID: 9100000, guid: 44afde9f1b1adef488b4ce7b028ae68b, type: 2}
+  defaultSprite: {fileID: -4031396958707638061, guid: da41b2e3015d1094ab160a65160efb82, type: 3}
+  projectileSprite: {fileID: 21300000, guid: 445a9ee520222fc409abccc4cb395ce6, type: 3}
+  projectileAnimator: {fileID: 0}
+  impactSprite: {fileID: 21300000, guid: e524ed4f03191794ca8e1c3b970677fb, type: 3}
+  tintColor: {r: 1, g: 1, b: 1, a: 1}
+  shootSfx: {fileID: 8300000, guid: fc60bd965c5b9b44e87bd0e1cac914fb, type: 3}
+  impactSfx: {fileID: 8300000, guid: d8934d40ac93aa24082419c1818f59c1, type: 3}
+  specialSfx: {fileID: 8300000, guid: 7685db6df4fcdbb439702d6f8a6aa9ca, type: 3}

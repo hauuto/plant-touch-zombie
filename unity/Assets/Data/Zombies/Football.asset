@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab7451b943f1954ca5ec083fc6d5c29, type: 3}
+  m_Name: Football
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieData
+  zombieType: 5
+  displayNameVi: "B\u1EA7u d\u1EE5c"
+  maxHp: 5
+  speedMultiplier: 1
+  scoreValue: 400
+  canThrowImps: 0
+  throwHpThreshold: 5
+  throwImpCount: 3
+  animatorController: {fileID: 9100000, guid: 33b5471263b0bbd42a8bbd580f3a6aac, type: 2}
+  defaultSprite: {fileID: 1874363565744773800, guid: b18c6ce022f1d014c8ebf48c043e474f, type: 3}
+  visualScale: 0.92
+  symbolOffset: {x: 0, y: 1.9}
+  spawnSfx: {fileID: 0}
+  deathSfx: {fileID: 8300000, guid: b0268b2b1fe14ac4784489325c71bd85, type: 3}
+  specialSfx: {fileID: 0}

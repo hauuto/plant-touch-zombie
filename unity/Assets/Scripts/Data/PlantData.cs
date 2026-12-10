@@ -1,0 +1,44 @@
+using UnityEngine;
+
+namespace PlantTouchZombie.Data
+{
+    public enum PlantType
+    {
+        Peashooter,
+        SnowPea,
+        Threepeater,
+        FirePeashooter
+    }
+
+    [CreateAssetMenu(fileName = "PlantData", menuName = "PlantTouchZombie/Plant Data")]
+    public class PlantData : ScriptableObject
+    {
+        public PlantType plantType;
+        public string displayNameVi;
+
+        [Header("Combat")]
+        public int damage = 1;
+        public int maxMatchingTargets = 1;
+
+        [Header("Snow Pea Effect (On Kill)")]
+        public bool slowNearestOnKill = false;
+        [Range(0.1f, 1f)] public float slowSpeedMultiplier = 0.6f;
+        public float slowDuration = 4f;
+
+        [Header("Fire Peashooter Splash")]
+        public int extraSplashTargets = 0;
+        [Tooltip("True = 2 nearest zombies to the hit target; False = 2 nearest zombies to the plant.")]
+        public bool splashNearHitTarget = true;
+
+        [Header("Visuals & Audio")]
+        public RuntimeAnimatorController animatorController;
+        public Sprite defaultSprite;
+        public Sprite projectileSprite;
+        public RuntimeAnimatorController projectileAnimator;
+        public Sprite impactSprite;
+        public Color tintColor = Color.white;
+        public AudioClip shootSfx;
+        public AudioClip impactSfx;
+        public AudioClip specialSfx;
+    }
+}

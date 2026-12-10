@@ -1,0 +1,42 @@
+using UnityEngine;
+
+namespace PlantTouchZombie.Gameplay
+{
+    public class LaneLayout : MonoBehaviour
+    {
+        public const int LaneCount = 5;
+
+        [Header("Lawn World Coordinates (1400x600 @ 100 PPU)")]
+        [Tooltip("Feet Y positions for lanes 0 (top) to 4 (bottom).")]
+        public float[] laneFeetY = new float[LaneCount] { 1.65f, 0.70f, -0.25f, -1.20f, -2.15f };
+
+        public float plantX = -3.85f;
+        public int plantLaneIndex = 2;
+        public float spawnX = 5.40f;
+        public float loseLineX = -4.55f;
+
+        [Header("Baseline Speed (Design: x1.0 = 20s to cross lane)")]
+        public float baseCrossTimeSeconds = 20f;
+
+        public float BaseWalkSpeed => Mathf.Abs(spawnX - loseLineX) / Mathf.Max(1f, baseCrossTimeSeconds);
+
+        public Vector3 PlantPosition => new Vector3(plantX, GetLaneY(plantLaneIndex), 0f);
+
+        public float GetLaneY(int laneIndex)
+        {
+            int clamped = Mathf.Clamp(laneIndex, 0, LaneCount - 1);
+            return laneFeetY[clamped];
+        }
+
+        public Vector3 GetSpawnPosition(int laneIndex)
+        {
+            return new Vector3(spawnX, GetLaneY(laneIndex), 0f);
+        }
+
+        public int GetSortingOrderForLane(int laneIndex, int offset = 0)
+        {
+            // Lower lanes (higher index) render in front of upper lanes
+            return (Mathf.Clamp(laneIndex, 0, LaneCount - 1) + 1) * 20 + offset;
+        }
+    }
+}
