@@ -119,6 +119,10 @@ namespace PlantTouchZombie.Gameplay
         public void SpawnHitBurst(Vector3 worldPos, Color color, int count = 10, Sprite customSprite = null)
         {
             Sprite sp = customSprite != null ? customSprite : GetOrCreateSoftDotSprite();
+            // Auto-normalize particle scale based on sprite pixel height so 11px pea drops and 74px fire puffs both look crisp
+            float refHeight = sp != null ? Mathf.Max(8f, sp.rect.height) : 32f;
+            float baseScale = Mathf.Clamp(22f / refHeight, 0.35f, 1.5f);
+
             for (int i = 0; i < count; i++)
             {
                 var p = new GameObject("FxParticle");
@@ -127,7 +131,7 @@ namespace PlantTouchZombie.Gameplay
                 sr.sprite = sp;
                 sr.color = color;
                 sr.sortingOrder = 320;
-                float size = UnityEngine.Random.Range(0.22f, 0.45f);
+                float size = baseScale * UnityEngine.Random.Range(0.75f, 1.35f);
                 p.transform.localScale = Vector3.one * size;
 
                 Vector2 vel = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(2.0f, 5.2f);

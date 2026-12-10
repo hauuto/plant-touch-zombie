@@ -25,7 +25,7 @@ MonoBehaviour:
   defaultSprite: {fileID: -8381572156320528609, guid: 077003717282f4b409dcb24ebf182ab5, type: 3}
   projectileSprite: {fileID: 21300000, guid: 726a539de4dd1e044b5fab3d75792719, type: 3}
   projectileAnimator: {fileID: 0}
-  impactSprite: {fileID: 21300000, guid: 17b81b7462ab7a34ca630b9ce10ea886, type: 3}
+  impactSprite: {fileID: 9015489172624847846, guid: 17b81b7462ab7a34ca630b9ce10ea886, type: 3}
   tintColor: {r: 1, g: 1, b: 1, a: 1}
   shootSfx: {fileID: 8300000, guid: 133f3a3a54eac9a46b8e0681d79621ad, type: 3}
   impactSfx: {fileID: 8300000, guid: d8934d40ac93aa24082419c1818f59c1, type: 3}

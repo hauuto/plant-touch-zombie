@@ -3722,9 +3722,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60714ae127b9ba74d8e543ba46465094, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Gameplay.JuiceManager
-  peaParticleSprite: {fileID: 21300000, guid: 62e42a60468072e4f84620c008c89a4e, type: 3}
-  snowParticleSprite: {fileID: 21300000, guid: 3a06d11b23c03f543b0b442ac3f9eba3, type: 3}
-  fireParticleSprite: {fileID: 21300000, guid: 86412c0380fbf804d88e3fba824aa2f3, type: 3}
+  peaParticleSprite: {fileID: -7965155002293484085, guid: 62e42a60468072e4f84620c008c89a4e, type: 3}
+  snowParticleSprite: {fileID: 4873102384469338205, guid: 3a06d11b23c03f543b0b442ac3f9eba3, type: 3}
+  fireParticleSprite: {fileID: 902372067936872546, guid: 86412c0380fbf804d88e3fba824aa2f3, type: 3}
   shakeDecay: 18
   hitStopTimeScale: 0.08
 --- !u!4 &1807203744
