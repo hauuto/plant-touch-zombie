@@ -15,6 +15,7 @@ namespace PlantTouchZombie.UI
         [Header("HUD Elements")]
         public Text levelTitleText;
         public Text scoreText;
+        public Text castFeedbackText;
         public Image flagMeterFill;
         public Button pauseButton;
         public Button muteButton;
@@ -37,6 +38,10 @@ namespace PlantTouchZombie.UI
         public Button gameOverMenuButton;
 
         private bool _isMuted;
+        private int _displayedScore;
+        private Coroutine _scoreTween;
+        private Coroutine _progressTween;
+        private Coroutine _feedbackRoutine;
 
         private void OnEnable()
         {
@@ -46,6 +51,7 @@ namespace PlantTouchZombie.UI
             gameManager.OnFinalWave += ShowFinalWave;
             gameManager.OnVictory += ShowVictory;
             gameManager.OnGameOver += ShowGameOver;
+            gameManager.OnSymbolCastFeedback += ShowCastFeedback;
         }
 
         private void OnDisable()
@@ -56,6 +62,7 @@ namespace PlantTouchZombie.UI
             gameManager.OnFinalWave -= ShowFinalWave;
             gameManager.OnVictory -= ShowVictory;
             gameManager.OnGameOver -= ShowGameOver;
+            gameManager.OnSymbolCastFeedback -= ShowCastFeedback;
         }
 
         private void Start()
@@ -93,15 +100,76 @@ namespace PlantTouchZombie.UI
             if (gameOverPanel != null) gameOverPanel.SetActive(false);
         }
 
-        private void UpdateScore(int score)
+        private void UpdateScore(int targetScore)
         {
-            if (scoreText != null) scoreText.text = "Điểm: " + score;
+            if (scoreText == null) return;
+            if (targetScore == 0)
+            {
+                _displayedScore = 0;
+                scoreText.text = "Điểm: 0";
+                RefreshHeader();
+                return;
+            }
+            if (_scoreTween != null) StopCoroutine(_scoreTween);
+            int startVal = _displayedScore;
+            _scoreTween = StartCoroutine(Ease.Tween(0.28f, u =>
+            {
+                _displayedScore = Mathf.RoundToInt(Mathf.Lerp(startVal, targetScore, u));
+                scoreText.text = "Điểm: " + _displayedScore;
+                float pop = Mathf.LerpUnclamped(1.22f, 1f, Ease.OutBack(u));
+                scoreText.transform.localScale = Vector3.one * pop;
+            }, Ease.OutCubic, unscaled: true));
             RefreshHeader();
         }
 
-        private void UpdateProgress(float progress)
+        private void UpdateProgress(float targetProgress)
         {
-            if (flagMeterFill != null) flagMeterFill.fillAmount = Mathf.Clamp01(progress);
+            if (flagMeterFill == null) return;
+            float clamped = Mathf.Clamp01(targetProgress);
+            if (_progressTween != null) StopCoroutine(_progressTween);
+            float startFill = flagMeterFill.fillAmount;
+            _progressTween = StartCoroutine(Ease.Tween(0.32f, u =>
+            {
+                flagMeterFill.fillAmount = Mathf.Lerp(startFill, clamped, u);
+            }, Ease.OutCubic, unscaled: false));
+        }
+
+        private void ShowCastFeedback(string symbolId, bool matched)
+        {
+            if (castFeedbackText == null) return;
+            if (_feedbackRoutine != null) StopCoroutine(_feedbackRoutine);
+
+            string viName = symbolId;
+            if (gameManager != null && gameManager.symbolDatabase != null)
+            {
+                var entry = gameManager.symbolDatabase.GetById(symbolId);
+                if (entry != null && !string.IsNullOrEmpty(entry.labelVi)) viName = entry.labelVi;
+            }
+
+            if (matched)
+            {
+                string combo = gameManager != null && gameManager.ComboCount >= 2 ? $" · COMBO x{gameManager.ComboCount}!" : "";
+                castFeedbackText.text = $"✓ {viName}{combo}";
+                castFeedbackText.color = new Color(0.45f, 1f, 0.45f, 1f);
+            }
+            else
+            {
+                castFeedbackText.text = $"✗ {viName} (không có zombie khớp)";
+                castFeedbackText.color = new Color(1f, 0.45f, 0.40f, 1f);
+            }
+
+            _feedbackRoutine = StartCoroutine(CastFeedbackRoutine());
+        }
+
+        private IEnumerator CastFeedbackRoutine()
+        {
+            castFeedbackText.gameObject.SetActive(true);
+            yield return Ease.Tween(0.18f, u =>
+            {
+                castFeedbackText.transform.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, u);
+            }, Ease.OutBack, unscaled: true);
+            yield return new WaitForSecondsRealtime(0.9f);
+            castFeedbackText.gameObject.SetActive(false);
         }
 
         private void ShowFinalWave()
@@ -112,7 +180,15 @@ namespace PlantTouchZombie.UI
         private IEnumerator FinalWaveRoutine()
         {
             finalWaveBanner.SetActive(true);
-            yield return new WaitForSeconds(2.2f);
+            yield return Ease.Tween(0.35f, u =>
+            {
+                finalWaveBanner.transform.localScale = Vector3.one * Mathf.LerpUnclamped(0f, 1f, u);
+            }, Ease.OutBack, unscaled: true);
+            yield return new WaitForSecondsRealtime(1.6f);
+            yield return Ease.Tween(0.2f, u =>
+            {
+                finalWaveBanner.transform.localScale = Vector3.one * Mathf.Lerp(1f, 0f, u);
+            }, Ease.OutCubic, unscaled: true);
             finalWaveBanner.SetActive(false);
         }
 

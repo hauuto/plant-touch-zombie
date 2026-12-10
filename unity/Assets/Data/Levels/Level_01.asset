@@ -19,12 +19,12 @@ MonoBehaviour:
   cumulativeSymbols: 1
   duplicateSymbolBias: 0.1
   waves:
-  - delayBeforeWave: 1.5
+  - delayBeforeWave: 0.4
     isFinalWave: 0
     entries:
     - zombie: {fileID: 11400000, guid: 10643f20485f560488013c1537bc6814, type: 2}
-      count: 4
-      interval: 2.6
+      count: 5
+      interval: 1.8
   - delayBeforeWave: 3
     isFinalWave: 1
     entries:

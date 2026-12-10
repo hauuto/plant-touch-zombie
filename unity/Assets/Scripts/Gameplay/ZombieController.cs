@@ -101,7 +101,9 @@ namespace PlantTouchZombie.Gameplay
             if (!IsAlive) return false;
 
             CurrentHp -= amount;
-            _hitFlashTimer = 0.12f;
+            _hitFlashTimer = 0.14f;
+            // Subtle knockback jolt on hit for snappy tactile feel
+            transform.position += Vector3.right * 0.18f;
 
             if (CurrentHp <= 0)
             {
@@ -168,13 +170,28 @@ namespace PlantTouchZombie.Gameplay
                     _bodyRenderer.color = Color.white;
             }
 
-            // Pop animation on symbol change
-            if (_symbolPopTimer > 0f && _symbolBadgeBg != null)
+            // Pop animation on symbol change + danger pulse when close to lose line
+            if (_symbolBadgeBg != null)
             {
-                _symbolPopTimer -= Time.deltaTime;
-                float t = 1f - Mathf.Clamp01(_symbolPopTimer / 0.22f);
-                float scale = Mathf.Lerp(0.82f, 0.62f, t);
-                _symbolBadgeBg.transform.localScale = Vector3.one * scale;
+                bool inDanger = transform.position.x < _loseLineX + 2.6f;
+                if (_symbolPopTimer > 0f)
+                {
+                    _symbolPopTimer -= Time.deltaTime;
+                    float t = 1f - Mathf.Clamp01(_symbolPopTimer / 0.22f);
+                    float scale = Mathf.Lerp(0.88f, 0.64f, Ease.OutBack(t));
+                    _symbolBadgeBg.transform.localScale = Vector3.one * scale;
+                }
+                else if (inDanger)
+                {
+                    float pulse = 0.64f + Mathf.Sin(Time.time * 10f) * 0.06f;
+                    _symbolBadgeBg.transform.localScale = Vector3.one * pulse;
+                    _symbolBadgeBg.color = new Color(1f, 0.78f, 0.78f, 0.95f);
+                }
+                else
+                {
+                    _symbolBadgeBg.transform.localScale = Vector3.one * 0.64f;
+                    _symbolBadgeBg.color = new Color(1f, 1f, 1f, 0.90f);
+                }
             }
 
             // Move right-to-left

@@ -22,6 +22,7 @@ namespace PlantTouchZombie.Gameplay
 
         public int CurrentLevelIndex { get; private set; }
         public int Score { get; private set; }
+        public int ComboCount { get; private set; }
         public bool IsPlaying { get; private set; }
 
         public event Action<int> OnScoreChanged;
@@ -34,6 +35,7 @@ namespace PlantTouchZombie.Gameplay
         private PlantController _activePlant;
         private LevelData _currentLevel;
         private List<SymbolEntry> _levelSymbolPool = new List<SymbolEntry>();
+        private float _lastMatchTime = -10f;
 
         private void Awake()
         {
@@ -113,9 +115,14 @@ namespace PlantTouchZombie.Gameplay
 
             if (matching.Count == 0)
             {
+                ComboCount = 0;
                 OnSymbolCastFeedback?.Invoke(symbolId, false);
                 return;
             }
+
+            // Combo streak within 4.5s
+            ComboCount = (Time.time - _lastMatchTime <= 4.5f) ? ComboCount + 1 : 1;
+            _lastMatchTime = Time.time;
 
             // Prioritize zombies closest to the lose line (smallest X)
             matching.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
@@ -139,12 +146,31 @@ namespace PlantTouchZombie.Gameplay
                 AudioManager.Instance.PlaySfx(plantData.impactSfx);
             }
 
-            Vector3 impactPos = primaryTarget != null ? primaryTarget.transform.position : proj.transform.position;
+            Vector3 impactPos = primaryTarget != null ? primaryTarget.HitPoint : proj.transform.position;
             bool killedPrimary = false;
 
             if (primaryTarget != null && primaryTarget.IsAlive)
             {
                 killedPrimary = primaryTarget.TakeDamage(plantData.damage, PickSymbolForZombie);
+            }
+
+            // Impact Juice: particle burst, micro-shake, brief hit-stop on kill
+            if (JuiceManager.Instance != null)
+            {
+                Color burstCol = plantData.plantType == PlantType.SnowPea
+                    ? new Color(0.55f, 0.92f, 1f, 1f)
+                    : (plantData.plantType == PlantType.FirePeashooter
+                        ? new Color(1f, 0.50f, 0.12f, 1f)
+                        : new Color(0.55f, 0.95f, 0.28f, 1f));
+                Sprite pSprite = plantData.plantType == PlantType.SnowPea
+                    ? JuiceManager.Instance.snowParticleSprite
+                    : (plantData.plantType == PlantType.FirePeashooter
+                        ? JuiceManager.Instance.fireParticleSprite
+                        : JuiceManager.Instance.peaParticleSprite);
+
+                JuiceManager.Instance.SpawnHitBurst(impactPos, burstCol, killedPrimary ? 14 : 8, pSprite);
+                JuiceManager.Instance.Shake(killedPrimary ? 0.16f : 0.07f);
+                if (killedPrimary) JuiceManager.Instance.HitStop(0.035f);
             }
 
             // Snow Pea rule: ONLY on killing blow -> slow nearest living zombie to the killed zombie
@@ -154,6 +180,8 @@ namespace PlantTouchZombie.Gameplay
                 if (nearest.Count > 0)
                 {
                     nearest[0].ApplySlow(plantData.slowSpeedMultiplier, plantData.slowDuration);
+                    if (JuiceManager.Instance != null)
+                        JuiceManager.Instance.SpawnFloatingPopup(nearest[0].HitPoint, "LÀM CHẬM!", new Color(0.55f, 0.95f, 1f), 34);
                     if (plantData.specialSfx != null && AudioManager.Instance != null)
                     {
                         AudioManager.Instance.PlaySfx(plantData.specialSfx);
@@ -169,10 +197,16 @@ namespace PlantTouchZombie.Gameplay
                 for (int i = 0; i < extraTargets.Count; i++)
                 {
                     extraTargets[i].TakeDamage(plantData.damage, PickSymbolForZombie);
+                    if (JuiceManager.Instance != null)
+                        JuiceManager.Instance.SpawnHitBurst(extraTargets[i].HitPoint, new Color(1f, 0.45f, 0.1f, 1f), 10, JuiceManager.Instance.fireParticleSprite);
                 }
-                if (extraTargets.Count > 0 && plantData.specialSfx != null && AudioManager.Instance != null)
+                if (extraTargets.Count > 0)
                 {
-                    AudioManager.Instance.PlaySfx(plantData.specialSfx);
+                    if (JuiceManager.Instance != null) JuiceManager.Instance.Shake(0.24f);
+                    if (plantData.specialSfx != null && AudioManager.Instance != null)
+                    {
+                        AudioManager.Instance.PlaySfx(plantData.specialSfx);
+                    }
                 }
             }
         }
@@ -225,8 +259,17 @@ namespace PlantTouchZombie.Gameplay
         {
             if (z != null && z.Data != null)
             {
-                Score += z.Data.scoreValue;
+                float mult = 1f + Mathf.Max(0, ComboCount - 1) * 0.2f;
+                int gained = Mathf.RoundToInt(z.Data.scoreValue * mult);
+                Score += gained;
                 OnScoreChanged?.Invoke(Score);
+
+                if (JuiceManager.Instance != null)
+                {
+                    string label = ComboCount >= 2 ? $"+{gained}\nCOMBO x{ComboCount}!" : $"+{gained}";
+                    Color col = ComboCount >= 2 ? new Color(1f, 0.90f, 0.25f) : Color.white;
+                    JuiceManager.Instance.SpawnFloatingPopup(z.HitPoint, label, col, ComboCount >= 2 ? 46 : 38);
+                }
             }
         }
 
