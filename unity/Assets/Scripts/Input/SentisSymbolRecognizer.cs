@@ -20,9 +20,9 @@ namespace PlantTouchZombie.Input
         [Range(0.1f, 1.0f)] public float distThreshold = 0.35f;
         public int minInkPixels = 35;
 
-        [Header("Performance (Frame-Slicing)")]
-        [Tooltip("Number of ONNX layers executed per frame to keep animations smooth at 60 FPS.")]
-        public int layersPerFrame = 6;
+        [Header("Performance (Time-Budgeted Slicing)")]
+        [Tooltip("Max milliseconds spent per frame running ONNX ops. 14ms keeps 60 FPS while finishing in ~0.2s.")]
+        public float maxMsPerFrame = 14f;
 
 #if UNITY_SENTIS
         [Header("ONNX Model Asset")]
@@ -87,14 +87,14 @@ namespace PlantTouchZombie.Input
             TextureConverter.ToTensor(raster, inputTensor, new TextureTransform().SetCoordOrigin(CoordOrigin.TopLeft));
 
             var schedule = _worker.ScheduleIterable(inputTensor);
-            int step = 0;
-            int budget = Mathf.Max(5, layersPerFrame);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            double budgetMs = Mathf.Max(4f, maxMsPerFrame);
             while (schedule.MoveNext())
             {
-                step++;
-                if (step % budget == 0)
+                if (sw.Elapsed.TotalMilliseconds >= budgetMs)
                 {
                     yield return null;
+                    sw.Restart();
                 }
             }
 

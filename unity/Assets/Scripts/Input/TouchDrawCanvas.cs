@@ -31,7 +31,7 @@ namespace PlantTouchZombie.Input
         [Header("Drawing Style")]
         public float lineWidth = 0.12f;
         public float minPointDistancePx = 8f;
-        public float multiStrokeGraceSeconds = 0.14f;
+        public float multiStrokeGraceSeconds = 0.03f;
         public Color drawingColor = new Color(1f, 0.96f, 0.55f, 0.95f);
         public Color successColor = new Color(0.35f, 1f, 0.45f, 0.95f);
         public Color failColor = new Color(1f, 0.32f, 0.32f, 0.9f);
