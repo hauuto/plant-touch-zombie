@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 1065
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -148,9 +148,9 @@ TextureImporter:
       name: Football_Walk_01
       rect:
         serializedVersion: 2
-        x: 301
+        x: 273
         y: 1065
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -170,9 +170,9 @@ TextureImporter:
       name: Football_Walk_02
       rect:
         serializedVersion: 2
-        x: 602
+        x: 546
         y: 1065
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -192,9 +192,9 @@ TextureImporter:
       name: Football_Walk_03
       rect:
         serializedVersion: 2
-        x: 903
+        x: 819
         y: 1065
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -214,9 +214,9 @@ TextureImporter:
       name: Football_Walk_04
       rect:
         serializedVersion: 2
-        x: 1204
+        x: 1092
         y: 1065
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -238,7 +238,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 852
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -258,9 +258,9 @@ TextureImporter:
       name: Football_Walk_06
       rect:
         serializedVersion: 2
-        x: 301
+        x: 273
         y: 852
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -280,9 +280,9 @@ TextureImporter:
       name: Football_Walk_07
       rect:
         serializedVersion: 2
-        x: 602
+        x: 546
         y: 852
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -302,9 +302,9 @@ TextureImporter:
       name: Football_Walk_08
       rect:
         serializedVersion: 2
-        x: 903
+        x: 819
         y: 852
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -324,9 +324,9 @@ TextureImporter:
       name: Football_Walk_09
       rect:
         serializedVersion: 2
-        x: 1204
+        x: 1092
         y: 852
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -348,7 +348,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 639
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -368,9 +368,9 @@ TextureImporter:
       name: Football_Walk_11
       rect:
         serializedVersion: 2
-        x: 301
+        x: 273
         y: 639
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -390,9 +390,9 @@ TextureImporter:
       name: Football_Walk_12
       rect:
         serializedVersion: 2
-        x: 602
+        x: 546
         y: 639
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -412,9 +412,9 @@ TextureImporter:
       name: Football_Walk_13
       rect:
         serializedVersion: 2
-        x: 903
+        x: 819
         y: 639
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -434,9 +434,9 @@ TextureImporter:
       name: Football_Walk_14
       rect:
         serializedVersion: 2
-        x: 1204
+        x: 1092
         y: 639
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -458,7 +458,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 426
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -478,9 +478,9 @@ TextureImporter:
       name: Football_Walk_16
       rect:
         serializedVersion: 2
-        x: 301
+        x: 273
         y: 426
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -500,9 +500,9 @@ TextureImporter:
       name: Football_Walk_17
       rect:
         serializedVersion: 2
-        x: 602
+        x: 546
         y: 426
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -522,9 +522,9 @@ TextureImporter:
       name: Football_Walk_18
       rect:
         serializedVersion: 2
-        x: 903
+        x: 819
         y: 426
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -544,9 +544,9 @@ TextureImporter:
       name: Football_Walk_19
       rect:
         serializedVersion: 2
-        x: 1204
+        x: 1092
         y: 426
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -568,7 +568,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 213
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -588,9 +588,9 @@ TextureImporter:
       name: Football_Walk_21
       rect:
         serializedVersion: 2
-        x: 301
+        x: 273
         y: 213
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -610,9 +610,9 @@ TextureImporter:
       name: Football_Walk_22
       rect:
         serializedVersion: 2
-        x: 602
+        x: 546
         y: 213
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -632,9 +632,9 @@ TextureImporter:
       name: Football_Walk_23
       rect:
         serializedVersion: 2
-        x: 903
+        x: 819
         y: 213
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -654,9 +654,9 @@ TextureImporter:
       name: Football_Walk_24
       rect:
         serializedVersion: 2
-        x: 1204
+        x: 1092
         y: 213
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -678,7 +678,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -698,9 +698,9 @@ TextureImporter:
       name: Football_Walk_26
       rect:
         serializedVersion: 2
-        x: 301
+        x: 273
         y: 0
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -720,9 +720,9 @@ TextureImporter:
       name: Football_Walk_27
       rect:
         serializedVersion: 2
-        x: 602
+        x: 546
         y: 0
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -742,9 +742,9 @@ TextureImporter:
       name: Football_Walk_28
       rect:
         serializedVersion: 2
-        x: 903
+        x: 819
         y: 0
-        width: 301
+        width: 273
         height: 213
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -756,28 +756,6 @@ TextureImporter:
       bones: []
       spriteID: 31c3790f28ab96bc0800000000000000
       internalID: -3789292539910603757
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Football_Walk_29
-      rect:
-        serializedVersion: 2
-        x: 1204
-        y: 0
-        width: 301
-        height: 213
-      alignment: 9
-      pivot: {x: 0.5, y: 0.1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 50b0a05454516c050800000000000000
-      internalID: 5820362955678157573
       vertices: []
       indices: 
       edges: []

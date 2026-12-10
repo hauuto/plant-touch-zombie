@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 1776
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -148,9 +148,9 @@ TextureImporter:
       name: Gargantuar_Throw_01
       rect:
         serializedVersion: 2
-        x: 373
+        x: 360
         y: 1776
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -170,9 +170,9 @@ TextureImporter:
       name: Gargantuar_Throw_02
       rect:
         serializedVersion: 2
-        x: 746
+        x: 720
         y: 1776
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -192,9 +192,9 @@ TextureImporter:
       name: Gargantuar_Throw_03
       rect:
         serializedVersion: 2
-        x: 1119
+        x: 1080
         y: 1776
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -214,9 +214,9 @@ TextureImporter:
       name: Gargantuar_Throw_04
       rect:
         serializedVersion: 2
-        x: 1492
+        x: 1440
         y: 1776
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -238,7 +238,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 1480
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -258,9 +258,9 @@ TextureImporter:
       name: Gargantuar_Throw_06
       rect:
         serializedVersion: 2
-        x: 373
+        x: 360
         y: 1480
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -280,9 +280,9 @@ TextureImporter:
       name: Gargantuar_Throw_07
       rect:
         serializedVersion: 2
-        x: 746
+        x: 720
         y: 1480
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -302,9 +302,9 @@ TextureImporter:
       name: Gargantuar_Throw_08
       rect:
         serializedVersion: 2
-        x: 1119
+        x: 1080
         y: 1480
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -324,9 +324,9 @@ TextureImporter:
       name: Gargantuar_Throw_09
       rect:
         serializedVersion: 2
-        x: 1492
+        x: 1440
         y: 1480
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -348,7 +348,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 1184
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -368,9 +368,9 @@ TextureImporter:
       name: Gargantuar_Throw_11
       rect:
         serializedVersion: 2
-        x: 373
+        x: 360
         y: 1184
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -390,9 +390,9 @@ TextureImporter:
       name: Gargantuar_Throw_12
       rect:
         serializedVersion: 2
-        x: 746
+        x: 720
         y: 1184
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -412,9 +412,9 @@ TextureImporter:
       name: Gargantuar_Throw_13
       rect:
         serializedVersion: 2
-        x: 1119
+        x: 1080
         y: 1184
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -434,9 +434,9 @@ TextureImporter:
       name: Gargantuar_Throw_14
       rect:
         serializedVersion: 2
-        x: 1492
+        x: 1440
         y: 1184
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -458,7 +458,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 888
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -478,9 +478,9 @@ TextureImporter:
       name: Gargantuar_Throw_16
       rect:
         serializedVersion: 2
-        x: 373
+        x: 360
         y: 888
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -500,9 +500,9 @@ TextureImporter:
       name: Gargantuar_Throw_17
       rect:
         serializedVersion: 2
-        x: 746
+        x: 720
         y: 888
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -522,9 +522,9 @@ TextureImporter:
       name: Gargantuar_Throw_18
       rect:
         serializedVersion: 2
-        x: 1119
+        x: 1080
         y: 888
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -544,9 +544,9 @@ TextureImporter:
       name: Gargantuar_Throw_19
       rect:
         serializedVersion: 2
-        x: 1492
+        x: 1440
         y: 888
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -568,7 +568,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 592
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -588,9 +588,9 @@ TextureImporter:
       name: Gargantuar_Throw_21
       rect:
         serializedVersion: 2
-        x: 373
+        x: 360
         y: 592
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -610,9 +610,9 @@ TextureImporter:
       name: Gargantuar_Throw_22
       rect:
         serializedVersion: 2
-        x: 746
+        x: 720
         y: 592
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -632,9 +632,9 @@ TextureImporter:
       name: Gargantuar_Throw_23
       rect:
         serializedVersion: 2
-        x: 1119
+        x: 1080
         y: 592
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -654,9 +654,9 @@ TextureImporter:
       name: Gargantuar_Throw_24
       rect:
         serializedVersion: 2
-        x: 1492
+        x: 1440
         y: 592
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -678,7 +678,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 296
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -698,9 +698,9 @@ TextureImporter:
       name: Gargantuar_Throw_26
       rect:
         serializedVersion: 2
-        x: 373
+        x: 360
         y: 296
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -720,9 +720,9 @@ TextureImporter:
       name: Gargantuar_Throw_27
       rect:
         serializedVersion: 2
-        x: 746
+        x: 720
         y: 296
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -742,9 +742,9 @@ TextureImporter:
       name: Gargantuar_Throw_28
       rect:
         serializedVersion: 2
-        x: 1119
+        x: 1080
         y: 296
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -764,9 +764,9 @@ TextureImporter:
       name: Gargantuar_Throw_29
       rect:
         serializedVersion: 2
-        x: 1492
+        x: 1440
         y: 296
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -788,7 +788,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -808,9 +808,9 @@ TextureImporter:
       name: Gargantuar_Throw_31
       rect:
         serializedVersion: 2
-        x: 373
+        x: 360
         y: 0
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -830,9 +830,9 @@ TextureImporter:
       name: Gargantuar_Throw_32
       rect:
         serializedVersion: 2
-        x: 746
+        x: 720
         y: 0
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -852,9 +852,9 @@ TextureImporter:
       name: Gargantuar_Throw_33
       rect:
         serializedVersion: 2
-        x: 1119
+        x: 1080
         y: 0
-        width: 373
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}

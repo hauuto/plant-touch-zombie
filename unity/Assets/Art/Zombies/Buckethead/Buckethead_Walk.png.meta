@@ -128,7 +128,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 1038
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -148,9 +148,9 @@ TextureImporter:
       name: Buckethead_Walk_01
       rect:
         serializedVersion: 2
-        x: 145
+        x: 147
         y: 1038
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -170,9 +170,9 @@ TextureImporter:
       name: Buckethead_Walk_02
       rect:
         serializedVersion: 2
-        x: 290
+        x: 294
         y: 1038
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -192,9 +192,9 @@ TextureImporter:
       name: Buckethead_Walk_03
       rect:
         serializedVersion: 2
-        x: 435
+        x: 441
         y: 1038
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -214,9 +214,9 @@ TextureImporter:
       name: Buckethead_Walk_04
       rect:
         serializedVersion: 2
-        x: 580
+        x: 588
         y: 1038
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -236,9 +236,9 @@ TextureImporter:
       name: Buckethead_Walk_05
       rect:
         serializedVersion: 2
-        x: 725
+        x: 735
         y: 1038
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -258,9 +258,9 @@ TextureImporter:
       name: Buckethead_Walk_06
       rect:
         serializedVersion: 2
-        x: 870
+        x: 882
         y: 1038
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -282,7 +282,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 865
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -302,9 +302,9 @@ TextureImporter:
       name: Buckethead_Walk_08
       rect:
         serializedVersion: 2
-        x: 145
+        x: 147
         y: 865
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -324,9 +324,9 @@ TextureImporter:
       name: Buckethead_Walk_09
       rect:
         serializedVersion: 2
-        x: 290
+        x: 294
         y: 865
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -346,9 +346,9 @@ TextureImporter:
       name: Buckethead_Walk_10
       rect:
         serializedVersion: 2
-        x: 435
+        x: 441
         y: 865
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -368,9 +368,9 @@ TextureImporter:
       name: Buckethead_Walk_11
       rect:
         serializedVersion: 2
-        x: 580
+        x: 588
         y: 865
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -390,9 +390,9 @@ TextureImporter:
       name: Buckethead_Walk_12
       rect:
         serializedVersion: 2
-        x: 725
+        x: 735
         y: 865
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -412,9 +412,9 @@ TextureImporter:
       name: Buckethead_Walk_13
       rect:
         serializedVersion: 2
-        x: 870
+        x: 882
         y: 865
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -436,7 +436,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 692
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -456,9 +456,9 @@ TextureImporter:
       name: Buckethead_Walk_15
       rect:
         serializedVersion: 2
-        x: 145
+        x: 147
         y: 692
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -478,9 +478,9 @@ TextureImporter:
       name: Buckethead_Walk_16
       rect:
         serializedVersion: 2
-        x: 290
+        x: 294
         y: 692
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -500,9 +500,9 @@ TextureImporter:
       name: Buckethead_Walk_17
       rect:
         serializedVersion: 2
-        x: 435
+        x: 441
         y: 692
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -522,9 +522,9 @@ TextureImporter:
       name: Buckethead_Walk_18
       rect:
         serializedVersion: 2
-        x: 580
+        x: 588
         y: 692
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -544,9 +544,9 @@ TextureImporter:
       name: Buckethead_Walk_19
       rect:
         serializedVersion: 2
-        x: 725
+        x: 735
         y: 692
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -566,9 +566,9 @@ TextureImporter:
       name: Buckethead_Walk_20
       rect:
         serializedVersion: 2
-        x: 870
+        x: 882
         y: 692
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -590,7 +590,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 519
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -610,9 +610,9 @@ TextureImporter:
       name: Buckethead_Walk_22
       rect:
         serializedVersion: 2
-        x: 145
+        x: 147
         y: 519
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -632,9 +632,9 @@ TextureImporter:
       name: Buckethead_Walk_23
       rect:
         serializedVersion: 2
-        x: 290
+        x: 294
         y: 519
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -654,9 +654,9 @@ TextureImporter:
       name: Buckethead_Walk_24
       rect:
         serializedVersion: 2
-        x: 435
+        x: 441
         y: 519
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -676,9 +676,9 @@ TextureImporter:
       name: Buckethead_Walk_25
       rect:
         serializedVersion: 2
-        x: 580
+        x: 588
         y: 519
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -698,9 +698,9 @@ TextureImporter:
       name: Buckethead_Walk_26
       rect:
         serializedVersion: 2
-        x: 725
+        x: 735
         y: 519
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -720,9 +720,9 @@ TextureImporter:
       name: Buckethead_Walk_27
       rect:
         serializedVersion: 2
-        x: 870
+        x: 882
         y: 519
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -744,7 +744,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 346
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -764,9 +764,9 @@ TextureImporter:
       name: Buckethead_Walk_29
       rect:
         serializedVersion: 2
-        x: 145
+        x: 147
         y: 346
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -786,9 +786,9 @@ TextureImporter:
       name: Buckethead_Walk_30
       rect:
         serializedVersion: 2
-        x: 290
+        x: 294
         y: 346
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -808,9 +808,9 @@ TextureImporter:
       name: Buckethead_Walk_31
       rect:
         serializedVersion: 2
-        x: 435
+        x: 441
         y: 346
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -830,9 +830,9 @@ TextureImporter:
       name: Buckethead_Walk_32
       rect:
         serializedVersion: 2
-        x: 580
+        x: 588
         y: 346
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -852,9 +852,9 @@ TextureImporter:
       name: Buckethead_Walk_33
       rect:
         serializedVersion: 2
-        x: 725
+        x: 735
         y: 346
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -874,9 +874,9 @@ TextureImporter:
       name: Buckethead_Walk_34
       rect:
         serializedVersion: 2
-        x: 870
+        x: 882
         y: 346
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -898,7 +898,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 173
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -918,9 +918,9 @@ TextureImporter:
       name: Buckethead_Walk_36
       rect:
         serializedVersion: 2
-        x: 145
+        x: 147
         y: 173
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -940,9 +940,9 @@ TextureImporter:
       name: Buckethead_Walk_37
       rect:
         serializedVersion: 2
-        x: 290
+        x: 294
         y: 173
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -962,9 +962,9 @@ TextureImporter:
       name: Buckethead_Walk_38
       rect:
         serializedVersion: 2
-        x: 435
+        x: 441
         y: 173
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -984,9 +984,9 @@ TextureImporter:
       name: Buckethead_Walk_39
       rect:
         serializedVersion: 2
-        x: 580
+        x: 588
         y: 173
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1006,9 +1006,9 @@ TextureImporter:
       name: Buckethead_Walk_40
       rect:
         serializedVersion: 2
-        x: 725
+        x: 735
         y: 173
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1028,9 +1028,9 @@ TextureImporter:
       name: Buckethead_Walk_41
       rect:
         serializedVersion: 2
-        x: 870
+        x: 882
         y: 173
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1052,7 +1052,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1072,9 +1072,9 @@ TextureImporter:
       name: Buckethead_Walk_43
       rect:
         serializedVersion: 2
-        x: 145
+        x: 147
         y: 0
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1094,9 +1094,9 @@ TextureImporter:
       name: Buckethead_Walk_44
       rect:
         serializedVersion: 2
-        x: 290
+        x: 294
         y: 0
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1116,9 +1116,9 @@ TextureImporter:
       name: Buckethead_Walk_45
       rect:
         serializedVersion: 2
-        x: 435
+        x: 441
         y: 0
-        width: 145
+        width: 147
         height: 173
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1130,28 +1130,6 @@ TextureImporter:
       bones: []
       spriteID: 061bb1235b9b3e3e0800000000000000
       internalID: -2025571219505696416
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Buckethead_Walk_46
-      rect:
-        serializedVersion: 2
-        x: 580
-        y: 0
-        width: 145
-        height: 173
-      alignment: 9
-      pivot: {x: 0.5, y: 0.1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0fd2d35bba482d610800000000000000
-      internalID: 1644522686958611952
       vertices: []
       indices: 
       edges: []

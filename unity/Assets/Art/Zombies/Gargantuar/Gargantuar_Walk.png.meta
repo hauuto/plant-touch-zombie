@@ -127,8 +127,8 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 2368
-        width: 373
+        y: 2072
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -148,9 +148,9 @@ TextureImporter:
       name: Gargantuar_Walk_01
       rect:
         serializedVersion: 2
-        x: 373
-        y: 2368
-        width: 373
+        x: 360
+        y: 2072
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -170,9 +170,9 @@ TextureImporter:
       name: Gargantuar_Walk_02
       rect:
         serializedVersion: 2
-        x: 746
-        y: 2368
-        width: 373
+        x: 720
+        y: 2072
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -192,9 +192,9 @@ TextureImporter:
       name: Gargantuar_Walk_03
       rect:
         serializedVersion: 2
-        x: 1119
-        y: 2368
-        width: 373
+        x: 1080
+        y: 2072
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -214,9 +214,9 @@ TextureImporter:
       name: Gargantuar_Walk_04
       rect:
         serializedVersion: 2
-        x: 1492
-        y: 2368
-        width: 373
+        x: 1440
+        y: 2072
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -236,9 +236,9 @@ TextureImporter:
       name: Gargantuar_Walk_05
       rect:
         serializedVersion: 2
-        x: 1865
-        y: 2368
-        width: 373
+        x: 1800
+        y: 2072
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -259,8 +259,8 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 2072
-        width: 373
+        y: 1776
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -280,9 +280,9 @@ TextureImporter:
       name: Gargantuar_Walk_07
       rect:
         serializedVersion: 2
-        x: 373
-        y: 2072
-        width: 373
+        x: 360
+        y: 1776
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -302,9 +302,9 @@ TextureImporter:
       name: Gargantuar_Walk_08
       rect:
         serializedVersion: 2
-        x: 746
-        y: 2072
-        width: 373
+        x: 720
+        y: 1776
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -324,9 +324,9 @@ TextureImporter:
       name: Gargantuar_Walk_09
       rect:
         serializedVersion: 2
-        x: 1119
-        y: 2072
-        width: 373
+        x: 1080
+        y: 1776
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -346,9 +346,9 @@ TextureImporter:
       name: Gargantuar_Walk_10
       rect:
         serializedVersion: 2
-        x: 1492
-        y: 2072
-        width: 373
+        x: 1440
+        y: 1776
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -368,9 +368,9 @@ TextureImporter:
       name: Gargantuar_Walk_11
       rect:
         serializedVersion: 2
-        x: 1865
-        y: 2072
-        width: 373
+        x: 1800
+        y: 1776
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -391,8 +391,8 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 1776
-        width: 373
+        y: 1480
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -412,9 +412,9 @@ TextureImporter:
       name: Gargantuar_Walk_13
       rect:
         serializedVersion: 2
-        x: 373
-        y: 1776
-        width: 373
+        x: 360
+        y: 1480
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -434,9 +434,9 @@ TextureImporter:
       name: Gargantuar_Walk_14
       rect:
         serializedVersion: 2
-        x: 746
-        y: 1776
-        width: 373
+        x: 720
+        y: 1480
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -456,9 +456,9 @@ TextureImporter:
       name: Gargantuar_Walk_15
       rect:
         serializedVersion: 2
-        x: 1119
-        y: 1776
-        width: 373
+        x: 1080
+        y: 1480
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -478,9 +478,9 @@ TextureImporter:
       name: Gargantuar_Walk_16
       rect:
         serializedVersion: 2
-        x: 1492
-        y: 1776
-        width: 373
+        x: 1440
+        y: 1480
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -500,9 +500,9 @@ TextureImporter:
       name: Gargantuar_Walk_17
       rect:
         serializedVersion: 2
-        x: 1865
-        y: 1776
-        width: 373
+        x: 1800
+        y: 1480
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -523,8 +523,8 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 1480
-        width: 373
+        y: 1184
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -544,9 +544,9 @@ TextureImporter:
       name: Gargantuar_Walk_19
       rect:
         serializedVersion: 2
-        x: 373
-        y: 1480
-        width: 373
+        x: 360
+        y: 1184
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -566,9 +566,9 @@ TextureImporter:
       name: Gargantuar_Walk_20
       rect:
         serializedVersion: 2
-        x: 746
-        y: 1480
-        width: 373
+        x: 720
+        y: 1184
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -588,9 +588,9 @@ TextureImporter:
       name: Gargantuar_Walk_21
       rect:
         serializedVersion: 2
-        x: 1119
-        y: 1480
-        width: 373
+        x: 1080
+        y: 1184
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -610,9 +610,9 @@ TextureImporter:
       name: Gargantuar_Walk_22
       rect:
         serializedVersion: 2
-        x: 1492
-        y: 1480
-        width: 373
+        x: 1440
+        y: 1184
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -632,9 +632,9 @@ TextureImporter:
       name: Gargantuar_Walk_23
       rect:
         serializedVersion: 2
-        x: 1865
-        y: 1480
-        width: 373
+        x: 1800
+        y: 1184
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -655,8 +655,8 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 1184
-        width: 373
+        y: 888
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -676,9 +676,9 @@ TextureImporter:
       name: Gargantuar_Walk_25
       rect:
         serializedVersion: 2
-        x: 373
-        y: 1184
-        width: 373
+        x: 360
+        y: 888
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -698,9 +698,9 @@ TextureImporter:
       name: Gargantuar_Walk_26
       rect:
         serializedVersion: 2
-        x: 746
-        y: 1184
-        width: 373
+        x: 720
+        y: 888
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -720,9 +720,9 @@ TextureImporter:
       name: Gargantuar_Walk_27
       rect:
         serializedVersion: 2
-        x: 1119
-        y: 1184
-        width: 373
+        x: 1080
+        y: 888
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -742,9 +742,9 @@ TextureImporter:
       name: Gargantuar_Walk_28
       rect:
         serializedVersion: 2
-        x: 1492
-        y: 1184
-        width: 373
+        x: 1440
+        y: 888
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -764,9 +764,9 @@ TextureImporter:
       name: Gargantuar_Walk_29
       rect:
         serializedVersion: 2
-        x: 1865
-        y: 1184
-        width: 373
+        x: 1800
+        y: 888
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -787,8 +787,8 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 888
-        width: 373
+        y: 592
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -808,9 +808,9 @@ TextureImporter:
       name: Gargantuar_Walk_31
       rect:
         serializedVersion: 2
-        x: 373
-        y: 888
-        width: 373
+        x: 360
+        y: 592
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -830,9 +830,9 @@ TextureImporter:
       name: Gargantuar_Walk_32
       rect:
         serializedVersion: 2
-        x: 746
-        y: 888
-        width: 373
+        x: 720
+        y: 592
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -852,9 +852,9 @@ TextureImporter:
       name: Gargantuar_Walk_33
       rect:
         serializedVersion: 2
-        x: 1119
-        y: 888
-        width: 373
+        x: 1080
+        y: 592
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -874,9 +874,9 @@ TextureImporter:
       name: Gargantuar_Walk_34
       rect:
         serializedVersion: 2
-        x: 1492
-        y: 888
-        width: 373
+        x: 1440
+        y: 592
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -896,9 +896,9 @@ TextureImporter:
       name: Gargantuar_Walk_35
       rect:
         serializedVersion: 2
-        x: 1865
-        y: 888
-        width: 373
+        x: 1800
+        y: 592
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -919,8 +919,8 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 592
-        width: 373
+        y: 296
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -940,9 +940,9 @@ TextureImporter:
       name: Gargantuar_Walk_37
       rect:
         serializedVersion: 2
-        x: 373
-        y: 592
-        width: 373
+        x: 360
+        y: 296
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -962,9 +962,9 @@ TextureImporter:
       name: Gargantuar_Walk_38
       rect:
         serializedVersion: 2
-        x: 746
-        y: 592
-        width: 373
+        x: 720
+        y: 296
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -984,9 +984,9 @@ TextureImporter:
       name: Gargantuar_Walk_39
       rect:
         serializedVersion: 2
-        x: 1119
-        y: 592
-        width: 373
+        x: 1080
+        y: 296
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1006,9 +1006,9 @@ TextureImporter:
       name: Gargantuar_Walk_40
       rect:
         serializedVersion: 2
-        x: 1492
-        y: 592
-        width: 373
+        x: 1440
+        y: 296
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1028,9 +1028,9 @@ TextureImporter:
       name: Gargantuar_Walk_41
       rect:
         serializedVersion: 2
-        x: 1865
-        y: 592
-        width: 373
+        x: 1800
+        y: 296
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1051,8 +1051,8 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 296
-        width: 373
+        y: 0
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1072,9 +1072,9 @@ TextureImporter:
       name: Gargantuar_Walk_43
       rect:
         serializedVersion: 2
-        x: 373
-        y: 296
-        width: 373
+        x: 360
+        y: 0
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1094,9 +1094,9 @@ TextureImporter:
       name: Gargantuar_Walk_44
       rect:
         serializedVersion: 2
-        x: 746
-        y: 296
-        width: 373
+        x: 720
+        y: 0
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1116,9 +1116,9 @@ TextureImporter:
       name: Gargantuar_Walk_45
       rect:
         serializedVersion: 2
-        x: 1119
-        y: 296
-        width: 373
+        x: 1080
+        y: 0
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1138,9 +1138,9 @@ TextureImporter:
       name: Gargantuar_Walk_46
       rect:
         serializedVersion: 2
-        x: 1492
-        y: 296
-        width: 373
+        x: 1440
+        y: 0
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1160,9 +1160,9 @@ TextureImporter:
       name: Gargantuar_Walk_47
       rect:
         serializedVersion: 2
-        x: 1865
-        y: 296
-        width: 373
+        x: 1800
+        y: 0
+        width: 360
         height: 296
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -1174,28 +1174,6 @@ TextureImporter:
       bones: []
       spriteID: 7575dc01d55f5fcf0800000000000000
       internalID: -218999226794944681
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Gargantuar_Walk_48
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 373
-        height: 296
-      alignment: 9
-      pivot: {x: 0.5, y: 0.1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: da0919612394926d0800000000000000
-      internalID: -3014797996072005459
       vertices: []
       indices: 
       edges: []

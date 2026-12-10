@@ -127,8 +127,8 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 540
-        width: 157
+        y: 432
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -148,9 +148,9 @@ TextureImporter:
       name: Imp_Death_01
       rect:
         serializedVersion: 2
-        x: 157
-        y: 540
-        width: 157
+        x: 99
+        y: 432
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -170,9 +170,9 @@ TextureImporter:
       name: Imp_Death_02
       rect:
         serializedVersion: 2
-        x: 314
-        y: 540
-        width: 157
+        x: 198
+        y: 432
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -192,9 +192,9 @@ TextureImporter:
       name: Imp_Death_03
       rect:
         serializedVersion: 2
-        x: 471
-        y: 540
-        width: 157
+        x: 297
+        y: 432
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -214,9 +214,9 @@ TextureImporter:
       name: Imp_Death_04
       rect:
         serializedVersion: 2
-        x: 0
+        x: 396
         y: 432
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -236,9 +236,9 @@ TextureImporter:
       name: Imp_Death_05
       rect:
         serializedVersion: 2
-        x: 157
-        y: 432
-        width: 157
+        x: 0
+        y: 324
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -258,9 +258,9 @@ TextureImporter:
       name: Imp_Death_06
       rect:
         serializedVersion: 2
-        x: 314
-        y: 432
-        width: 157
+        x: 99
+        y: 324
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -280,9 +280,9 @@ TextureImporter:
       name: Imp_Death_07
       rect:
         serializedVersion: 2
-        x: 471
-        y: 432
-        width: 157
+        x: 198
+        y: 324
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -302,9 +302,9 @@ TextureImporter:
       name: Imp_Death_08
       rect:
         serializedVersion: 2
-        x: 0
+        x: 297
         y: 324
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -324,9 +324,9 @@ TextureImporter:
       name: Imp_Death_09
       rect:
         serializedVersion: 2
-        x: 157
+        x: 396
         y: 324
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -346,9 +346,9 @@ TextureImporter:
       name: Imp_Death_10
       rect:
         serializedVersion: 2
-        x: 314
-        y: 324
-        width: 157
+        x: 0
+        y: 216
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -368,9 +368,9 @@ TextureImporter:
       name: Imp_Death_11
       rect:
         serializedVersion: 2
-        x: 471
-        y: 324
-        width: 157
+        x: 99
+        y: 216
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -390,9 +390,9 @@ TextureImporter:
       name: Imp_Death_12
       rect:
         serializedVersion: 2
-        x: 0
+        x: 198
         y: 216
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -412,9 +412,9 @@ TextureImporter:
       name: Imp_Death_13
       rect:
         serializedVersion: 2
-        x: 157
+        x: 297
         y: 216
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -434,9 +434,9 @@ TextureImporter:
       name: Imp_Death_14
       rect:
         serializedVersion: 2
-        x: 314
+        x: 396
         y: 216
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -456,9 +456,9 @@ TextureImporter:
       name: Imp_Death_15
       rect:
         serializedVersion: 2
-        x: 471
-        y: 216
-        width: 157
+        x: 0
+        y: 108
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -478,9 +478,9 @@ TextureImporter:
       name: Imp_Death_16
       rect:
         serializedVersion: 2
-        x: 0
+        x: 99
         y: 108
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -500,9 +500,9 @@ TextureImporter:
       name: Imp_Death_17
       rect:
         serializedVersion: 2
-        x: 157
+        x: 198
         y: 108
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -522,9 +522,9 @@ TextureImporter:
       name: Imp_Death_18
       rect:
         serializedVersion: 2
-        x: 314
+        x: 297
         y: 108
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -544,9 +544,9 @@ TextureImporter:
       name: Imp_Death_19
       rect:
         serializedVersion: 2
-        x: 471
+        x: 396
         y: 108
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -568,7 +568,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}
@@ -588,9 +588,9 @@ TextureImporter:
       name: Imp_Death_21
       rect:
         serializedVersion: 2
-        x: 157
+        x: 99
         y: 0
-        width: 157
+        width: 99
         height: 108
       alignment: 9
       pivot: {x: 0.5, y: 0.1}

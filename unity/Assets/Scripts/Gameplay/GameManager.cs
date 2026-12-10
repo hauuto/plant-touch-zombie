@@ -90,11 +90,28 @@ namespace PlantTouchZombie.Gameplay
             waveSpawner.OnZombieReachedLoseLine += HandleGameOver;
             waveSpawner.OnZombieDefeated += HandleZombieDefeated;
 
-            waveSpawner.StartLevel(_currentLevel, laneLayout, impZombieData, PickSymbolForZombie);
-
             if (AudioManager.Instance != null)
             {
                 AudioManager.Instance.PlayGameplayBgm();
+            }
+
+            // Iconic PvZ right-to-left intro camera pan into the ~60% playable yard before starting waves
+            var camFitter = Camera.main != null ? Camera.main.GetComponent<CameraFitter2D>() : null;
+            if (camFitter != null)
+            {
+                waveSpawner.StopSpawning();
+                waveSpawner.ClearAllZombies();
+                camFitter.PlayIntroPan(() =>
+                {
+                    if (!IsPlaying) return;
+                    if (JuiceManager.Instance != null)
+                        JuiceManager.Instance.SpawnFloatingPopup(new Vector3(-0.55f, 0.2f, 0f), "CHIẾN ĐẤU!", new Color(1f, 0.92f, 0.3f), 58);
+                    waveSpawner.StartLevel(_currentLevel, laneLayout, impZombieData, PickSymbolForZombie);
+                });
+            }
+            else
+            {
+                waveSpawner.StartLevel(_currentLevel, laneLayout, impZombieData, PickSymbolForZombie);
             }
         }
 

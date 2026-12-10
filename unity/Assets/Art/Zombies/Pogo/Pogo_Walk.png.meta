@@ -127,7 +127,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 312
+        y: 468
         width: 135
         height: 156
       alignment: 9
@@ -149,7 +149,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 135
-        y: 312
+        y: 468
         width: 135
         height: 156
       alignment: 9
@@ -171,7 +171,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 270
-        y: 312
+        y: 468
         width: 135
         height: 156
       alignment: 9
@@ -192,7 +192,7 @@ TextureImporter:
       name: Pogo_Walk_03
       rect:
         serializedVersion: 2
-        x: 405
+        x: 0
         y: 312
         width: 135
         height: 156
@@ -214,8 +214,8 @@ TextureImporter:
       name: Pogo_Walk_04
       rect:
         serializedVersion: 2
-        x: 0
-        y: 156
+        x: 135
+        y: 312
         width: 135
         height: 156
       alignment: 9
@@ -236,8 +236,8 @@ TextureImporter:
       name: Pogo_Walk_05
       rect:
         serializedVersion: 2
-        x: 135
-        y: 156
+        x: 270
+        y: 312
         width: 135
         height: 156
       alignment: 9
@@ -258,7 +258,7 @@ TextureImporter:
       name: Pogo_Walk_06
       rect:
         serializedVersion: 2
-        x: 270
+        x: 0
         y: 156
         width: 135
         height: 156
@@ -280,7 +280,7 @@ TextureImporter:
       name: Pogo_Walk_07
       rect:
         serializedVersion: 2
-        x: 405
+        x: 135
         y: 156
         width: 135
         height: 156
@@ -302,8 +302,8 @@ TextureImporter:
       name: Pogo_Walk_08
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 270
+        y: 156
         width: 135
         height: 156
       alignment: 9
@@ -324,7 +324,7 @@ TextureImporter:
       name: Pogo_Walk_09
       rect:
         serializedVersion: 2
-        x: 135
+        x: 0
         y: 0
         width: 135
         height: 156
@@ -338,28 +338,6 @@ TextureImporter:
       bones: []
       spriteID: 1a882f7a93a4b8d70800000000000000
       internalID: 9046405887995054241
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Pogo_Walk_10
-      rect:
-        serializedVersion: 2
-        x: 270
-        y: 0
-        width: 135
-        height: 156
-      alignment: 9
-      pivot: {x: 0.5, y: 0.1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 12514a0a550b1e8a0800000000000000
-      internalID: -6277542523763944159
       vertices: []
       indices: 
       edges: []

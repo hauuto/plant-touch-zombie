@@ -1489,11 +1489,11 @@ MonoBehaviour:
   - -0.59
   - -1.46
   - -2.33
-  plantX: -3.85
+  plantX: -3.65
   plantLaneIndex: 2
-  spawnX: 5.2
-  loseLineX: -4.55
-  baseCrossTimeSeconds: 20
+  spawnX: 3.95
+  loseLineX: -4.4
+  baseCrossTimeSeconds: 16.5
 --- !u!4 &576102413
 Transform:
   m_ObjectHideFlags: 0
@@ -3667,9 +3667,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27423ce06329d4a4b9fdb9fc888b5dec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Gameplay.CameraFitter2D
-  targetWorldHeight: 6
-  minVisibleWorldWidth: 10.6
-  cameraCenter: {x: 0.4, y: 0}
+  targetWorldHeight: 5.65
+  playableWorldWidth: 8.4
+  playableCenter: {x: -0.55, y: -0.05}
+  introStartX: 2.45
+  introHoldSeconds: 0.45
+  introPanSeconds: 1.05
 --- !u!81 &1657612003
 AudioListener:
   m_ObjectHideFlags: 0
@@ -3726,7 +3729,7 @@ MonoBehaviour:
   snowParticleSprite: {fileID: 4873102384469338205, guid: 3a06d11b23c03f543b0b442ac3f9eba3, type: 3}
   fireParticleSprite: {fileID: 902372067936872546, guid: 86412c0380fbf804d88e3fba824aa2f3, type: 3}
   shakeDecay: 18
-  hitStopTimeScale: 0.08
+  maxTotalParticles: 32
 --- !u!4 &1807203744
 Transform:
   m_ObjectHideFlags: 0

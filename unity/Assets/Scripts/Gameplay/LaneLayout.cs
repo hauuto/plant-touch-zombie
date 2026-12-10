@@ -6,17 +6,17 @@ namespace PlantTouchZombie.Gameplay
     {
         public const int LaneCount = 5;
 
-        [Header("Lawn World Coordinates (1400x600 @ 100 PPU)")]
+        [Header("Lawn World Coordinates (1400x600 @ 100 PPU, 60% Yard Framing)")]
         [Tooltip("Feet Y positions for lanes 0 (top) to 4 (bottom), aligned to the 5 grass rows.")]
         public float[] laneFeetY = new float[LaneCount] { 1.15f, 0.28f, -0.59f, -1.46f, -2.33f };
 
-        public float plantX = -3.85f;
+        public float plantX = -3.65f;
         public int plantLaneIndex = 2;
-        public float spawnX = 5.20f;
-        public float loseLineX = -4.55f;
+        public float spawnX = 3.95f;
+        public float loseLineX = -4.40f;
 
-        [Header("Baseline Speed (Design: x1.0 = 20s to cross lane)")]
-        public float baseCrossTimeSeconds = 20f;
+        [Header("Baseline Speed (Design: x1.0 pace across 60% playable lawn)")]
+        public float baseCrossTimeSeconds = 16.5f;
 
         public float BaseWalkSpeed => Mathf.Abs(spawnX - loseLineX) / Mathf.Max(1f, baseCrossTimeSeconds);
 
