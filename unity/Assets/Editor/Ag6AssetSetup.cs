@@ -26,6 +26,8 @@ namespace PlantTouchZombie.Editor
             // Part B backgrounds (configured when present)
             ConfigureSprite("Assets/Art/Backgrounds/background3.jpg", 2048);
             ConfigureSprite("Assets/Art/Backgrounds/background4.jpg", 2048);
+            ConfigureSprite("Assets/Art/Backgrounds/map3_pool_day.jpg", 2048);
+            ConfigureSprite("Assets/Art/Backgrounds/map4_pool_night.jpg", 2048);
             ConfigureSprite("Assets/Art/Backgrounds/pool.jpg", 1024);
             ConfigureSprite("Assets/Art/Backgrounds/pool_night.jpg", 1024);
             ConfigureSprite("Assets/Art/Backgrounds/fog.jpg", 2048);

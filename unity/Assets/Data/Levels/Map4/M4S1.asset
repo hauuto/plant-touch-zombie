@@ -28,7 +28,7 @@ MonoBehaviour:
   fogEnabled: 0
   excludedSymbols:
   - I
-  mapTheme: {fileID: 21300000, guid: 962bafb1a9775da19c283da2c3f59969, type: 3}
+  mapTheme: {fileID: 21300000, guid: 6739693e6a6555448a07cff2e5cdfd67, type: 3}
   startingSun: 50
   cumulativeSymbols: 1
   duplicateSymbolBias: 0.15
