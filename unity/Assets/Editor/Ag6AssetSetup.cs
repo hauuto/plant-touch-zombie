@@ -38,6 +38,16 @@ namespace PlantTouchZombie.Editor
             {
                 AssignIfPresent(ref ui.loadBarDirt, "Assets/Art/UI/Loading/LoadBar_dirt.png");
                 AssignIfPresent(ref ui.loadBarGrass, "Assets/Art/UI/Loading/LoadBar_grass.png");
+                AssignIfPresent(ref ui.seedChooserBackground, "Assets/Art/UI/SeedChooser_Background.png");
+                AssignIfPresent(ref ui.seedChooserButton2, "Assets/Art/UI/SeedChooser_Button2.png");
+                AssignIfPresent(ref ui.seedChooserButton2Glow, "Assets/Art/UI/SeedChooser_Button2_Glow.png");
+                AssignIfPresent(ref ui.optionsButton, "Assets/Art/UI/SelectorScreen_Options1.png");
+                AssignIfPresent(ref ui.optionsButtonHighlight, "Assets/Art/UI/SelectorScreen_Options2.png");
+                AssignIfPresent(ref ui.storeMenuButton, "Assets/Art/UI/Store_MainMenuButton.png");
+                AssignIfPresent(ref ui.storeMenuButtonHighlight, "Assets/Art/UI/Store_MainMenuButtonHighlight.png");
+                AssignIfPresent(ref ui.challengeWindowHighlight, "Assets/Art/UI/Challenge_Window_Highlight.png");
+                var numTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/UI/SelectorScreen_LevelNumbers.png");
+                if (numTex != null) ui.levelNumbersSheet = numTex;
                 EditorUtility.SetDirty(ui);
                 AssetDatabase.SaveAssets();
                 Debug.Log("[Ag6AssetSetup] Wired AG-6 sprites into PvZUiAssets.asset");

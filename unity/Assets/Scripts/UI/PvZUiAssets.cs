@@ -51,5 +51,16 @@ namespace PlantTouchZombie.UI
         [Header("Loading Screen")]
         public Sprite loadBarDirt;
         public Sprite loadBarGrass;
+
+        [Header("Plant Picker & Menu Art (AG-6)")]
+        public Sprite seedChooserBackground;
+        public Sprite seedChooserButton2;
+        public Sprite seedChooserButton2Glow;
+        public Sprite optionsButton;
+        public Sprite optionsButtonHighlight;
+        public Sprite storeMenuButton;
+        public Sprite storeMenuButtonHighlight;
+        public Sprite challengeWindowHighlight;
+        public Texture2D levelNumbersSheet;
     }
 }
