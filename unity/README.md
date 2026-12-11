@@ -19,4 +19,6 @@ File `*.onnx` bị `.gitignore` chặn. Trước khi chạy game ở chế độ
     pip install -r requirements.txt transformers onnx onnxruntime
     python export_onnx.py --model final_dinov2s_lr.joblib --out ..\..\unity\Assets\Models\symbol_dinov2s.onnx
 
+Lưu ý: nếu Unity tự xoá `unity/Assets/Models/symbol_dinov2s.onnx.meta` khi máy chưa có file .onnx, KHÔNG commit việc xoá đó, chạy `git restore unity/Assets/Models/symbol_dinov2s.onnx.meta`. File .meta giữ GUID để scene không mất tham chiếu model.
+
 Sau đó mở `Gameplay.unity`, chọn `TouchDrawCanvas`, kéo `Assets/Models/symbol_dinov2s.onnx` vào ô `Model Asset` của `SentisSymbolRecognizer` nếu bị mất tham chiếu.
