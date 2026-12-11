@@ -41,6 +41,17 @@ namespace PlantTouchZombie.Gameplay
         public int CurrentLevelIndex { get; private set; }
         public int CurrentMapIndex => _currentLevel != null && _currentLevel.mapIndex > 0 ? _currentLevel.mapIndex : 1;
         public int CurrentStageIndex => _currentLevel != null && _currentLevel.stageIndex > 0 ? _currentLevel.stageIndex : (CurrentLevelIndex + 1);
+        public bool HasLaneBoundHero
+        {
+            get
+            {
+                for (int i = 0; i < _heroPlants.Count; i++)
+                {
+                    if (_heroPlants[i] != null && _heroPlants[i].Data != null && _heroPlants[i].Data.laneBound) return true;
+                }
+                return _currentLevel != null && _currentLevel.IsMushroomStage;
+            }
+        }
         public int Score { get; private set; }
         public int ComboCount { get; private set; }
         public bool IsPlaying { get; private set; }
@@ -215,6 +226,7 @@ namespace PlantTouchZombie.Gameplay
                 plantObj.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetLaneY(lane), 0f);
                 var pc = plantObj.AddComponent<PlantController>();
                 pc.Initialize(pd, laneLayout.GetSortingOrderForLane(lane, 5));
+                pc.SetLane(lane, GetLaneTerrain(lane) == LaneTerrain.Water);
                 var heroSlot = plantObj.AddComponent<SupportPlant>();
                 heroSlot.Init(SupportPlantKind.Hero, lane, 0, 0, _plantCtx);
                 heroSlot.OnDied += _ => HandleGameOver(null);
@@ -302,6 +314,14 @@ namespace PlantTouchZombie.Gameplay
                 return;
             }
 
+            // Lane-move commands on mushroom stages (digits 1..5 -> lanes 0..4; do NOT affect combo or symbol_stats)
+            if (HasLaneBoundHero && LaneCommandInput.TryParseLaneCommand(symbolId, true, out int targetLane))
+            {
+                _strokesTotal++;
+                ExecuteLaneMoveCommand(targetLane);
+                return;
+            }
+
             var matching = new List<ZombieController>();
             var active = waveSpawner.ActiveZombies;
             for (int i = 0; i < active.Count; i++)
@@ -337,22 +357,32 @@ namespace PlantTouchZombie.Gameplay
             // Prioritize zombies closest to the lose line (smallest X)
             matching.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
 
-            // Select which hero plant can hit matching targets (Straight preferred over Lob)
-            var heroDataList = new List<PlantData>(_heroPlants.Count);
+            // Select which hero plant can hit matching targets (Straight preferred over Lob, respecting laneBound/water/sliding/frozen)
+            var heroStates = new List<HeroCombatState>(_heroPlants.Count);
             for (int i = 0; i < _heroPlants.Count; i++)
             {
-                heroDataList.Add(_heroPlants[i] != null ? _heroPlants[i].Data : null);
+                var hp = _heroPlants[i];
+                heroStates.Add(new HeroCombatState
+                {
+                    data = hp != null ? hp.Data : null,
+                    laneIndex = hp != null ? hp.CurrentLane : 0,
+                    onWaterLane = hp != null && GetLaneTerrain(hp.CurrentLane) == LaneTerrain.Water,
+                    canShoot = hp != null && hp.CanShootNow
+                });
             }
-            var targetInfos = new List<(ZombieMovementTerrain, LaneTerrain)>(matching.Count);
+            var targetInfos = new List<TargetCombatState>(matching.Count);
             for (int i = 0; i < matching.Count; i++)
             {
                 var z = matching[i];
-                ZombieMovementTerrain zTerrain = z.Data != null ? z.Data.movementTerrain : ZombieMovementTerrain.Land;
-                LaneTerrain lTerrain = GetLaneTerrain(z.LaneIndex);
-                targetInfos.Add((zTerrain, lTerrain));
+                targetInfos.Add(new TargetCombatState
+                {
+                    zombieTerrain = z.Data != null ? z.Data.movementTerrain : ZombieMovementTerrain.Land,
+                    laneTerrain = GetLaneTerrain(z.LaneIndex),
+                    laneIndex = z.LaneIndex
+                });
             }
 
-            int shooterIndex = HeroFiringRules.SelectShooterIndex(heroDataList, targetInfos, out var hittableIndices);
+            int shooterIndex = HeroFiringRules.SelectShooterIndex(heroStates, targetInfos, out var hittableIndices);
             if (shooterIndex < 0)
             {
                 // Valid symbol on a live zombie, but no hero plant can reach its terrain: no shot, no stun, no wrong combo.
@@ -424,6 +454,51 @@ namespace PlantTouchZombie.Gameplay
                 {
                     extraTargets[i].TakeDamage(Mathf.Max(0, plantData.splashDamage), null);
                 }
+            }
+
+            if (plantData.adjacentLaneSplash > 0)
+            {
+                ApplyAdjacentLaneSplash(primaryTarget.LaneIndex, plantData.adjacentLaneSplash, primaryTarget);
+            }
+        }
+
+        private void ApplyAdjacentLaneSplash(int centerLane, int splashDamage, ZombieController exclude)
+        {
+            if (waveSpawner == null) return;
+            var active = waveSpawner.ActiveZombies;
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                var z = active[i];
+                if (z == null || !z.IsTargetable || z == exclude) continue;
+                if (Mathf.Abs(z.LaneIndex - centerLane) == 1)
+                {
+                    z.TakeDamage(splashDamage, null);
+                }
+            }
+        }
+
+        private void ExecuteLaneMoveCommand(int targetLane)
+        {
+            var lanes = new List<int>(_heroPlants.Count);
+            for (int i = 0; i < _heroPlants.Count; i++)
+            {
+                lanes.Add(_heroPlants[i] != null ? _heroPlants[i].CurrentLane : 0);
+            }
+            LaneMovePlan plan = LaneCommandInput.PlanLaneMove(lanes, targetLane);
+            if (plan.isNoOp || plan.movedPlantIndex < 0) return;
+
+            var mover = _heroPlants[plan.movedPlantIndex];
+            if (plan.swappedPlantIndex >= 0)
+            {
+                var other = _heroPlants[plan.swappedPlantIndex];
+                int moverOldLane = mover.CurrentLane;
+                int otherOldLane = other.CurrentLane;
+                mover.SlideToLane(otherOldLane, laneLayout.GetLaneY(otherOldLane), plan.slideDuration, laneLayout.GetSortingOrderForLane(otherOldLane, 5), GetLaneTerrain(otherOldLane) == LaneTerrain.Water);
+                other.SlideToLane(moverOldLane, laneLayout.GetLaneY(moverOldLane), plan.slideDuration, laneLayout.GetSortingOrderForLane(moverOldLane, 5), GetLaneTerrain(moverOldLane) == LaneTerrain.Water);
+            }
+            else
+            {
+                mover.SlideToLane(plan.targetLane, laneLayout.GetLaneY(plan.targetLane), plan.slideDuration, laneLayout.GetSortingOrderForLane(plan.targetLane, 5), GetLaneTerrain(plan.targetLane) == LaneTerrain.Water);
             }
         }
 

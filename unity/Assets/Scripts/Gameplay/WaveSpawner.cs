@@ -147,11 +147,24 @@ namespace PlantTouchZombie.Gameplay
             CheckVictory();
         }
 
-        public static List<int> GetValidLanesForTerrain(LaneTerrain[] laneTerrain, ZombieMovementTerrain zombieTerrain)
+        public static List<int> GetValidLanesForTerrain(
+            LaneTerrain[] laneTerrain,
+            ZombieMovementTerrain zombieTerrain,
+            IReadOnlyList<int> activeLanes = null)
         {
             var valid = new List<int>(LaneLayout.LaneCount);
+            bool hasActiveFilter = activeLanes != null && activeLanes.Count > 0;
             for (int l = 0; l < LaneLayout.LaneCount; l++)
             {
+                if (hasActiveFilter)
+                {
+                    bool allowed = false;
+                    for (int a = 0; a < activeLanes.Count; a++)
+                    {
+                        if (activeLanes[a] == l) { allowed = true; break; }
+                    }
+                    if (!allowed) continue;
+                }
                 LaneTerrain lt = (laneTerrain != null && l < laneTerrain.Length) ? laneTerrain[l] : LaneTerrain.Land;
                 if (zombieTerrain == ZombieMovementTerrain.Flying)
                 {
@@ -173,12 +186,13 @@ namespace PlantTouchZombie.Gameplay
             return valid;
         }
 
-        // Avoid the two most recently used lanes while respecting terrain restrictions.
+        // Avoid the two most recently used lanes while respecting terrain and activeLanes restrictions.
         private int PickLane(ZombieData zombieData)
         {
             ZombieMovementTerrain zTerrain = zombieData != null ? zombieData.movementTerrain : ZombieMovementTerrain.Land;
             LaneTerrain[] terrain = _levelData != null ? _levelData.laneTerrain : null;
-            List<int> valid = GetValidLanesForTerrain(terrain, zTerrain);
+            IReadOnlyList<int> active = _levelData != null ? _levelData.activeLanes : null;
+            List<int> valid = GetValidLanesForTerrain(terrain, zTerrain, active);
 
             var options = new List<int>(valid.Count);
             for (int i = 0; i < valid.Count; i++)

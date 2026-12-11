@@ -36,6 +36,7 @@ namespace PlantTouchZombie.Editor
             public List<string> heroPlants = new List<string>();
             public bool playerPicksPlants;
             public List<string> laneTerrain = new List<string>();
+            public List<int> activeLanes = new List<int>();
             public bool fogEnabled;
             public List<string> excludedSymbols = new List<string>();
             public float duplicateSymbolBias;
@@ -289,6 +290,9 @@ namespace PlantTouchZombie.Editor
                     asset.excludedSymbols = row.excludedSymbols != null
                         ? new List<string>(row.excludedSymbols)
                         : new List<string>();
+                    asset.activeLanes = row.activeLanes != null
+                        ? new List<int>(row.activeLanes)
+                        : new List<int>();
 
                     asset.laneTerrain = new LaneTerrain[5];
                     for (int lane = 0; lane < 5; lane++)

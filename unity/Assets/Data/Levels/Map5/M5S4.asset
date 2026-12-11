@@ -24,6 +24,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4472651d3cac1f846881dc13dd868e50, type: 2}
   playerPicksPlants: 0
   laneTerrain: 0200000000000000000000000000000002000000
+  activeLanes: 
   fogEnabled: 0
   excludedSymbols:
   - I

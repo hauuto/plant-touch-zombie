@@ -23,6 +23,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a0a801cc7372a0a4b91e7cbbe8706482, type: 2}
   playerPicksPlants: 0
   laneTerrain: 0000000000000000000000000000000000000000
+  activeLanes: 
   fogEnabled: 0
   excludedSymbols: []
   mapTheme: {fileID: 21300000, guid: 1be9f772e1685ba0b20a5764020ab34a, type: 3}
