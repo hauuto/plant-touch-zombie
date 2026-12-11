@@ -16,3 +16,5 @@ __pycache__/
 /ml/runs/
 *.onnx
 *.onnx.data
+.utmp/
+*_BurstDebugInformation_DoNotShip/

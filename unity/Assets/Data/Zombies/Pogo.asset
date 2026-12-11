@@ -17,6 +17,8 @@ MonoBehaviour:
   maxHp: 2
   speedMultiplier: 1.5
   scoreValue: 150
+  symbolChainLength: 1
+  biteDps: 1
   hops: 1
   hopHeight: 0.42
   hopAirTime: 0.4

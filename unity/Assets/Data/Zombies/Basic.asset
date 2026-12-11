@@ -17,6 +17,8 @@ MonoBehaviour:
   maxHp: 2
   speedMultiplier: 1
   scoreValue: 100
+  symbolChainLength: 1
+  biteDps: 1
   canThrowImps: 0
   throwHpThreshold: 5
   throwImpCount: 3

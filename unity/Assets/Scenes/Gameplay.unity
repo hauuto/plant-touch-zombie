@@ -1344,6 +1344,21 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cdf93e9c291cf9c44be966bfe7e2cb11, type: 2}
   - {fileID: 11400000, guid: 321c1ba877f195b4f9dc4e91df37757b, type: 2}
   startLevelIndex: 0
+  enablePlanting: 0
+  chompSfx: {fileID: 8300000, guid: b9592ed5d373b2140920b1e5671f5e78, type: 3}
+  explodeSfx: {fileID: 8300000, guid: fe9365284763c0b4595cdfe11d60462b, type: 3}
+  plantSfx: {fileID: 8300000, guid: 446163cd5d634d942ba169079c946d35, type: 3}
+  sunSprite: {fileID: 7405556849536555527, guid: 2ddc51bdfde6f3f4ebe305b20192fddd, type: 3}
+  sunflowerSprite: {fileID: -8996317388724918584, guid: c6571a441ef8993498e4a507cffd1539, type: 3}
+  wallNutSprites:
+  - {fileID: -6403153222909970867, guid: 91b346b4bd77c134f880cb85989e0f2e, type: 3}
+  - {fileID: -6199020309336155276, guid: bb66a8e0902737b40be46032329e62af, type: 3}
+  - {fileID: -4328806857451993202, guid: 083c69d0220e7394695c838b42a98da7, type: 3}
+  cherryBombSprite: {fileID: 6289727191267139675, guid: a8d1bc52642a992459347dfd56cc6c47, type: 3}
+  sunflowerAnimator: {fileID: 9100000, guid: a41c8f166ac62d443843307d6eb94708, type: 2}
+  wallNutAnimator: {fileID: 9100000, guid: 78e33add56bfd8f4cb8f89c21ba3b0a9, type: 2}
+  cherryBombAnimator: {fileID: 9100000, guid: fc0b4d4362bab8141aa0c5701ab04b1a, type: 2}
+  misfireStunSeconds: 0.6
 --- !u!4 &568049176
 Transform:
   m_ObjectHideFlags: 0
@@ -1484,16 +1499,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Gameplay.LaneLayout
   laneFeetY:
-  - 1.15
-  - 0.28
-  - -0.59
-  - -1.46
-  - -2.33
-  plantX: -3.65
+  - 1.35
+  - 0.35
+  - -0.65
+  - -1.65
+  - -2.65
+  plantX: -4.05
   plantLaneIndex: 2
   spawnX: 3.95
-  loseLineX: -4.4
-  baseCrossTimeSeconds: 16.5
+  loseLineX: -4.75
+  baseCrossTimeSeconds: 17.2
+  columnCount: 9
+  columnWidth: 0.8
+  rowHeight: 1
+  feetAboveTileBottom: 0.15
 --- !u!4 &576102413
 Transform:
   m_ObjectHideFlags: 0
@@ -2269,7 +2288,10 @@ MonoBehaviour:
   probThreshold: 0.7
   distThreshold: 0.35
   minInkPixels: 35
+  preferGpu: 1
+  warmUpOnStart: 1
   maxMsPerFrame: 14
+  logTiming: 1
   modelAsset: {fileID: 5022602860645237092, guid: aa52848f7bf4db94c8d8fe884483e55b, type: 3}
   backendType: 512
 --- !u!114 &806882277
@@ -2550,6 +2572,7 @@ MonoBehaviour:
   victorySfx: {fileID: 8300000, guid: 042b1310c37c88c40a1e7595975e7e33, type: 3}
   gameOverSfx: {fileID: 8300000, guid: 0cbb70ee4a3ea904b9a587dde7c301b3, type: 3}
   screamSfx: {fileID: 8300000, guid: d6e186bab8b30f54191b765d3e976600, type: 3}
+  hugeWaveSfx: {fileID: 0}
   bgmVolume: 0.18
   sfxVolume: 0.55
 --- !u!4 &928085031
@@ -3091,6 +3114,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65976e01722fd0141b0ffdbdc0a9d5d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Gameplay.WaveSpawner
+  hugeWaveWarningSeconds: 2.5
 --- !u!4 &1390542519
 Transform:
   m_ObjectHideFlags: 0
@@ -3670,6 +3694,8 @@ MonoBehaviour:
   targetWorldHeight: 5.65
   playableWorldWidth: 8.4
   playableCenter: {x: -0.55, y: -0.05}
+  minFrameSize: 2.95
+  backgroundTopY: 3
   introStartX: 2.45
   introHoldSeconds: 0.45
   introPanSeconds: 1.05
@@ -3875,6 +3901,7 @@ MonoBehaviour:
   gameManager: {fileID: 568049175}
   activePlantIcon: {fileID: 677353385}
   levelTitleText: {fileID: 1170555673}
+  plantNameText: {fileID: 0}
   scoreText: {fileID: 2062505263}
   castFeedbackText: {fileID: 1811074326}
   flagMeterFill: {fileID: 898975658}
@@ -3893,6 +3920,7 @@ MonoBehaviour:
   gameOverPanel: {fileID: 1262652485}
   retryButton: {fileID: 436085725}
   gameOverMenuButton: {fileID: 2014234621}
+  meterHeadSprite: {fileID: 21300000, guid: 6cd9f46e7a9e751408378e7b3af23e08, type: 3}
 --- !u!114 &1837833307
 MonoBehaviour:
   m_ObjectHideFlags: 0

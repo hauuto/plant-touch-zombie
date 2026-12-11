@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68beb6f24a35c6646b166c3c64481f2c, type: 3}
+  m_Name: PvZUiAssets
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.UI.PvZUiAssets
+  woodBoard: {fileID: 21300000, guid: 92fa5af2b02024a48a27a54bf88b335a, type: 3}
+  stoneDialog: {fileID: 21300000, guid: c3dc55347caaa14468f90bbc307cee27, type: 3}
+  victoryBack: {fileID: 21300000, guid: 5822ba3b0eac1ac469b4d5379c74858d, type: 3}
+  seedPacket: {fileID: 21300000, guid: 510cc57c5cedbaa4baf298c638373229, type: 3}
+  greenButton: {fileID: 21300000, guid: 9ca843513f5fdaf4daf24c0d7995d741, type: 3}
+  stoneButton: {fileID: 21300000, guid: dbac43c1970e44147b82654a27457037, type: 3}
+  flagMeterEmpty: {fileID: 21300000, guid: 0b53d4a3335fca842a9b6712940ddfc3, type: 3}
+  flagMeterFull: {fileID: 21300000, guid: 68df649691d381b49b3e658bea5c5ba0, type: 3}
+  flagHead: {fileID: 21300000, guid: 6cd9f46e7a9e751408378e7b3af23e08, type: 3}
+  flagPole: {fileID: 21300000, guid: c98fa556d4b1db24f8bc57f1d73c52cd, type: 3}
+  flagCloth: {fileID: 21300000, guid: 76e38a050b5d1eb41a123bdcc427a4a2, type: 3}
+  tombstone: {fileID: 21300000, guid: 864d0ab5a6dc22a45821d9c06eb99829, type: 3}
+  challengeWindow: {fileID: 21300000, guid: e21929baafcbd6e4db72e0a6c55b3e5a, type: 3}
+  lockIcon: {fileID: 21300000, guid: 632155ba42a2d7644a5a2f1efed520ed, type: 3}
+  sun: {fileID: 7405556849536555527, guid: 2ddc51bdfde6f3f4ebe305b20192fddd, type: 3}
+  sunflower: {fileID: -8996317388724918584, guid: c6571a441ef8993498e4a507cffd1539, type: 3}
+  wallNut: {fileID: -6403153222909970867, guid: 91b346b4bd77c134f880cb85989e0f2e, type: 3}
+  cherryBomb: {fileID: 6289727191267139675, guid: a8d1bc52642a992459347dfd56cc6c47, type: 3}
+  explosionPowie: {fileID: 21300000, guid: 78f9484686f15fe4ead98d185c724ead, type: 3}

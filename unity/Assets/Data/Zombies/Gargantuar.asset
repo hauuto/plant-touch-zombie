@@ -17,6 +17,12 @@ MonoBehaviour:
   maxHp: 16
   speedMultiplier: 0.5
   scoreValue: 1000
+  symbolChainLength: 2
+  biteDps: 60
+  smashPhases:
+  - 0.7
+  - 0.35
+  smashWindupSeconds: 4.5
   canThrowImps: 1
   throwHpThreshold: 8
   throwImpCount: 3

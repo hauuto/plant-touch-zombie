@@ -155,6 +155,7 @@ MonoBehaviour:
   victorySfx: {fileID: 8300000, guid: 042b1310c37c88c40a1e7595975e7e33, type: 3}
   gameOverSfx: {fileID: 8300000, guid: 0cbb70ee4a3ea904b9a587dde7c301b3, type: 3}
   screamSfx: {fileID: 8300000, guid: d6e186bab8b30f54191b765d3e976600, type: 3}
+  hugeWaveSfx: {fileID: 0}
   bgmVolume: 0.18
   sfxVolume: 0.55
 --- !u!4 &167369237
@@ -3183,6 +3184,15 @@ MonoBehaviour:
   - {fileID: 1055211629}
   - {fileID: 2014234621}
   unlockAllForDemo: 1
+  decorZombies:
+  - {fileID: -3183841504410863620, guid: 0d898022a0d0ee74784f616fae6486cb, type: 3}
+  - {fileID: 733120500320451902, guid: 442ae481ff457f34fa791bc4dc5eaa4a, type: 3}
+  - {fileID: -4698940628609097280, guid: 038e45eb40e74bc4689b7b55effffc61, type: 3}
+  - {fileID: 1874363565744773800, guid: b18c6ce022f1d014c8ebf48c043e474f, type: 3}
+  decorPlants:
+  - {fileID: 7254347123250685312, guid: ce8927f5171671c44b902ee26fbd4e4c, type: 3}
+  - {fileID: -4031396958707638061, guid: da41b2e3015d1094ab160a65160efb82, type: 3}
+  - {fileID: -8381572156320528609, guid: 077003717282f4b409dcb24ebf182ab5, type: 3}
 --- !u!114 &1837833307
 MonoBehaviour:
   m_ObjectHideFlags: 0
