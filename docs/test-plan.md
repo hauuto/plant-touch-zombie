@@ -1,0 +1,98 @@
+# Kế hoạch kiểm thử 5 map, 30 màn
+
+## 1. Phạm vi và môi trường
+
+Đối chiếu cơ chế với [thiết kế gameplay, mục 8 và 13](gameplay-design-5-map-30-man.md), [ghi chú placeholder](level-placeholders.md), [nhận dạng ký hiệu](ai-recognition.md), [hợp đồng API](api.md) và [theo dõi người chơi](player-tracking.md). Kiểm tra chức năng trong Unity Editor, cảm ứng và hiệu năng trên Android thật, đồng bộ dữ liệu với backend Azure. Các điều kiện qua bên dưới là tiêu chí thiết kế, kể cả khi bản đang thử còn dùng placeholder hoặc chưa có cơ chế.
+
+| Môi trường | Cần ghi trước khi chạy |
+|---|---|
+| Unity Editor | Phiên bản theo tài liệu: 6000.5.8f1. Phiên bản thực tế, máy, commit và model đang dùng: THIẾU. |
+| Android thật | Mẫu máy, phiên bản Android, SHA build, APK, cấu hình đồ họa và tần số quét: THIẾU. |
+| Backend Azure | Phiên bản đã triển khai, endpoint HTTPS và hồ sơ thử riêng: THIẾU. Kiểm tra `GET /health` trước khi thử tích hợp. |
+| Người thử và ngày | Người thử, ngày giờ và múi giờ của mỗi lượt: THIẾU. |
+
+Khi cơ chế hoặc thiết bị chưa sẵn sàng, ghi `THIẾU` kèm điều kiện còn thiếu vào ghi chú lúc thực thi. Với placeholder, tách kết quả chức năng khỏi kiểm tra tạo hình. Chỉ điền kết quả sau khi thực hiện ca thử và đối chiếu bằng chứng.
+
+## 2. Bảng kiểm thử 30 màn
+
+| Màn | Cơ chế cần kiểm tra | Điều kiện qua | Kết quả | Ghi chú |
+|---|---|---|---|---|
+| 1-1 | Cơ chế vẽ ký hiệu | Nét khớp mặt zombie tạo phát bắn; nét sai không gây sát thương. | | |
+| 1-2 | Zombie nhiều máu | Nón cam sống sau số đòn đủ hạ zombie Thường cùng điều kiện và chết khi hết máu. | | |
+| 1-3 | Hiệu ứng làm chậm; zombie nhảy | Đậu băng làm chậm mục tiêu; Cà tưng thực hiện pha nhảy và tiếp tục di chuyển. | | |
+| 1-4 | Zombie 5 máu | Nón sắt bắt đầu với 5 máu; lượng máu giảm đúng theo đòn và chỉ chết khi hết máu. | | |
+| 1-5 | Bắn nhiều zombie trùng ký hiệu | Một nét đúng làm Đậu 3 tia bắn nhiều mục tiêu hợp lệ có cùng ký hiệu; mục tiêu khác ký hiệu không bị chọn làm đích trực tiếp. | | |
+| 1-6 | Pha đập và quăng Imp | Boss thực hiện pha đập và quăng Imp; Imp xuất hiện và tiếp tục hoạt động sau khi đáp. | | |
+| 2-1 | Luật cùng làn + chuyển làn bằng số, zombie chỉ ở 3 làn giữa | Nấm chỉ bắn cùng làn, lệnh số đổi đúng làn; zombie chỉ sinh ở ba làn giữa. | | |
+| 2-2 | Mở đủ 5 làn | Cả năm làn có thể nhận zombie; nấm chuyển được đến hai làn ngoài. | | |
+| 2-3 | Hai cây, luật cây gần số nhất và luật đổi chỗ | Nấm gần làn đích nhất di chuyển; nếu hòa chọn cây phía trên; đích đã có cây thì hai cây đổi chỗ. | | |
+| 2-4 | Zombie tăng tốc sau khi mất báo | Đọc báo di chuyển nhanh hơn sau khi mất báo; trước đó chưa áp dụng tăng tốc. | | |
+| 2-5 | Mật độ cao trên 5 làn | Đủ các đợt trên năm làn, chuyển làn và bắn vẫn phản hồi trong đợt đông; màn kết thúc đúng. | | |
+| 2-6 | Bào tử ẩn ký hiệu 2.5 s | Ký hiệu bị bào tử che 2,5 giây rồi hiện lại nếu zombie còn sống. | | |
+| 3-1 | Cặp cây, hai loại đạn, làn nước | Cặp cây bắn theo loại mục tiêu; đạn thẳng ưu tiên trên đất, vòng cầu xử lý mục tiêu dưới nước; kiểm tra làn 3 và 4. | | |
+| 3-2 | Zombie lặn | Ống thở chuyển trạng thái lặn/nổi; dùng cùng ký hiệu so sánh kết quả chọn mục tiêu và sát thương ở hai trạng thái theo thiết kế. | | |
+| 3-3 | Bắp cải: vòng cầu nhanh, đơn mục tiêu | Bắp cải có hành trình vòng cầu 0,7 giây; một đòn chỉ làm mất máu mục tiêu được chọn. | | |
+| 3-4 | Zombie bay: chỉ đạn thẳng trúng được | Bong bóng nhận đòn thẳng; đạn vòng cầu không chọn hoặc gây sát thương lên mục tiêu bay. | | |
+| 3-5 | Ba nhóm mục tiêu cùng lúc | Cùng lúc có mục tiêu đất, nước và mục tiêu lặn; engine chọn cây hợp lệ theo trạng thái từng mục tiêu. | | |
+| 3-6 | Boss lặn, sinh Phao | Boss thực hiện lặn/nổi và sinh Phao đúng làn nước; chuyển pha không làm kẹt màn. | | |
+| 4-1 | Kết hợp: theo làn + hai loại đạn + bè vào làn nước | Nấm bắn cùng làn; bè cho phép vào làn nước; nấm thẳng chỉ đánh mục tiêu nước khi cùng làn trên bè. | | |
+| 4-2 | Zombie miễn sát thương lan | Cửa chắn không mất máu do sát thương lan từ mục tiêu bên cạnh; kiểm tra đòn trực tiếp riêng. | | |
+| 4-3 | Nhiều zombie nước: buộc đưa nấm thẳng xuống bè nước | Nấm thẳng chỉ đánh được Phao khi đã vào đúng làn nước trên bè. | | |
+| 4-4 | **Sương mù**: ký hiệu chỉ hiện ở 60% sân bên trái | Ký hiệu nằm ngoài vùng 60% bên trái bị che, hiện lại khi vào vùng đó; kiểm tra hai phía ranh giới. | | |
+| 4-5 | Zombie sinh giữa sân | Zombie Nhỏ xíu xuất hiện giữa sân; vị trí spawn trên video hoặc trace khớp cơ chế. | | |
+| 4-6 | 3 pha đập, mỗi pha phủ sương 3 s | Có đúng ba pha đập; từng pha che ký hiệu 3 giây rồi khôi phục hiển thị theo luật nền. | | |
+| 5-1 | Mái dốc: zombie 2 làn ngoài đi x1.3 | Hai làn ngoài có tốc độ x1,3 so với làn giữa khi so cùng loại zombie và không chịu làm chậm. | | |
+| 5-2 | Zombie nhảy dù | Zombie Nhảy dù thực hiện pha xuất hiện từ trên cao, đáp hợp lệ và tiếp tục nhận tương tác. | | |
+| 5-3 | Xe mìn nổ khi chết | Xe mìn chỉ nổ khi chết; đối chiếu sự kiện và tác động thực tế với thiết kế. | | |
+| 5-4 | Nấm quay lại trên sân có mái dốc | Hai nấm vẫn đổi làn, đổi chỗ và chỉ bắn cùng làn; tốc độ làn ngoài vẫn theo luật mái dốc. | | |
+| 5-5 | Tổng duyệt | Menu cho chọn 1 trong 8; đội hình và đợt cuối hoàn tất đúng luồng, kiểm tra cả thắng và thua. | | |
+| 5-6 | Hai pha, cầu băng, Imp nhảy dù | Boss chuyển đủ hai pha, dùng cầu băng và thả Imp nhảy dù; game kết thúc đúng khi hạ boss. | | |
+
+## 3. Kiểm thử theo cơ chế
+
+| Cơ chế | Thao tác và điều kiện qua | Kết quả |
+|---|---|---|
+| Luật chọn cây | Tạo mục tiêu đất, nước, bay và trường hợp cả hai cây đều có thể bắn. Vẽ ký hiệu khớp. Cây đạn thẳng được ưu tiên khi cả hai hợp lệ; nếu cả hai không hợp lệ thì không bắn và không choáng. Kiểm tra riêng ký hiệu sai mục tiêu. | |
+| Đạn vòng cầu | So khớp thời điểm phóng, trừ máu, đổi ký hiệu và kết thúc hình ảnh đạn. Sát thương và đổi ký hiệu xảy ra lúc phóng, không lặp lúc đạn tới. Kiểm tra Bắp cải đơn mục tiêu, Dưa hấu sát thương lan, Cửa chắn miễn lan và Bong bóng không trúng đạn cầu. | |
+| Cây theo làn | Đánh số làn 1–5 từ trên xuống. Thử một cây, hai cây khác khoảng cách, hai cây cách đều, đích có cây và đang trượt. Cây phía trên thắng khi hòa; đổi chỗ giữ hai cây khác làn; trong lúc trượt cây không bắn, lệnh chuyển làn không tính combo. Kiểm tra 0,35 giây mỗi làn, bè làn nước và ngữ cảnh `I` thành lệnh làn 1 khi có nấm. | |
+| Lặn | Giữ cùng loại mục tiêu và ký hiệu, so lúc nổi với lúc lặn. Kiểm tra trạng thái chọn đích, sát thương và hình ảnh, bao gồm chuyển trạng thái ngay trước phát bắn. Nếu chưa có hành vi lặn trên build, ghi THIẾU. | |
+| Sương mù | Kiểm tra ký hiệu hai phía ranh giới 60% trái ở 4-4; đo riêng bào tử 2,5 giây ở 2-6 và từng pha sương 3 giây ở 4-6. Ký hiệu trở lại theo luật nền khi hiệu ứng kết thúc. | |
+| Boss | Chạy cuối mỗi map. Quan sát pha đập/quăng Imp, bào tử, lặn/sinh Phao, ba pha sương và cầu băng/Imp nhảy dù theo từng màn. Kiểm tra chuyển pha, thắng khi hạ boss và thua khi điều kiện thua được kích hoạt. | |
+
+## 4. Kiểm thử tích hợp
+
+| Ca | Thao tác và điều kiện qua | Kết quả |
+|---|---|---|
+| Nhận dạng trên điện thoại | Dùng cảm ứng trên APK thật, vẽ ký hiệu đang hiển thị, ký hiệu nhiều nét, nét sai và nét ngoài phân phối. Dùng mẫu đã biết nhãn, ghi lớp mong đợi, lớp dự đoán và trạng thái từ chối riêng. Thử các cặp dễ nhầm 3/E, 5/sấm, 4/tam giác, 2/gợn sóng nếu model có lớp số. Kết quả đúng điều khiển đúng mục tiêu; lớp hoặc công cụ đo chưa có ghi THIẾU. | |
+| Gửi kết quả thắng/thua | Dùng hồ sơ thử riêng. Chụp `GET /players/{id}/stats` trước và sau từng lượt, đối chiếu `POST /players/{id}/runs` trả 201 và nội dung map, stage, won, điểm, sao, thời lượng, nét và zombie. Tổng lượt tăng theo số lượt gửi; lượt thua không thay điểm tốt nhất. | |
+| Tiến độ map/stage | Thắng hai màn cùng số stage ở hai map khác nhau; mở lại game và đọc `GET /players/{id}/progress` cùng `stats.best`. Hai mục độc lập, khóa mở màn và điểm cao nhất đúng theo map/stage; `level = (map - 1) × 6 + stage`. Với request cũ chỉ có level, kiểm tra nó ghi về map 1. | |
+| Offline rồi gửi lại | Chụp stats ban đầu, tắt mạng, chơi thắng/thua, đóng rồi mở lại game khi vẫn offline. Bật mạng và kích hoạt lần gửi theo tài liệu theo dõi người chơi. Kiểm tra hàng đợi còn sau khi khởi động lại, được gửi theo thứ tự và thoát hàng đợi sau phản hồi thành công; đối chiếu mức tăng trên server. Thử timeout sau khi server có thể đã nhận và ghi nhận trùng nếu có theo giới hạn đã biết. | |
+
+## 5. Số liệu trước khi chốt cân bằng
+
+Theo mục 13, cho 2–3 người thử trên Android thật, mỗi người chơi 3 lượt ở 1-1 và 3 lượt ở một màn có level ký hiệu 5–6. Màn đối chứng cụ thể, phiên bản model, mục tiêu FPS và công cụ đo FPS trên thiết bị: THIẾU. So sánh với giả định mục 9 sau khi có số đo.
+
+| Chỉ số | Cách lấy và đối chiếu | Kết quả |
+|---|---|---|
+| Thời gian hiệu dụng mỗi nét | Tính `duration_s / strokes_total` cho từng lượt có ít nhất một nét. Đây là thời gian chơi chia số nét, gồm cả thời gian chờ trong lượt. Lượt không có nét ghi THIẾU cho phép đo này. Lấy các trường từ payload gửi; trên `/stats` tính số chênh `total_playtime_s` và `strokes_total` giữa hai snapshot nếu chỉ có một lượt được ghi vào khoảng đó. | |
+| Tỉ lệ sai trong gameplay | Tính `1 - strokes_correct / strokes_total` với mẫu số khác 0. Đối chiếu chênh `strokes_correct` và `strokes_total` trên `/stats`; lưu `mistakes` từ payload riêng. Chỉ số này không thay cho tỉ lệ nhận dạng sai trên các nét có nhãn chuẩn. | |
+| FPS khi có 26 zombie đồng thời | Dùng công cụ đo frame time trên Android thật, chọn khoảng thực sự có 26 zombie sống đồng thời; xác nhận số lượng từ bộ đếm hoặc video. Ở 3-5, 26 zombie là tổng đội hình, nên nếu chưa tái hiện được 26 con cùng lúc thì ghi THIẾU. Lưu FPS trung bình, frame time và cấu hình thiết bị theo cùng khoảng thời gian. `/stats` không trả FPS. | |
+
+Trong Editor, lấy `events.jsonl` và ảnh nét từ `.utmp/gameplay-traces/` theo con trỏ `latest.txt`. Dùng `level_start` để phân đoạn theo lượt. Nối `gesture_submitted → recognition_result → cast_received → projectile_hit` qua `gestureId`, `castId`, `projectileId` để giải thích các lần sai, từ chối hoặc trúng mục tiêu. Dùng `elapsed` và `frame` để căn mốc sự kiện, không dùng log theo sự kiện làm phép đo FPS. Theo [hướng dẫn GameplayTrace](gameplay-tracing.md), trace này chỉ chạy trong Editor. Trên Android dùng video, log thiết bị và dữ liệu backend. `/stats/overview` là tổng hợp toàn hệ thống, không dùng để tính số liệu cho một lượt.
+
+## 6. Mẫu ghi bằng chứng
+
+Mỗi lượt dùng một thư mục `docs/evidence/test-plan/<ngay-YYYY-MM-DD>/<ma-ca>-<ma-luot>/`. Các đường dẫn dưới đây là mẫu để điền khi có bằng chứng. Xóa API key, header xác thực và dữ liệu nhận diện trước khi chia sẻ.
+
+| Trường | Nội dung |
+|---|---|
+| Mã ca, màn, lượt | THIẾU |
+| Người thử, thời điểm và múi giờ | THIẾU |
+| Build SHA, môi trường và model | THIẾU |
+| Bước thực hiện và mốc thời gian lỗi | THIẾU |
+| Ảnh | THIẾU — `docs/evidence/test-plan/<ngay>/<ma-ca>-<ma-luot>/screenshot.png` |
+| Video | THIẾU — `docs/evidence/test-plan/<ngay>/<ma-ca>-<ma-luot>/capture.mp4` |
+| Log | THIẾU — `docs/evidence/test-plan/<ngay>/<ma-ca>-<ma-luot>/events.jsonl` hoặc `android-log.txt` trong cùng thư mục |
+| Snapshot backend | THIẾU — `stats-before.json`, `stats-after.json` và `progress.json` trong cùng thư mục |
+| Kết quả | |
+| Ghi chú | |
