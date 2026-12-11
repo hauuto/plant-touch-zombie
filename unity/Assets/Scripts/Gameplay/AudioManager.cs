@@ -1,29 +1,34 @@
+using System.Collections;
+using PlantTouchZombie.Data;
 using UnityEngine;
 
 namespace PlantTouchZombie.Gameplay
 {
     public class AudioManager : MonoBehaviour
     {
+        public const float DefaultCrossfadeSeconds = 0.8f;
+
         public static AudioManager Instance { get; private set; }
 
-        [Header("BGM")]
+        [Header("Background Music")]
         public AudioClip menuBgm;
         public AudioClip gameplayBgm;
+        [Tooltip("Optional boss BGM clip (e.g. converted from mainmusic.mo3). Null falls back to gameplayBgm.")]
+        public AudioClip bossBgm;
+        [Range(0f, 1f)] public float bgmVolume = 0.35f;
 
         [Header("Common SFX")]
         public AudioClip buttonClickSfx;
         public AudioClip finalWaveSfx;
+        public AudioClip hugeWaveSfx;
         public AudioClip victorySfx;
         public AudioClip gameOverSfx;
         public AudioClip screamSfx;
-        [Tooltip("Played when a non-final huge wave is announced. Falls back to finalWaveSfx.")]
-        public AudioClip hugeWaveSfx;
-
-        [Range(0f, 1f)] public float bgmVolume = 0.18f;
-        [Range(0f, 1f)] public float sfxVolume = 0.55f;
+        [Range(0f, 1f)] public float sfxVolume = 0.85f;
 
         private AudioSource _bgmSource;
         private AudioSource _sfxSource;
+        private Coroutine _bgmFadeRoutine;
 
         private void Awake()
         {
@@ -44,15 +49,104 @@ namespace PlantTouchZombie.Gameplay
             _sfxSource.volume = sfxVolume;
         }
 
+        /// <summary>
+        /// Pure BGM selection rule by LevelData:
+        /// 1) Explicit level.bgm override if assigned.
+        /// 2) Boss stages (stageIndex == 6) use bossBgm if available.
+        /// 3) Map fallback uses gameplayBgm (falling back to alternateBgm if gameplayBgm is null).
+        /// </summary>
+        public static AudioClip ResolveBgmForLevel(
+            LevelData level,
+            AudioClip defaultGameplayBgm,
+            AudioClip alternateBgm = null,
+            AudioClip optionalBossBgm = null)
+        {
+            if (level != null && level.bgm != null)
+            {
+                return level.bgm;
+            }
+
+            if (level != null && level.stageIndex == 6 && optionalBossBgm != null)
+            {
+                return optionalBossBgm;
+            }
+
+            // Fallback table by mapIndex using the 2 existing BGM clips (no fabricated tracks).
+            if (defaultGameplayBgm != null)
+            {
+                return defaultGameplayBgm;
+            }
+
+            return alternateBgm;
+        }
+
         public void PlayMenuBgm() => PlayBgm(menuBgm);
         public void PlayGameplayBgm() => PlayBgm(gameplayBgm);
+        public void PlayBgmForLevel(LevelData level) => PlayBgm(ResolveBgmForLevel(level, gameplayBgm, menuBgm, bossBgm));
 
-        private void PlayBgm(AudioClip clip)
+        public void PlayBgm(AudioClip clip, float crossfadeSeconds = DefaultCrossfadeSeconds)
         {
-            if (clip == null || _bgmSource.clip == clip) return;
-            _bgmSource.clip = clip;
-            _bgmSource.volume = bgmVolume;
+            if (clip == null || _bgmSource == null) return;
+            if (_bgmSource.clip == clip && _bgmSource.isPlaying) return;
+
+            if (_bgmFadeRoutine != null)
+            {
+                StopCoroutine(_bgmFadeRoutine);
+                _bgmFadeRoutine = null;
+            }
+
+            if (_bgmSource.isPlaying && crossfadeSeconds > 0.01f)
+            {
+                _bgmFadeRoutine = StartCoroutine(CrossfadeBgmRoutine(clip, crossfadeSeconds));
+            }
+            else
+            {
+                _bgmSource.clip = clip;
+                _bgmSource.volume = bgmVolume;
+                _bgmSource.Play();
+            }
+        }
+
+        private IEnumerator CrossfadeBgmRoutine(AudioClip nextClip, float duration)
+        {
+            float half = Mathf.Max(0.05f, duration * 0.5f);
+            float startVol = _bgmSource.volume;
+            float t = 0f;
+            while (t < half)
+            {
+                t += Time.unscaledDeltaTime;
+                _bgmSource.volume = Mathf.Lerp(startVol, 0f, Mathf.Clamp01(t / half));
+                yield return null;
+            }
+
+            _bgmSource.Stop();
+            _bgmSource.clip = nextClip;
+            _bgmSource.volume = 0f;
             _bgmSource.Play();
+
+            t = 0f;
+            while (t < half)
+            {
+                t += Time.unscaledDeltaTime;
+                _bgmSource.volume = Mathf.Lerp(0f, bgmVolume, Mathf.Clamp01(t / half));
+                yield return null;
+            }
+            _bgmSource.volume = bgmVolume;
+            _bgmFadeRoutine = null;
+        }
+
+        private void StopBgmImmediate()
+        {
+            if (_bgmFadeRoutine != null)
+            {
+                StopCoroutine(_bgmFadeRoutine);
+                _bgmFadeRoutine = null;
+            }
+            if (_bgmSource != null)
+            {
+                _bgmSource.Stop();
+                _bgmSource.clip = null;
+            }
         }
 
         public void PlaySfx(AudioClip clip, float volumeScale = 1f)
@@ -67,13 +161,13 @@ namespace PlantTouchZombie.Gameplay
 
         public void PlayVictorySfx()
         {
-            _bgmSource.Stop();
+            StopBgmImmediate();
             PlaySfx(victorySfx);
         }
 
         public void PlayGameOverSfx()
         {
-            _bgmSource.Stop();
+            StopBgmImmediate();
             PlaySfx(screamSfx);
             PlaySfx(gameOverSfx);
         }
