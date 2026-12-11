@@ -32,8 +32,10 @@ namespace PlantTouchZombie.Input
         [Header("Drawing Style")]
         public float lineWidth = 0.12f;
         public float minPointDistancePx = 8f;
-        [Tooltip("Wait after lifting the finger so another stroke can complete the same symbol.")]
+        [Tooltip("Wait after lifting the finger so another stroke can complete the same symbol. Recognition already runs during this wait (speculative), so it only delays low-confidence results.")]
         public float multiStrokeGraceSeconds = 0.35f;
+        [Tooltip("A speculative result this confident that hits a zombie on screen fires immediately, skipping the multi-stroke wait.")]
+        [Range(0.5f, 1f)] public float instantFireConfidence = 0.85f;
         public Color drawingColor = new Color(1f, 0.96f, 0.55f, 0.95f);
         public Color successColor = new Color(0.35f, 1f, 0.45f, 0.95f);
         public Color failColor = new Color(1f, 0.32f, 0.32f, 0.9f);
@@ -60,7 +62,16 @@ namespace PlantTouchZombie.Input
             public int traceId;
             public List<List<Vector2>> strokes;
             public List<LineRenderer> lines;
+            public bool speculative;
+            public int epoch;
+            public bool hasResult;
+            public RecognitionResult result;
         }
+        // Speculative recognition: inference starts the moment the finger lifts instead of after the
+        // multi-stroke grace period. A new stroke invalidates it (epoch bump).
+        private int _strokeEpoch;
+        private Gesture _spec;
+        private bool _specCommitted;
         private sealed class TrailFade
         {
             public List<LineRenderer> lines;
@@ -125,6 +136,8 @@ namespace PlantTouchZombie.Input
             _line = null;
             _isDrawing = _isRecognizing = false;
             _submitTimer = -1f;
+            _spec = null;
+            _specCommitted = false;
         }
 
         private void OnDestroy()
@@ -213,6 +226,7 @@ namespace PlantTouchZombie.Input
             if (gameManager == null || !gameManager.IsPlaying || _isDrawing) return;
             _isDrawing = true;
             _submitTimer = -1f;
+            if (_spec != null && !_specCommitted) _spec.epoch = -1; // another stroke: speculation is stale
             _currentStroke = new List<Vector2> { screenPos };
             _strokes.Add(_currentStroke);
             _line = AcquireLine();
@@ -246,6 +260,33 @@ namespace PlantTouchZombie.Input
             _currentStroke = null;
             _line = null;
             _submitTimer = Mathf.Max(0.01f, multiStrokeGraceSeconds);
+            _strokeEpoch++;
+            TrySpeculate();
+        }
+
+        private void TrySpeculate()
+        {
+            if (_isRecognizing || _queued.Count > 0 || _strokes.Count == 0) return;
+            _spec = new Gesture
+            {
+                traceId = GameplayTrace.NextId(),
+                strokes = new List<List<Vector2>>(_strokes),
+                lines = new List<LineRenderer>(_strokeLines),
+                speculative = true,
+                epoch = _strokeEpoch
+            };
+            _specCommitted = false;
+            _queued.Enqueue(_spec);
+        }
+
+        /// <summary>The speculative gesture owns the buffered strokes from now on.</summary>
+        private void CommitSpeculation()
+        {
+            _strokes.Clear();
+            _strokeLines.Clear();
+            _currentStroke = null;
+            _submitTimer = -1f;
+            _specCommitted = true;
         }
 
         private ISymbolRecognizer GetActiveRecognizer()
@@ -265,6 +306,14 @@ namespace PlantTouchZombie.Input
         private void SubmitStrokes()
         {
             if (_strokes.Count == 0) return;
+            if (_spec != null && !_specCommitted && _spec.epoch == _strokeEpoch)
+            {
+                // Grace elapsed with no new stroke: the in-flight/finished speculation is the answer.
+                var spec = _spec;
+                CommitSpeculation();
+                if (spec.hasResult) ApplyResult(spec, spec.result);
+                return;
+            }
             var gesture = new Gesture
             {
                 traceId = GameplayTrace.NextId(),
@@ -314,6 +363,41 @@ namespace PlantTouchZombie.Input
                 }
                 _isRecognizing = false;
                 _activeGesture = null;
+                if (gesture.speculative)
+                {
+                    if (gesture != _spec || gesture.epoch != _strokeEpoch)
+                    {
+                        // user kept drawing: strokes/lines stay in the buffer and get submitted whole
+                        GameplayTrace.Record(new GameplayTrace.Entry { kind = "recognition_discarded", gestureId = gesture.traceId, detail = "speculation_stale" });
+                        if (gesture == _spec) _spec = null;
+                        return;
+                    }
+                    if (!_specCommitted)
+                    {
+                        if (IsConfidentHit(res)) CommitSpeculation(); // fire now, skip the wait
+                        else { gesture.result = res; gesture.hasResult = true; return; }
+                    }
+                }
+                ApplyResult(gesture, res);
+            };
+            try { GetActiveRecognizer().Recognize(gesture.strokes, raster, complete); }
+            catch (Exception exception)
+            {
+                complete(new RecognitionResult { isValid = false, rejectReason = "Recognizer error: " + exception.Message });
+                Debug.LogWarning("[TouchDrawCanvas] " + exception.Message);
+            }
+        }
+
+        private bool IsConfidentHit(RecognitionResult res)
+        {
+            return res.isValid && res.confidence >= instantFireConfidence
+                && gameManager != null && gameManager.HasTargetFor(res.symbolId);
+        }
+
+        private void ApplyResult(Gesture gesture, RecognitionResult res)
+        {
+            {
+                if (gesture == _spec) _spec = null;
                 _feedbackGesture = gesture;
                 _feedbackHandled = false;
                 GameplayTrace.Record(new GameplayTrace.Entry
@@ -329,12 +413,6 @@ namespace PlantTouchZombie.Input
                 if (!_feedbackHandled) Fade(gesture.lines, res.isValid ? drawingColor : failColor);
                 _feedbackGesture = null;
                 OnRecognitionCompleted?.Invoke(res);
-            };
-            try { GetActiveRecognizer().Recognize(gesture.strokes, raster, complete); }
-            catch (Exception exception)
-            {
-                complete(new RecognitionResult { isValid = false, rejectReason = "Recognizer error: " + exception.Message });
-                Debug.LogWarning("[TouchDrawCanvas] " + exception.Message);
             }
         }
 

@@ -14,6 +14,10 @@
     {"id": "square", "label_vi": "vuông", "introduced_at_level": 4},
     {"id": "E", "label_vi": "E", "introduced_at_level": 4},
     {"id": "star", "label_vi": "sao", "introduced_at_level": 5},
-    {"id": "hexagon", "label_vi": "hexagon", "introduced_at_level": 6}
+    {"id": "hexagon", "label_vi": "hexagon", "introduced_at_level": 6},
+    {"id": "2", "label_vi": "số 2", "introduced_at_level": 2},
+    {"id": "3", "label_vi": "số 3", "introduced_at_level": 3},
+    {"id": "4", "label_vi": "số 4", "introduced_at_level": 4},
+    {"id": "5", "label_vi": "số 5", "introduced_at_level": 5}
   ]
 }

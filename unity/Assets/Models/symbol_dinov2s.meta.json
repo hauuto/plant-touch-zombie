@@ -2,6 +2,10 @@
   "backbone": "hf:facebook/dinov2-small",
   "img_size": 224,
   "classes": [
+    "2",
+    "3",
+    "4",
+    "5",
     "E",
     "I",
     "L",
@@ -18,20 +22,11 @@
     "tron",
     "vuong"
   ],
-  "temperature": 0.927481717327468,
+  "temperature": 0.9815233948253008,
   "knn": 5,
   "reject": {
-    "temperature": 0.927481717327468,
-    "ece_before": 0.003801240097908755,
-    "ece_after": 0.006791135739712531,
-    "prob_thr": 0.9430702328681946,
-    "dist_thr": 0.14940639141201975,
-    "coverage": 0.9571428571428572,
-    "acc_accepted": 0.9975124378109452,
-    "acc_all": 0.9880952380952381,
-    "wrong_rejected": 4,
-    "wrong_total": 5,
-    "correct_rejected": 14
+    "prob_thr": 0.9222879808603249,
+    "dist_thr": 0.14374169734108366
   },
   "preprocess": {
     "enabled": true,
@@ -49,20 +44,30 @@
     "onnx": "1.23.2",
     "onnxruntime": "1.32.0"
   },
-  "fp32_export_smoke": {
-    "max_prob_diff": 3.8743019104003906e-07,
-    "dist_diff": 1.1920928955078125e-07,
-    "input": "single all-white tensor"
+  "lopo_accuracy": [
+    0.9774436090225564,
+    0.010633184679496956
+  ],
+  "class_to_level": {
+    "gach": "Lv1",
+    "I": "Lv1",
+    "tron": "Lv1",
+    "gon_song": "Lv1",
+    "V": "Lv2",
+    "L": "Lv2",
+    "tim": "Lv2",
+    "tam_giac": "Lv3",
+    "N": "Lv3",
+    "sam": "Lv3",
+    "M": "Lv4",
+    "vuong": "Lv4",
+    "E": "Lv4",
+    "sao": "Lv5",
+    "hexagon": "Lv6",
+    "2": "So",
+    "3": "So",
+    "4": "So",
+    "5": "So"
   },
-  "fixed_position_embeddings": {
-    "enabled": true,
-    "image_size": 224,
-    "parity_inputs": [
-      "white",
-      "black",
-      "seeded_random"
-    ],
-    "max_prob_diff": 0.0,
-    "max_distance_diff": 0.0
-  }
+  "export_note": "Official 19-class export (best19_dinov2s, updated 2026-12-11 23:07): ImageNet Normalize, kNN cosine distance (k=5) and 224x224 position embeddings fused in-graph, static batch 1, no Resize. Input image[1,3,224,224] 0..1; outputs probs[1,19], knn_dist[1], feats[1,768] (unused). Matches the previous hand-wrapped build within 5e-6."
 }

@@ -2292,7 +2292,7 @@ MonoBehaviour:
   useModelRejectionThresholds: 0
   preferGpu: 1
   warmUpOnStart: 1
-  maxMsPerFrame: 2.5
+  maxMsPerFrame: 6
   logTiming: 1
   modelAsset: {fileID: 5022602860645237092, guid: aa52848f7bf4db94c8d8fe884483e55b, type: 3}
   backendType: 512

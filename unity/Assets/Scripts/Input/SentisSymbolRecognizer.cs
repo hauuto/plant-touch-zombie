@@ -48,7 +48,7 @@ namespace PlantTouchZombie.Input
             try { metadata = JsonUtility.FromJson<Metadata>(modelMetadata.text); }
             catch (Exception exception) { InitializationError = "Invalid model metadata: " + exception.Message; return false; }
             if (metadata == null || metadata.img_size != 224 || metadata.classes == null || metadata.classes.Length != SymbolSlugMapper.ModelClassSlugs.Length)
-            { InitializationError = "Model metadata must describe 224x224 input and 15 classes."; return false; }
+            { InitializationError = $"Model metadata must describe 224x224 input and {SymbolSlugMapper.ModelClassSlugs.Length} classes."; return false; }
             for (int i = 0; i < metadata.classes.Length; i++)
                 if (!string.Equals(metadata.classes[i], SymbolSlugMapper.ModelClassSlugs[i], StringComparison.Ordinal))
                 { InitializationError = "Model class order does not match SymbolSlugMapper at index " + i; return false; }
@@ -257,7 +257,8 @@ namespace PlantTouchZombie.Input
                 string reason = float.IsNaN(bestProb) || float.IsInfinity(bestProb) || float.IsNaN(knnDist) || float.IsInfinity(knnDist)
                     ? "Model returned non-finite values"
                     : knnDist > distThreshold ? $"Ngoài phân phối (dist={knnDist:F2})"
-                    : bestProb < probThreshold ? $"Độ tin cậy thấp ({bestProb * 100f:F0}%)" : null;
+                    : bestProb < probThreshold ? $"Độ tin cậy thấp ({bestProb * 100f:F0}%)"
+                    : canonicalId == null ? "Ký hiệu chưa dùng trong game" : null;
                 onResult?.Invoke(new RecognitionResult
                 {
                     symbolId = canonicalId,

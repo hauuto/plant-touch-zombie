@@ -73,3 +73,19 @@ MonoBehaviour:
     labelVi: hexagon
     introducedAtLevel: 6
     icon: {fileID: 21300000, guid: a06614a2824c23f439576d726e5cb9f4, type: 3}
+  - id: '2'
+    labelVi: số 2
+    introducedAtLevel: 2
+    icon: {fileID: 21300000, guid: 6d2114920e024a4791f988a75797164f, type: 3}
+  - id: '3'
+    labelVi: số 3
+    introducedAtLevel: 3
+    icon: {fileID: 21300000, guid: b4e6d7482e634275a909d0c59a584317, type: 3}
+  - id: '4'
+    labelVi: số 4
+    introducedAtLevel: 4
+    icon: {fileID: 21300000, guid: 276fecfc45ab40d7be32eabf1035b34e, type: 3}
+  - id: '5'
+    labelVi: số 5
+    introducedAtLevel: 5
+    icon: {fileID: 21300000, guid: a00ec941ab5a42f6927c06a313ada8b9, type: 3}
