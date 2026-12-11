@@ -95,7 +95,8 @@ namespace PlantTouchZombie.Gameplay
 
         public void FireAtTargets(
             List<ZombieController> targets,
-            Action<Projectile, ZombieController, PlantData> onProjectileImpact)
+            Action<Projectile, ZombieController, PlantData> onProjectileImpact,
+            int traceCastId = 0)
         {
             if (Data == null || targets == null || targets.Count == 0) return;
 
@@ -136,7 +137,7 @@ namespace PlantTouchZombie.Gameplay
                 var projObj = new GameObject("Projectile_" + Data.plantType);
                 projObj.transform.position = GetMuzzle(i);
                 var proj = projObj.AddComponent<Projectile>();
-                proj.Launch(Data, target, onProjectileImpact);
+                proj.Launch(Data, target, onProjectileImpact, traceCastId);
             }
         }
     }

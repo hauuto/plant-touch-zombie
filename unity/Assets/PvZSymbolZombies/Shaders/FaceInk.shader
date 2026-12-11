@@ -1,0 +1,65 @@
+Shader "PvZ Symbols/Unlit Sprite Ink"
+{
+    Properties
+    {
+        [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
+        _Color ("Tint", Color) = (1,1,1,1)
+        [Toggle] _WhiteToAlpha ("Remove white paper", Float) = 0
+        [PerRendererData] _InkColor ("Ink Color", Color) = (0,0,0,1)
+        [PerRendererData] _HidePassenger ("Hide Gargantuar Passenger", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" "CanUseSpriteAtlas"="True" }
+        Cull Off
+        Lighting Off
+        ZWrite Off
+        Blend SrcAlpha OneMinusSrcAlpha
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+            struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
+            struct v2f { float4 vertex : SV_POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
+            sampler2D _MainTex;
+            fixed4 _Color;
+            float _WhiteToAlpha;
+            fixed4 _InkColor;
+            float _HidePassenger;
+            v2f vert(appdata v)
+            {
+                v2f o;
+                o.vertex = UnityObjectToClipPos(v.vertex);
+                o.uv = v.uv;
+                o.color = v.color * _Color;
+                return o;
+            }
+            fixed4 frag(v2f i) : SV_Target
+            {
+                fixed4 c = tex2D(_MainTex, i.uv);
+                if (_WhiteToAlpha > 0.5)
+                {
+                    // The supplied icons are black ink on opaque white RGB images.
+                    // Remove only the white paper at rendering time; keep PNGs unchanged.
+                    fixed paper = dot(c.rgb, fixed3(0.299, 0.587, 0.114));
+                    c.a *= 1.0 - paper;
+                    c.rgb = _InkColor.rgb;
+                    c.a *= _InkColor.a;
+                }
+                // Authored for the original 1172x1342 Gargantuar PNG; leaves the basket behind.
+                // Normalized UVs preserve this cutout if an Android importer resizes the texture.
+                if (_HidePassenger > 0.5)
+                {
+                    float2 pixel = float2(i.uv.x * 1172.0, (1.0 - i.uv.y) * 1342.0);
+                    float edge = lerp(205.0, 305.0, saturate((pixel.x - 600.0) / 170.0));
+                    edge -= 35.0 * saturate((pixel.x - 840.0) / 120.0);
+                    c.a *= 1.0 - step(600.0, pixel.x) * step(pixel.y, edge);
+                }
+                return c * i.color;
+            }
+            ENDCG
+        }
+    }
+}

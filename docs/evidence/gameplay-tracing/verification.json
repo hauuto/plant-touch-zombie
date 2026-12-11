@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "source": [
+    {
+      "path": "unity/Assets/Scripts/Gameplay/GameplayTrace.cs",
+      "sha256": "69200f1ede2d344cd38d76d417761d0f1824cd0e365a0b97e63b20cc1e3ebd49",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/GameManager.cs",
+      "sha256": "6bfc4f99b33c60c7f338b159c5f32197c549e02c28ee895c3527948f24a30ad6",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ZombieController.cs",
+      "sha256": "50a0d3d4284435b867668efd7d5c8aabf58c4c5fd4e2e244f6da9ed4610639f4",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/PlantController.cs",
+      "sha256": "1762aaaa2e505a834a4f18f26fba71bd75ef953cd4b5b01b2bb27f08a84505c3",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/Projectile.cs",
+      "sha256": "7b5070f8fcb3da41f6f86a8867b9a8dcc2e5ef553662dd7ea62a07e0743271fa",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/TouchDrawCanvas.cs",
+      "sha256": "ae08fa8577f61992c915738d3a0ce52dd8dc72433182222b2ae91f80b9f35dbf",
+      "tested_copy_matches": true
+    }
+  ],
+  "checks": {
+    "ai": {
+      "passed": true,
+      "events": 165,
+      "counts": {
+        "session_start": 1,
+        "level_start": 1,
+        "zombie_spawn": 20,
+        "gesture_submitted": 19,
+        "raster_prepared": 19,
+        "recognition_result": 19,
+        "cast_received": 17,
+        "cast_matched": 13,
+        "projectile_launch": 13,
+        "projectile_hit": 13,
+        "damage_applied": 13,
+        "projectile_resolved": 13,
+        "cast_mismatch": 4
+      },
+      "pending_projectiles": [],
+      "findings": []
+    },
+    "gameplay": {
+      "passed": true,
+      "events": 66,
+      "counts": {
+        "session_start": 1,
+        "level_start": 10,
+        "zombie_spawn": 32,
+        "cast_received": 3,
+        "cast_mismatch": 1,
+        "cast_matched": 2,
+        "projectile_launch": 2,
+        "projectile_hit": 2,
+        "damage_applied": 8,
+        "projectile_resolved": 2,
+        "game_over": 2,
+        "lose_line": 1
+      },
+      "pending_projectiles": [],
+      "findings": []
+    }
+  },
+  "note": "These traces verify the recorder on controlled synthetic tests. The user-reported live incident has not been recorded yet."
+}

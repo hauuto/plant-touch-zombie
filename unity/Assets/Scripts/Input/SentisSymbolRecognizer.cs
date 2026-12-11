@@ -11,7 +11,7 @@ namespace PlantTouchZombie.Input
     /// <summary>
     /// On-device offline recognizer using Unity Inference Engine (Sentis) with the
     /// exported fused DINOv2-small + StandardScaler + LogisticRegression + kNN OOD ONNX model.
-    /// Uses frame-sliced ScheduleIterable on CPU so 60 FPS animations never stutter during inference.
+    /// Schedules inference over multiple frames and reads GPU results asynchronously.
     /// </summary>
     public class SentisSymbolRecognizer : MonoBehaviour, ISymbolRecognizer
     {
@@ -19,6 +19,49 @@ namespace PlantTouchZombie.Input
         [Range(0.1f, 0.99f)] public float probThreshold = 0.70f;
         [Range(0.1f, 1.0f)] public float distThreshold = 0.35f;
         public int minInkPixels = 35;
+
+        [Header("Model Metadata")]
+        public TextAsset modelMetadata;
+        [Tooltip("Opt in to checkpoint rejection thresholds. Off preserves the game's existing canvas thresholds.")]
+        public bool useModelRejectionThresholds = false;
+#if UNITY_EDITOR
+        /// <summary>Optional input readback for parity checks; absent from Android builds.</summary>
+        public event Action<float[]> OnDiagnosticInput;
+        public event Action<float[], float> OnDiagnosticOutput;
+#endif
+        public string InitializationError { get; private set; }
+        public string ActiveBackend { get; private set; }
+
+        [Serializable] private sealed class RejectionSettings { public float prob_thr; public float dist_thr; }
+        [Serializable] private sealed class Metadata
+        {
+            public int img_size;
+            public string[] classes;
+            public int min_ink_pixels;
+            public RejectionSettings reject;
+        }
+
+        private bool ApplyMetadata()
+        {
+            if (modelMetadata == null) { InitializationError = "Model metadata is not assigned."; return false; }
+            Metadata metadata;
+            try { metadata = JsonUtility.FromJson<Metadata>(modelMetadata.text); }
+            catch (Exception exception) { InitializationError = "Invalid model metadata: " + exception.Message; return false; }
+            if (metadata == null || metadata.img_size != 224 || metadata.classes == null || metadata.classes.Length != SymbolSlugMapper.ModelClassSlugs.Length)
+            { InitializationError = "Model metadata must describe 224x224 input and 15 classes."; return false; }
+            for (int i = 0; i < metadata.classes.Length; i++)
+                if (!string.Equals(metadata.classes[i], SymbolSlugMapper.ModelClassSlugs[i], StringComparison.Ordinal))
+                { InitializationError = "Model class order does not match SymbolSlugMapper at index " + i; return false; }
+            if (useModelRejectionThresholds)
+            {
+                if (metadata.reject == null || metadata.reject.prob_thr <= 0f || metadata.reject.prob_thr > 1f || metadata.reject.dist_thr <= 0f || metadata.reject.dist_thr > 2f)
+                { InitializationError = "Model rejection thresholds are missing or invalid."; return false; }
+                probThreshold = metadata.reject.prob_thr;
+                distThreshold = metadata.reject.dist_thr;
+                minInkPixels = metadata.min_ink_pixels > 0 ? metadata.min_ink_pixels : 40;
+            }
+            return true;
+        }
 
         [Header("Performance (Non-blocking)")]
         [Tooltip("Run on GPU compute when the device supports it. Inference is scheduled once and the result is read back asynchronously, so the main thread never waits.")]
@@ -37,31 +80,54 @@ namespace PlantTouchZombie.Input
 
         private Worker _worker;
         private Model _runtimeModel;
+        public bool IsInitialized => _worker != null;
+        public bool IsBusy => _busy;
 
         private void Start()
         {
             if (modelAsset == null)
             {
+                InitializationError = "ONNX ModelAsset is not assigned.";
                 Debug.LogWarning("[SentisSymbolRecognizer] No ONNX ModelAsset assigned.");
                 return;
             }
-            _runtimeModel = ModelLoader.Load(modelAsset);
-            var backend = (preferGpu && SystemInfo.supportsComputeShaders) ? BackendType.GPUCompute : backendType;
-            _worker = new Worker(_runtimeModel, backend);
-            Debug.Log($"[SentisSymbolRecognizer] backend={backend}");
-            if (warmUpOnStart) StartCoroutine(WarmUp());
+            if (!ApplyMetadata()) { Debug.LogWarning("[SentisSymbolRecognizer] " + InitializationError); return; }
+            try
+            {
+                _runtimeModel = ModelLoader.Load(modelAsset);
+                var backend = (preferGpu && SystemInfo.supportsComputeShaders) ? BackendType.GPUCompute : backendType;
+                _worker = new Worker(_runtimeModel, backend);
+                ActiveBackend = backend.ToString();
+                Debug.Log($"[SentisSymbolRecognizer] backend={backend}, prob={probThreshold:F4}, distance={distThreshold:F4}");
+                if (warmUpOnStart) StartCoroutine(Guarded(WarmUp(), message =>
+                {
+                    InitializationError = message;
+                    _worker?.Dispose(); _worker = null;
+                    Debug.LogWarning("[SentisSymbolRecognizer] " + message);
+                }));
+            }
+            catch (Exception exception)
+            {
+                InitializationError = exception.Message;
+                _worker?.Dispose(); _worker = null;
+                Debug.LogWarning("[SentisSymbolRecognizer] " + InitializationError);
+            }
         }
 
         private IEnumerator WarmUp()
         {
             _busy = true;
-            var input = new Tensor<float>(new TensorShape(1, 3, 224, 224));
-            _worker.Schedule(input);
-            var probs = _worker.PeekOutput("probs") as Tensor<float>;
-            probs.ReadbackRequest();
-            while (!probs.IsReadbackRequestDone()) yield return null;
-            input.Dispose();
-            _busy = false;
+            using (var input = new Tensor<float>(new TensorShape(1, 3, 224, 224)))
+            {
+                try
+                {
+                    _worker.Schedule(input);
+                    var probs = _worker.PeekOutput("probs") as Tensor<float>;
+                    probs.ReadbackRequest();
+                    while (!probs.IsReadbackRequestDone()) yield return null;
+                }
+                finally { _busy = false; }
+            }
         }
 
         private bool _busy;
@@ -70,6 +136,9 @@ namespace PlantTouchZombie.Input
         {
             _worker?.Dispose();
         }
+#else
+        public bool IsInitialized => false;
+        public bool IsBusy => false;
 #endif
 
         public void Recognize(List<List<Vector2>> strokes, Texture2D raster, Action<RecognitionResult> onResult)
@@ -94,10 +163,14 @@ namespace PlantTouchZombie.Input
 #if UNITY_SENTIS
             if (_worker == null)
             {
-                onResult?.Invoke(new RecognitionResult { isValid = false, rejectReason = "Sentis worker not initialized" });
+                onResult?.Invoke(new RecognitionResult { isValid = false, rejectReason = InitializationError ?? "Sentis worker not initialized" });
                 return;
             }
-            StartCoroutine(RunInferenceCoroutine(raster, onResult));
+            StartCoroutine(Guarded(RunInferenceCoroutine(raster, onResult), message =>
+            {
+                Debug.LogWarning("[SentisSymbolRecognizer] " + message);
+                onResult?.Invoke(new RecognitionResult { isValid = false, rejectReason = message });
+            }));
 #else
             onResult?.Invoke(new RecognitionResult { isValid = false, rejectReason = "UNITY_SENTIS not enabled" });
 #endif
@@ -106,11 +179,26 @@ namespace PlantTouchZombie.Input
 #if UNITY_SENTIS
         private IEnumerator RunInferenceCoroutine(Texture2D raster, Action<RecognitionResult> onResult)
         {
-            var inputTensor = new Tensor<float>(new TensorShape(1, 3, 224, 224));
-            TextureConverter.ToTensor(raster, inputTensor, new TextureTransform().SetCoordOrigin(CoordOrigin.TopLeft));
-
             while (_busy) yield return null; // warm-up still running
             _busy = true;
+            Tensor<float> inputTensor = null;
+            try
+            {
+            inputTensor = new Tensor<float>(new TensorShape(1, 3, 224, 224));
+            TextureConverter.ToTensor(raster, inputTensor, new TextureTransform().SetCoordOrigin(CoordOrigin.TopLeft));
+#if UNITY_EDITOR
+            if (OnDiagnosticInput != null)
+            {
+                inputTensor.ReadbackRequest();
+                while (!inputTensor.IsReadbackRequestDone()) yield return null;
+                using (var copy = inputTensor.ReadbackAndClone())
+                {
+                    var values = new float[copy.count];
+                    for (int i = 0; i < values.Length; i++) values[i] = copy[i];
+                    OnDiagnosticInput.Invoke(values);
+                }
+            }
+#endif
 
             // Schedule the whole graph at once (GPU queue / CPU worker-thread jobs), then poll an
             // async readback. The main thread never blocks, unlike the old time-sliced loop which
@@ -140,9 +228,6 @@ namespace PlantTouchZombie.Input
             if (logTiming)
                 Debug.Log($"[Sentis] {(Time.realtimeSinceStartup - t0) * 1000f:F0}ms over {frames} frames, worst main-thread slice {maxSlice:F1}ms");
 
-            inputTensor.Dispose();
-            _busy = false;
-
             using (var probsOut = (_worker.PeekOutput("probs") as Tensor<float>).ReadbackAndClone())
             using (var distOut = (_worker.PeekOutput("knn_dist") as Tensor<float>).ReadbackAndClone())
             {
@@ -158,40 +243,52 @@ namespace PlantTouchZombie.Input
                 }
 
                 float knnDist = distOut[0];
+#if UNITY_EDITOR
+                if (OnDiagnosticOutput != null)
+                {
+                    var probabilities = new float[probsOut.count];
+                    for (int i = 0; i < probabilities.Length; i++) probabilities[i] = probsOut[i];
+                    OnDiagnosticOutput.Invoke(probabilities, knnDist);
+                }
+#endif
                 string canonicalId = SymbolSlugMapper.FromModelClassIndex(bestIdx);
                 if (Debug.isDebugBuild) Debug.Log($"[Sentis] pred={canonicalId} prob={bestProb:F3} dist={knnDist:F3}");
 
-                if (knnDist > distThreshold)
-                {
-                    onResult?.Invoke(new RecognitionResult
-                    {
-                        symbolId = canonicalId,
-                        confidence = bestProb,
-                        isValid = false,
-                        rejectReason = $"Ngoài phân phối (dist={knnDist:F2})"
-                    });
-                    yield break;
-                }
-
-                if (bestProb < probThreshold)
-                {
-                    onResult?.Invoke(new RecognitionResult
-                    {
-                        symbolId = canonicalId,
-                        confidence = bestProb,
-                        isValid = false,
-                        rejectReason = $"Độ tin cậy thấp ({bestProb * 100f:F0}%)"
-                    });
-                    yield break;
-                }
-
+                string reason = float.IsNaN(bestProb) || float.IsInfinity(bestProb) || float.IsNaN(knnDist) || float.IsInfinity(knnDist)
+                    ? "Model returned non-finite values"
+                    : knnDist > distThreshold ? $"Ngoài phân phối (dist={knnDist:F2})"
+                    : bestProb < probThreshold ? $"Độ tin cậy thấp ({bestProb * 100f:F0}%)" : null;
                 onResult?.Invoke(new RecognitionResult
                 {
                     symbolId = canonicalId,
                     confidence = bestProb,
-                    isValid = true
+                    isValid = string.IsNullOrEmpty(reason),
+                    rejectReason = reason,
+                    oodDistance = knnDist,
+                    inferenceMs = (Time.realtimeSinceStartup - t0) * 1000f
                 });
             }
+            }
+            finally { inputTensor?.Dispose(); _busy = false; }
+        }
+
+        private static IEnumerator Guarded(IEnumerator routine, Action<string> onFailure)
+        {
+            try
+            {
+                while (true)
+                {
+                    bool more = false;
+                    object current = null;
+                    Exception error = null;
+                    try { more = routine.MoveNext(); if (more) current = routine.Current; }
+                    catch (Exception exception) { error = exception; }
+                    if (error != null) { onFailure("Inference failed: " + error.Message); yield break; }
+                    if (!more) yield break;
+                    yield return current;
+                }
+            }
+            finally { (routine as IDisposable)?.Dispose(); }
         }
 #endif
 

@@ -15,17 +15,19 @@ MonoBehaviour:
   zombieType: 3
   displayNameVi: "C\xE0 t\u01B0ng"
   maxHp: 2
-  speedMultiplier: 1.5
+  speedMultiplier: 1.2
   scoreValue: 150
   symbolChainLength: 1
   biteDps: 1
   hops: 1
+  walkSpeedMultiplier: 0.7
   hopHeight: 0.42
   hopAirTime: 0.4
   hopGroundTime: 0
   canThrowImps: 0
   throwHpThreshold: 5
   throwImpCount: 3
+  faceVisualPrefab: {fileID: 1000, guid: 4dc1fa3cd6fa52538695d284e74e20d6, type: 3}
   animatorController: {fileID: 9100000, guid: 5aa9b08891d402140a82e3caac4acf71, type: 2}
   defaultSprite: {fileID: -2953883541109640605, guid: 9592bf44f03dc7d48b197221f9c3a0cc, type: 3}
   visualScale: 0.78

@@ -1,0 +1,27 @@
+{
+  "verified_on": "2026-12-11",
+  "timezone": "Asia/Bangkok",
+  "branch": "vyx",
+  "isolated_project_matches_workspace": true,
+  "source_sha256": {
+    "Scripts/Data/ZombieData.cs": "8fb7aed4e1cb7539e04ec087a75976e5f366315445a1b841621021aec8a79d0b",
+    "Scripts/Gameplay/ZombieController.cs": "6d1eeb8f1c1b9d23bcfcc084bc891e3c324056c2a31cf11f99bb729c918c0d8e",
+    "Scripts/Gameplay/ZombieFaceView.cs": "3ebb13b61cded0d02b2bb884d0923453031b41ba7051dfbc7a001fdf90a15ba5",
+    "Scripts/Gameplay/WaveSpawner.cs": "a57a31adaa541330c48ad70a9de38cc844cb8d621f3ab1e66977a2e7fe454647",
+    "PvZSymbolZombies/Shaders/FaceInk.shader": "607543889d388759e317fe26eaa5141ba42f3b6498de2e5f2ef164d338d300d1",
+    "Editor/ZombieFaceGameplayCheck.cs": "60467a861ecce6db1ab946202d8cfb3066de27969a896992b6e090608e52ed2b",
+    "Data/Zombies/Imp.asset": "592af0f4b082ba77aaa347c2cddb5634bbdfebe56e6183f5d59f5a27b9e80636",
+    "Data/Zombies/Basic.asset": "5e2c2834d38a4c72ff03157f22b4746caef5cb0743bd8928ea5e88f38f2d5767",
+    "Data/Zombies/Conehead.asset": "0bb8d862674523c0d1576e8d3ea36d3a0a0da8b07d19119c0ea3dad7dc02266d",
+    "Data/Zombies/Pogo.asset": "89daff1898c7119979b013658b42a31a82a32a533769d4f4b0bfde08936aa04b",
+    "Data/Zombies/Buckethead.asset": "8c22707ca2385020a8286225a9c2350dc1c7187ae058ac7f8232a8ae9c5520b9",
+    "Data/Zombies/Football.asset": "66001c919344181ddafb41645971b76f7ff13cc72df51b72b74ee7fb23c6e5d6",
+    "Data/Zombies/Gargantuar.asset": "b4a4f6809e45c71c68b8f1d1e8d235ea62237ca6084f6d04fdbef2340b1856e2"
+  },
+  "notes": [
+    "Recognized symbol IDs supplied directly; AI inference was not tested.",
+    "Six levels were started and their first spawns checked, not completed end-to-end.",
+    "Captured lineups intentionally include all seven zombie types in a controlled fixture.",
+    "Tests ran in a copied project while the user Editor remained open."
+  ]
+}

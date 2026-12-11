@@ -1,0 +1,82 @@
+[
+  {
+    "zombie": "01_imp",
+    "face": "Face_Main",
+    "centerPx": [
+      405,
+      460
+    ],
+    "safeRadiusPx": 225.1443981093023,
+    "canvasPx": 373.7397008614418
+  },
+  {
+    "zombie": "02_normal",
+    "face": "Face_Main",
+    "centerPx": [
+      343,
+      320
+    ],
+    "safeRadiusPx": 186.72439583514523,
+    "canvasPx": 309.96249708634105
+  },
+  {
+    "zombie": "03_conehead",
+    "face": "Face_Main",
+    "centerPx": [
+      309,
+      657
+    ],
+    "safeRadiusPx": 125.93649193144932,
+    "canvasPx": 209.05457660620587
+  },
+  {
+    "zombie": "04_pogo",
+    "face": "Face_Main",
+    "centerPx": [
+      372,
+      419
+    ],
+    "safeRadiusPx": 163.88410539158457,
+    "canvasPx": 272.0476149500304
+  },
+  {
+    "zombie": "05_buckethead",
+    "face": "Face_Main",
+    "centerPx": [
+      354,
+      500
+    ],
+    "safeRadiusPx": 155.7562197795003,
+    "canvasPx": 258.5553248339705
+  },
+  {
+    "zombie": "06_football",
+    "face": "Face_Main",
+    "centerPx": [
+      487,
+      318
+    ],
+    "safeRadiusPx": 122.97154142320898,
+    "canvasPx": 204.1327587625269
+  },
+  {
+    "zombie": "07_gargantuar",
+    "face": "Face_Main",
+    "centerPx": [
+      273,
+      394
+    ],
+    "safeRadiusPx": 117.99152511939153,
+    "canvasPx": 195.8659316981899
+  },
+  {
+    "zombie": "07_gargantuar",
+    "face": "Face_ImpPassenger",
+    "centerPx": [
+      777,
+      173
+    ],
+    "safeRadiusPx": 70.26378868236469,
+    "canvasPx": 116.63788921272538
+  }
+]

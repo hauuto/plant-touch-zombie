@@ -36,5 +36,33 @@
   "preprocess": {
     "enabled": true,
     "pad": 0.12
+  },
+  "min_ink_pixels": 40,
+  "backbone_revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+  "checkpoint_sha256": "0f1cc5e6b6989e9665f3ef23ebf9887e9868336bb56331340055762bf8d66332",
+  "onnx_sha256": "fcaf59706b205088c721247f55c7026632e937e3f7dc5c2040595b967546d9a2",
+  "export_versions": {
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "transformers": "4.57.6",
+    "scikit-learn": "1.9.1",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0"
+  },
+  "fp32_export_smoke": {
+    "max_prob_diff": 3.8743019104003906e-07,
+    "dist_diff": 1.1920928955078125e-07,
+    "input": "single all-white tensor"
+  },
+  "fixed_position_embeddings": {
+    "enabled": true,
+    "image_size": 224,
+    "parity_inputs": [
+      "white",
+      "black",
+      "seeded_random"
+    ],
+    "max_prob_diff": 0.0,
+    "max_distance_diff": 0.0
   }
 }

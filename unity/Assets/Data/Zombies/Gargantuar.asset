@@ -15,7 +15,7 @@ MonoBehaviour:
   zombieType: 6
   displayNameVi: Guarantula
   maxHp: 16
-  speedMultiplier: 0.5
+  speedMultiplier: 0.2
   scoreValue: 1000
   symbolChainLength: 2
   biteDps: 60
@@ -26,6 +26,7 @@ MonoBehaviour:
   canThrowImps: 1
   throwHpThreshold: 8
   throwImpCount: 3
+  faceVisualPrefab: {fileID: 1000, guid: 97ad45e566bc5bbb97f38c11186e14fb, type: 3}
   animatorController: {fileID: 9100000, guid: c04000c0c54e5e3408000e852ab87611, type: 2}
   defaultSprite: {fileID: 7229946936006681999, guid: f9fbfde4f9a450d4f83b090a999215b6, type: 3}
   visualScale: 0.78

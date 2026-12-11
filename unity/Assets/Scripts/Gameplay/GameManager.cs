@@ -105,6 +105,11 @@ namespace PlantTouchZombie.Gameplay
             _stunUntil = 0f;
             _lastMatchTime = -10f;
             IsPlaying = true;
+            GameplayTrace.Record(new GameplayTrace.Entry
+            {
+                kind = "level_start", level = _currentLevel.levelNumber, damage = _currentLevel.plant.damage,
+                source = _currentLevel.plant.plantType.ToString(), detail = "enablePlanting=" + enablePlanting
+            });
             if (_countdown != null) { StopCoroutine(_countdown); _countdown = null; }
             OnScoreChanged?.Invoke(Score);
 
@@ -196,8 +201,27 @@ namespace PlantTouchZombie.Gameplay
 
         public void OnSymbolRecognized(string symbolId)
         {
-            if (!IsPlaying || _activePlant == null || _currentLevel == null) return;
-            if (IsStunned) return; // dazed after a wrong stroke
+            OnSymbolRecognized(symbolId, 0);
+        }
+
+        public void OnSymbolRecognized(string symbolId, int traceGestureId)
+        {
+            int traceCastId = GameplayTrace.NextId();
+            GameplayTrace.Record(new GameplayTrace.Entry
+            {
+                kind = "cast_received", castId = traceCastId, gestureId = traceGestureId, symbol = symbolId,
+                source = traceGestureId == 0 ? "direct_symbol_id" : "recognizer", stunned = IsStunned
+            });
+            if (!IsPlaying || _activePlant == null || _currentLevel == null)
+            {
+                GameplayTrace.Record(new GameplayTrace.Entry { kind = "cast_ignored", castId = traceCastId, detail = "game_not_ready_or_not_playing" });
+                return;
+            }
+            if (IsStunned)
+            {
+                GameplayTrace.Record(new GameplayTrace.Entry { kind = "cast_ignored", castId = traceCastId, detail = "plant_already_stunned" });
+                return;
+            }
 
             var matching = new List<ZombieController>();
             var active = waveSpawner.ActiveZombies;
@@ -212,6 +236,11 @@ namespace PlantTouchZombie.Gameplay
 
             if (matching.Count == 0)
             {
+                GameplayTrace.Record(new GameplayTrace.Entry
+                {
+                    kind = "cast_mismatch", castId = traceCastId, symbol = symbolId,
+                    detail = "no_matching_live_zombie; plant_stunned", targets = GameplayTrace.Snapshots(active)
+                });
                 ComboCount = 0;
                 Mistakes++;
                 _stunUntil = Time.time + misfireStunSeconds;
@@ -234,12 +263,25 @@ namespace PlantTouchZombie.Gameplay
             }
 
             OnSymbolCastFeedback?.Invoke(symbolId, true);
-            _activePlant.FireAtTargets(matching, HandleProjectileImpact);
+            GameplayTrace.Record(new GameplayTrace.Entry
+            {
+                kind = "cast_matched", castId = traceCastId, symbol = symbolId,
+                damage = _activePlant.Data.damage, targets = GameplayTrace.Snapshots(matching)
+            });
+            _activePlant.FireAtTargets(matching, HandleProjectileImpact, traceCastId);
         }
 
         private void HandleProjectileImpact(Projectile proj, ZombieController primaryTarget, PlantData plantData)
         {
-            if (!IsPlaying || plantData == null) return;
+            if (!IsPlaying || plantData == null)
+            {
+                GameplayTrace.Record(new GameplayTrace.Entry
+                {
+                    kind = "impact_ignored", castId = proj.TraceCastId, projectileId = proj.TraceId,
+                    detail = "game_not_playing_or_missing_plant_data", before = GameplayTrace.Snapshot(primaryTarget)
+                });
+                return;
+            }
 
             if (plantData.impactSfx != null && AudioManager.Instance != null)
             {
@@ -396,6 +438,7 @@ namespace PlantTouchZombie.Gameplay
         private void HandleGameOver(ZombieController z)
         {
             if (!IsPlaying) return;
+            GameplayTrace.Record(new GameplayTrace.Entry { kind = "game_over", before = GameplayTrace.Snapshot(z), detail = z != null ? "zombie_reached_lose_line" : "hero_destroyed" });
             IsPlaying = false;
             _sun.Stop(); _planting.Stop();
             waveSpawner.StopSpawning();

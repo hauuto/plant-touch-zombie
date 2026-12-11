@@ -155,10 +155,14 @@ namespace PlantTouchZombie.Gameplay
 
         private ZombieController SpawnZombie(ZombieData data, int laneIndex, Vector3 worldPos)
         {
-            var go = new GameObject("Zombie_" + data.zombieType);
+            var go = data.faceVisualPrefab != null
+                ? Instantiate(data.faceVisualPrefab, worldPos, Quaternion.identity)
+                : new GameObject();
+            go.name = "Zombie_" + data.zombieType;
             go.transform.position = worldPos;
 
-            var zombie = go.AddComponent<ZombieController>();
+            var zombie = go.GetComponent<ZombieController>();
+            if (zombie == null) zombie = go.AddComponent<ZombieController>();
             var symbol = _symbolPicker != null ? _symbolPicker(null) : null;
             int sortOrder = _laneLayout.GetSortingOrderForLane(laneIndex, 2);
 

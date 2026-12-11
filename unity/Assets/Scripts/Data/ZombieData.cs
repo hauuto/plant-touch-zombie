@@ -38,6 +38,8 @@ namespace PlantTouchZombie.Data
         [Header("Movement Style")]
         [Tooltip("Pogo-style: travels in discrete hops (moves only while airborne) instead of walking.")]
         public bool hops = false;
+        [Tooltip("Baseline speed multiplier after losing the pogo stick.")]
+        public float walkSpeedMultiplier = 1f;
         public float hopHeight = 0.55f;
         public float hopAirTime = 0.55f;
         public float hopGroundTime = 0.16f;
@@ -48,6 +50,8 @@ namespace PlantTouchZombie.Data
         public int throwImpCount = 3;
 
         [Header("Visuals & Audio")]
+        [Tooltip("Optional face-symbol prefab. Gameplay movement and combat remain owned by ZombieController.")]
+        public GameObject faceVisualPrefab;
         public RuntimeAnimatorController animatorController;
         public Sprite defaultSprite;
         public float visualScale = 1f;

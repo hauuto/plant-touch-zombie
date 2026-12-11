@@ -15,16 +15,26 @@ namespace PlantTouchZombie.Gameplay
         private SpriteRenderer _sr;
         private Animator _animator;
         private bool _hasHit;
+        public int TraceCastId { get; private set; }
+        public int TraceId { get; private set; }
 
         public void Launch(
             PlantData plantData,
             ZombieController target,
-            Action<Projectile, ZombieController, PlantData> onImpact)
+            Action<Projectile, ZombieController, PlantData> onImpact,
+            int traceCastId = 0)
         {
+            TraceCastId = traceCastId;
+            TraceId = GameplayTrace.NextId();
             _plantData = plantData;
             _target = target;
             _onImpact = onImpact;
             _lastTargetPos = target != null ? target.HitPoint : transform.position + Vector3.right * 5f;
+            GameplayTrace.Record(new GameplayTrace.Entry
+            {
+                kind = "projectile_launch", castId = TraceCastId, projectileId = TraceId,
+                damage = plantData.damage, source = plantData.plantType.ToString(), before = GameplayTrace.Snapshot(target)
+            });
 
             _sr = GetComponent<SpriteRenderer>();
             if (_sr == null) _sr = gameObject.AddComponent<SpriteRenderer>();
@@ -69,7 +79,17 @@ namespace PlantTouchZombie.Gameplay
         private void Hit()
         {
             _hasHit = true;
+            GameplayTrace.Record(new GameplayTrace.Entry
+            {
+                kind = "projectile_hit", castId = TraceCastId, projectileId = TraceId,
+                before = GameplayTrace.Snapshot(_target)
+            });
             _onImpact?.Invoke(this, _target, _plantData);
+            GameplayTrace.Record(new GameplayTrace.Entry
+            {
+                kind = "projectile_resolved", castId = TraceCastId, projectileId = TraceId,
+                after = GameplayTrace.Snapshot(_target)
+            });
 
             // Brief impact splat visual if configured
             if (_plantData != null && _plantData.impactSprite != null)
