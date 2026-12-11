@@ -13,3 +13,7 @@
 - **Mô hình dự phòng (`ml/best_vit_b16_lr/`):** Backbone `ViT-B/16` (ImageNet pretrained, `torchvision` — BSD-3-Clause) + `LogisticRegression`, LOPO 99.5% ± 0.8%.
 - **Dataset:** Nhóm tự vẽ tay (4 thành viên: Đại, Hậu, Khôi, Vỹ; 15 lớp ký hiệu).
 - **Bộ PNG zombie ghép sẵn ký hiệu (`unity/Assets/PvZBakedSymbols/`):** Nhập nguyên gói `PvZ_All_18_Zombies_15Symbols_PNG.zip` do Vỹ cung cấp ngày 11/12/2026: 375 ảnh đã ghép dấu và 2 ảnh lặn không dấu, 18 loại/27 trạng thái. Theo `Docs/README_VI.txt` đi kèm, ảnh thân lấy từ hai bộ `PvZSymbolZombies` và `PvZSymbolZombiesExpansion` của nhóm. Giữ manifest, CSV, báo cáo gốc, hash ký hiệu và ảnh xem trước trong `Docs/`; nguồn PNG không bị chỉnh sửa khi nhập. Xem [hướng dẫn bộ asset](baked-zombie-assets.md).
+
+## Ảnh placeholder từ gói Hậu cung cấp
+
+Sáu PNG trong `pvz-placeholders.zip` được Hậu cung cấp để dùng làm ảnh tạm. Hậu xác nhận giảng viên cho phép dùng asset PvZ trong dự án. Nguồn tham chiếu là [PvZ_Assets](https://github.com/FregD156/PvZ_Assets), bản khảo sát tại `8ba94e95cfe7d0de5682f8258d3b932dbdac885c`. ZIP không kèm thông tin đối chiếu từng PNG với commit nguồn. Danh sách file xem trong [manifest](assets-import-manifest.md).
