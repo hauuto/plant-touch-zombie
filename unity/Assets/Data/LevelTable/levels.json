@@ -1,0 +1,3635 @@
+{
+  "levels": [
+    {
+      "map": 1,
+      "stage": 1,
+      "title": "Màn 1-1: Vườn ngày",
+      "isNight": false,
+      "symbolLevel": 1,
+      "startingSun": 50,
+      "heroPlants": [
+        "Peashooter"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 11,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 1,
+      "stage": 2,
+      "title": "Màn 1-2: Nón cam xuất hiện",
+      "isNight": false,
+      "symbolLevel": 1,
+      "startingSun": 50,
+      "heroPlants": [
+        "Peashooter"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 11,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 1,
+      "stage": 3,
+      "title": "Màn 1-3: Đậu băng & Cà tưng",
+      "isNight": false,
+      "symbolLevel": 2,
+      "startingSun": 50,
+      "heroPlants": [
+        "SnowPea"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 12,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Pogo",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 1,
+      "stage": 4,
+      "title": "Màn 1-4: Nón sắt",
+      "isNight": false,
+      "symbolLevel": 2,
+      "startingSun": 50,
+      "heroPlants": [
+        "SnowPea"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 13,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Pogo",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Pogo",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Buckethead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 1,
+      "stage": 5,
+      "title": "Màn 1-5: Đậu 3 tia",
+      "isNight": false,
+      "symbolLevel": 2,
+      "startingSun": 50,
+      "heroPlants": [
+        "Threepeater"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.45,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 15,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Buckethead",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 1,
+      "stage": 6,
+      "title": "Màn 1-6: Boss Guarantula",
+      "isNight": false,
+      "symbolLevel": 2,
+      "startingSun": 50,
+      "heroPlants": [
+        "Peashooter"
+      ],
+      "playerPicksPlants": true,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 14,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Imp",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Imp",
+              "count": 2,
+              "interval": 0.9
+            },
+            {
+              "zombie": "Gargantuar",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 2,
+      "stage": 1,
+      "title": "Màn 2-1: Nấm lùn theo làn",
+      "isNight": true,
+      "symbolLevel": 2,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 8,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 2,
+      "stage": 2,
+      "title": "Màn 2-2: Mở đủ 5 làn",
+      "isNight": true,
+      "symbolLevel": 2,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 11,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 2,
+      "stage": 3,
+      "title": "Màn 2-3: Hai nấm đổi chỗ",
+      "isNight": true,
+      "symbolLevel": 2,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "StraightShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 14,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 3,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Pogo",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 2,
+      "stage": 4,
+      "title": "Màn 2-4: Zombie Đọc báo",
+      "isNight": true,
+      "symbolLevel": 3,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "StraightShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 13,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Newspaper",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 2,
+      "stage": 5,
+      "title": "Màn 2-5: Đêm cao điểm",
+      "isNight": true,
+      "symbolLevel": 3,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "StraightShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 15,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            },
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Pogo",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Pogo",
+              "count": 2,
+              "interval": 0.9
+            },
+            {
+              "zombie": "Imp",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 2,
+      "stage": 6,
+      "title": "Màn 2-6: Boss Guarantula Nấm",
+      "isNight": true,
+      "symbolLevel": 3,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "StraightShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Land",
+        "Land",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 12,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Imp",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Imp",
+              "count": 2,
+              "interval": 0.9
+            },
+            {
+              "zombie": "BossShroomGargantuar",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 3,
+      "stage": 1,
+      "title": "Màn 3-1: Sông & Hai loại đạn",
+      "isNight": false,
+      "symbolLevel": 3,
+      "startingSun": 50,
+      "heroPlants": [
+        "Threepeater",
+        "MelonPult"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 19,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "DuckyTube",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 3,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 4,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 3,
+      "stage": 2,
+      "title": "Màn 3-2: Zombie Ống thở",
+      "isNight": false,
+      "symbolLevel": 4,
+      "startingSun": 50,
+      "heroPlants": [
+        "SnowPea",
+        "MelonPult"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 17,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "DuckyTube",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Snorkel",
+              "count": 3,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 3,
+      "stage": 3,
+      "title": "Màn 3-3: Đậu lửa & Bắp cải",
+      "isNight": false,
+      "symbolLevel": 4,
+      "startingSun": 50,
+      "heroPlants": [
+        "FirePeashooter",
+        "CabbagePult"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 25,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 3,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 3,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 4,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 3,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 2,
+              "interval": 2.2
+            },
+            {
+              "zombie": "Snorkel",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Snorkel",
+              "count": 3,
+              "interval": 0.9
+            },
+            {
+              "zombie": "Football",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 3,
+      "stage": 4,
+      "title": "Màn 3-4: Zombie Bong bóng",
+      "isNight": false,
+      "symbolLevel": 4,
+      "startingSun": 50,
+      "heroPlants": [
+        "Repeater",
+        "MelonPult"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 22,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 3,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 3,
+              "interval": 0.9
+            },
+            {
+              "zombie": "Balloon",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Balloon",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Balloon",
+              "count": 2,
+              "interval": 2.2
+            },
+            {
+              "zombie": "Buckethead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 3,
+              "interval": 0.9
+            },
+            {
+              "zombie": "Football",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 3,
+      "stage": 5,
+      "title": "Màn 3-5: Sông hợp kích",
+      "isNight": false,
+      "symbolLevel": 4,
+      "startingSun": 50,
+      "heroPlants": [
+        "Threepeater",
+        "MelonPult"
+      ],
+      "playerPicksPlants": true,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 26,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            },
+            {
+              "zombie": "Buckethead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 3,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 2,
+              "interval": 0.9
+            },
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 3,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Snorkel",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Snorkel",
+              "count": 2,
+              "interval": 0.9
+            },
+            {
+              "zombie": "Football",
+              "count": 4,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 3,
+      "stage": 6,
+      "title": "Màn 3-6: Boss Cá Mập Zombie",
+      "isNight": false,
+      "symbolLevel": 4,
+      "startingSun": 50,
+      "heroPlants": [
+        "Threepeater",
+        "MelonPult"
+      ],
+      "playerPicksPlants": true,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "expectedTotalZombies": 24,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 4,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Snorkel",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Snorkel",
+              "count": 2,
+              "interval": 2.2
+            },
+            {
+              "zombie": "Buckethead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 3,
+              "interval": 0.9
+            },
+            {
+              "zombie": "Football",
+              "count": 2,
+              "interval": 0.9
+            },
+            {
+              "zombie": "BossShark",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 4,
+      "stage": 1,
+      "title": "Màn 4-1: Nấm trên bè sông tối",
+      "isNight": true,
+      "symbolLevel": 4,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "LobShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 11,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 4,
+      "stage": 2,
+      "title": "Màn 4-2: Zombie Cửa chắn",
+      "isNight": true,
+      "symbolLevel": 5,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "LobShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 12,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "DuckyTube",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "ScreenDoor",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 4,
+      "stage": 3,
+      "title": "Màn 4-3: Làn nước áp lực",
+      "isNight": true,
+      "symbolLevel": 5,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "LobShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 14,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 0.9
+            },
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 3,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 4,
+      "stage": 4,
+      "title": "Màn 4-4: Sương mù sông tối",
+      "isNight": true,
+      "symbolLevel": 5,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "LobShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": true,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 11,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 4,
+      "stage": 5,
+      "title": "Màn 4-5: Đêm sông tối cao điểm",
+      "isNight": true,
+      "symbolLevel": 5,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "LobShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 17,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "DuckyTube",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 3,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Imp",
+              "count": 3,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Imp",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Conehead",
+              "count": 3,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 4,
+      "stage": 6,
+      "title": "Màn 4-6: Boss Guarantula Sương",
+      "isNight": true,
+      "symbolLevel": 5,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "LobShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "Land",
+        "Water",
+        "Water",
+        "Land",
+        "Land"
+      ],
+      "fogEnabled": true,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "expectedTotalZombies": 7,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "DuckyTube",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "BossFogGargantuar",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 5,
+      "stage": 1,
+      "title": "Màn 5-1: Mái dốc nóc nhà",
+      "isNight": false,
+      "symbolLevel": 5,
+      "startingSun": 50,
+      "heroPlants": [
+        "Repeater"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "RoofSlope",
+        "Land",
+        "Land",
+        "Land",
+        "RoofSlope"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/03_Roof_Day.jpg",
+      "expectedTotalZombies": 20,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Pogo",
+              "count": 3,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Pogo",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 3,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 0.9
+            },
+            {
+              "zombie": "Buckethead",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 5,
+      "stage": 2,
+      "title": "Màn 5-2: Zombie Nhảy dù",
+      "isNight": false,
+      "symbolLevel": 6,
+      "startingSun": 50,
+      "heroPlants": [
+        "MelonPult"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "RoofSlope",
+        "Land",
+        "Land",
+        "Land",
+        "RoofSlope"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/03_Roof_Day.jpg",
+      "expectedTotalZombies": 20,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Bungee",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Bungee",
+              "count": 3,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 3,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 4,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 5,
+      "stage": 3,
+      "title": "Màn 5-3: Zombie Xe mìn",
+      "isNight": false,
+      "symbolLevel": 6,
+      "startingSun": 50,
+      "heroPlants": [
+        "FirePeashooter"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "RoofSlope",
+        "Land",
+        "Land",
+        "Land",
+        "RoofSlope"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/03_Roof_Day.jpg",
+      "expectedTotalZombies": 17,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "BombCart",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "BombCart",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Football",
+              "count": 3,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 5,
+      "stage": 4,
+      "title": "Màn 5-4: Nấm trên mái dốc",
+      "isNight": false,
+      "symbolLevel": 6,
+      "startingSun": 50,
+      "heroPlants": [
+        "StraightShroom",
+        "StraightShroom"
+      ],
+      "playerPicksPlants": false,
+      "laneTerrain": [
+        "RoofSlope",
+        "Land",
+        "Land",
+        "Land",
+        "RoofSlope"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [
+        "I"
+      ],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/03_Roof_Day.jpg",
+      "expectedTotalZombies": 11,
+      "waves": [
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Basic",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Pogo",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Pogo",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 5,
+      "stage": 5,
+      "title": "Màn 5-5: Tổng duyệt nóc nhà",
+      "isNight": false,
+      "symbolLevel": 6,
+      "startingSun": 50,
+      "heroPlants": [
+        "FirePeashooter"
+      ],
+      "playerPicksPlants": true,
+      "laneTerrain": [
+        "RoofSlope",
+        "Land",
+        "Land",
+        "Land",
+        "RoofSlope"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/03_Roof_Day.jpg",
+      "expectedTotalZombies": 14,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Buckethead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Pogo",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Pogo",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Football",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Football",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "BombCart",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": 5,
+      "stage": 6,
+      "title": "Màn 5-6: Boss Dr. Zomboss",
+      "isNight": false,
+      "symbolLevel": 6,
+      "startingSun": 50,
+      "heroPlants": [
+        "FirePeashooter"
+      ],
+      "playerPicksPlants": true,
+      "laneTerrain": [
+        "RoofSlope",
+        "Land",
+        "Land",
+        "Land",
+        "RoofSlope"
+      ],
+      "fogEnabled": false,
+      "excludedSymbols": [],
+      "duplicateSymbolBias": 0.15,
+      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/03_Roof_Day.jpg",
+      "expectedTotalZombies": 17,
+      "waves": [
+        {
+          "delayBeforeWave": 9.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Imp",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 8.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Imp",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Imp",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Imp",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 2,
+              "interval": 0.9
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 7.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Conehead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Buckethead",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 6.0,
+          "isHuge": false,
+          "isFinal": false,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 2,
+              "interval": 2.2
+            }
+          ]
+        },
+        {
+          "delayBeforeWave": 5.0,
+          "isHuge": true,
+          "isFinal": true,
+          "entries": [
+            {
+              "zombie": "Buckethead",
+              "count": 1,
+              "interval": 0.0
+            },
+            {
+              "zombie": "Football",
+              "count": 2,
+              "interval": 0.9
+            },
+            {
+              "zombie": "BossZomboss",
+              "count": 1,
+              "interval": 0.0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
