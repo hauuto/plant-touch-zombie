@@ -55,6 +55,14 @@ namespace PlantTouchZombie.Network
 
         private const string KeyPlayerId = "ptz_player_id";
         private const string KeyUnlockedLevel = "ptz_unlocked_level";
+        private const string LocalConfigResourcePath = "api_config";
+
+        [Serializable]
+        private class LocalApiConfig
+        {
+            public string baseUrl;
+            public string apiKey;
+        }
 
         private void Awake()
         {
@@ -66,7 +74,42 @@ namespace PlantTouchZombie.Network
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
+            LoadLocalConfig();
             PlayerId = PlayerPrefs.GetString(KeyPlayerId, string.Empty);
+        }
+
+        private void LoadLocalConfig()
+        {
+            TextAsset configAsset = Resources.Load<TextAsset>(LocalConfigResourcePath);
+            if (configAsset == null)
+            {
+                Debug.LogWarning("[ApiClient] Missing Resources/api_config.json; using default baseUrl and apiKey.");
+                return;
+            }
+
+            try
+            {
+                LocalApiConfig cfg = JsonUtility.FromJson<LocalApiConfig>(configAsset.text);
+                if (cfg == null)
+                {
+                    Debug.LogWarning("[ApiClient] Invalid Resources/api_config.json; using default baseUrl and apiKey.");
+                    return;
+                }
+
+                if (!string.IsNullOrWhiteSpace(cfg.baseUrl))
+                {
+                    baseUrl = cfg.baseUrl.Trim();
+                }
+
+                if (!string.IsNullOrWhiteSpace(cfg.apiKey))
+                {
+                    apiKey = cfg.apiKey.Trim();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[ApiClient] Failed to parse Resources/api_config.json ({ex.Message}); using default baseUrl and apiKey.");
+            }
         }
 
         private void Start()

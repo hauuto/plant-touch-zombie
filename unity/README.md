@@ -22,3 +22,7 @@ File `*.onnx` bị `.gitignore` chặn. Trước khi chạy game ở chế độ
 Lưu ý: nếu Unity tự xoá `unity/Assets/Models/symbol_dinov2s.onnx.meta` khi máy chưa có file .onnx, KHÔNG commit việc xoá đó, chạy `git restore unity/Assets/Models/symbol_dinov2s.onnx.meta`. File .meta giữ GUID để scene không mất tham chiếu model.
 
 Sau đó mở `Gameplay.unity`, chọn `TouchDrawCanvas`, kéo `Assets/Models/symbol_dinov2s.onnx` vào ô `Model Asset` của `SentisSymbolRecognizer` nếu bị mất tham chiếu.
+
+## Kết nối backend
+
+Copy `unity/api_config.example.json` vào `unity/Assets/Resources/api_config.json` rồi dán `apiKey` do Hậu gửi riêng. Không commit file này (đã được chặn trong `.gitignore`). Nếu thiếu file, game sẽ dùng mặc định `localhost` (`http://127.0.0.1:8000`) và ghi cảnh báo.
