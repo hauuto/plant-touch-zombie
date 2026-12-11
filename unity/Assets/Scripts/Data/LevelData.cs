@@ -4,6 +4,13 @@ using UnityEngine;
 
 namespace PlantTouchZombie.Data
 {
+    public enum LaneTerrain
+    {
+        Land = 0,
+        Water = 1,
+        RoofSlope = 2
+    }
+
     [Serializable]
     public class WaveSpawnEntry
     {
@@ -31,6 +38,21 @@ namespace PlantTouchZombie.Data
         public bool isNight = false;
         public PlantData plant;
 
+        [Header("Map & Stage (5 Maps x 6 Stages)")]
+        [Range(1, 5)]
+        public int mapIndex = 1;
+        [Range(1, 6)]
+        public int stageIndex = 1;
+        [Range(0, 6)]
+        [Tooltip("Symbol difficulty level (1..6). When 0, falls back to levelNumber.")]
+        public int symbolLevel = 0;
+        public List<PlantData> heroPlants = new List<PlantData>();
+        public bool playerPicksPlants = false;
+        public LaneTerrain[] laneTerrain = new LaneTerrain[5];
+        public bool fogEnabled = false;
+        public List<string> excludedSymbols = new List<string>();
+        public Sprite mapTheme;
+
         [Header("Sun Economy")]
         public int startingSun = 50;
 
@@ -43,5 +65,10 @@ namespace PlantTouchZombie.Data
 
         [Header("Waves")]
         public List<WaveDefinition> waves = new List<WaveDefinition>();
+
+        public PlantData PrimaryPlant =>
+            (heroPlants != null && heroPlants.Count > 0 && heroPlants[0] != null) ? heroPlants[0] : plant;
+
+        public int EffectiveSymbolLevel => symbolLevel > 0 ? symbolLevel : levelNumber;
     }
 }
