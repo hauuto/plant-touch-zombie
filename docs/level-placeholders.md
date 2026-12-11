@@ -18,6 +18,8 @@ Với các màn `playerPicksPlants = true` (`1-6`, `3-5`, `3-6`, `5-5`, `5-6`), 
 
 ## 2. Asset dữ liệu 7 zombie thường mới + 4 boss mới (`unity/Assets/Data/Zombies/`)
 
+**Cập nhật tích hợp trên `vyx`:** cả 11 loại dưới đây đã dùng ảnh thật từ gói `PvZ_All_18_Zombies_15Symbols_PNG.zip`, gồm các trạng thái đặc biệt. `bakedVisuals` được ưu tiên khi sinh zombie; sprite/animator/prefab tham chiếu cũ trong bảng chỉ còn là nguồn kích thước/âm thanh hoặc fallback, không phải hình hiển thị của 11 loại mới. Xem [tích hợp zombie](zombie-gameplay-integration.md).
+
 Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng** (đúng máu, tốc độ nền, `movementTerrain`, `smashPhases`); hình ảnh tạm dùng lại từ zombie gần nhất (chỉ cần đổi `defaultSprite` / `faceVisualPrefab` / `animatorController` trên `.asset`, không cứng trong code):
 
 | Asset `ZombieData` | Máu / Tốc độ / Địa hình | Visual tạm dùng từ | Hành vi đặc biệt CHƯA cài (làm vòng sau) |

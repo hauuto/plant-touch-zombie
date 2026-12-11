@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 574d0c9a962c5411a40fd5ac0ce23bb3, type: 3}
+  m_Name: DuckyTube
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.BakedZombieVisuals
+  material: {fileID: 2100000, guid: a63d2867a9bc01742a5002c1b8e31182, type: 2}
+  states:
+  - name: default
+    symbols:
+    - {fileID: 21300000, guid: e16a0baa62615cdcae4f09d8c92c6ec8, type: 3}
+    - {fileID: 21300000, guid: 5e3ebb2cf56d5563bdf6a33e7979c284, type: 3}
+    - {fileID: 21300000, guid: ee98dbadc7bc5b8daee2229bd22404c7, type: 3}
+    - {fileID: 21300000, guid: d37a39cc39c5510784e3d4fbb82a2e94, type: 3}
+    - {fileID: 21300000, guid: e8fdc90ecf8a55f98b1f5ae8154bcc4e, type: 3}
+    - {fileID: 21300000, guid: d8ac7aee57485f1e94059841842a1e00, type: 3}
+    - {fileID: 21300000, guid: 96aed36c2e325f41b90fa1bc46e09f34, type: 3}
+    - {fileID: 21300000, guid: 25bc6e36ef6d5c1bab2b386f5a5363c4, type: 3}
+    - {fileID: 21300000, guid: d68b92fb98ab5b7ab8fe075147f36406, type: 3}
+    - {fileID: 21300000, guid: 626487aae9f4513aacd1c502060311c3, type: 3}
+    - {fileID: 21300000, guid: 71c3cd86862853adaacba6de1a2dcf33, type: 3}
+    - {fileID: 21300000, guid: 5800833dc22a5c878cb5af87232d2dc1, type: 3}
+    - {fileID: 21300000, guid: 11d41c72f98f5152b4c7fb0be0faf837, type: 3}
+    - {fileID: 21300000, guid: 740c2fc500645765b597204b33025480, type: 3}
+    - {fileID: 21300000, guid: 58b6ee1cdf365ef7909c1f684ab0948e, type: 3}
+    hiddenSprite: {fileID: 0}
+    headRect: {x: 0.1347028, y: 0.58105457, z: 0.6703671, w: 1}
+    face0: {x: 0.40515736, y: 0.7581818, z: 0.16069931, w: 0.13998546}
+    face1: {x: 0, y: 0, z: 0, w: 0}

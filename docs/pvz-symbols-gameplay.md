@@ -58,6 +58,18 @@ Kiểm tra 7 loại × 5 làn xác nhận kích thước theo loại đồng nh�
 
 Ảnh là tình huống đặt zombie có kiểm soát trong Windows Editor, không phải đội hình tự nhiên của một màn. Chưa xác minh độ rõ, cảm ứng hoặc hiệu năng shader trên điện thoại Android thật.
 
+## Cập nhật cục bộ: nới vùng mặt để chứa ký hiệu
+
+Sau khi phóng ký hiệu, một số góc của dấu chạm hoặc vượt viền mặt, đặc biệt với Nón cam. Bản sửa cục bộ nới vùng mặt bằng UV trong shader, dựa trên anchor và bán kính an toàn của prefab; không sửa PNG nguồn. Hệ số nới là 1,25, riêng Nón cam là 1,4 do vùng dưới mép nón hẹp hơn. Vùng mặt cũng nới theo nhịp phóng của ký hiệu lúc trúng đạn để giữ khoảng trống với viền. Kích thước ký hiệu, máu, tốc độ và AI giữ như trước.
+
+Kiểm tra 15 hình × 8 vị trí mặt × trạng thái bình thường/phóng tối đa: 240 trường hợp, đối chiếu các điểm nét mực (gồm độ nở nét của shader) với vùng mặt xám qua phép UV, kết hợp quan sát ảnh render. Tám nhóm kiểm tra chiến đấu/boss vẫn đạt trên bản gameplay local. Đây là kiểm tra Windows Editor, chưa xác minh Android thật.
+
+- Nón cam với 15 dấu ở 16:9: [trước](evidence/face-fit/before-symbols-1280x720.png) → [sau](evidence/face-fit/after-symbols-1280x720.png).
+- Khung 20:9: [trước](evidence/face-fit/before-symbols-1280x576.png) → [sau](evidence/face-fit/after-symbols-1280x576.png).
+- [Cả 7 loại](evidence/face-fit/seven-types-1920x1080.png), [boss sau khi ném Imp](evidence/face-fit/boss-after-throw.png), [báo cáo kiểm chứng](evidence/face-fit/verification.json).
+
+Bản nới mặt này được đưa vào nhánh `vyx` cùng bộ asset và tích hợp 30 màn; kết quả phía trên là mốc kiểm tra trước khi tích hợp zombie mới.
+
 ## Kết quả tích hợp ban đầu ngày 11/12/2026
 
 Unity **6000.5.8f1**, Windows Editor, **RTX 3050 Laptop / Direct3D 12**: biên dịch và Play Mode **đạt**, không có lỗi runtime trong lượt kiểm tra cuối. Báo cáo gồm 8 nhóm kiểm tra, 105 lần gán ký hiệu từ controller, 120 lượt kiểm tra mặt. Các ký hiệu được cấp bằng ID để kiểm tra tích hợp, không chạy suy luận AI.
@@ -83,3 +95,7 @@ Start-Process -FilePath $unityExe -WindowStyle Hidden -Wait -ArgumentList @(
 ```
 
 Runner tự thoát sau khi ghi kết quả. Không thêm `-quit` hoặc `-nographics`. Bản sao kiểm tra cần được cập nhật từ mã nguồn hiện tại trước mỗi lượt xác minh sau khi sửa code.
+
+## Cập nhật 5 map / 30 màn và đầu rơi
+
+Sau khi merge `main` vào `vyx`, 11 zombie mới đã dùng đúng bộ PNG theo trạng thái trong các đợt được cấu hình. Mỗi đòn sát thương rơi đầu mang ký hiệu cũ; đòn chết giữ thân đứng rồi mờ đi. Xem [hướng dẫn tích hợp và kết quả kiểm tra](zombie-gameplay-integration.md). Các kết quả 6 màn / 7 loại phía trên là mốc kiểm tra trước đợt tích hợp này.

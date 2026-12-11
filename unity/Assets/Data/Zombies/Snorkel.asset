@@ -31,6 +31,7 @@ MonoBehaviour:
   throwHpThreshold: 5
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: bde834c6b6fa56f1a5b5ed8786078d1b, type: 3}
+  bakedVisuals: {fileID: 11400000, guid: da7b55d053a32ff4aa6be4943304f0ed, type: 2}
   animatorController: {fileID: 9100000, guid: d0996c35e6c1ae94dba01d6572abd27e, type: 2}
   defaultSprite: {fileID: 733120500320451902, guid: 442ae481ff457f34fa791bc4dc5eaa4a, type: 3}
   visualScale: 0.8

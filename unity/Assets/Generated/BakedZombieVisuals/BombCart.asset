@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 574d0c9a962c5411a40fd5ac0ce23bb3, type: 3}
+  m_Name: BombCart
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.BakedZombieVisuals
+  material: {fileID: 2100000, guid: a63d2867a9bc01742a5002c1b8e31182, type: 2}
+  states:
+  - name: default
+    symbols:
+    - {fileID: 21300000, guid: 579bb06e81c45ac7964a8b83941ca87b, type: 3}
+    - {fileID: 21300000, guid: 82513e7edc6458b4a6940a87f5f04f19, type: 3}
+    - {fileID: 21300000, guid: 452d11cbec8259b1be0de3ecc6c3e7e4, type: 3}
+    - {fileID: 21300000, guid: 699d749869fd5fc29373ea33fe19c4e1, type: 3}
+    - {fileID: 21300000, guid: bdbb6ace3e1257b0b36eceb348fef910, type: 3}
+    - {fileID: 21300000, guid: 08eeb169fd0f5466a4d256be79c082db, type: 3}
+    - {fileID: 21300000, guid: 7fb0a6c3f11c5b88acd0b65829d66ea4, type: 3}
+    - {fileID: 21300000, guid: 7d36eb7b508b5faeba7abf0914f534ee, type: 3}
+    - {fileID: 21300000, guid: 9c9dc6f5d2725b71828a308bcb9b3f39, type: 3}
+    - {fileID: 21300000, guid: f59538cd1d7054d486e375f4c9b39cce, type: 3}
+    - {fileID: 21300000, guid: f8c2e752ee76588cb9a3b6423cb84bcd, type: 3}
+    - {fileID: 21300000, guid: 632548fdc98850b296ee97ce26f9bf2e, type: 3}
+    - {fileID: 21300000, guid: 8276b18b63835cdcb2340f1a99b34406, type: 3}
+    - {fileID: 21300000, guid: 1070540ab84a585283408e7a2e4a8fd0, type: 3}
+    - {fileID: 21300000, guid: b5a2d64f51045e098fb71bb3d13e9737, type: 3}
+    hiddenSprite: {fileID: 0}
+    headRect: {x: 0.52744716, y: 0.6487013, z: 0.85469854, w: 0.9430195}
+    face0: {x: 0.68598276, y: 0.7491883, z: 0.07480031, w: 0.07636364}
+    face1: {x: 0, y: 0, z: 0, w: 0}

@@ -6,3 +6,12 @@
 *.ogg binary
 *.wav binary
 *.fbx binary
+
+# Preserve supplied pack bytes, including CSV newlines, for archive verification after clone.
+unity/Assets/PvZBakedSymbols/** -text
+unity/Assets/PvZBakedSymbols/Docs/Danh_sach_anh.csv whitespace=cr-at-eol
+
+# Unity's YAML serializer writes a space after empty values in generated native assets.
+unity/Assets/**/*.meta whitespace=-blank-at-eol
+unity/Assets/**/*.asset whitespace=-blank-at-eol
+unity/Assets/**/*.mat whitespace=-blank-at-eol

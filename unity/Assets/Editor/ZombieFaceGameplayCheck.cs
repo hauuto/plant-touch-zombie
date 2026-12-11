@@ -29,6 +29,8 @@ namespace PlantTouchZombie.EditorTools
         private static int lastFrame = -1;
         private static GameManager game;
         private static Report report;
+        private static readonly Dictionary<string, Texture2D> MarginTextures = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, List<Vector2>> InkPixels = new Dictionary<string, List<Vector2>>();
 
         [Serializable]
         private sealed class Report
@@ -42,6 +44,7 @@ namespace PlantTouchZombie.EditorTools
             public bool aiInferenceTested;
             public bool androidTested;
             public List<Readability> readability = new List<Readability>();
+            public int faceMarginCases;
         }
 
         [Serializable] private sealed class Readability
@@ -187,6 +190,7 @@ namespace PlantTouchZombie.EditorTools
                     Require(face.CurrentId == symbol.id, "Face ID does not match gameplay ID.");
                     foreach (var slot in face.FaceSymbols.faces)
                         Require(slot.renderer.enabled && slot.renderer.sprite == face.FaceSymbols.library.Find(face.FaceSymbols.CurrentSymbol).sprite, "Incorrect face sprite.");
+                    CheckFaceMargins(zombie);
                 }
             }
             report.checks.Add("105 controller-to-face assignments / 120 face slots; no overhead symbol badges on any face prefab; internal chain lengths unchanged.");
@@ -295,6 +299,81 @@ namespace PlantTouchZombie.EditorTools
             for (int i = 0; i < 3; i++)
                 Require(!zombie.transform.Find("SymbolChain/Badge" + i).gameObject.activeSelf,
                     "Overhead symbol badge remains visible for " + zombie.Data.zombieType);
+        }
+
+        private static Texture2D MarginTexture(Sprite sprite)
+        {
+            string path = AssetDatabase.GetAssetPath(sprite.texture);
+            if (!MarginTextures.TryGetValue(path, out var texture))
+            {
+                texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                texture.LoadImage(File.ReadAllBytes(path));
+                MarginTextures.Add(path, texture);
+            }
+            return texture;
+        }
+
+        private static Vector2 FaceUV(Vector2 uv, Vector4 face, float growth)
+        {
+            if (face.z <= 0f || face.w <= 0f) return uv;
+            var center = new Vector2(face.x, face.y);
+            var delta = uv - center;
+            float distance = new Vector2(delta.x / face.z, delta.y / face.w).magnitude;
+            float falloff = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.8f, 3f, distance));
+            return center + delta * Mathf.Lerp(1f / growth, 1f, falloff);
+        }
+
+        private static void CheckFaceMargins(ZombieController zombie)
+        {
+            var view = zombie.GetComponent<ZombieFaceView>();
+            var body = view.Body.sprite;
+            var texture = MarginTexture(body);
+            foreach (float pop in new[] { 0f, 1f })
+            {
+                view.SetFeedback(false, false, pop);
+                var block = new MaterialPropertyBlock();
+                view.Body.GetPropertyBlock(block);
+                Vector4 face0 = block.GetVector("_FaceWarp0"), face1 = block.GetVector("_FaceWarp1");
+                float growth = block.GetFloat("_FaceEnlarge");
+                foreach (var slot in view.FaceSymbols.faces)
+                {
+                    var ink = slot.renderer;
+                    var source = MarginTexture(ink.sprite);
+                    if (!InkPixels.TryGetValue(ink.sprite.name, out var points))
+                    {
+                        points = new List<Vector2>();
+                        var pixels = source.GetPixels32();
+                        for (int y = 0; y < source.height; y++)
+                            for (int x = 0; x < source.width; x++)
+                            {
+                                var c = pixels[y * source.width + x];
+                                if (c.r < 128 && c.g < 128 && c.b < 128 && c.a > 128) points.Add(new Vector2(x + 0.5f, y + 0.5f));
+                            }
+                        InkPixels.Add(ink.sprite.name, points);
+                    }
+                    var bounds = ink.sprite.bounds;
+                    var toBody = view.Body.transform.worldToLocalMatrix * ink.transform.localToWorldMatrix;
+                    foreach (var point in points)
+                        for (int ox = -1; ox <= 1; ox++)
+                            for (int oy = -1; oy <= 1; oy++)
+                            {
+                                var local = new Vector3(bounds.min.x + (point.x + ox * 1.5f) / source.width * bounds.size.x,
+                                    bounds.min.y + (point.y + oy * 1.5f) / source.height * bounds.size.y, 0f);
+                                var p = toBody.MultiplyPoint3x4(local);
+                                var uv = new Vector2((p.x * body.pixelsPerUnit + body.pivot.x) / body.rect.width,
+                                    (p.y * body.pixelsPerUnit + body.pivot.y) / body.rect.height);
+                                bool inside = uv.x >= 0f && uv.x <= 1f && uv.y >= 0f && uv.y <= 1f;
+                                uv = FaceUV(FaceUV(uv, face0, growth), face1, growth);
+                                Color color = texture.GetPixelBilinear(uv.x, uv.y);
+                                float high = Mathf.Max(color.r, Mathf.Max(color.g, color.b));
+                                float low = Mathf.Min(color.r, Mathf.Min(color.g, color.b));
+                                if (!inside || color.a < 0.95f || high - low > 0.08f || high < 0.3f || high > 0.8f)
+                                    throw new InvalidOperationException($"Ink leaves gray face: {zombie.Data.zombieType}/{zombie.CurrentSymbol.id}, {ink.name}, pulse={pop}, bodyUV={uv}, RGB={color}");
+                            }
+                    report.faceMarginCases++;
+                }
+            }
+            view.SetFeedback(false, false, 0f);
         }
 
         private static void CreateLineup(bool faces)
@@ -428,6 +507,8 @@ namespace PlantTouchZombie.EditorTools
         }
         private static void Finish()
         {
+            foreach (var texture in MarginTextures.Values) UnityEngine.Object.DestroyImmediate(texture);
+            MarginTextures.Clear(); InkPixels.Clear();
             report.passed = string.IsNullOrEmpty(report.error);
             File.WriteAllText(Path.Combine(Output, "gameplay-check.json"), JsonUtility.ToJson(report, true));
             Steps.Clear(); report = null;

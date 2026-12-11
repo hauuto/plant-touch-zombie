@@ -8,6 +8,13 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
         [PerRendererData] _InkColor ("Ink Color", Color) = (0,0,0,1)
         [PerRendererData] _InkExpand ("Ink expansion in source texels", Range(0, 3)) = 0
         [PerRendererData] _HidePassenger ("Hide Gargantuar Passenger", Float) = 0
+        [PerRendererData] _FaceEnlarge ("Face growth", Float) = 1
+        [PerRendererData] _FaceWarp0 ("Main face UV center and radius", Vector) = (0,0,0,0)
+        [PerRendererData] _FaceWarp1 ("Passenger face UV center and radius", Vector) = (0,0,0,0)
+        [PerRendererData] _HeadRect ("Head rectangle UV bounds", Vector) = (0,0,0,0)
+        [PerRendererData] _HeadMode ("Head mask: normal, detached, removed", Float) = 0
+        [PerRendererData] _BakedSymbol ("Symbols baked into body", Float) = 0
+        [PerRendererData] _SymbolsHidden ("Hide baked face symbols", Float) = 0
     }
     SubShader
     {
@@ -31,6 +38,20 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
             fixed4 _InkColor;
             float _HidePassenger;
             float _InkExpand;
+            float _FaceEnlarge;
+            float4 _FaceWarp0;
+            float4 _FaceWarp1;
+            float4 _HeadRect;
+            float _HeadMode;
+            float _BakedSymbol;
+            float _SymbolsHidden;
+            float2 GrowFaceUV(float2 uv, float4 face)
+            {
+                if (face.z <= 0.0 || face.w <= 0.0) return uv;
+                float distance = length((uv - face.xy) / face.zw);
+                float inverseScale = lerp(1.0 / _FaceEnlarge, 1.0, smoothstep(1.8, 3.0, distance));
+                return face.xy + (uv - face.xy) * inverseScale;
+            }
             fixed InkAt(float2 uv)
             {
                 fixed4 sample = tex2D(_MainTex, uv);
@@ -46,7 +67,19 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
             }
             fixed4 frag(v2f i) : SV_Target
             {
-                fixed4 c = tex2D(_MainTex, i.uv);
+                float2 bodyUV = i.uv;
+                if (_WhiteToAlpha < 0.5 && _FaceEnlarge > 1.0)
+                {
+                    bodyUV = GrowFaceUV(bodyUV, _FaceWarp0);
+                    bodyUV = GrowFaceUV(bodyUV, _FaceWarp1);
+                }
+                fixed4 c = tex2D(_MainTex, bodyUV);
+                if (_BakedSymbol > 0.5 && _SymbolsHidden > 0.5)
+                {
+                    float mainFace = length((bodyUV - _FaceWarp0.xy) / max(_FaceWarp0.zw, float2(0.0001, 0.0001)));
+                    float otherFace = length((bodyUV - _FaceWarp1.xy) / max(_FaceWarp1.zw, float2(0.0001, 0.0001)));
+                    if (min(mainFace, otherFace) < 0.88) c.rgb = fixed3(0.57, 0.57, 0.57);
+                }
                 if (_WhiteToAlpha > 0.5)
                 {
                     // The supplied icons are black ink on opaque white RGB images.
@@ -72,11 +105,15 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
                 // Normalized UVs preserve this cutout if an Android importer resizes the texture.
                 if (_HidePassenger > 0.5)
                 {
-                    float2 pixel = float2(i.uv.x * 1172.0, (1.0 - i.uv.y) * 1342.0);
+                    float2 pixel = float2(bodyUV.x * 1172.0, (1.0 - bodyUV.y) * 1342.0);
                     float edge = lerp(205.0, 305.0, saturate((pixel.x - 600.0) / 170.0));
                     edge -= 35.0 * saturate((pixel.x - 840.0) / 120.0);
                     c.a *= 1.0 - step(600.0, pixel.x) * step(pixel.y, edge);
                 }
+                float head = step(_HeadRect.x, i.uv.x) * step(i.uv.x, _HeadRect.z)
+                    * step(_HeadRect.y, i.uv.y) * step(i.uv.y, _HeadRect.w);
+                if (_HeadMode > 0.5 && _HeadMode < 1.5) c.a *= head;
+                if (_HeadMode > 1.5) c.a *= 1.0 - head;
                 return c * i.color;
             }
             ENDCG

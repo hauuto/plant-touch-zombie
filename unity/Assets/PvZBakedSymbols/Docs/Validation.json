@@ -1,0 +1,12 @@
+{
+  "baked_pngs": 375,
+  "hidden_state_pngs": 2,
+  "zombie_types": 18,
+  "visible_state_types": 25,
+  "face_symbol_placements": 465,
+  "symbol_source_files": 15,
+  "alpha_preserved": true,
+  "visible_pixels_outside_face_preserved": true,
+  "source_canvas_dimensions_preserved": true,
+  "elapsed_seconds": 28.09
+}

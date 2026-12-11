@@ -1,0 +1,9 @@
+=== LOB PROJECTILE & TERRAIN SELF TEST ===
+Case | Details | Result
+1. Immediate HP deduct & symbol pop at fire time | hp=3 (exp 3), sym=wave (exp wave), inFlight=True | PASS
+2. Lethal lob pending-death blocks lose-line & dies on hit | midFlight=True, blockedLose=True, diedOnHit=True | PASS
+3. MelonPult splash damages primary + 2 neighbors immediately | hp=(3,4,4) (exp 3,4,4) | PASS
+4. Draw next symbol while 1st lob is in flight | hp=1 (exp 1), sym=dash (exp dash) | PASS
+5. Target killed by other source mid-flight -> safe arrival | noEx=True, diedCount=1 (exp 1) | PASS
+6. Windup scaling & terrain lane filter | windupOk=True, water=[2,3], land=[0,1,4], fly=[0,1,2,3,4] | PASS
+=== LOB_TEST_FAILURES=0 ===

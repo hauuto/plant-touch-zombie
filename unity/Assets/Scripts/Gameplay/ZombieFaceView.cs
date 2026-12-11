@@ -7,7 +7,7 @@ using PvZSymbolZombies;
 namespace PlantTouchZombie.Gameplay
 {
     /// <summary>Adapts the imported visual kit to game IDs, lane scale, sorting and combat feedback.</summary>
-    public sealed class ZombieFaceView : MonoBehaviour
+    public sealed class ZombieFaceView : ZombieVisualView
     {
         // Canonical game IDs, deliberately independent of the recognizer's class index order.
         private static readonly string[] CanonicalIds =
@@ -18,12 +18,17 @@ namespace PlantTouchZombie.Gameplay
         private static readonly int InkColor = Shader.PropertyToID("_InkColor");
         private static readonly int HidePassenger = Shader.PropertyToID("_HidePassenger");
         private static readonly int InkExpand = Shader.PropertyToID("_InkExpand");
+        private static readonly int FaceEnlarge = Shader.PropertyToID("_FaceEnlarge");
+        private static readonly int FaceWarp0 = Shader.PropertyToID("_FaceWarp0");
+        private static readonly int FaceWarp1 = Shader.PropertyToID("_FaceWarp1");
+        private float faceGrowth = 1.25f;
+        private float lastFaceGrowth;
 
-        public SpriteRenderer Body { get; private set; }
-        public string CurrentId { get; private set; }
+        public override SpriteRenderer Body { get; protected set; }
+        public override string CurrentId { get; protected set; }
         public bool PassengerHidden { get; private set; }
-        public Vector2 QueueOffset { get; private set; }
-        public float QueueScale { get; private set; }
+        public override Vector2 QueueOffset { get; protected set; }
+        public override float QueueScale { get; protected set; }
         public ZombieSymbol FaceSymbols { get; private set; }
 
         private Transform visual;
@@ -34,9 +39,14 @@ namespace PlantTouchZombie.Gameplay
         private bool dying;
         private float deathTime;
         private float phase;
+        private int headSortOrder;
+        private Vector4 headRect;
+        private bool symbolsVisible = true;
 
-        public void Initialize(PlantTouchZombie.Data.ZombieData data, int sortingOrder)
+        public override void Initialize(PlantTouchZombie.Data.ZombieData data, int sortingOrder)
         {
+            // The cone's brim leaves the narrowest face, so it needs extra room.
+            faceGrowth = data.zombieType == ZombieType.Conehead ? 1.4f : 1.25f;
             properties = new MaterialPropertyBlock();
             FaceSymbols = GetComponent<ZombieSymbol>();
             visual = transform.Find("Visual");
@@ -71,10 +81,41 @@ namespace PlantTouchZombie.Gameplay
             QueueOffset = new Vector2(0f, Mathf.Min(top, topLimit));
             QueueScale = Mathf.Clamp(FaceSymbols.faces[0].canvasSize.x * visual.localScale.x * 0.7f, 0.16f, 0.3f);
             faceScales = new Vector3[FaceSymbols.faces.Length];
+            ConfigureFaceGrowth();
             phase = UnityEngine.Random.value * Mathf.PI * 2f;
+            headSortOrder = sortingOrder + 12;
+            var mainFace = FaceSymbols.faces[0];
+            Vector3 headCenter = Body.transform.InverseTransformPoint(mainFace.renderer.transform.parent.position);
+            float radius = mainFace.canvasSize.x * Body.sprite.pixelsPerUnit / 1.66f;
+            float x = headCenter.x * Body.sprite.pixelsPerUnit + Body.sprite.pivot.x;
+            float y = headCenter.y * Body.sprite.pixelsPerUnit + Body.sprite.pivot.y;
+            headRect = new Vector4(Mathf.Max(0f, (x - radius * 1.9f) / Body.sprite.texture.width),
+                Mathf.Max(0f, (y - radius * 1.35f) / Body.sprite.texture.height),
+                Mathf.Min(1f, (x + radius * 1.9f) / Body.sprite.texture.width),
+                Mathf.Min(1f, (y + radius * 5.5f) / Body.sprite.texture.height));
         }
 
-        public bool SetSymbol(string canonicalId)
+        private void ConfigureFaceGrowth()
+        {
+            var sprite = Body.sprite;
+            Body.GetPropertyBlock(properties);
+            for (int i = 0; i < FaceSymbols.faces.Length && i < 2; i++)
+            {
+                var slot = FaceSymbols.faces[i];
+                Vector3 center = Body.transform.InverseTransformPoint(slot.renderer.transform.parent.position);
+                // Kit canvases are 1.66 times the measured safe face radius.
+                float radius = slot.canvasSize.x * sprite.pixelsPerUnit / 1.66f;
+                properties.SetVector(i == 0 ? FaceWarp0 : FaceWarp1, new Vector4(
+                    (center.x * sprite.pixelsPerUnit + sprite.pivot.x) / sprite.rect.width,
+                    (center.y * sprite.pixelsPerUnit + sprite.pivot.y) / sprite.rect.height,
+                    radius / sprite.rect.width, radius / sprite.rect.height));
+            }
+            properties.SetFloat(FaceEnlarge, faceGrowth);
+            Body.SetPropertyBlock(properties);
+            lastFaceGrowth = faceGrowth;
+        }
+
+        public override bool SetSymbol(string canonicalId)
         {
             int index = Array.IndexOf(CanonicalIds, canonicalId);
             CurrentId = canonicalId;
@@ -87,7 +128,7 @@ namespace PlantTouchZombie.Gameplay
             for (int i = 0; i < FaceSymbols.faces.Length; i++)
             {
                 var renderer = FaceSymbols.faces[i].renderer;
-                renderer.enabled = !(PassengerHidden && i > 0);
+                renderer.enabled = symbolsVisible && !(PassengerHidden && i > 0);
                 // Fill more of the existing blank face. Keep the secondary passenger
                 // modest: it shares the boss target, whose main face is the readable one.
                 float worldCanvas = Mathf.Min(renderer.bounds.size.x, renderer.bounds.size.y);
@@ -101,8 +142,17 @@ namespace PlantTouchZombie.Gameplay
             return true;
         }
 
-        public void SetFeedback(bool windingUp, bool inDanger, float pop)
+        public override void SetFeedback(bool windingUp, bool inDanger, float pop)
         {
+            // Grow the blank face with the symbol's brief hit pulse, keeping its margin.
+            float growth = faceGrowth * (1f + pop * 0.14f);
+            if (Mathf.Abs(growth - lastFaceGrowth) > 0.001f)
+            {
+                Body.GetPropertyBlock(properties);
+                properties.SetFloat(FaceEnlarge, growth);
+                Body.SetPropertyBlock(properties);
+                lastFaceGrowth = growth;
+            }
             Color ink = windingUp ? new Color(0.85f, 0.03f, 0.02f)
                 : inDanger ? new Color(0.55f, 0.02f, 0.02f) : Color.black;
             for (int i = 0; i < FaceSymbols.faces.Length; i++)
@@ -115,9 +165,9 @@ namespace PlantTouchZombie.Gameplay
             }
         }
 
-        public void SetWalking(bool value) => walking = value;
+        public override void SetWalking(bool value) => walking = value;
 
-        public void RemovePassenger()
+        public override void RemovePassenger()
         {
             if (FaceSymbols.faces.Length < 2 || PassengerHidden) return;
             PassengerHidden = true;
@@ -133,8 +183,32 @@ namespace PlantTouchZombie.Gameplay
             foreach (var face in FaceSymbols.faces) face.renderer.enabled = false;
         }
 
-        public void PlayDeath()
+        public override void SetSymbolVisibility(bool visible)
         {
+            symbolsVisible = visible;
+            for (int i = 0; i < FaceSymbols.faces.Length; i++)
+                FaceSymbols.faces[i].renderer.enabled = visible && !dying && CurrentId != null && !(PassengerHidden && i > 0);
+        }
+
+        public override void DropHead()
+        {
+            var piece = FallingZombieHead.Create(Body, headRect, CurrentId, transform.position.y, headSortOrder);
+            if (piece != null && FaceSymbols.faces[0].renderer.enabled)
+                piece.Copy(FaceSymbols.faces[0].renderer, headSortOrder + 1);
+        }
+
+        public override void BeginPendingDeath()
+        {
+            Body.GetPropertyBlock(properties);
+            properties.SetVector("_HeadRect", headRect);
+            properties.SetFloat("_HeadMode", 2f);
+            Body.SetPropertyBlock(properties);
+            HideSymbols();
+        }
+
+        public override void PlayDeath()
+        {
+            BeginPendingDeath();
             HideSymbols();
             walking = false;
             dying = true;
@@ -148,7 +222,7 @@ namespace PlantTouchZombie.Gameplay
             {
                 float u = Mathf.Clamp01((Time.time - deathTime) / 0.8f);
                 visual.localPosition = restPosition;
-                visual.localRotation = Quaternion.Euler(0f, 0f, u * 75f);
+                visual.localRotation = Quaternion.identity;
                 var color = Body.color;
                 color.a = 1f - u;
                 Body.color = color;
