@@ -1,0 +1,7 @@
+[PASS] C1_ExplicitLevelBgmOverride: got=test_custom
+[PASS] C2_BossStageUsesBossBgm: got=test_boss
+[PASS] C3_BossFallbackToGameplayBgm: got=test_gameplay
+[PASS] C4_NormalMapsUseGameplayBgm: Maps 1..5 stage 2 -> gameplayBgm
+[PASS] C5_NightAmbientMapDetection: Map 2 & 4 = night, Map 1/3/5 = day
+[PASS] C6_GroanIntervalScaling: alive0=10.00s, alive10=7.14s, clampedMin=2.50s
+SUMMARY: 6/6 PASS

@@ -59,6 +59,8 @@ namespace PlantTouchZombie.EditorTools
             PlantTouchZombie.Editor.PartBZombiesSelfTest.Run();
             PlantTouchZombie.Editor.PartCBossFogSelfTest.Run();
             PlantTouchZombie.Editor.LobProjectileSelfTest.Run();
+            PlantTouchZombie.Editor.WaveGateSelfTest.Run();
+            PlantTouchZombie.Editor.AudioSelectionSelfTest.Run();
             BakedZombieAssetBuilder.Build();
             Directory.CreateDirectory(Output);
             File.WriteAllText(Path.Combine(Output, "integration-check.json"), "{\"passed\":false}");

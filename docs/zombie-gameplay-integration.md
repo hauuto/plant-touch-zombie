@@ -2,6 +2,8 @@
 
 Nhánh `vyx` đã merge `origin/main` tại `0719d7c` bằng merge commit `296d4a8`. Giữ các chỉnh sửa trước merge, bao gồm nới mặt/ký hiệu của 7 zombie cũ. Phạm vi thay đổi và các giới hạn đã biết được ghi bên dưới.
 
+Trước khi gửi PR, nhánh tiếp tục đồng bộ `main` tại `5725a0a` (cập nhật UX #18) bằng merge commit `5680bed`; chạy lại kiểm tra tích hợp trên bản đã merge.
+
 ## Zombie mới đã nối vào gameplay
 
 `LevelCatalog` trong Resources nạp đủ 5 map × 6 màn. Các đợt sinh vẫn dùng dữ liệu từ `Assets/Data/LevelTable/levels.json` và `Assets/Data/Levels/Map1..5/`. Không tự thêm số lượng hoặc đổi cân bằng các đợt.
@@ -44,7 +46,7 @@ Theo xác nhận của người dùng, **mỗi đòn gây sát thương đều r
 
 Menu **Tools → PvZ Symbols → 6. Bind New Zombies To Gameplay** tái tạo 11 bộ tham chiếu và gán vào dữ liệu zombie; không sửa các đợt hay scene. Menu **7. Check 30 Stages And Falling Heads** chạy kiểm tra tích hợp, mở Gameplay và vào Play Mode; nên chạy trên bản sao project vì menu này đổi scene đang mở.
 
-Map 3/4 vẫn dùng nền vườn ngày/đêm thay thế có sẵn từ `main`; luật làn nước vẫn hoạt động. Gói zombie không có nền sông mới. Các cây mới của `main` vẫn có một số ảnh thay thế như ghi trong [ghi chú asset](level-placeholders.md).
+Sau cập nhật UX #18 từ `main`, map 3/4 dùng `map3_pool_day.jpg` và `map4_pool_night.jpg`. Ảnh hồ gốc chia 6 hàng nên một làn nước còn lệch mép hồ khoảng 0.21 đơn vị; chi tiết nằm trong [ghi chú asset](level-placeholders.md). Gói zombie không bổ sung nền sông riêng. Một số cây mới vẫn dùng ảnh thay thế, ví dụ Dưa hấu dùng hình/đạn Đậu lửa.
 
 ## Kết quả kiểm tra
 
@@ -53,6 +55,7 @@ Lượt xác minh trong Unity 6000.5.8f1 trên bản sao project:
 - Nạp đủ 30 màn trong Gameplay; sinh từng loại trong các đợt qua `WaveSpawner`, trên làn hợp lệ theo địa hình; đủ 11 loại mới.
 - Kiểm tra 20 trạng thái mới, 165 trường hợp ký hiệu (11 loại × 15 ID) và 72 trường hợp sát thương cơ bản cho cả 18 loại; kiểm tra thêm lặn/nổi, sương, chuyển trạng thái và đòn vòng cầu kết liễu.
 - Bộ kiểm tra zombie đặc biệt, boss/sương và đạn vòng cầu từ `main` đều đạt.
+- Kiểm tra lại `WaveGate` và chọn âm thanh sau khi đồng bộ UX #18 từ `main`.
 - [Báo cáo Play Mode](evidence/zombie-gameplay-integration/integration-check.json), [đối chiếu file](evidence/zombie-gameplay-integration/source-audit.json).
 
 Ảnh thực tế từ Play Mode: [trước khi trúng](evidence/zombie-gameplay-integration/heads-before-hit.png), [sau sát thương và đổi dấu](evidence/zombie-gameplay-integration/heads-after-damage.png), [sau đòn kết liễu](evidence/zombie-gameplay-integration/heads-after-kill.png).
