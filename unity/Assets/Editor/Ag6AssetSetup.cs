@@ -58,6 +58,44 @@ namespace PlantTouchZombie.Editor
             {
                 Debug.LogWarning("[Ag6AssetSetup] PvZUiAssets.asset not found at " + uiPath);
             }
+
+            WireAmbientAudioAssets();
+        }
+
+        private static void WireAmbientAudioAssets()
+        {
+            const string ambPath = "Assets/Resources/PvZAmbientAudioAssets.asset";
+            var amb = AssetDatabase.LoadAssetAtPath<PlantTouchZombie.Gameplay.PvZAmbientAudioAssets>(ambPath);
+            if (amb == null)
+            {
+                amb = ScriptableObject.CreateInstance<PlantTouchZombie.Gameplay.PvZAmbientAudioAssets>();
+                AssetDatabase.CreateAsset(amb, ambPath);
+            }
+
+            string[] groanPaths =
+            {
+                "Assets/Audio/Ambient/groan.ogg",
+                "Assets/Audio/Ambient/groan2.ogg",
+                "Assets/Audio/Ambient/groan3.ogg",
+                "Assets/Audio/Ambient/groan4.ogg",
+                "Assets/Audio/Ambient/groan5.ogg",
+                "Assets/Audio/Ambient/groan6.ogg",
+                "Assets/Audio/Ambient/lowgroan.ogg",
+                "Assets/Audio/Ambient/lowgroan2.ogg"
+            };
+            var clips = new System.Collections.Generic.List<AudioClip>();
+            foreach (var gp in groanPaths)
+            {
+                var c = AssetDatabase.LoadAssetAtPath<AudioClip>(gp);
+                if (c != null) clips.Add(c);
+            }
+            amb.zombieGroans = clips.ToArray();
+            amb.rainLoop = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Ambient/rain.ogg");
+            amb.thunderSfx = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Ambient/thunder.ogg");
+
+            EditorUtility.SetDirty(amb);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Ag6AssetSetup] Wired PvZAmbientAudioAssets.asset ({amb.zombieGroans.Length} groans, rain={(amb.rainLoop != null)}, thunder={(amb.thunderSfx != null)})");
         }
 
         private static void ConfigureSprite(string path, int maxTextureSize)

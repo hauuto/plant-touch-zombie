@@ -356,6 +356,7 @@ namespace PlantTouchZombie.UI
         private void GoToMenu()
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
+            if (gameManager != null) gameManager.StopAmbientAudio();
             Time.timeScale = 1f;
             SceneLoader.LoadScene("MainMenu");
         }

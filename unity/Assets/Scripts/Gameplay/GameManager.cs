@@ -282,8 +282,15 @@ namespace PlantTouchZombie.Gameplay
 
             if (AudioManager.Instance != null)
             {
-                AudioManager.Instance.PlayGameplayBgm();
+                AudioManager.Instance.PlayBgmForLevel(_currentLevel);
             }
+
+            if (_ambientAudio == null)
+            {
+                _ambientAudio = GetComponent<LevelAmbientAudio>();
+                if (_ambientAudio == null) _ambientAudio = gameObject.AddComponent<LevelAmbientAudio>();
+            }
+            _ambientAudio.BeginLevel(_currentLevel, waveSpawner);
 
             // Iconic PvZ right-to-left intro camera pan into the ~60% playable yard before starting waves.
             // Wait for SentisSymbolRecognizer.IsReady so ReadySetPlantThenStart never runs under the loading overlay.
@@ -871,11 +878,19 @@ namespace PlantTouchZombie.Gameplay
             OnFinalWave?.Invoke();
         }
 
+        private LevelAmbientAudio _ambientAudio;
+
+        public void StopAmbientAudio()
+        {
+            if (_ambientAudio != null) _ambientAudio.StopAmbient();
+        }
+
         private void HandleVictory()
         {
             if (!IsPlaying) return;
             IsPlaying = false;
             _sun.Stop(); _planting.Stop();
+            StopAmbientAudio();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayVictorySfx();
             OnVictory?.Invoke(Score);
         }
@@ -886,6 +901,7 @@ namespace PlantTouchZombie.Gameplay
             GameplayTrace.Record(new GameplayTrace.Entry { kind = "game_over", before = GameplayTrace.Snapshot(z), detail = z != null ? "zombie_reached_lose_line" : "hero_destroyed" });
             IsPlaying = false;
             _sun.Stop(); _planting.Stop();
+            StopAmbientAudio();
             waveSpawner.StopSpawning();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayGameOverSfx();
             OnGameOver?.Invoke();
