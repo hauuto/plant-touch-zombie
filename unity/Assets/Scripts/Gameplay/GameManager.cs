@@ -285,22 +285,46 @@ namespace PlantTouchZombie.Gameplay
                 AudioManager.Instance.PlayGameplayBgm();
             }
 
-            // Iconic PvZ right-to-left intro camera pan into the ~60% playable yard before starting waves
+            // Iconic PvZ right-to-left intro camera pan into the ~60% playable yard before starting waves.
+            // Wait for SentisSymbolRecognizer.IsReady so ReadySetPlantThenStart never runs under the loading overlay.
+            waveSpawner.StopSpawning();
+            waveSpawner.ClearAllZombies();
+            _countdown = StartCoroutine(WaitForRecognizerThenStartIntro());
+        }
+
+        private IEnumerator WaitForRecognizerThenStartIntro()
+        {
+            var recognizer = FindFirstObjectByType<PlantTouchZombie.Input.SentisSymbolRecognizer>();
+            if (recognizer != null && recognizer.isActiveAndEnabled)
+            {
+                while (recognizer != null && !recognizer.IsReady)
+                {
+                    yield return null;
+                }
+            }
+            if (!IsPlaying)
+            {
+                _countdown = null;
+                yield break;
+            }
+
             var camFitter = Camera.main != null ? Camera.main.GetComponent<CameraFitter2D>() : null;
             if (camFitter != null)
             {
-                waveSpawner.StopSpawning();
-                waveSpawner.ClearAllZombies();
-                camFitter.PlayIntroPan(() =>
+                bool panDone = false;
+                camFitter.PlayIntroPan(() => panDone = true);
+                while (!panDone && IsPlaying)
                 {
-                    if (!IsPlaying) return;
-                    _countdown = StartCoroutine(ReadySetPlantThenStart());
-                });
+                    yield return null;
+                }
+                if (!IsPlaying)
+                {
+                    _countdown = null;
+                    yield break;
+                }
             }
-            else
-            {
-                _countdown = StartCoroutine(ReadySetPlantThenStart());
-            }
+
+            yield return StartCoroutine(ReadySetPlantThenStart());
         }
 
         // PvZ "Ready... Set... PLANT!" beat before the first wave timer begins.

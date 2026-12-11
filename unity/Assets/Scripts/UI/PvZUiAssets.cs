@@ -47,5 +47,9 @@ namespace PlantTouchZombie.UI
 
         [Header("VFX")]
         public Sprite explosionPowie;
+
+        [Header("Loading Screen")]
+        public Sprite loadBarDirt;
+        public Sprite loadBarGrass;
     }
 }

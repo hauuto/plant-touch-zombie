@@ -301,7 +301,7 @@ namespace PlantTouchZombie.UI
             GameSession.SelectedStageIndex = stageIndex;
             GameSession.SelectedLevelIndex = MapProgress.ToFlatStage(mapIndex, stageIndex) - 1;
             GameSession.HasExplicitSelection = true;
-            SceneManager.LoadScene("Gameplay");
+            SceneLoader.LoadScene("Gameplay");
         }
 
         private void BuildPlantPickerPanel()

@@ -1,0 +1,94 @@
+using PlantTouchZombie.UI;
+using UnityEditor;
+using UnityEngine;
+
+namespace PlantTouchZombie.Editor
+{
+    /// <summary>
+    /// Configures TextureImporter settings for AG-6 imported art assets and wires them
+    /// into Assets/Resources/PvZUiAssets.asset without modifying any scene files.
+    /// </summary>
+    public static class Ag6AssetSetup
+    {
+        public static void ConfigureAndWireUiAssets()
+        {
+            ConfigureSprite("Assets/Art/UI/Loading/LoadBar_dirt.png", 1024);
+            ConfigureSprite("Assets/Art/UI/Loading/LoadBar_grass.png", 1024);
+
+            // Part B UI sprites (configured when present)
+            ConfigureSprite("Assets/Art/UI/SeedChooser_Background.png", 1024);
+            ConfigureSprite("Assets/Art/UI/SeedChooser_Button2_Glow.png", 512);
+            ConfigureSprite("Assets/Art/UI/SelectorScreen_Options1.png", 512);
+            ConfigureSprite("Assets/Art/UI/SelectorScreen_Options2.png", 512);
+            ConfigureSprite("Assets/Art/UI/Store_MainMenuButton.png", 512);
+            ConfigureSprite("Assets/Art/UI/Store_MainMenuButtonHighlight.png", 512);
+
+            // Part B backgrounds (configured when present)
+            ConfigureSprite("Assets/Art/Backgrounds/background3.jpg", 2048);
+            ConfigureSprite("Assets/Art/Backgrounds/background4.jpg", 2048);
+            ConfigureSprite("Assets/Art/Backgrounds/pool.jpg", 1024);
+            ConfigureSprite("Assets/Art/Backgrounds/pool_night.jpg", 1024);
+            ConfigureSprite("Assets/Art/Backgrounds/fog.jpg", 2048);
+
+            AssetDatabase.Refresh();
+
+            const string uiPath = "Assets/Resources/PvZUiAssets.asset";
+            var ui = AssetDatabase.LoadAssetAtPath<PvZUiAssets>(uiPath);
+            if (ui != null)
+            {
+                AssignIfPresent(ref ui.loadBarDirt, "Assets/Art/UI/Loading/LoadBar_dirt.png");
+                AssignIfPresent(ref ui.loadBarGrass, "Assets/Art/UI/Loading/LoadBar_grass.png");
+                EditorUtility.SetDirty(ui);
+                AssetDatabase.SaveAssets();
+                Debug.Log("[Ag6AssetSetup] Wired AG-6 sprites into PvZUiAssets.asset");
+            }
+            else
+            {
+                Debug.LogWarning("[Ag6AssetSetup] PvZUiAssets.asset not found at " + uiPath);
+            }
+        }
+
+        private static void ConfigureSprite(string path, int maxTextureSize)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) return;
+
+            bool changed = false;
+            if (importer.textureType != TextureImporterType.Sprite)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                changed = true;
+            }
+            if (importer.spriteImportMode != SpriteImportMode.Single)
+            {
+                importer.spriteImportMode = SpriteImportMode.Single;
+                changed = true;
+            }
+            if (importer.filterMode != FilterMode.Bilinear)
+            {
+                importer.filterMode = FilterMode.Bilinear;
+                changed = true;
+            }
+            if (importer.maxTextureSize != maxTextureSize)
+            {
+                importer.maxTextureSize = maxTextureSize;
+                changed = true;
+            }
+            if (importer.textureCompression != TextureImporterCompression.Compressed)
+            {
+                importer.textureCompression = TextureImporterCompression.Compressed;
+                changed = true;
+            }
+            if (changed)
+            {
+                importer.SaveAndReimport();
+            }
+        }
+
+        private static void AssignIfPresent(ref Sprite field, string assetPath)
+        {
+            var s = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+            if (s != null) field = s;
+        }
+    }
+}
