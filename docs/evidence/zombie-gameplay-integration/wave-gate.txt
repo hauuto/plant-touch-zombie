@@ -1,0 +1,9 @@
+[PASS] C1_NormalBelowThreshold: 1/10 (10%) < 20% after 5.1s -> True
+[PASS] C2_NormalAboveThresholdWaits: 20%=False, 50%=False (expected false, false)
+[PASS] C3_BeforeMinDelayWaits: elapsed=4.9 < minDelay=5.0 -> False
+[PASS] C4_NormalHardCapReleases: hardCap=13, elapsed=13.0 -> True
+[PASS] C5_HugeWaveWaitsForClear: alive1=False, alive0=True
+[PASS] C6_HugeWaveHardCapReleases: hardCap=18, elapsed=18.0 -> True
+[PASS] C7_FirstAndBossUngated: first=True, boss=True
+[PASS] C8_MonotonicProgressDynamicZombies: p1=0.60, p2=0.60, p3=1.00, p4=1.00
+SUMMARY: 8/8 PASS
