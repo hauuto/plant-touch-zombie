@@ -47,8 +47,9 @@ namespace PlantTouchZombie.Input
             Metadata metadata;
             try { metadata = JsonUtility.FromJson<Metadata>(modelMetadata.text); }
             catch (Exception exception) { InitializationError = "Invalid model metadata: " + exception.Message; return false; }
-            if (metadata == null || metadata.img_size != 224 || metadata.classes == null || metadata.classes.Length != SymbolSlugMapper.ModelClassSlugs.Length)
-            { InitializationError = "Model metadata must describe 224x224 input and 15 classes."; return false; }
+            int expectedClasses = SymbolSlugMapper.ModelClassSlugs.Length;
+            if (metadata == null || metadata.img_size != 224 || metadata.classes == null || metadata.classes.Length != expectedClasses)
+            { InitializationError = $"Model metadata must describe 224x224 input and {expectedClasses} classes."; return false; }
             for (int i = 0; i < metadata.classes.Length; i++)
                 if (!string.Equals(metadata.classes[i], SymbolSlugMapper.ModelClassSlugs[i], StringComparison.Ordinal))
                 { InitializationError = "Model class order does not match SymbolSlugMapper at index " + i; return false; }
@@ -288,6 +289,15 @@ namespace PlantTouchZombie.Input
             using (var probsOut = (_worker.PeekOutput("probs") as Tensor<float>).ReadbackAndClone())
             using (var distOut = (_worker.PeekOutput("knn_dist") as Tensor<float>).ReadbackAndClone())
             {
+                if (probsOut.count != SymbolSlugMapper.ModelClassSlugs.Length)
+                {
+                    onResult?.Invoke(new RecognitionResult
+                    {
+                        isValid = false,
+                        rejectReason = $"Model output class count mismatch: got {probsOut.count}, expected {SymbolSlugMapper.ModelClassSlugs.Length}"
+                    });
+                    yield break;
+                }
                 int bestIdx = 0;
                 float bestProb = probsOut[0];
                 for (int i = 1; i < probsOut.count; i++)

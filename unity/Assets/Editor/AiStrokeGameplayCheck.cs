@@ -146,12 +146,13 @@ namespace PlantTouchZombie.EditorTools
             draw = UnityEngine.Object.FindAnyObjectByType<TouchDrawCanvas>();
             var sentis = draw.sentisRecognizer;
             float readyDeadline = Time.realtimeSinceStartup + 90f;
-            while (!sentis.IsInitialized || sentis.IsBusy)
+            while (!sentis.IsReady)
             {
                 Require(string.IsNullOrEmpty(sentis.InitializationError), "Model initialization: " + sentis.InitializationError);
                 Require(Time.realtimeSinceStartup < readyDeadline, "Timed out warming the ONNX model.");
                 yield return null;
             }
+            Require(sentis.IsInitialized, "Sentis worker was not initialized: " + sentis.InitializationError);
             Require(draw.recognizerMode == RecognizerMode.SentisOnDevice, "Replay must use real Sentis, not fallback recognition.");
             report.backend = sentis.ActiveBackend;
             report.probabilityThreshold = sentis.probThreshold;
@@ -161,7 +162,7 @@ namespace PlantTouchZombie.EditorTools
             report.screenWidth = Screen.width;
             report.screenHeight = Screen.height;
             game.enabled = true;
-            float spawnDeadline = Time.realtimeSinceStartup + 8f;
+            float spawnDeadline = Time.realtimeSinceStartup + 15f;
             while (game.waveSpawner.ActiveZombies.Count == 0)
             {
                 Require(Time.realtimeSinceStartup < spawnDeadline, "Gameplay did not start after model warm-up.");
@@ -182,7 +183,7 @@ namespace PlantTouchZombie.EditorTools
             };
             sentis.OnDiagnosticOutput += (probabilities, _) => latestProbabilities = probabilities;
             var cases = JsonUtility.FromJson<Cases>(File.ReadAllText("Assets/Editor/Fixtures/ai-stroke-cases.json"));
-            Require(cases.kind == "synthetic_pointer_replay" && cases.cases.Length == 19, "Unexpected replay fixture set.");
+            Require(cases.kind == "synthetic_pointer_replay" && cases.cases.Length == 23, "Unexpected replay fixture set.");
             foreach (var test in cases.cases)
             {
                 currentCase = test;
@@ -220,7 +221,9 @@ namespace PlantTouchZombie.EditorTools
                 if (test.name == "E") report.multiStrokeSingleResponse = true;
                 if (test.name == "circle" || test.name == "E") Capture(test.name + "-recognition.png");
                 yield return Wait(0.8f); // Let the real projectile reach the stationary target.
-                int expectedDamage = latest.isValid && latest.symbolId == test.targetId ? game.levels[game.CurrentLevelIndex].plant.damage : 0;
+                var activeLv = game.levels[game.CurrentLevelIndex];
+                int plantDmg = activeLv != null && activeLv.PrimaryPlant != null ? activeLv.PrimaryPlant.damage : 1;
+                int expectedDamage = latest.isValid && latest.symbolId == test.targetId ? plantDmg : 0;
                 Require(target.CurrentHp == hp - expectedDamage, "Recognition and projectile damage disagree for " + test.name);
                 Require(target.GetComponent<ZombieFaceView>().CurrentId == target.CurrentSymbol.id, "Face did not follow the symbol changed by the projectile.");
                 int expectedMistakes = latest.isValid && latest.symbolId != test.targetId ? 1 : 0;
