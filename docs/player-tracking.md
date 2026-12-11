@@ -10,7 +10,7 @@
 
 Sau mỗi lần kết thúc màn chơi (đúng một lần cho mỗi lượt, bất kể thắng hay thua), `GameplayHUD` gọi `ApiClient.ReportRun(...)` để gửi `POST /players/{player_id}/runs` với các trường:
 
-- `level` (`1..6`), `won` (`true`/`false`), `score` (`>= 0`), `stars` (`0..3`, thua là `0`)
+- Unity hi?n g?i `level` (`1..6`), t??ng ?ng `map=1, stage=level`. Backend c?ng nh?n c?p `map` (`1..5`) v? `stage` (`1..6`). C?c tr??ng k?t qu? g?m `won` (`true`/`false`), `score` (`>= 0`), `stars` (`0..3`, thua là `0`)
 - `duration_s`: thời lượng màn tính bằng `Time.time - _levelStartTime` (khi tạm dừng với `Time.timeScale = 0`, thời gian dừng không bị tính)
 - `strokes_total`, `strokes_correct` (`<= strokes_total`), `mistakes`, `zombies_killed`
 - `symbols`: số lần `correct` và `wrong` cho từng ký hiệu (tối đa 32 khoá, chỉ gồm chữ cái ASCII dài `1..16`).

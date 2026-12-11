@@ -77,8 +77,8 @@ def test_progress_returns_best_score_per_level(client, player_id):
     response = client.get(f"{path}/progress")
     assert response.status_code == 200
     assert response.json() == {"levels": [
-        {"level": 1, "score": 30, "stars": 3},
-        {"level": 6, "score": 20, "stars": 1},
+        {"level": 1, "map": 1, "stage": 1, "score": 30, "stars": 3},
+        {"level": 6, "map": 1, "stage": 6, "score": 20, "stars": 1},
     ]}
     assert client.get("/players/unknown/progress").status_code == 404
     assert client.get(f"{path}/progress", headers={"X-API-Key": "wrong"}).status_code == 401
@@ -155,7 +155,7 @@ def test_runs_accumulate_symbol_stats_and_best_rules(client):
     assert body["strokes_correct"] == 20
     assert body["accuracy"] == pytest.approx(20 / 25)
     assert body["zombies_killed"] == 25
-    assert body["best"] == [{"level": 1, "score": 150, "stars": 3}]
+    assert body["best"] == [{"level": 1, "map": 1, "stage": 1, "score": 150, "stars": 3}]
     assert body["symbols"] == [
         {"symbol_id": "circle", "correct": 10, "wrong": 1, "accuracy": pytest.approx(10 / 11)},
         {"symbol_id": "lightning", "correct": 5, "wrong": 4, "accuracy": pytest.approx(5 / 9)},
@@ -266,7 +266,7 @@ def test_stats_overview_aggregates_and_sorts_symbols(client):
 
 
 def test_legacy_database_migrates_safely(tmp_path, monkeypatch):
-    # Create an old-schema SQLite DB (players without nickname, no runs/symbol_stats)
+    # Create an old-schema SQLite DB with scores and runs keyed by level
     db_file = tmp_path / "game.sqlite3"
     with sqlite3.connect(db_file) as conn:
         conn.executescript("""
@@ -278,17 +278,32 @@ def test_legacy_database_migrates_safely(tmp_path, monkeypatch):
                 stars INTEGER NOT NULL,
                 PRIMARY KEY (player_id, level)
             );
+            CREATE TABLE runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, player_id TEXT NOT NULL REFERENCES players(id),
+                level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 6),
+                won INTEGER NOT NULL, score INTEGER NOT NULL, stars INTEGER NOT NULL,
+                duration_s REAL NOT NULL, strokes_total INTEGER NOT NULL,
+                strokes_correct INTEGER NOT NULL, mistakes INTEGER NOT NULL,
+                zombies_killed INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
             INSERT INTO players (id) VALUES ('legacy-player');
+            INSERT INTO runs (player_id, level, won, score, stars, duration_s,
+                              strokes_total, strokes_correct, mistakes, zombies_killed)
+            VALUES ('legacy-player', 3, 1, 500, 3, 10, 2, 1, 1, 4);
             INSERT INTO scores (player_id, level, score, stars) VALUES ('legacy-player', 3, 500, 3);
         """)
 
     monkeypatch.setenv("SQLITE_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("API_KEY", "pytest-key")
     with TestClient(app, headers={"X-API-Key": "pytest-key"}) as client:
+        with sqlite3.connect(db_file) as conn:
+            assert conn.execute("SELECT id, map, stage, level FROM runs").fetchall() == [(1, 1, 3, 3)]
+            assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
+
         # Old progress still readable
         prog = client.get("/players/legacy-player/progress")
         assert prog.status_code == 200
-        assert prog.json() == {"levels": [{"level": 3, "score": 500, "stars": 3}]}
+        assert prog.json() == {"levels": [{"level": 3, "map": 1, "stage": 3, "score": 500, "stars": 3}]}
 
         # New stats endpoint works on migrated player (nickname is None)
         stats = client.get("/players/legacy-player/stats")
@@ -296,14 +311,14 @@ def test_legacy_database_migrates_safely(tmp_path, monkeypatch):
         assert stats.json() == {
             "player_id": "legacy-player",
             "nickname": None,
-            "total_runs": 0,
-            "wins": 0,
-            "total_playtime_s": 0.0,
-            "strokes_total": 0,
-            "strokes_correct": 0,
-            "accuracy": None,
-            "zombies_killed": 0,
-            "best": [{"level": 3, "score": 500, "stars": 3}],
+            "total_runs": 1,
+            "wins": 1,
+            "total_playtime_s": 10.0,
+            "strokes_total": 2,
+            "strokes_correct": 1,
+            "accuracy": 0.5,
+            "zombies_killed": 4,
+            "best": [{"level": 3, "map": 1, "stage": 3, "score": 500, "stars": 3}],
             "symbols": [],
         }
 
@@ -311,3 +326,25 @@ def test_legacy_database_migrates_safely(tmp_path, monkeypatch):
         created = client.post("/players", json={"nickname": "NewPlayer"})
         assert created.status_code == 201
         assert created.json()["nickname"] == "NewPlayer"
+
+
+@pytest.mark.parametrize(("endpoint", "status"), [("scores", 200), ("runs", 201)])
+def test_explicit_map_and_stage(client, player_id, endpoint, status):
+    path = f"/players/{player_id}/{endpoint}"
+    result = {
+        "won": True, "score": 99, "stars": 2, "duration_s": 10.0,
+        "strokes_total": 2, "strokes_correct": 2, "mistakes": 0, "zombies_killed": 1,
+    }
+    for fields in ({}, {"map": 1}, {"stage": 1}, {"level": 1, "map": 2},
+                   {"map": 0, "stage": 1}, {"map": 6, "stage": 1},
+                   {"map": 1, "stage": 7}, {"map": "1", "stage": 1},
+                   {"map": 1, "stage": None}):
+        assert client.post(path, json={**result, **fields}).status_code == 422
+    assert client.post(path, json={**result, "level": 6}).status_code == status
+    assert client.post(path, json={**result, "map": 5, "stage": 6, "level": 30}).status_code == status
+    expected = [
+        {"map": 1, "stage": 6, "level": 6, "score": 99, "stars": 2},
+        {"map": 5, "stage": 6, "level": 30, "score": 99, "stars": 2},
+    ]
+    assert client.get(f"/players/{player_id}/progress").json()["levels"] == expected
+    assert client.get(f"/players/{player_id}/stats").json()["best"] == expected
