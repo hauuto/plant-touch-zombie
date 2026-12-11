@@ -168,11 +168,19 @@ namespace PlantTouchZombie.Gameplay
             _sr.color = data.tintColor;
             _sr.sortingOrder = sortingOrder;
 
-            _animator = GetComponent<Animator>();
-            if (_animator == null) _animator = gameObject.AddComponent<Animator>();
-            _animator.runtimeAnimatorController = data.animatorController;
-            _animator.Rebind();
-            _animator.Play("Idle", 0, 0f);
+            if (data.animatorController != null)
+            {
+                _animator = GetComponent<Animator>();
+                if (_animator == null) _animator = gameObject.AddComponent<Animator>();
+                _animator.runtimeAnimatorController = data.animatorController;
+                _animator.Rebind();
+                _animator.Play("Idle", 0, 0f);
+            }
+            else
+            {
+                _animator = GetComponent<Animator>();
+                if (_animator != null) _animator.runtimeAnimatorController = null;
+            }
         }
 
         private void Update()
@@ -228,7 +236,7 @@ namespace PlantTouchZombie.Gameplay
         {
             if (Data == null || targets == null || targets.Count == 0) return;
 
-            if (_animator != null)
+            if (_animator != null && _animator.runtimeAnimatorController != null)
             {
                 _animator.ResetTrigger("Shoot");
                 _animator.SetTrigger("Shoot");
