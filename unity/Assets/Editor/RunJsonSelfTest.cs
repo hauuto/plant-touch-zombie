@@ -21,7 +21,8 @@ namespace PlantTouchZombie.Editor
 
             var report = new RunReport
             {
-                level = 3,
+                map = 3,
+                stage = 2,
                 won = true,
                 score = 1200,
                 stars = 2,

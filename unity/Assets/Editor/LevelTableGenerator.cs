@@ -13,6 +13,7 @@ namespace PlantTouchZombie.Editor
     {
         private const string TablePath = "Assets/Data/LevelTable/levels.json";
         private const string LevelsRoot = "Assets/Data/Levels";
+        private const string CatalogPath = "Assets/Resources/LevelCatalog.asset";
         private const string PlantsRoot = "Assets/Data/Plants";
         private const string ZombiesRoot = "Assets/Data/Zombies";
         private const string SymbolDbPath = "Assets/Data/SymbolDatabase.asset";
@@ -118,6 +119,7 @@ namespace PlantTouchZombie.Editor
             int created = 0;
             int updated = 0;
             int errors = 0;
+            var catalogLevels = new List<LevelData>();
 
             for (int i = 0; i < table.levels.Count; i++)
             {
@@ -242,6 +244,7 @@ namespace PlantTouchZombie.Editor
                         EditorUtility.SetDirty(asset);
                         updated++;
                     }
+                    catalogLevels.Add(asset);
                 }
                 catch (Exception ex)
                 {
@@ -250,9 +253,33 @@ namespace PlantTouchZombie.Editor
                 }
             }
 
+            SaveLevelCatalog(catalogLevels);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"[LevelTableGenerator] Done: created={created}, updated={updated}, errors={errors}");
+            Debug.Log($"[LevelTableGenerator] Done: created={created}, updated={updated}, errors={errors}, catalog={catalogLevels.Count}");
+        }
+
+        private static void SaveLevelCatalog(List<LevelData> orderedLevels)
+        {
+            EnsureFolder("Assets/Resources");
+            var sorted = orderedLevels
+                .Where(lv => lv != null)
+                .OrderBy(lv => lv.mapIndex)
+                .ThenBy(lv => lv.stageIndex)
+                .ToList();
+
+            LevelCatalog catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>(CatalogPath);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<LevelCatalog>();
+                catalog.levels = sorted;
+                AssetDatabase.CreateAsset(catalog, CatalogPath);
+            }
+            else
+            {
+                catalog.levels = sorted;
+                EditorUtility.SetDirty(catalog);
+            }
         }
 
         public static void GenerateAndAuditBatch()

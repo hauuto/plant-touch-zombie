@@ -54,5 +54,5 @@ Project hiện có 7 asset zombie: `Imp`, `Basic`, `Pogo`, `Conehead`, `Buckethe
 
 ## 5. Điểm mơ hồ trong tài liệu đã ghi nhận
 
-- **Hai làn nước ở Map 3 & Map 4**: Sân có 5 làn (chỉ số 0..4), tài liệu ghi "Hai làn giữa là nước" nhưng không chỉ rõ cặp làn nào trong 5 làn. Tạm đặt chỉ số `1` và `2` (`[Land, Water, Water, Land, Land]`).
+- **Hai làn nước ở Map 3 & Map 4**: Sân có 5 làn (chỉ số 0..4), tài liệu ghi "Hai làn giữa là nước" nhưng không chỉ rõ cặp làn nào trong 5 làn. Mặc định đặt ở làn 3 và 4 tính từ trên xuống — chỉ số `2` và `3` (`[Land, Land, Water, Water, Land]`), định nghĩa tại hằng số `LevelData.DefaultWaterMapLaneTerrain`.
 - **Tương thích `ApiClient` / Backend**: PR này không sửa `ApiClient.cs` hay `backend/`. `GameManager.BuildRunReport` tạm tính `level = (mapIndex - 1) * 6 + stageIndex`, trong khi `ApiClient` hiện kẹp `1..6` và backend hiện chỉ nhận `1..6`. Do đó **chưa build APK ra ngoài** từ PR này cho tới khi hợp nhất tách `(map, stage)` ở backend/client.

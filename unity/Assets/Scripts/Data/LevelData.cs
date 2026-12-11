@@ -33,6 +33,15 @@ namespace PlantTouchZombie.Data
     [CreateAssetMenu(fileName = "LevelData", menuName = "PlantTouchZombie/Level Data")]
     public class LevelData : ScriptableObject
     {
+        public static readonly LaneTerrain[] DefaultWaterMapLaneTerrain =
+        {
+            LaneTerrain.Land,
+            LaneTerrain.Land,
+            LaneTerrain.Water,
+            LaneTerrain.Water,
+            LaneTerrain.Land
+        };
+
         public int levelNumber = 1;
         public string levelTitle = "Level 1";
         public bool isNight = false;

@@ -2,6 +2,13 @@ using UnityEngine;
 
 namespace PlantTouchZombie.Data
 {
+    public enum ZombieMovementTerrain
+    {
+        Land = 0,
+        Water = 1,
+        Flying = 2
+    }
+
     public enum ZombieType
     {
         Imp,
@@ -36,6 +43,7 @@ namespace PlantTouchZombie.Data
         public float smashWindupSeconds = 4.5f;
 
         [Header("Movement Style")]
+        public ZombieMovementTerrain movementTerrain = ZombieMovementTerrain.Land;
         [Tooltip("Pogo-style: travels in discrete hops (moves only while airborne) instead of walking.")]
         public bool hops = false;
         [Tooltip("Baseline speed multiplier after losing the pogo stick.")]
