@@ -17,6 +17,7 @@ namespace PlantTouchZombie.Gameplay
         };
         private static readonly int InkColor = Shader.PropertyToID("_InkColor");
         private static readonly int HidePassenger = Shader.PropertyToID("_HidePassenger");
+        private static readonly int InkExpand = Shader.PropertyToID("_InkExpand");
 
         public SpriteRenderer Body { get; private set; }
         public string CurrentId { get; private set; }
@@ -59,11 +60,10 @@ namespace PlantTouchZombie.Gameplay
             group.sortingOrder = sortingOrder;
             Body.sortingOrder = 0;
 
-            // Match the existing lawn scale; cap tall static artwork so the top lane stays visible.
+            // A type keeps the same size in every lane. Shrinking by available headroom
+            // made ordinary zombies in the top lane look like Imps.
             float height = data.defaultSprite != null ? data.defaultSprite.bounds.size.y : 1.6f;
             height = Mathf.Min(height, 2.05f);
-            float availableHeight = (2.2f - transform.position.y) / Mathf.Max(0.01f, transform.lossyScale.y);
-            height = Mathf.Min(height, Mathf.Max(0.6f, availableHeight));
             visual.localScale = Vector3.one * (height / Body.sprite.bounds.size.y);
             restPosition = visual.localPosition;
             float top = transform.InverseTransformPoint(Body.bounds.max).y + 0.2f;
@@ -88,6 +88,14 @@ namespace PlantTouchZombie.Gameplay
             {
                 var renderer = FaceSymbols.faces[i].renderer;
                 renderer.enabled = !(PassengerHidden && i > 0);
+                // Fill more of the existing blank face. Keep the secondary passenger
+                // modest: it shares the boss target, whose main face is the readable one.
+                float worldCanvas = Mathf.Min(renderer.bounds.size.x, renderer.bounds.size.y);
+                float boost = i == 0 ? Mathf.Max(1.3f, 0.34f / Mathf.Max(0.001f, worldCanvas)) : 1.3f;
+                renderer.transform.localScale *= boost;
+                renderer.GetPropertyBlock(properties);
+                properties.SetFloat(InkExpand, 1.5f);
+                renderer.SetPropertyBlock(properties);
                 faceScales[i] = renderer.transform.localScale;
             }
             return true;

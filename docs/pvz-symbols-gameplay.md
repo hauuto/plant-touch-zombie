@@ -23,7 +23,7 @@ Theo yêu cầu giảm 0,3 ở mọi hệ số: Thường/Nón cam/Xô sắt/B�
 - `ZombieFaceView` ánh xạ ID chuẩn của game sang enum của gói, lấy hình thân từ `Visual`, tắt `ZombieMover` của demo để tránh hai hệ cùng di chuyển zombie.
 - Máu, tốc độ, điểm, ăn cây, nhảy Pogo, hiệu ứng chậm, đợt sinh zombie và luật thắng/thua vẫn thuộc các controller hiện tại.
 - Chỉ ký hiệu hiện tại hiển thị trên mặt; trúng đạn thì mặt chuyển sang ký hiệu tiếp theo. Chuỗi xử lý nội bộ, máu và sát thương giữ nguyên. Chuỗi đỡ đòn của boss cũng hiện lần lượt trên mặt; mặt chuyển đỏ trong pha chuẩn bị đập và vẫn có đếm ngược.
-- Mỗi zombie có `SortingGroup` theo làn. Kích thước ảnh mới được căn theo sprite cũ và giới hạn chiều cao trên sân 5 làn hiện tại.
+- Mỗi zombie có `SortingGroup` theo làn. Cùng một loại giữ cùng kích thước giữa cả 5 làn; Imp vẫn nhỏ theo đúng loại. Ký hiệu trên mặt được tăng kích thước và làm đậm để dễ đọc hơn ở khung hình nhỏ.
 - Hai mặt Gargantuar/Imp dùng chung một mục tiêu. Khi boss ném Imp, ký hiệu trên lưng được ẩn, shader loại bỏ vùng Imp được ghép trong ảnh thân và spawner sinh số Imp theo `throwImpCount`. Vùng cắt này dành riêng cho ảnh `07_gargantuar.png` hiện có; khi thay ảnh phải căn lại.
 - Bộ hình mới vẫn là ảnh tĩnh có nhún/lắc và hiệu ứng chết đơn giản; chưa có animation tay chân, ăn cây hay động tác ném Imp đầy đủ.
 
@@ -42,6 +42,21 @@ Runner kiểm tra: prefab/sorting, ánh xạ 15 ký hiệu trên 7 loại zombie
 Theo yêu cầu người dùng, bỏ phần xem trước ký hiệu nhỏ trên đầu cho cả 7 loại zombie, bao gồm pha đỡ đòn của Gargantuar. Ký hiệu cần vẽ chỉ hiện trên mặt và thay đổi sau khi xử lý đòn trúng. Vòng tròn nền của huy hiệu chờ cũng được ẩn. Bộ sprite cũ dùng trong fixture đối chiếu giữ một huy hiệu ký hiệu hiện tại để có thể kiểm tra chiến đấu khi không có mặt mới.
 
 Ảnh minh chứng của tình huống đặt đủ 7 loại trên sân: [trước khi bỏ huy hiệu chờ](evidence/face-only/before-overhead-1920x1080.png), [sau khi chỉ còn ký hiệu trên mặt](evidence/face-only/after-faces-1920x1080.png). Boss đang đỡ đòn: [trước](evidence/face-only/before-boss-overhead.png), [sau](evidence/face-only/boss-after-throw.png). Báo cáo kiểm tra mới nằm tại [face-only/gameplay-check.json](evidence/face-only/gameplay-check.json).
+
+## Cập nhật: kích thước theo làn và độ rõ ký hiệu
+
+Lỗi căn hình trước đây lấy khoảng trống phía trên làm giới hạn chiều cao cho từng instance, nên zombie ở làn trên cùng bị thu nhỏ dù không phải Imp. Ví dụ Nón cam cao 0,85 đơn vị ở làn trên, trong khi cùng loại ở các làn dưới cao 1,44. Phần căn hình hiện giữ kích thước mỗi loại đồng nhất giữa 5 làn, vẫn dùng tỉ lệ loại zombie và ảnh gốc.
+
+Ký hiệu chính được phóng ít nhất 1,3 lần so với kích thước canvas gốc và giữ canvas tối thiểu 0,34 đơn vị thế giới; các slot Imp phụ trên lưng boss chỉ phóng 1,3 lần vì dùng chung mục tiêu với mặt chính. Shader tăng nét bằng lấy mẫu lân cận 1,5 texel, giữ loại bỏ nền trắng. PNG nguồn, ngưỡng AI, máu và tốc độ không đổi ở cập nhật này.
+
+Kiểm tra 7 loại × 5 làn xác nhận kích thước theo loại đồng nhất; canvas ký hiệu chính tương đương ít nhất 20 pixel khi quy đổi theo chiều cao khung 360 pixel. Đây là kích thước toàn canvas có cả khoảng trắng nguồn, không phải chiều cao nét mực hoặc số đo đọc hiểu trên thiết bị thật.
+
+- Nón cam ở đủ 5 làn, 16:9: [trước](evidence/readability/before-lanes-1280x720.png) → [sau](evidence/readability/after-lanes-1280x720.png).
+- Khung 20:9: [trước](evidence/readability/before-lanes-1280x576.png) → [sau](evidence/readability/after-lanes-1280x576.png).
+- [Đủ 15 ký hiệu trên Nón cam, 16:9](evidence/readability/symbols-1280x720.png) và [20:9](evidence/readability/symbols-1280x576.png).
+- [Báo cáo so sánh và nguồn đã kiểm tra](evidence/readability/verification.json), [báo cáo gameplay](evidence/readability/gameplay-check.json).
+
+Ảnh là tình huống đặt zombie có kiểm soát trong Windows Editor, không phải đội hình tự nhiên của một màn. Chưa xác minh độ rõ, cảm ứng hoặc hiệu năng shader trên điện thoại Android thật.
 
 ## Kết quả tích hợp ban đầu ngày 11/12/2026
 

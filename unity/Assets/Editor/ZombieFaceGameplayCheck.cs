@@ -41,6 +41,14 @@ namespace PlantTouchZombie.EditorTools
             public string error = "";
             public bool aiInferenceTested;
             public bool androidTested;
+            public List<Readability> readability = new List<Readability>();
+        }
+
+        [Serializable] private sealed class Readability
+        {
+            public string type;
+            public int lane;
+            public float bodyWorldHeight, faceCanvasAt360px;
         }
 
         private static string Output
@@ -151,6 +159,8 @@ namespace PlantTouchZombie.EditorTools
             game.waveSpawner.ClearAllZombies();
             yield return null;
             Camera.main.GetComponent<CameraFitter2D>().ApplyFit();
+            yield return Wait(1.2f); // Let the Ready/Set/Plant banner finish before visual captures.
+            yield return CheckReadability();
 
             // Matching before/after fixtures rendered in the real lawn with its HUD.
             CreateLineup(false);
@@ -302,7 +312,7 @@ namespace PlantTouchZombie.EditorTools
                 {
                     Require(zombie.GetComponent<SortingGroup>().sortingOrder == game.laneLayout.GetSortingOrderForLane(zombie.LaneIndex, 2), "Incorrect lane sort order.");
                     Require(!zombie.GetComponent<PvZSymbolZombies.ZombieMover>().enabled, "Kit mover is still active.");
-                    if (zombie.LaneIndex == 0) Require(face.Body.bounds.max.y < 2.4f, "Top-lane body overlaps the HUD strip.");
+                    if (zombie.LaneIndex == 0) Require(face.Body.bounds.max.y < 3f, "Top-lane body is clipped by the camera.");
                 }
             }
         }
@@ -311,6 +321,49 @@ namespace PlantTouchZombie.EditorTools
         {
             int next = 0;
             return _ => game.symbolDatabase.GetById((next++ % 2) == 0 ? "dash" : "circle");
+        }
+
+        private static IEnumerator CheckReadability()
+        {
+            bool baseline = Environment.GetEnvironmentVariable("PTZ_READABILITY_BASELINE") == "1";
+            foreach (string type in Types)
+            {
+                game.waveSpawner.ClearAllZombies();
+                yield return null;
+                float firstHeight = 0f;
+                for (int lane = 0; lane < 5; lane++)
+                {
+                    var zombie = SpawnOne(type, lane, -1.2f + lane * 0.55f);
+                    zombie.enabled = false;
+                    zombie.SetSymbol(game.symbolDatabase.GetById("circle"));
+                    var face = zombie.GetComponent<ZombieFaceView>();
+                    float height = face.Body.bounds.size.y;
+                    if (lane == 0) firstHeight = height;
+                    if (!baseline) Require(Mathf.Abs(height - firstHeight) < 0.001f, "Same zombie type changes body size by lane: " + type);
+                    var symbol = face.FaceSymbols.faces[0].renderer;
+                    float pixels = Mathf.Min(symbol.bounds.size.x, symbol.bounds.size.y) * 360f / (Camera.main.orthographicSize * 2f);
+                    if (!baseline) Require(pixels >= 20f, "Face symbol canvas is too small at 360px height: " + type);
+                    report.readability.Add(new Readability { type = type, lane = lane, bodyWorldHeight = height, faceCanvasAt360px = pixels });
+                }
+                yield return Wait(0.05f);
+                if (type == "Conehead")
+                {
+                    Capture("conehead-lanes-1280x720.png", 1280, 720);
+                    Capture("conehead-lanes-1280x576.png", 1280, 576);
+                }
+            }
+            game.waveSpawner.ClearAllZombies();
+            yield return null;
+            for (int i = 0; i < game.symbolDatabase.symbols.Count; i++)
+            {
+                var zombie = SpawnOne("Conehead", (i / 5) * 2, -3.2f + (i % 5) * 1.6f);
+                zombie.enabled = false;
+                zombie.SetSymbol(game.symbolDatabase.symbols[i]);
+            }
+            Capture("conehead-symbols-1280x720.png", 1280, 720);
+            Capture("conehead-symbols-1280x576.png", 1280, 576);
+            game.waveSpawner.ClearAllZombies();
+            yield return null;
         }
 
         private static void StartLevel(int index)

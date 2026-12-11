@@ -1,0 +1,319 @@
+{
+  "passed": true,
+  "baseline_commit": "7957781",
+  "unity_version": "6000.5.8f1",
+  "graphics_device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU / Direct3D12",
+  "lane_measurements": 35,
+  "same_type_same_body_height_across_lanes": true,
+  "min_primary_canvas_pixels_at_360": 20.74576187133789,
+  "comparisons": [
+    {
+      "type": "Imp",
+      "lane": 0,
+      "body_before": 0.8100000023841858,
+      "body_after": 0.8100000023841858,
+      "canvas_pixels_at_360_before": 12.160374641418457,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Imp",
+      "lane": 1,
+      "body_before": 0.8100000023841858,
+      "body_after": 0.8100000023841858,
+      "canvas_pixels_at_360_before": 12.160374641418457,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Imp",
+      "lane": 2,
+      "body_before": 0.8100000023841858,
+      "body_after": 0.8100000023841858,
+      "canvas_pixels_at_360_before": 12.160374641418457,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Imp",
+      "lane": 3,
+      "body_before": 0.8100000023841858,
+      "body_after": 0.8100000023841858,
+      "canvas_pixels_at_360_before": 12.160374641418457,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Imp",
+      "lane": 4,
+      "body_before": 0.8100000023841858,
+      "body_after": 0.8100000023841858,
+      "canvas_pixels_at_360_before": 12.160374641418457,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Basic",
+      "lane": 0,
+      "body_before": 0.8499999642372131,
+      "body_after": 1.2960001230239868,
+      "canvas_pixels_at_360_before": 10.48664379119873,
+      "canvas_pixels_at_360_after": 20.7857608795166
+    },
+    {
+      "type": "Basic",
+      "lane": 1,
+      "body_before": 1.2960001230239868,
+      "body_after": 1.2960001230239868,
+      "canvas_pixels_at_360_before": 15.989046096801758,
+      "canvas_pixels_at_360_after": 20.7857608795166
+    },
+    {
+      "type": "Basic",
+      "lane": 2,
+      "body_before": 1.2960001230239868,
+      "body_after": 1.2960001230239868,
+      "canvas_pixels_at_360_before": 15.989046096801758,
+      "canvas_pixels_at_360_after": 20.7857608795166
+    },
+    {
+      "type": "Basic",
+      "lane": 3,
+      "body_before": 1.2960001230239868,
+      "body_after": 1.2960001230239868,
+      "canvas_pixels_at_360_before": 15.989046096801758,
+      "canvas_pixels_at_360_after": 20.7857608795166
+    },
+    {
+      "type": "Basic",
+      "lane": 4,
+      "body_before": 1.2960001230239868,
+      "body_after": 1.2960001230239868,
+      "canvas_pixels_at_360_before": 15.989046096801758,
+      "canvas_pixels_at_360_after": 20.7857608795166
+    },
+    {
+      "type": "Conehead",
+      "lane": 0,
+      "body_before": 0.8500000238418579,
+      "body_after": 1.4399999380111694,
+      "canvas_pixels_at_360_before": 6.473129749298096,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Conehead",
+      "lane": 1,
+      "body_before": 1.4399999380111694,
+      "body_after": 1.4399999380111694,
+      "canvas_pixels_at_360_before": 10.966241836547852,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Conehead",
+      "lane": 2,
+      "body_before": 1.4399999380111694,
+      "body_after": 1.4399999380111694,
+      "canvas_pixels_at_360_before": 10.966241836547852,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Conehead",
+      "lane": 3,
+      "body_before": 1.4399999380111694,
+      "body_after": 1.4399999380111694,
+      "canvas_pixels_at_360_before": 10.966241836547852,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Conehead",
+      "lane": 4,
+      "body_before": 1.4399999380111694,
+      "body_after": 1.4399999380111694,
+      "canvas_pixels_at_360_before": 10.966241836547852,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Pogo",
+      "lane": 0,
+      "body_before": 0.8500000238418579,
+      "body_after": 1.2167998552322388,
+      "canvas_pixels_at_360_before": 8.43874740600586,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Pogo",
+      "lane": 1,
+      "body_before": 1.2167998552322388,
+      "body_after": 1.2167998552322388,
+      "canvas_pixels_at_360_before": 12.080314636230469,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Pogo",
+      "lane": 2,
+      "body_before": 1.2167998552322388,
+      "body_after": 1.2167998552322388,
+      "canvas_pixels_at_360_before": 12.080314636230469,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Pogo",
+      "lane": 3,
+      "body_before": 1.2167998552322388,
+      "body_after": 1.2167998552322388,
+      "canvas_pixels_at_360_before": 12.080314636230469,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Pogo",
+      "lane": 4,
+      "body_before": 1.2167998552322388,
+      "body_after": 1.2167998552322388,
+      "canvas_pixels_at_360_before": 12.080314636230469,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Buckethead",
+      "lane": 0,
+      "body_before": 0.8499999642372131,
+      "body_after": 1.3839999437332153,
+      "canvas_pixels_at_360_before": 8.360235214233398,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Buckethead",
+      "lane": 1,
+      "body_before": 1.3839999437332153,
+      "body_after": 1.3839999437332153,
+      "canvas_pixels_at_360_before": 13.612431526184082,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Buckethead",
+      "lane": 2,
+      "body_before": 1.3839999437332153,
+      "body_after": 1.3839999437332153,
+      "canvas_pixels_at_360_before": 13.612431526184082,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Buckethead",
+      "lane": 3,
+      "body_before": 1.3839999437332153,
+      "body_after": 1.3839999437332153,
+      "canvas_pixels_at_360_before": 13.612431526184082,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Buckethead",
+      "lane": 4,
+      "body_before": 1.3839999437332153,
+      "body_after": 1.3839999437332153,
+      "canvas_pixels_at_360_before": 13.612431526184082,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Football",
+      "lane": 0,
+      "body_before": 0.8499999642372131,
+      "body_after": 1.5579999685287476,
+      "canvas_pixels_at_360_before": 8.038894653320312,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Football",
+      "lane": 1,
+      "body_before": 1.5579999685287476,
+      "body_after": 1.5579999685287476,
+      "canvas_pixels_at_360_before": 14.734820365905762,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Football",
+      "lane": 2,
+      "body_before": 1.5579999685287476,
+      "body_after": 1.5579999685287476,
+      "canvas_pixels_at_360_before": 14.734820365905762,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Football",
+      "lane": 3,
+      "body_before": 1.5579999685287476,
+      "body_after": 1.5579999685287476,
+      "canvas_pixels_at_360_before": 14.734820365905762,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Football",
+      "lane": 4,
+      "body_before": 1.5579999685287476,
+      "body_after": 1.5579999685287476,
+      "canvas_pixels_at_360_before": 14.734820365905762,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Gargantuar",
+      "lane": 0,
+      "body_before": 0.8500000238418579,
+      "body_after": 1.5989999771118164,
+      "canvas_pixels_at_360_before": 7.569650173187256,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Gargantuar",
+      "lane": 1,
+      "body_before": 1.5989999771118164,
+      "body_after": 1.5989999771118164,
+      "canvas_pixels_at_360_before": 14.239846229553223,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Gargantuar",
+      "lane": 2,
+      "body_before": 1.5989999771118164,
+      "body_after": 1.5989999771118164,
+      "canvas_pixels_at_360_before": 14.239846229553223,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Gargantuar",
+      "lane": 3,
+      "body_before": 1.5989999771118164,
+      "body_after": 1.5989999771118164,
+      "canvas_pixels_at_360_before": 14.239846229553223,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    },
+    {
+      "type": "Gargantuar",
+      "lane": 4,
+      "body_before": 1.5989999771118164,
+      "body_after": 1.5989999771118164,
+      "canvas_pixels_at_360_before": 14.239846229553223,
+      "canvas_pixels_at_360_after": 20.74576187133789
+    }
+  ],
+  "source_files": [
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ZombieFaceView.cs",
+      "sha256": "31afde83af2e239ef8702bbe6f0404b59d8c036bc7b5a208fd5286d8947e9e02",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/PvZSymbolZombies/Shaders/FaceInk.shader",
+      "sha256": "24a4346dc132055354ac5528b62302bf22fe8a54c6e94968aa0bdc98882f563f",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Editor/ZombieFaceGameplayCheck.cs",
+      "sha256": "522c172c48ce9730e15c4f53623ca7266ace49c366a5c1a08c6e60198dab9595",
+      "tested_copy_matches": true
+    }
+  ],
+  "gameplay_groups": 8,
+  "screenshots": "Controlled five-lane Conehead lineup and all 15 symbols; 1280x720 and 1280x576 camera renders.",
+  "pixel_note": "360px values are whole symbol canvas sizes converted from world bounds, including original white margins; not measured ink extents or a human readability score.",
+  "png_sources_unchanged": true,
+  "android_device_tested": false,
+  "compile_on_new_main": {
+    "commit": "77a4cbd6177413162551cfaf423096c7c5aae2ef",
+    "passed": true,
+    "exit_code": 0,
+    "scope": "Isolated C# compile of current main with the same three visual/check files overlaid; no 30-stage runtime playthrough."
+  }
+}

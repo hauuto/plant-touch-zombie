@@ -6,6 +6,7 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
         _Color ("Tint", Color) = (1,1,1,1)
         [Toggle] _WhiteToAlpha ("Remove white paper", Float) = 0
         [PerRendererData] _InkColor ("Ink Color", Color) = (0,0,0,1)
+        [PerRendererData] _InkExpand ("Ink expansion in source texels", Range(0, 3)) = 0
         [PerRendererData] _HidePassenger ("Hide Gargantuar Passenger", Float) = 0
     }
     SubShader
@@ -24,10 +25,17 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
             struct v2f { float4 vertex : SV_POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
             sampler2D _MainTex;
+            float4 _MainTex_TexelSize;
             fixed4 _Color;
             float _WhiteToAlpha;
             fixed4 _InkColor;
             float _HidePassenger;
+            float _InkExpand;
+            fixed InkAt(float2 uv)
+            {
+                fixed4 sample = tex2D(_MainTex, uv);
+                return sample.a * (1.0 - dot(sample.rgb, fixed3(0.299, 0.587, 0.114)));
+            }
             v2f vert(appdata v)
             {
                 v2f o;
@@ -43,8 +51,20 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
                 {
                     // The supplied icons are black ink on opaque white RGB images.
                     // Remove only the white paper at rendering time; keep PNGs unchanged.
-                    fixed paper = dot(c.rgb, fixed3(0.299, 0.587, 0.114));
-                    c.a *= 1.0 - paper;
+                    fixed ink = InkAt(i.uv);
+                    if (_InkExpand > 0.0)
+                    {
+                        float2 d = _MainTex_TexelSize.xy * _InkExpand;
+                        ink = max(ink, InkAt(i.uv + float2(d.x, 0)));
+                        ink = max(ink, InkAt(i.uv - float2(d.x, 0)));
+                        ink = max(ink, InkAt(i.uv + float2(0, d.y)));
+                        ink = max(ink, InkAt(i.uv - float2(0, d.y)));
+                        ink = max(ink, InkAt(i.uv + d));
+                        ink = max(ink, InkAt(i.uv - d));
+                        ink = max(ink, InkAt(i.uv + float2(d.x, -d.y)));
+                        ink = max(ink, InkAt(i.uv + float2(-d.x, d.y)));
+                    }
+                    c.a *= ink;
                     c.rgb = _InkColor.rgb;
                     c.a *= _InkColor.a;
                 }
