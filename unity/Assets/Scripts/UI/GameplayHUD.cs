@@ -356,8 +356,9 @@ namespace PlantTouchZombie.UI
         private void GoToMenu()
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
+            if (gameManager != null) gameManager.StopAmbientAudio();
             Time.timeScale = 1f;
-            SceneManager.LoadScene("MainMenu");
+            SceneLoader.LoadScene("MainMenu");
         }
 
         // ---------- PvZ-style runtime HUD pieces ----------

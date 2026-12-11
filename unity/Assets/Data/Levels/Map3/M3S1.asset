@@ -27,12 +27,12 @@ MonoBehaviour:
   activeLanes: 
   fogEnabled: 0
   excludedSymbols: []
-  mapTheme: {fileID: 21300000, guid: 1be9f772e1685ba0b20a5764020ab34a, type: 3}
+  mapTheme: {fileID: 21300000, guid: 8f0df558fc665c94aa5edd7f469bc622, type: 3}
   startingSun: 50
   cumulativeSymbols: 1
   duplicateSymbolBias: 0.15
   waves:
-  - delayBeforeWave: 9
+  - delayBeforeWave: 3
     isFinalWave: 0
     isHugeWave: 0
     entries:

@@ -31,3 +31,14 @@ MonoBehaviour:
   wallNut: {fileID: -6403153222909970867, guid: 91b346b4bd77c134f880cb85989e0f2e, type: 3}
   cherryBomb: {fileID: 6289727191267139675, guid: a8d1bc52642a992459347dfd56cc6c47, type: 3}
   explosionPowie: {fileID: 21300000, guid: 78f9484686f15fe4ead98d185c724ead, type: 3}
+  loadBarDirt: {fileID: 21300000, guid: 982ede65216858c4e8550bc70e070ed7, type: 3}
+  loadBarGrass: {fileID: 21300000, guid: cedd2493b7befc04b99d1205a5e67821, type: 3}
+  seedChooserBackground: {fileID: 21300000, guid: a8b3e1873dbe4a942a8f63e0cfb98bf5, type: 3}
+  seedChooserButton2: {fileID: 21300000, guid: 1250022298d21614490cace5b012ba48, type: 3}
+  seedChooserButton2Glow: {fileID: 21300000, guid: d0f9d05e8ee4a6f4799792d61c5e382c, type: 3}
+  optionsButton: {fileID: 21300000, guid: 52b12ce12f77ca64f9c9d7fadb1d771a, type: 3}
+  optionsButtonHighlight: {fileID: 21300000, guid: 63aab0db903148a438aa9ce8bf9dd8bf, type: 3}
+  storeMenuButton: {fileID: 21300000, guid: cd98ac55a4eabd7418725a3feea20243, type: 3}
+  storeMenuButtonHighlight: {fileID: 21300000, guid: 22563e4d55a80594bab21ccb20bf75ea, type: 3}
+  challengeWindowHighlight: {fileID: 0}
+  levelNumbersSheet: {fileID: 2800000, guid: aaa266d506b2a1d4dbf4d847d875bab1, type: 3}

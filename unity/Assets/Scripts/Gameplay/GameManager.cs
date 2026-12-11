@@ -282,36 +282,67 @@ namespace PlantTouchZombie.Gameplay
 
             if (AudioManager.Instance != null)
             {
-                AudioManager.Instance.PlayGameplayBgm();
+                AudioManager.Instance.PlayBgmForLevel(_currentLevel);
             }
 
-            // Iconic PvZ right-to-left intro camera pan into the ~60% playable yard before starting waves
+            if (_ambientAudio == null)
+            {
+                _ambientAudio = GetComponent<LevelAmbientAudio>();
+                if (_ambientAudio == null) _ambientAudio = gameObject.AddComponent<LevelAmbientAudio>();
+            }
+            _ambientAudio.BeginLevel(_currentLevel, waveSpawner);
+
+            // Iconic PvZ right-to-left intro camera pan into the ~60% playable yard before starting waves.
+            // Wait for SentisSymbolRecognizer.IsReady so ReadySetPlantThenStart never runs under the loading overlay.
+            waveSpawner.StopSpawning();
+            waveSpawner.ClearAllZombies();
+            _countdown = StartCoroutine(WaitForRecognizerThenStartIntro());
+        }
+
+        private IEnumerator WaitForRecognizerThenStartIntro()
+        {
+            var recognizer = FindFirstObjectByType<PlantTouchZombie.Input.SentisSymbolRecognizer>();
+            if (recognizer != null && recognizer.isActiveAndEnabled)
+            {
+                while (recognizer != null && !recognizer.IsReady)
+                {
+                    yield return null;
+                }
+            }
+            if (!IsPlaying)
+            {
+                _countdown = null;
+                yield break;
+            }
+
             var camFitter = Camera.main != null ? Camera.main.GetComponent<CameraFitter2D>() : null;
             if (camFitter != null)
             {
-                waveSpawner.StopSpawning();
-                waveSpawner.ClearAllZombies();
-                camFitter.PlayIntroPan(() =>
+                bool panDone = false;
+                camFitter.PlayIntroPan(() => panDone = true);
+                while (!panDone && IsPlaying)
                 {
-                    if (!IsPlaying) return;
-                    _countdown = StartCoroutine(ReadySetPlantThenStart());
-                });
+                    yield return null;
+                }
+                if (!IsPlaying)
+                {
+                    _countdown = null;
+                    yield break;
+                }
             }
-            else
-            {
-                _countdown = StartCoroutine(ReadySetPlantThenStart());
-            }
+
+            yield return StartCoroutine(ReadySetPlantThenStart());
         }
 
         // PvZ "Ready... Set... PLANT!" beat before the first wave timer begins.
         private IEnumerator ReadySetPlantThenStart()
         {
             OnCountdownStep?.Invoke(0);
-            yield return new WaitForSeconds(0.75f);
+            yield return new WaitForSeconds(0.55f);
             OnCountdownStep?.Invoke(1);
-            yield return new WaitForSeconds(0.75f);
+            yield return new WaitForSeconds(0.55f);
             OnCountdownStep?.Invoke(2);
-            yield return new WaitForSeconds(0.6f);
+            yield return new WaitForSeconds(0.40f);
             _countdown = null;
             if (!IsPlaying) yield break;
             if (enablePlanting)
@@ -857,11 +888,19 @@ namespace PlantTouchZombie.Gameplay
             OnFinalWave?.Invoke();
         }
 
+        private LevelAmbientAudio _ambientAudio;
+
+        public void StopAmbientAudio()
+        {
+            if (_ambientAudio != null) _ambientAudio.StopAmbient();
+        }
+
         private void HandleVictory()
         {
             if (!IsPlaying) return;
             IsPlaying = false;
             _sun.Stop(); _planting.Stop();
+            StopAmbientAudio();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayVictorySfx();
             OnVictory?.Invoke(Score);
         }
@@ -872,6 +911,7 @@ namespace PlantTouchZombie.Gameplay
             GameplayTrace.Record(new GameplayTrace.Entry { kind = "game_over", before = GameplayTrace.Snapshot(z), detail = z != null ? "zombie_reached_lose_line" : "hero_destroyed" });
             IsPlaying = false;
             _sun.Stop(); _planting.Stop();
+            StopAmbientAudio();
             waveSpawner.StopSpawning();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayGameOverSfx();
             OnGameOver?.Invoke();

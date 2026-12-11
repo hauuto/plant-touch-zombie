@@ -82,36 +82,91 @@ namespace PlantTouchZombie.Input
         private Model _runtimeModel;
         public bool IsInitialized => _worker != null;
         public bool IsBusy => _busy;
+        public bool IsReady { get; private set; }
+        public float LoadProgress { get; private set; }
 
         private void Start()
         {
+            StartCoroutine(InitializeAsync());
+        }
+
+        private IEnumerator InitializeAsync()
+        {
+            IsReady = false;
+            LoadProgress = 0f;
+
+            // Yield first so the loading overlay renders before model loading starts.
+            yield return null;
+
             if (modelAsset == null)
             {
                 InitializationError = "ONNX ModelAsset is not assigned.";
                 Debug.LogWarning("[SentisSymbolRecognizer] No ONNX ModelAsset assigned.");
-                return;
+                LoadProgress = 1f;
+                IsReady = true;
+                yield break;
             }
-            if (!ApplyMetadata()) { Debug.LogWarning("[SentisSymbolRecognizer] " + InitializationError); return; }
+
+            if (!ApplyMetadata())
+            {
+                Debug.LogWarning("[SentisSymbolRecognizer] " + InitializationError);
+                LoadProgress = 1f;
+                IsReady = true;
+                yield break;
+            }
+
+            LoadProgress = 0.25f;
+            yield return null;
+
             try
             {
                 _runtimeModel = ModelLoader.Load(modelAsset);
-                var backend = (preferGpu && SystemInfo.supportsComputeShaders) ? BackendType.GPUCompute : backendType;
-                _worker = new Worker(_runtimeModel, backend);
-                ActiveBackend = backend.ToString();
-                Debug.Log($"[SentisSymbolRecognizer] backend={backend}, prob={probThreshold:F4}, distance={distThreshold:F4}");
-                if (warmUpOnStart) StartCoroutine(Guarded(WarmUp(), message =>
-                {
-                    InitializationError = message;
-                    _worker?.Dispose(); _worker = null;
-                    Debug.LogWarning("[SentisSymbolRecognizer] " + message);
-                }));
             }
             catch (Exception exception)
             {
                 InitializationError = exception.Message;
                 _worker?.Dispose(); _worker = null;
                 Debug.LogWarning("[SentisSymbolRecognizer] " + InitializationError);
+                LoadProgress = 1f;
+                IsReady = true;
+                yield break;
             }
+
+            LoadProgress = 0.55f;
+            yield return null;
+
+            try
+            {
+                var backend = (preferGpu && SystemInfo.supportsComputeShaders) ? BackendType.GPUCompute : backendType;
+                _worker = new Worker(_runtimeModel, backend);
+                ActiveBackend = backend.ToString();
+                Debug.Log($"[SentisSymbolRecognizer] backend={backend}, prob={probThreshold:F4}, distance={distThreshold:F4}");
+            }
+            catch (Exception exception)
+            {
+                InitializationError = exception.Message;
+                _worker?.Dispose(); _worker = null;
+                Debug.LogWarning("[SentisSymbolRecognizer] " + InitializationError);
+                LoadProgress = 1f;
+                IsReady = true;
+                yield break;
+            }
+
+            LoadProgress = 0.80f;
+            yield return null;
+
+            if (warmUpOnStart)
+            {
+                yield return StartCoroutine(Guarded(WarmUp(), message =>
+                {
+                    InitializationError = message;
+                    _worker?.Dispose(); _worker = null;
+                    Debug.LogWarning("[SentisSymbolRecognizer] " + message);
+                }));
+            }
+
+            LoadProgress = 1f;
+            IsReady = true;
         }
 
         private IEnumerator WarmUp()
@@ -139,6 +194,8 @@ namespace PlantTouchZombie.Input
 #else
         public bool IsInitialized => false;
         public bool IsBusy => false;
+        public bool IsReady => true;
+        public float LoadProgress => 1f;
 #endif
 
         public void Recognize(List<List<Vector2>> strokes, Texture2D raster, Action<RecognitionResult> onResult)

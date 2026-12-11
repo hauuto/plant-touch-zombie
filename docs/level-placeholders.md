@@ -40,8 +40,8 @@ Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng
 |---|---|---|
 | Map 1 (Vườn ngày) | `Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg` | Nền thật |
 | Map 2 (Vườn đêm) | `Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg` | Nền thật |
-| Map 3 (Sông) | `Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg` | **Placeholder** (chưa có nền Sông ngày) |
-| Map 4 (Sông tối) | `Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg` | **Placeholder** (chưa có nền Sông tối) |
+| Map 3 (Sông) | `Assets/Art/Backgrounds/map3_pool_day.jpg` | **Nền thật** (ghép `background3.jpg` 1400×600 + `pool.jpg` 720×159 từ `PvZ_Assets`). Lưu ý độ khớp 5 làn: làn 2 (`feetY = -0.65`) nằm gọn trong vùng nước (`Y ∈ [-1.44, +0.15]`), nhưng làn 3 (`feetY = -1.65`) lệch xuống dưới mép nước ~`0.21` đơn vị thế giới (~21 px) do ảnh gốc PvZ chia 6 hàng. Không kéo méo ảnh; nếu Vỹ vẽ nền 5 làn riêng chỉ cần thay sprite `mapTheme`. |
+| Map 4 (Sông tối) | `Assets/Art/Backgrounds/map4_pool_night.jpg` | **Nền thật** (ghép `background4.jpg` 1400×600 + `pool_night.jpg` 720×159 từ `PvZ_Assets`). Cùng độ lệch làn 3 ~`0.21` đơn vị như Map 3. |
 | Map 5 (Nóc nhà) | `Assets/PvZSymbolZombies/Art/Maps/03_Roof_Day.jpg` | Nền thật |
 
 ## 4. Quy tắc chia đợt (từ mục 8 & mục 9)
