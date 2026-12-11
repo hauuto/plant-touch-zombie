@@ -137,6 +137,38 @@ namespace PlantTouchZombie.Gameplay
             return -1;
         }
 
+        public static List<PlantData> ResolveHeroPlantsForLevel(LevelData level, IReadOnlyList<PlantType> sessionOverride, LevelCatalog catalog)
+        {
+            var result = new List<PlantData>();
+            if (level == null) return result;
+
+            if (level.playerPicksPlants && sessionOverride != null && sessionOverride.Count > 0 && catalog != null)
+            {
+                var resolved = new List<PlantData>();
+                for (int i = 0; i < sessionOverride.Count && resolved.Count < 2; i++)
+                {
+                    var pd = catalog.FindPlant(sessionOverride[i]);
+                    if (pd != null) resolved.Add(pd);
+                }
+                if (PlantPickerRules.ValidateSelection(level.mapIndex, level.stageIndex, resolved))
+                {
+                    return resolved;
+                }
+            }
+
+            if (level.heroPlants != null && level.heroPlants.Count > 0)
+            {
+                for (int i = 0; i < level.heroPlants.Count && result.Count < 2; i++)
+                {
+                    if (level.heroPlants[i] != null) result.Add(level.heroPlants[i]);
+                }
+            }
+            if (result.Count == 0 && level.PrimaryPlant != null)
+            {
+                result.Add(level.PrimaryPlant);
+            }
+            return result;
+        }
         private void TryLoadLevelCatalog()
         {
             if (levels.Count >= MapProgress.TotalStages) return;
@@ -203,18 +235,8 @@ namespace PlantTouchZombie.Gameplay
             }
             _heroPlants.Clear();
 
-            var spawnList = new List<PlantData>();
-            if (_currentLevel.heroPlants != null && _currentLevel.heroPlants.Count > 0)
-            {
-                for (int i = 0; i < _currentLevel.heroPlants.Count && spawnList.Count < 2; i++)
-                {
-                    if (_currentLevel.heroPlants[i] != null) spawnList.Add(_currentLevel.heroPlants[i]);
-                }
-            }
-            if (spawnList.Count == 0 && primaryPlant != null)
-            {
-                spawnList.Add(primaryPlant);
-            }
+            var catalog = Resources.Load<LevelCatalog>(LevelCatalog.ResourcePath);
+            var spawnList = ResolveHeroPlantsForLevel(_currentLevel, GameSession.SelectedHeroPlantTypes, catalog);
 
             int[] heroLanes = spawnList.Count == 2
                 ? new[] { 1, 3 }

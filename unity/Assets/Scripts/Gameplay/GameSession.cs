@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+using PlantTouchZombie.Data;
 
 namespace PlantTouchZombie.Gameplay
 {
@@ -8,6 +11,19 @@ namespace PlantTouchZombie.Gameplay
         public static int SelectedStageIndex = 1; // 1..6
         public static int SelectedLevelIndex = 0; // 0..29 (flat fallback)
         public static bool HasExplicitSelection = false;
+        public static readonly List<PlantType> SelectedHeroPlantTypes = new List<PlantType>();
+
+        public static void ClearSelectedHeroPlants()
+        {
+            SelectedHeroPlantTypes.Clear();
+        }
+
+        public static void SetSelectedHeroPlants(IEnumerable<PlantType> types)
+        {
+            SelectedHeroPlantTypes.Clear();
+            if (types == null) return;
+            foreach (var t in types) SelectedHeroPlantTypes.Add(t);
+        }
     }
 
     /// <summary>
@@ -86,6 +102,38 @@ namespace PlantTouchZombie.Gameplay
                 PlayerPrefs.SetInt(KeyUnlockedFlat, nextFlat);
             }
             PlayerPrefs.Save();
+        }
+
+        public static void SavePickedPlants(int map, int stage, IReadOnlyList<PlantType> types)
+        {
+            string key = $"ptz_ms_picked_plants_m{map}_s{stage}";
+            if (types == null || types.Count == 0)
+            {
+                PlayerPrefs.DeleteKey(key);
+                PlayerPrefs.Save();
+                return;
+            }
+            var names = new string[types.Count];
+            for (int i = 0; i < types.Count; i++) names[i] = types[i].ToString();
+            PlayerPrefs.SetString(key, string.Join(",", names));
+            PlayerPrefs.Save();
+        }
+
+        public static List<PlantType> LoadPickedPlants(int map, int stage)
+        {
+            var result = new List<PlantType>();
+            string key = $"ptz_ms_picked_plants_m{map}_s{stage}";
+            string raw = PlayerPrefs.GetString(key, string.Empty);
+            if (string.IsNullOrEmpty(raw)) return result;
+            string[] parts = raw.Split(',');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (Enum.TryParse(parts[i].Trim(), true, out PlantType parsed))
+                {
+                    result.Add(parsed);
+                }
+            }
+            return result;
         }
     }
 }

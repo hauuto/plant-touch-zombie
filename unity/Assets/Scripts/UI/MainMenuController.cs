@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using PlantTouchZombie.Data;
 using PlantTouchZombie.Gameplay;
 using PlantTouchZombie.Network;
 
@@ -34,13 +35,24 @@ namespace PlantTouchZombie.UI
         private bool _isMuted;
         private int _selectedMap = 1;
         private readonly List<Button> _mapButtons = new List<Button>();
+        private LevelCatalog _catalog;
+        private GameObject _plantPickerPanel;
+        private Text _pickerTitleText;
+        private Button _pickerStartButton;
+        private Transform _pickerGridRoot;
+        private int _pickerMap;
+        private int _pickerStage;
+        private readonly List<PlantType> _pickerSelected = new List<PlantType>();
+        private readonly Dictionary<PlantType, Button> _pickerButtons = new Dictionary<PlantType, Button>();
 
         private void Start()
         {
             Time.timeScale = 1f;
             _selectedMap = Mathf.Clamp(GameSession.SelectedMapIndex, 1, MapProgress.MapCount);
+            _catalog = Resources.Load<LevelCatalog>(LevelCatalog.ResourcePath);
             PvZMenuSkin.Apply(this);
             BuildMapSelectorBar();
+            BuildPlantPickerPanel();
 
             if (homePanel != null) homePanel.SetActive(true);
             if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
@@ -270,11 +282,224 @@ namespace PlantTouchZombie.UI
         private void LaunchStage(int mapIndex, int stageIndex)
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
-            GameSession.SelectedMapIndex = Mathf.Clamp(mapIndex, 1, MapProgress.MapCount);
-            GameSession.SelectedStageIndex = Mathf.Clamp(stageIndex, 1, MapProgress.StagesPerMap);
-            GameSession.SelectedLevelIndex = MapProgress.ToFlatStage(GameSession.SelectedMapIndex, GameSession.SelectedStageIndex) - 1;
+            int m = Mathf.Clamp(mapIndex, 1, MapProgress.MapCount);
+            int s = Mathf.Clamp(stageIndex, 1, MapProgress.StagesPerMap);
+            LevelData lv = _catalog != null ? _catalog.FindLevel(m, s) : null;
+            if (PlantPickerRules.ShouldShowPicker(lv) && _plantPickerPanel != null)
+            {
+                OpenPlantPicker(m, s);
+                return;
+            }
+
+            GameSession.ClearSelectedHeroPlants();
+            StartGameplayScene(m, s);
+        }
+
+        private void StartGameplayScene(int mapIndex, int stageIndex)
+        {
+            GameSession.SelectedMapIndex = mapIndex;
+            GameSession.SelectedStageIndex = stageIndex;
+            GameSession.SelectedLevelIndex = MapProgress.ToFlatStage(mapIndex, stageIndex) - 1;
             GameSession.HasExplicitSelection = true;
             SceneManager.LoadScene("Gameplay");
+        }
+
+        private void BuildPlantPickerPanel()
+        {
+            if (levelSelectPanel == null || _plantPickerPanel != null) return;
+            Font font = cloudStatusText != null ? cloudStatusText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            _plantPickerPanel = new GameObject("PlantPickerPanel", typeof(RectTransform), typeof(Image));
+            _plantPickerPanel.transform.SetParent(levelSelectPanel.transform.parent, false);
+            var panelRt = (RectTransform)_plantPickerPanel.transform;
+            panelRt.anchorMin = Vector2.zero; panelRt.anchorMax = Vector2.one;
+            panelRt.offsetMin = Vector2.zero; panelRt.offsetMax = Vector2.zero;
+            var dim = _plantPickerPanel.GetComponent<Image>();
+            dim.color = new Color(0.02f, 0.05f, 0.02f, 0.72f);
+
+            var titleGo = new GameObject("PickerTitlePlank", typeof(RectTransform), typeof(Image));
+            titleGo.transform.SetParent(panelRt, false);
+            var titleRt = (RectTransform)titleGo.transform;
+            titleRt.anchorMin = new Vector2(0.1f, 1f); titleRt.anchorMax = new Vector2(0.9f, 1f);
+            titleRt.pivot = new Vector2(0.5f, 1f);
+            titleRt.anchoredPosition = new Vector2(0f, -40f); titleRt.sizeDelta = new Vector2(0f, 100f);
+            var titleImg = titleGo.GetComponent<Image>();
+            titleImg.sprite = PvZHudSkin.Wood(); titleImg.type = Image.Type.Sliced;
+
+            var titleTextGo = new GameObject("TitleText", typeof(RectTransform), typeof(Text));
+            titleTextGo.transform.SetParent(titleRt, false);
+            var ttRt = (RectTransform)titleTextGo.transform;
+            ttRt.anchorMin = Vector2.zero; ttRt.anchorMax = Vector2.one;
+            ttRt.offsetMin = new Vector2(16, 8); ttRt.offsetMax = new Vector2(-16, -8);
+            _pickerTitleText = titleTextGo.GetComponent<Text>();
+            _pickerTitleText.font = font;
+            PvZHudSkin.StyleText(_pickerTitleText, 40, new Color32(255, 222, 90, 255), TextAnchor.MiddleCenter);
+
+            var gridGo = new GameObject("PickerGrid", typeof(RectTransform), typeof(GridLayoutGroup));
+            gridGo.transform.SetParent(panelRt, false);
+            var gridRt = (RectTransform)gridGo.transform;
+            gridRt.anchorMin = new Vector2(0.08f, 0.22f); gridRt.anchorMax = new Vector2(0.92f, 0.80f);
+            gridRt.offsetMin = Vector2.zero; gridRt.offsetMax = Vector2.zero;
+            var grid = gridGo.GetComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(340f, 150f);
+            grid.spacing = new Vector2(20f, 20f);
+            grid.childAlignment = TextAnchor.MiddleCenter;
+            _pickerGridRoot = gridRt;
+
+            _pickerStartButton = CreatePickerActionButton(panelRt, "StartPickedButton", "BẮT ĐẦU", new Vector2(200f, 70f), font, ConfirmPlantPicker);
+            CreatePickerActionButton(panelRt, "BackFromPickerButton", "QUAY LẠI", new Vector2(-200f, 70f), font, ClosePlantPicker);
+
+            _plantPickerPanel.SetActive(false);
+        }
+
+        private Button CreatePickerActionButton(RectTransform parent, string name, string label, Vector2 anchoredPos, Font font, UnityEngine.Events.UnityAction onClick)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(0.5f, 0f); rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = anchoredPos; rt.sizeDelta = new Vector2(320f, 88f);
+            var btn = go.GetComponent<Button>();
+            var lblGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            lblGo.transform.SetParent(rt, false);
+            var lrt = (RectTransform)lblGo.transform;
+            lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = Vector2.zero; lrt.offsetMax = Vector2.zero;
+            var txt = lblGo.GetComponent<Text>();
+            txt.font = font; txt.text = label;
+            PvZHudSkin.StyleAnyButton(btn, 36);
+            btn.onClick.AddListener(onClick);
+            return btn;
+        }
+
+        private void OpenPlantPicker(int map, int stage)
+        {
+            _pickerMap = map;
+            _pickerStage = stage;
+            var rule = PlantPickerRules.GetRule(map, stage);
+            if (rule == null) { StartGameplayScene(map, stage); return; }
+
+            if (_pickerTitleText != null) _pickerTitleText.text = rule.promptVi;
+
+            _pickerSelected.Clear();
+            var saved = MapProgress.LoadPickedPlants(map, stage);
+            var savedData = ResolvePlantDatas(saved);
+            if (PlantPickerRules.ValidateSelection(map, stage, savedData))
+            {
+                _pickerSelected.AddRange(saved);
+            }
+            else
+            {
+                _pickerSelected.AddRange(PlantPickerRules.GetDefaultSelection(map, stage));
+            }
+
+            for (int i = _pickerGridRoot.childCount - 1; i >= 0; i--)
+            {
+                Destroy(_pickerGridRoot.GetChild(i).gameObject);
+            }
+            _pickerButtons.Clear();
+
+            Font font = cloudStatusText != null ? cloudStatusText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            for (int i = 0; i < rule.candidates.Length; i++)
+            {
+                PlantType pType = rule.candidates[i];
+                PlantData pd = _catalog != null ? _catalog.FindPlant(pType) : null;
+                string pName = pd != null && !string.IsNullOrEmpty(pd.displayNameVi) ? pd.displayNameVi : pType.ToString();
+                string styleTag = pd != null && pd.projectileStyle == ProjectileStyle.Lob ? "Vòng cầu" : "Đạn thẳng";
+
+                var btnGo = new GameObject($"Pick_{pType}", typeof(RectTransform), typeof(Image), typeof(Button));
+                btnGo.transform.SetParent(_pickerGridRoot, false);
+                var img = btnGo.GetComponent<Image>();
+                img.sprite = PvZHudSkin.Wood(); img.type = Image.Type.Sliced;
+                var btn = btnGo.GetComponent<Button>();
+                btn.gameObject.AddComponent<PressSquish>();
+
+                var lblGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+                lblGo.transform.SetParent(btnGo.transform, false);
+                var lrt = (RectTransform)lblGo.transform;
+                lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one;
+                lrt.offsetMin = new Vector2(12, 8); lrt.offsetMax = new Vector2(-12, -8);
+                var txt = lblGo.GetComponent<Text>();
+                txt.font = font;
+                txt.text = $"{pName}\n({styleTag})";
+                PvZHudSkin.StyleText(txt, 28, new Color32(255, 246, 214, 255), TextAnchor.MiddleCenter);
+
+                btn.onClick.AddListener(() => TogglePickedPlant(pType));
+                _pickerButtons[pType] = btn;
+            }
+
+            if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
+            _plantPickerPanel.SetActive(true);
+            RefreshPickerVisuals();
+        }
+
+        private void TogglePickedPlant(PlantType type)
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
+            var rule = PlantPickerRules.GetRule(_pickerMap, _pickerStage);
+            if (rule == null) return;
+
+            if (rule.requireStraightAndLobPair)
+            {
+                PlantData clicked = _catalog != null ? _catalog.FindPlant(type) : null;
+                ProjectileStyle clickedStyle = clicked != null ? clicked.projectileStyle : ProjectileStyle.Straight;
+                // Replace any existing pick with the same projectile style so pair stays (1 Straight + 1 Lob)
+                for (int i = _pickerSelected.Count - 1; i >= 0; i--)
+                {
+                    PlantData ex = _catalog != null ? _catalog.FindPlant(_pickerSelected[i]) : null;
+                    if (ex != null && ex.projectileStyle == clickedStyle) _pickerSelected.RemoveAt(i);
+                }
+                _pickerSelected.Add(type);
+            }
+            else
+            {
+                _pickerSelected.Clear();
+                _pickerSelected.Add(type);
+            }
+            RefreshPickerVisuals();
+        }
+
+        private void RefreshPickerVisuals()
+        {
+            var selectedSet = new HashSet<PlantType>(_pickerSelected);
+            foreach (var kv in _pickerButtons)
+            {
+                var img = kv.Value != null ? kv.Value.GetComponent<Image>() : null;
+                if (img != null) img.sprite = selectedSet.Contains(kv.Key) ? PvZHudSkin.Green() : PvZHudSkin.Wood();
+            }
+            if (_pickerStartButton != null)
+            {
+                _pickerStartButton.interactable = PlantPickerRules.ValidateSelection(_pickerMap, _pickerStage, ResolvePlantDatas(_pickerSelected));
+            }
+        }
+
+        private List<PlantData> ResolvePlantDatas(List<PlantType> types)
+        {
+            var list = new List<PlantData>();
+            if (_catalog == null || types == null) return list;
+            for (int i = 0; i < types.Count; i++)
+            {
+                var pd = _catalog.FindPlant(types[i]);
+                if (pd != null) list.Add(pd);
+            }
+            return list;
+        }
+
+        private void ConfirmPlantPicker()
+        {
+            if (!PlantPickerRules.ValidateSelection(_pickerMap, _pickerStage, ResolvePlantDatas(_pickerSelected))) return;
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
+            MapProgress.SavePickedPlants(_pickerMap, _pickerStage, _pickerSelected);
+            GameSession.SetSelectedHeroPlants(_pickerSelected);
+            StartGameplayScene(_pickerMap, _pickerStage);
+        }
+
+        private void ClosePlantPicker()
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
+            if (_plantPickerPanel != null) _plantPickerPanel.SetActive(false);
+            if (levelSelectPanel != null) levelSelectPanel.SetActive(true);
         }
     }
 }

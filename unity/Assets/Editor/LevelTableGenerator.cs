@@ -418,16 +418,25 @@ namespace PlantTouchZombie.Editor
                 .ThenBy(lv => lv.stageIndex)
                 .ToList();
 
+            var plants = new List<PlantData>();
+            foreach (var assetName in PlantAssetMap.Values.Distinct())
+            {
+                var pd = AssetDatabase.LoadAssetAtPath<PlantData>($"{PlantsRoot}/{assetName}.asset");
+                if (pd != null) plants.Add(pd);
+            }
+
             LevelCatalog catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>(CatalogPath);
             if (catalog == null)
             {
                 catalog = ScriptableObject.CreateInstance<LevelCatalog>();
                 catalog.levels = sorted;
+                catalog.allPlants = plants;
                 AssetDatabase.CreateAsset(catalog, CatalogPath);
             }
             else
             {
                 catalog.levels = sorted;
+                catalog.allPlants = plants;
                 EditorUtility.SetDirty(catalog);
             }
         }

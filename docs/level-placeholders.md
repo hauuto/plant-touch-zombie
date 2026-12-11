@@ -51,7 +51,11 @@ Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng
 - **Phân bổ số lượng**: Mỗi đợt có tối thiểu 1 zombie; phần dư chia theo trọng số tăng dần về đợt lớn và đợt cuối. Tổng số zombie của mỗi màn khớp chính xác cột **Con** trong bảng mục 8.
 - **Boss**: Các màn 6 (`1-6`, `2-6`, `3-6`, `4-6`, `5-6`) đặt 1 Boss vào **đợt cuối**.
 
-## 5. Điểm mơ hồ trong tài liệu đã ghi nhận
+## 5. Điểm mơ hồ & danh sách ứng viên chọn cây (`PlantPickerRules`)
 
+- **Danh sách ứng viên chọn cây (`playerPicksPlants = true`)** đặt tại một chỗ duy nhất `PlantPickerRules.cs`:
+  - **Màn 1-6**: chọn 1 trong 3 cây (`Peashooter`, `SnowPea`, `Threepeater`).
+  - **Màn 3-5, 3-6**: chọn cặp gồm 1 cây đạn thẳng (`SnowPea`, `Threepeater`, `FirePeashooter`, `Repeater`) và 1 cây đạn vòng cầu (`CabbagePult`, `MelonPult`).
+  - **Màn 5-5, 5-6**: chọn 1 trong 8 cây (`Peashooter`, `SnowPea`, `Threepeater`, `FirePeashooter`, `Repeater`, `CabbagePult`, `MelonPult`, `StraightShroom` — tất cả trừ `LobShroom`).
 - **Hai làn nước ở Map 3 & Map 4**: Sân có 5 làn (chỉ số 0..4), tài liệu ghi "Hai làn giữa là nước" nhưng không chỉ rõ cặp làn nào. Mặc định đặt ở làn 3 và 4 tính từ trên xuống — chỉ số `2` và `3` (`[Land, Land, Water, Water, Land]`), định nghĩa tại hằng số `LevelData.DefaultWaterMapLaneTerrain`.
 - **Tốc độ `Bungee` (Nhảy dù)**: Tài liệu ghi tốc độ `—` (vì rơi vào giữa sân); tạm đặt `speedMultiplier = 0.7` cho tới khi cài cơ chế rơi giữa sân.
