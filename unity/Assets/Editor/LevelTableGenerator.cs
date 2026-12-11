@@ -60,6 +60,8 @@ namespace PlantTouchZombie.Editor
             public string zombie;
             public int count;
             public float interval;
+            public string spawnMode;
+            public int spawnColumn;
         }
 
         private static readonly Dictionary<string, string> PlantAssetMap = new Dictionary<string, string>
@@ -363,11 +365,18 @@ namespace PlantTouchZombie.Editor
                                         errors++;
                                         continue;
                                     }
+                                    SpawnMode sMode = SpawnMode.EdgeRight;
+                                    if (!string.IsNullOrEmpty(er.spawnMode) && Enum.TryParse(er.spawnMode, true, out SpawnMode parsedMode))
+                                    {
+                                        sMode = parsedMode;
+                                    }
                                     wd.entries.Add(new WaveSpawnEntry
                                     {
                                         zombie = zd,
                                         count = er.count,
-                                        interval = er.interval
+                                        interval = er.interval,
+                                        spawnMode = sMode,
+                                        spawnColumn = er.spawnColumn > 0 ? er.spawnColumn : 4
                                     });
                                 }
                             }

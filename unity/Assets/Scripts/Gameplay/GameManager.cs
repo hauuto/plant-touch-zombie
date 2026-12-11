@@ -376,7 +376,7 @@ namespace PlantTouchZombie.Gameplay
                 var z = matching[i];
                 targetInfos.Add(new TargetCombatState
                 {
-                    zombieTerrain = z.Data != null ? z.Data.movementTerrain : ZombieMovementTerrain.Land,
+                    zombieTerrain = z.RuntimeMovementTerrain,
                     laneTerrain = GetLaneTerrain(z.LaneIndex),
                     laneIndex = z.LaneIndex
                 });
@@ -413,7 +413,10 @@ namespace PlantTouchZombie.Gameplay
             int maxTargets = Mathf.Max(1, shooter.Data.maxMatchingTargets);
             for (int i = 0; i < hittableIndices.Count && chosenTargets.Count < maxTargets; i++)
             {
-                chosenTargets.Add(matching[hittableIndices[i]]);
+                var candidate = matching[hittableIndices[i]];
+                // ScreenDoor is immune to secondary multi-target hits (still takes primary direct hit at index 0).
+                if (chosenTargets.Count > 0 && candidate.IsImmuneToSplashAndMultiTarget) continue;
+                chosenTargets.Add(candidate);
             }
 
             OnSymbolCastFeedback?.Invoke(symbolId, true);
@@ -469,7 +472,7 @@ namespace PlantTouchZombie.Gameplay
             for (int i = active.Count - 1; i >= 0; i--)
             {
                 var z = active[i];
-                if (z == null || !z.IsTargetable || z == exclude) continue;
+                if (z == null || !z.IsTargetable || z == exclude || z.IsImmuneToSplashAndMultiTarget) continue;
                 if (Mathf.Abs(z.LaneIndex - centerLane) == 1)
                 {
                     z.TakeDamage(splashDamage, null);
@@ -616,7 +619,7 @@ namespace PlantTouchZombie.Gameplay
             for (int i = 0; i < active.Count; i++)
             {
                 var z = active[i];
-                if (z != null && z.IsTargetable && z != exclude)
+                if (z != null && z.IsTargetable && z != exclude && !z.IsImmuneToSplashAndMultiTarget)
                 {
                     candidates.Add(z);
                 }

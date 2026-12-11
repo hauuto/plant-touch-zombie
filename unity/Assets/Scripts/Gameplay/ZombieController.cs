@@ -15,9 +15,33 @@ namespace PlantTouchZombie.Gameplay
         public SymbolEntry CurrentSymbol => _chain.Count > 0 ? _chain[0] : null;
         public bool IsAlive { get; private set; }
         public bool IsPendingDeath { get; private set; }
-        public bool IsTargetable => IsAlive && !IsPendingDeath;
+        public bool IsSubmerged => _submergeCycle != null && _submergeCycle.IsSubmerged;
+        public bool IsTargetable => IsAlive && !IsPendingDeath && !IsSubmerged;
         public bool IsSlowed => _slowTimer > 0f;
         public bool IsWindingUp => _windupTimer > 0f;
+        public bool IsNewspaperBroken => _newspaperBroken;
+        public bool IsBalloonPopped => _balloonPopped;
+        public ZombieMovementTerrain RuntimeMovementTerrain => _runtimeTerrain;
+        public bool IsImmuneToSplashAndMultiTarget => Data != null && Data.zombieType == ZombieType.ScreenDoor;
+        public bool IsBoss => Data != null && (
+            (Data.smashPhases != null && Data.smashPhases.Length > 0)
+            || Data.zombieType == ZombieType.Gargantuar
+            || Data.zombieType == ZombieType.BossShroomGargantuar
+            || Data.zombieType == ZombieType.BossShark
+            || Data.zombieType == ZombieType.BossFogGargantuar
+            || Data.zombieType == ZombieType.BossZomboss);
+        public float EffectiveSpeedMultiplier
+        {
+            get
+            {
+                if (Data == null) return 1f;
+                if (Data.zombieType == ZombieType.Newspaper && _newspaperBroken) return NewspaperRageSpeed;
+                return Data.speedMultiplier;
+            }
+        }
+
+        public const float NewspaperRageSpeed = 1.8f;
+        public const float BungeeDropSeconds = 0.5f;
 
         public string[] GetSymbolChainIds()
         {
@@ -31,6 +55,10 @@ namespace PlantTouchZombie.Gameplay
         public event Action<ZombieController> OnDied;
         public event Action<ZombieController> OnReachedLoseLine;
         public event Action<ZombieController> OnThrowImpsTriggered;
+        public event Action<ZombieController> OnSurfaced;
+        public event Action<ZombieController> OnBungeeLanded;
+        public event Action<ZombieController> OnBombCartExploded;
+        public event Action<ZombieController> OnBossSmashExecuted;
 
         const int MaxBadges = 3;
 
@@ -62,6 +90,17 @@ namespace PlantTouchZombie.Gameplay
         private float _vaultTimer;
         private float _vaultFromX, _vaultToX;
 
+        // special zombie runtime state
+        private bool _newspaperBroken;
+        private bool _balloonPopped;
+        private ZombieMovementTerrain _runtimeTerrain;
+        private LaneTerrain _laneTerrain = LaneTerrain.Land;
+        private SubmergeCycle _submergeCycle;
+        private float _dropTimer;
+        private float _dropStartY;
+        private bool _bungeeDroppedImp;
+        private bool _externalSymbolHidden;
+
         // boss
         private int _nextPhase;
         private float _windupTimer;
@@ -71,6 +110,66 @@ namespace PlantTouchZombie.Gameplay
         public void SetSmashWindupOverride(float seconds)
         {
             _smashWindupOverride = seconds;
+        }
+
+        public void SetLaneTerrain(LaneTerrain terrain)
+        {
+            _laneTerrain = terrain;
+        }
+
+        public void SetExternalSymbolHidden(bool hidden)
+        {
+            if (_externalSymbolHidden == hidden) return;
+            _externalSymbolHidden = hidden;
+            UpdateSymbolVisibility();
+        }
+
+        public bool IsSymbolVisible => IsAlive && !IsPendingDeath && !IsSubmerged && !_externalSymbolHidden;
+
+        public void StartBungeeDrop(float dropHeight = 3.0f)
+        {
+            _dropTimer = BungeeDropSeconds;
+            _dropStartY = _laneY + dropHeight;
+            var p = transform.position;
+            p.y = _dropStartY;
+            transform.position = p;
+        }
+
+        public void StepSpecialTimersForTest(float dt)
+        {
+            if (!IsAlive) return;
+            if (_submergeCycle != null)
+            {
+                bool prevSub = _submergeCycle.IsSubmerged;
+                _submergeCycle.Step(dt, out bool justSurfaced);
+                if (prevSub != _submergeCycle.IsSubmerged)
+                {
+                    UpdateSymbolVisibility();
+                }
+                if (justSurfaced)
+                {
+                    OnSurfaced?.Invoke(this);
+                }
+            }
+            if (_dropTimer > 0f)
+            {
+                _dropTimer = Mathf.Max(0f, _dropTimer - dt);
+                float u = 1f - (_dropTimer / BungeeDropSeconds);
+                var p = transform.position;
+                p.y = Mathf.Lerp(_dropStartY, _laneY, u);
+                transform.position = p;
+                if (_dropTimer <= 0f && !_bungeeDroppedImp)
+                {
+                    _bungeeDroppedImp = true;
+                    OnBungeeLanded?.Invoke(this);
+                }
+            }
+        }
+
+        private void UpdateSymbolVisibility()
+        {
+            bool show = IsSymbolVisible;
+            if (_badgeRoot != null) _badgeRoot.gameObject.SetActive(show);
         }
 
         private static Sprite _circleBadgeSprite;
@@ -93,6 +192,21 @@ namespace PlantTouchZombie.Gameplay
             _symbolProvider = symbolProvider;
             IsAlive = true;
             IsPendingDeath = false;
+            _newspaperBroken = false;
+            _balloonPopped = false;
+            _bungeeDroppedImp = false;
+            _dropTimer = 0f;
+            _externalSymbolHidden = false;
+            _runtimeTerrain = data != null ? data.movementTerrain : ZombieMovementTerrain.Land;
+            _submergeCycle = null;
+            if (data != null && data.zombieType == ZombieType.Snorkel)
+            {
+                _submergeCycle = new SubmergeCycle(SubmergeCycle.SnorkelSubmergeSeconds, SubmergeCycle.SnorkelSurfaceSeconds, startSubmerged: false);
+            }
+            else if (data != null && data.zombieType == ZombieType.BossShark)
+            {
+                _submergeCycle = new SubmergeCycle(SubmergeCycle.SharkSubmergeSeconds, SubmergeCycle.SharkSurfaceSeconds, startSubmerged: false);
+            }
             _laneY = transform.position.y;
             _hopClock = UnityEngine.Random.Range(0f, 0.3f);
 
@@ -210,7 +324,7 @@ namespace PlantTouchZombie.Gameplay
         /// </summary>
         public bool TakeDamageImmediate(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider, bool deferDeathUntilVisualHit)
         {
-            if (!IsAlive || IsPendingDeath) return false;
+            if (!IsAlive || IsPendingDeath || IsSubmerged) return false;
 
             if (deferDeathUntilVisualHit && CurrentHp - amount <= 0)
             {
@@ -251,7 +365,23 @@ namespace PlantTouchZombie.Gameplay
 
         private bool ApplyDamage(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider)
         {
-            if (!IsAlive) return false;
+            if (!IsAlive || IsSubmerged) return false;
+
+            // Special first-hit transitions (direct drawn strokes)
+            if (nextSymbolProvider != null && Data != null)
+            {
+                if (Data.zombieType == ZombieType.Newspaper && !_newspaperBroken)
+                {
+                    _newspaperBroken = true;
+                }
+                else if (Data.zombieType == ZombieType.Balloon && !_balloonPopped)
+                {
+                    _balloonPopped = true;
+                    _runtimeTerrain = (_laneTerrain == LaneTerrain.Water)
+                        ? ZombieMovementTerrain.Water
+                        : ZombieMovementTerrain.Land;
+                }
+            }
 
             CurrentHp -= amount;
             _hitFlashTimer = 0.14f;
@@ -307,8 +437,12 @@ namespace PlantTouchZombie.Gameplay
             if (_countdownText != null) _countdownText.gameObject.SetActive(false);
             if (_animator != null) _animator.SetTrigger("Die");
             if (_faceView != null) _faceView.PlayDeath();
+            if (Data != null && Data.zombieType == ZombieType.BombCart)
+            {
+                OnBombCartExploded?.Invoke(this);
+            }
             OnDied?.Invoke(this);
-            Destroy(gameObject, 2.2f);
+            if (Application.isPlaying) Destroy(gameObject, 2.2f);
         }
 
         // ---------------- boss smash phases ----------------
@@ -383,6 +517,7 @@ namespace PlantTouchZombie.Gameplay
                 JuiceManager.Instance.SpawnFloatingPopup(transform.position + Vector3.up * 0.5f, "RẦM!", new Color(0.9f, 0.85f, 0.8f), 70);
             }
             if (Data.spawnSfx != null && AudioManager.Instance != null) AudioManager.Instance.PlaySfx(Data.spawnSfx);
+            OnBossSmashExecuted?.Invoke(this);
             _chain.Clear();
             RefillChain(Data.symbolChainLength);
         }
@@ -409,6 +544,9 @@ namespace PlantTouchZombie.Gameplay
                 else _bodyRenderer.color = Color.white;
             }
 
+            StepSpecialTimersForTest(Time.deltaTime);
+            if (_dropTimer > 0f) return;
+
             UpdateBadgeAnim();
 
             // boss windup / stun freeze movement
@@ -422,7 +560,7 @@ namespace PlantTouchZombie.Gameplay
             }
             if (_stunTimer > 0f) { _stunTimer -= Time.deltaTime; transform.localRotation = Quaternion.Euler(0f, 0f, 6f); return; }
 
-            float speed = _baseWalkSpeed * Data.speedMultiplier * _slowMultiplier;
+            float speed = _baseWalkSpeed * EffectiveSpeedMultiplier * _slowMultiplier;
             bool hopping = Data.hops && !_lostPogo;
 
             // pogo vault in progress

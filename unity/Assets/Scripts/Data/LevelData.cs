@@ -11,12 +11,20 @@ namespace PlantTouchZombie.Data
         RoofSlope = 2
     }
 
+    public enum SpawnMode
+    {
+        EdgeRight = 0,
+        MidField = 1
+    }
+
     [Serializable]
     public class WaveSpawnEntry
     {
         public ZombieData zombie;
         public int count = 1;
         public float interval = 1.6f;
+        public SpawnMode spawnMode = SpawnMode.EdgeRight;
+        public int spawnColumn = 4;
     }
 
     [Serializable]

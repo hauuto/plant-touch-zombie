@@ -38,6 +38,8 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 6bc23626ee029d948854d2f7aca8ed5e, type: 2}
       count: 1
       interval: 0
+      spawnMode: 0
+      spawnColumn: 4
   - delayBeforeWave: 8
     isFinalWave: 0
     isHugeWave: 0
@@ -45,6 +47,8 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 6bc23626ee029d948854d2f7aca8ed5e, type: 2}
       count: 2
       interval: 2.2
+      spawnMode: 0
+      spawnColumn: 4
   - delayBeforeWave: 7
     isFinalWave: 0
     isHugeWave: 0
@@ -52,6 +56,8 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 6bc23626ee029d948854d2f7aca8ed5e, type: 2}
       count: 2
       interval: 2.2
+      spawnMode: 0
+      spawnColumn: 4
   - delayBeforeWave: 6
     isFinalWave: 0
     isHugeWave: 0
@@ -59,9 +65,13 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 6bc23626ee029d948854d2f7aca8ed5e, type: 2}
       count: 1
       interval: 0
+      spawnMode: 0
+      spawnColumn: 4
     - zombie: {fileID: 11400000, guid: 53d0ec02ef6557d42b7b28c260c4ec20, type: 2}
       count: 1
       interval: 0
+      spawnMode: 0
+      spawnColumn: 4
   - delayBeforeWave: 5
     isFinalWave: 0
     isHugeWave: 1
@@ -69,6 +79,8 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 53d0ec02ef6557d42b7b28c260c4ec20, type: 2}
       count: 2
       interval: 0.9
+      spawnMode: 0
+      spawnColumn: 4
   - delayBeforeWave: 7
     isFinalWave: 0
     isHugeWave: 0
@@ -76,9 +88,13 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 53d0ec02ef6557d42b7b28c260c4ec20, type: 2}
       count: 1
       interval: 0
+      spawnMode: 0
+      spawnColumn: 4
     - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
       count: 1
       interval: 0
+      spawnMode: 0
+      spawnColumn: 4
   - delayBeforeWave: 6
     isFinalWave: 0
     isHugeWave: 0
@@ -86,6 +102,8 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
       count: 2
       interval: 2.2
+      spawnMode: 0
+      spawnColumn: 4
   - delayBeforeWave: 5
     isFinalWave: 1
     isHugeWave: 1
@@ -93,9 +111,15 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
       count: 1
       interval: 0
+      spawnMode: 0
+      spawnColumn: 4
     - zombie: {fileID: 11400000, guid: 8344a3fbdc45d5a4a8119e5a88c1b10b, type: 2}
       count: 2
       interval: 0.9
+      spawnMode: 0
+      spawnColumn: 4
     - zombie: {fileID: 11400000, guid: 2355713003acebf4b89d2f17f2375446, type: 2}
       count: 1
       interval: 0
+      spawnMode: 0
+      spawnColumn: 4
