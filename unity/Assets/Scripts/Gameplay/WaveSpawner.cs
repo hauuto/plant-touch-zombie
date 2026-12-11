@@ -112,6 +112,8 @@ namespace PlantTouchZombie.Gameplay
 
         public event Action<ZombieController> OnBossSmashExecuted;
         public event Action<ZombieController> OnBossSharkSurfaced;
+        public event Action<ZombieController, int> OnZombossIceball;
+        public event Action<ZombieController, int> OnZombossBungeeImp;
 
         public static int ResolveBombCartExplosion(
             IReadOnlyList<ZombieController> zombies,
@@ -283,6 +285,8 @@ namespace PlantTouchZombie.Gameplay
             zombie.OnBungeeLanded += HandleBungeeLanded;
             zombie.OnBossSmashExecuted += z => OnBossSmashExecuted?.Invoke(z);
             zombie.OnSurfaced += HandleZombieSurfaced;
+            zombie.OnZombossIceball += (z, lane) => OnZombossIceball?.Invoke(z, lane);
+            zombie.OnZombossBungeeImp += (z, lane) => OnZombossBungeeImp?.Invoke(z, lane);
 
             _activeZombies.Add(zombie);
 

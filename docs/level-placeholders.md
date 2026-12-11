@@ -22,17 +22,17 @@ Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng
 
 | Asset `ZombieData` | Máu / Tốc độ / Địa hình | Visual tạm dùng từ | Hành vi đặc biệt CHƯA cài (làm vòng sau) |
 |---|---|---|---|
-| `Newspaper.asset` (Đọc báo) | 3 / 0.7 / Land | `Conehead.asset` | Tăng tốc 0.7→1.8 sau nét phá báo đầu tiên |
-| `DuckyTube.asset` (Phao) | 2 / 0.7 / Water | `Basic.asset` | Không có hành vi riêng (đã chỉ sinh ở làn Water) |
-| `Snorkel.asset` (Ống thở) | 3 / 0.7 / Water | `Conehead.asset` | Chu kỳ lặn 3s / nổi 3s (ẩn ký hiệu & miễn sát thương) |
-| `Balloon.asset` (Bong bóng) | 2 / 0.9 / Flying | `Pogo.asset` (`hops=false`) | Chọc bóng ở nét đầu rồi rơi xuống đi bộ |
-| `ScreenDoor.asset` (Cửa chắn) | 4 / 0.6 / Land | `Buckethead.asset` | Miễn sát thương lan và đa mục tiêu |
-| `Bungee.asset` (Nhảy dù) | 2 / 0.7 (tạm) / Land | `Imp.asset` | Rơi vào giữa sân và thả 1 Nhỏ xíu |
-| `BombCart.asset` (Xe mìn) | 5 / 0.5 / Land | `Buckethead.asset` | Nổ khi chết, diệt zombie trong 1 ô xung quanh |
-| `BossShroomGargantuar.asset` | 14 / 0.2 / Land, `[0.75, 0.4]` | `Gargantuar.asset` | Phun bào tử ẩn mọi ký hiệu 2.5s mỗi pha đập |
-| `BossShark.asset` | 20 / 0.2 / Water, `[0.6]` | `Gargantuar.asset` | Lặn 3s mỗi 6s; mỗi lần nổi sinh 2 Phao |
-| `BossFogGargantuar.asset` | 16 / 0.2 / Land, `[0.8, 0.55, 0.3]` | `Gargantuar.asset` | Phủ sương kín sân 3s mỗi pha đập |
-| `BossZomboss.asset` | 26 / 0.2 / Land, `[0.5]` | `Gargantuar.asset` | 2 pha 13+13, bất động 2s, cầu băng 4s, thả Imp nhảy dù mỗi 8s |
+| `Newspaper.asset` (Đọc báo) | 3 / 0.7 / Land | `Conehead.asset` | Đã cài: phá báo ở nét đầu → tốc độ 1.8 |
+| `DuckyTube.asset` (Phao) | 2 / 0.7 / Water | `Basic.asset` | Đã cài: chỉ sinh ở làn Water |
+| `Snorkel.asset` (Ống thở) | 3 / 0.7 / Water | `Conehead.asset` | Đã cài: `SubmergeCycle` 3s lặn / 3s nổi |
+| `Balloon.asset` (Bong bóng) | 2 / 0.9 / Flying | `Pogo.asset` (`hops=false`) | Đã cài: nét đầu chọc bóng → đi bộ Land hoặc Water |
+| `ScreenDoor.asset` (Cửa chắn) | 4 / 0.6 / Land | `Buckethead.asset` | Đã cài: miễn sát thương lan và mục tiêu phụ đa mục tiêu |
+| `Bungee.asset` (Nhảy dù) | 2 / 0.7 (tạm) / Land | `Imp.asset` | Đã cài: rơi giữa sân 0.5s rồi thả 1 Imp (`M5S2` MidField) |
+| `BombCart.asset` (Xe mìn) | 5 / 0.5 / Land | `Buckethead.asset` | Đã cài: nổ khi chết, diệt zombie thường trong 1 ô (không diệt boss) |
+| `BossShroomGargantuar.asset` | 14 / 0.2 / Land, `[0.75, 0.4]` | `Gargantuar.asset` | Đã cài: phun bào tử ẩn ký hiệu 2.5s mỗi pha đập |
+| `BossShark.asset` | 20 / 0.2 / Water, `[0.6]` | `Gargantuar.asset` | Đã cài: `SubmergeCycle` 3s lặn mỗi 6s, nổi sinh 2 Phao |
+| `BossFogGargantuar.asset` | 16 / 0.2 / Land, `[0.8, 0.55, 0.3]` | `Gargantuar.asset` | Đã cài: phủ sương kín sân 3s mỗi pha đập |
+| `BossZomboss.asset` | 26 / 0.2 / Land, `[0.5]` | `Gargantuar.asset` | Đã cài: 2 pha 13+13, bất động 2s, cầu băng 4s (chu kỳ 10s), thả Imp nhảy dù mỗi 8s |
 
 ## 3. Placeholder nền map (`mapTheme`)
 

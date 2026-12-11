@@ -73,6 +73,7 @@ namespace PlantTouchZombie.Gameplay
 
         private readonly List<PlantController> _heroPlants = new List<PlantController>();
         private PlantController PrimaryActivePlant => _heroPlants.Count > 0 ? _heroPlants[0] : null;
+        private readonly SymbolVisibility _symbolVisibility = new SymbolVisibility();
         private SunManager _sun;
         private PlantingController _planting;
         private PlantContext _plantCtx;
@@ -160,6 +161,7 @@ namespace PlantTouchZombie.Gameplay
             _zombiesKilled = 0;
             _symbolStats.Clear();
             _levelStartTime = Time.time;
+            _symbolVisibility.Reset(_currentLevel.fogEnabled);
             _stunUntil = 0f;
             _lastMatchTime = -10f;
             IsPlaying = true;
@@ -240,6 +242,10 @@ namespace PlantTouchZombie.Gameplay
             waveSpawner.OnZombieReachedLoseLine -= HandleGameOver;
             waveSpawner.OnZombieDefeated -= HandleZombieDefeated;
             waveSpawner.OnHugeWaveIncoming -= HandleHugeWave;
+            waveSpawner.OnBossSmashExecuted -= HandleBossSmashExecuted;
+            waveSpawner.OnBossSharkSurfaced -= HandleBossSharkSurfaced;
+            waveSpawner.OnZombossIceball -= HandleZombossIceball;
+            waveSpawner.OnZombossBungeeImp -= HandleZombossBungeeImp;
 
             waveSpawner.OnProgressChanged += HandleProgressChanged;
             waveSpawner.OnFinalWaveStarted += HandleFinalWave;
@@ -247,6 +253,10 @@ namespace PlantTouchZombie.Gameplay
             waveSpawner.OnZombieReachedLoseLine += HandleGameOver;
             waveSpawner.OnZombieDefeated += HandleZombieDefeated;
             waveSpawner.OnHugeWaveIncoming += HandleHugeWave;
+            waveSpawner.OnBossSmashExecuted += HandleBossSmashExecuted;
+            waveSpawner.OnBossSharkSurfaced += HandleBossSharkSurfaced;
+            waveSpawner.OnZombossIceball += HandleZombossIceball;
+            waveSpawner.OnZombossBungeeImp += HandleZombossBungeeImp;
 
             if (AudioManager.Instance != null)
             {
@@ -715,6 +725,87 @@ namespace PlantTouchZombie.Gameplay
         public RunReport BuildRunReport(bool won)
         {
             return BuildRunReport(won, Score, won ? ComputeStars() : 0);
+        }
+
+        private void Update()
+        {
+            if (!IsPlaying || laneLayout == null || waveSpawner == null) return;
+            _symbolVisibility.Step(Time.deltaTime, laneLayout.loseLineX, laneLayout.spawnX);
+            var active = waveSpawner.ActiveZombies;
+            for (int i = 0; i < active.Count; i++)
+            {
+                var z = active[i];
+                if (z == null || !z.IsAlive) continue;
+                bool hidden = _symbolVisibility.ShouldHideSymbolAtX(z.transform.position.x, laneLayout.loseLineX, laneLayout.spawnX);
+                z.SetExternalSymbolHidden(hidden);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            _symbolVisibility.Cleanup();
+        }
+
+        private void HandleBossSmashExecuted(ZombieController boss)
+        {
+            if (boss == null || boss.Data == null) return;
+            if (boss.Data.zombieType == ZombieType.BossShroomGargantuar)
+            {
+                _symbolVisibility.HideAllFor(SymbolVisibility.ShroomBossSporeSeconds, "spores");
+            }
+            else if (boss.Data.zombieType == ZombieType.BossFogGargantuar)
+            {
+                _symbolVisibility.HideAllFor(SymbolVisibility.FogBossFullFogSeconds, "fog");
+            }
+        }
+
+        private void HandleBossSharkSurfaced(ZombieController boss)
+        {
+            if (boss == null || waveSpawner == null || laneLayout == null || _currentLevel == null) return;
+            ZombieData duckyData = FindZombieDataInLevel(ZombieType.DuckyTube);
+            if (duckyData == null) return;
+            var waterLanes = WaveSpawner.GetValidLanesForTerrain(_currentLevel.laneTerrain, ZombieMovementTerrain.Water);
+            for (int i = 0; i < 2; i++)
+            {
+                int lane = waterLanes[i % waterLanes.Count];
+                float spawnX = Mathf.Min(laneLayout.spawnX, boss.transform.position.x + 0.6f + i * 0.4f);
+                waveSpawner.SpawnExtraZombie(duckyData, lane, new Vector3(spawnX, laneLayout.GetLaneY(lane), 0f));
+            }
+        }
+
+        private void HandleZombossIceball(ZombieController boss, int laneIndex)
+        {
+            for (int i = 0; i < _heroPlants.Count; i++)
+            {
+                var hp = _heroPlants[i];
+                if (hp != null && hp.CurrentLane == laneIndex)
+                {
+                    hp.ApplyFreeze(ZombieController.ZombossFreezeDurationSeconds);
+                }
+            }
+        }
+
+        private void HandleZombossBungeeImp(ZombieController boss, int laneIndex)
+        {
+            if (impZombieData == null || waveSpawner == null || laneLayout == null) return;
+            Vector3 pos = new Vector3(laneLayout.GetColumnX(4), laneLayout.GetLaneY(laneIndex), 0f);
+            waveSpawner.SpawnExtraZombie(impZombieData, laneIndex, pos, bungeeDrop: true);
+        }
+
+        private ZombieData FindZombieDataInLevel(ZombieType type)
+        {
+            if (_currentLevel == null || _currentLevel.waves == null) return null;
+            for (int w = 0; w < _currentLevel.waves.Count; w++)
+            {
+                var entries = _currentLevel.waves[w].entries;
+                if (entries == null) continue;
+                for (int e = 0; e < entries.Count; e++)
+                {
+                    if (entries[e].zombie != null && entries[e].zombie.zombieType == type)
+                        return entries[e].zombie;
+                }
+            }
+            return null;
         }
 
         private void HandleProgressChanged(float progress) => OnProgressChanged?.Invoke(progress);

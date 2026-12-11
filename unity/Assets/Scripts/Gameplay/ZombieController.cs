@@ -42,6 +42,14 @@ namespace PlantTouchZombie.Gameplay
 
         public const float NewspaperRageSpeed = 1.8f;
         public const float BungeeDropSeconds = 0.5f;
+        public const int ZombossPhaseHp = 13;
+        public const float ZombossPhaseTransitionStunSeconds = 2.0f;
+        public const float ZombossImpDropIntervalSeconds = 8.0f;
+        public const float ZombossIceballIntervalSeconds = 10.0f;
+        public const float ZombossFreezeDurationSeconds = 4.0f;
+
+        public int BossPhase { get; private set; } = 1;
+        public bool IsBossTransitionStunned => _zombossTransitionStun > 0f;
 
         public string[] GetSymbolChainIds()
         {
@@ -59,6 +67,8 @@ namespace PlantTouchZombie.Gameplay
         public event Action<ZombieController> OnBungeeLanded;
         public event Action<ZombieController> OnBombCartExploded;
         public event Action<ZombieController> OnBossSmashExecuted;
+        public event Action<ZombieController, int> OnZombossIceball;
+        public event Action<ZombieController, int> OnZombossBungeeImp;
 
         const int MaxBadges = 3;
 
@@ -106,6 +116,9 @@ namespace PlantTouchZombie.Gameplay
         private float _windupTimer;
         private float _stunTimer;
         private float _smashWindupOverride;
+        private float _zombossTransitionStun;
+        private float _zombossImpTimer;
+        private float _zombossIceballTimer;
 
         public void SetSmashWindupOverride(float seconds)
         {
@@ -164,6 +177,31 @@ namespace PlantTouchZombie.Gameplay
                     OnBungeeLanded?.Invoke(this);
                 }
             }
+            if (Data != null && Data.zombieType == ZombieType.BossZomboss)
+            {
+                if (_zombossTransitionStun > 0f)
+                {
+                    _zombossTransitionStun = Mathf.Max(0f, _zombossTransitionStun - dt);
+                }
+                else
+                {
+                    _zombossImpTimer -= dt;
+                    if (_zombossImpTimer <= 0f)
+                    {
+                        _zombossImpTimer += ZombossImpDropIntervalSeconds;
+                        int impLane = UnityEngine.Random.Range(0, LaneLayout.LaneCount);
+                        OnZombossBungeeImp?.Invoke(this, impLane);
+                    }
+
+                    _zombossIceballTimer -= dt;
+                    if (_zombossIceballTimer <= 0f)
+                    {
+                        _zombossIceballTimer += ZombossIceballIntervalSeconds;
+                        int freezeLane = UnityEngine.Random.Range(0, LaneLayout.LaneCount);
+                        OnZombossIceball?.Invoke(this, freezeLane);
+                    }
+                }
+            }
         }
 
         private void UpdateSymbolVisibility()
@@ -197,6 +235,10 @@ namespace PlantTouchZombie.Gameplay
             _bungeeDroppedImp = false;
             _dropTimer = 0f;
             _externalSymbolHidden = false;
+            BossPhase = 1;
+            _zombossTransitionStun = 0f;
+            _zombossImpTimer = ZombossImpDropIntervalSeconds;
+            _zombossIceballTimer = ZombossIceballIntervalSeconds;
             _runtimeTerrain = data != null ? data.movementTerrain : ZombieMovementTerrain.Land;
             _submergeCycle = null;
             if (data != null && data.zombieType == ZombieType.Snorkel)
@@ -392,6 +434,16 @@ namespace PlantTouchZombie.Gameplay
                 return true;
             }
 
+            // Dr. Zomboss 2-phase transition (26 = 13 + 13): 2s immobile stun and reset smash phase for Phase 2
+            if (Data != null && Data.zombieType == ZombieType.BossZomboss && BossPhase == 1 && CurrentHp <= ZombossPhaseHp)
+            {
+                BossPhase = 2;
+                _zombossTransitionStun = ZombossPhaseTransitionStunSeconds;
+                _nextPhase = 0;
+                _windupTimer = 0f;
+                if (_countdownText != null) _countdownText.gameObject.SetActive(false);
+            }
+
             if (Data.canThrowImps && !_hasThrownImps && CurrentHp < Data.throwHpThreshold)
             {
                 _hasThrownImps = true;
@@ -449,8 +501,18 @@ namespace PlantTouchZombie.Gameplay
 
         private void TryStartSmashPhase()
         {
-            if (Data.smashPhases == null || _nextPhase >= Data.smashPhases.Length || IsWindingUp) return;
-            if ((float)CurrentHp / Data.maxHp > Data.smashPhases[_nextPhase]) return;
+            if (Data.smashPhases == null || _nextPhase >= Data.smashPhases.Length || IsWindingUp || IsBossTransitionStunned) return;
+            float hpFraction;
+            if (Data.zombieType == ZombieType.BossZomboss)
+            {
+                float phaseHp = BossPhase == 1 ? (CurrentHp - ZombossPhaseHp) : CurrentHp;
+                hpFraction = phaseHp / ZombossPhaseHp;
+            }
+            else
+            {
+                hpFraction = (float)CurrentHp / Data.maxHp;
+            }
+            if (hpFraction > Data.smashPhases[_nextPhase]) return;
             _nextPhase++;
 
             _windupTimer = _smashWindupOverride > 0f ? _smashWindupOverride : Data.smashWindupSeconds;
@@ -558,7 +620,7 @@ namespace PlantTouchZombie.Gameplay
                 if (_windupTimer <= 0f) Smash();
                 return;
             }
-            if (_stunTimer > 0f) { _stunTimer -= Time.deltaTime; transform.localRotation = Quaternion.Euler(0f, 0f, 6f); return; }
+            if (_stunTimer > 0f || _zombossTransitionStun > 0f) { if (_stunTimer > 0f) _stunTimer -= Time.deltaTime; transform.localRotation = Quaternion.Euler(0f, 0f, 6f); return; }
 
             float speed = _baseWalkSpeed * EffectiveSpeedMultiplier * _slowMultiplier;
             bool hopping = Data.hops && !_lostPogo;
