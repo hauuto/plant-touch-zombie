@@ -85,7 +85,8 @@ Cập nhật điểm tốt nhất của một màn (giữ nguyên cho tương th
 - **Body**:
   ```json
   {
-    "level": 1,
+    "map": 1,
+    "stage": 1,
     "score": 150,
     "stars": 3
   }
@@ -116,8 +117,8 @@ Lấy danh sách điểm tốt nhất theo từng màn của người chơi, s�
   ```json
   {
     "levels": [
-      {"level": 1, "score": 150, "stars": 3},
-      {"level": 2, "score": 220, "stars": 2}
+      {"map": 1, "stage": 1, "level": 1, "score": 150, "stars": 3},
+      {"map": 2, "stage": 2, "level": 8, "score": 220, "stars": 2}
     ]
   }
   ```
@@ -143,7 +144,8 @@ Gửi kết quả chi tiết **sau mỗi lần kết thúc màn chơi** (cả th
 - **Body**:
   ```json
   {
-    "level": 1,
+    "map": 1,
+    "stage": 1,
     "won": true,
     "score": 250,
     "stars": 3,
@@ -159,7 +161,7 @@ Gửi kết quả chi tiết **sau mỗi lần kết thúc màn chơi** (cả th
   }
   ```
   - **Ràng buộc**:
-    - `level`: int `1..6`
+    - `map` v? `stage`, ho?c `level` cho client c?, theo quy ??c chung
     - `won`: bool (`true` / `false`)
     - `score`: int `>= 0`
     - `stars`: int `0..3`
@@ -180,7 +182,8 @@ Gửi kết quả chi tiết **sau mỗi lần kết thúc màn chơi** (cả th
     -H "X-API-Key: replace-with-api-key" \
     -H "Content-Type: application/json" \
     -d '{
-      "level": 1,
+      "map": 1,
+      "stage": 1,
       "won": true,
       "score": 250,
       "stars": 3,
@@ -217,7 +220,7 @@ Lấy thống kê tổng hợp của một người chơi, điểm tốt nhất 
     "accuracy": 0.8,
     "zombies_killed": 25,
     "best": [
-      {"level": 1, "score": 250, "stars": 3}
+      {"map": 1, "stage": 1, "level": 1, "score": 250, "stars": 3}
     ],
     "symbols": [
       {"symbol_id": "circle", "correct": 10, "wrong": 1, "accuracy": 0.9090909090909091},

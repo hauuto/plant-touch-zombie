@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab7451b943f1954ca5ec083fc6d5c29, type: 3}
+  m_Name: Balloon
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieData
+  zombieType: 10
+  displayNameVi: "Zombie Bong b\xF3ng"
+  maxHp: 2
+  speedMultiplier: 0.9
+  scoreValue: 160
+  symbolChainLength: 1
+  biteDps: 1
+  smashPhases: []
+  smashWindupSeconds: 4.5
+  movementTerrain: 2
+  hops: 0
+  walkSpeedMultiplier: 0.9
+  hopHeight: 0.55
+  hopAirTime: 0.55
+  hopGroundTime: 0.16
+  canThrowImps: 0
+  throwHpThreshold: 5
+  throwImpCount: 3
+  faceVisualPrefab: {fileID: 1000, guid: 4dc1fa3cd6fa52538695d284e74e20d6, type: 3}
+  animatorController: {fileID: 9100000, guid: 5aa9b08891d402140a82e3caac4acf71, type: 2}
+  defaultSprite: {fileID: -2953883541109640605, guid: 9592bf44f03dc7d48b197221f9c3a0cc, type: 3}
+  visualScale: 0.78
+  symbolOffset: {x: 0, y: 1.38}
+  spawnSfx: {fileID: 8300000, guid: c1267faa45b4eb74aa7aa881ff612c1f, type: 3}
+  deathSfx: {fileID: 8300000, guid: b0268b2b1fe14ac4784489325c71bd85, type: 3}
+  specialSfx: {fileID: 0}

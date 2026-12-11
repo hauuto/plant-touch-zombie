@@ -2,7 +2,7 @@ import os
 import re
 import secrets
 import sqlite3
-from contextlib import closing
+from contextlib import asynccontextmanager, closing, contextmanager
 from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
@@ -10,19 +10,45 @@ from uuid import uuid4
 from fastapi import Body, Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-MAX_LEVEL = 6
+MAX_MAP = 5
+MAX_STAGE = 6
 SYMBOL_ID_PATTERN = re.compile(r"^[A-Za-z]{1,16}$")
 MAX_SYMBOLS_PER_RUN = 32
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    with contextmanager(database)() as db:
+        initialize_database(db)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 
 class CreatePlayer(BaseModel):
     nickname: str | None = Field(default=None, min_length=1, max_length=24, strict=True)
 
 
-class Score(BaseModel):
-    level: int = Field(ge=1, le=MAX_LEVEL, strict=True)
+class StageRequest(BaseModel):
+    level: int | None = Field(default=None, ge=1, le=MAX_STAGE, strict=True)
+    map: int | None = Field(default=None, ge=1, le=MAX_MAP, strict=True)
+    stage: int | None = Field(default=None, ge=1, le=MAX_STAGE, strict=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def resolve_stage(cls, data):
+        if not isinstance(data, dict):
+            return data
+        if "map" in data or "stage" in data:
+            if data.get("map") is None or data.get("stage") is None:
+                raise ValueError("map and stage must be supplied together")
+            return {key: value for key, value in data.items() if key != "level"}
+        if data.get("level") is None:
+            raise ValueError("Supply map and stage or legacy level")
+        return {**data, "map": 1, "stage": data["level"]}
+
+
+class Score(StageRequest):
     score: int = Field(strict=True)
     stars: int = Field(strict=True)
 
@@ -32,8 +58,7 @@ class SymbolCount(BaseModel):
     wrong: int = Field(ge=0, strict=True)
 
 
-class RunCreate(BaseModel):
-    level: int = Field(ge=1, le=MAX_LEVEL, strict=True)
+class RunCreate(StageRequest):
     won: bool = Field(strict=True)
     score: int = Field(ge=0, strict=True)
     stars: int = Field(ge=0, le=3, strict=True)
@@ -79,47 +104,82 @@ def database():
     with closing(sqlite3.connect(data_dir / "game.sqlite3", check_same_thread=False)) as db:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
-        db.executescript(f"""
-            CREATE TABLE IF NOT EXISTS players (
-                id TEXT PRIMARY KEY,
-                nickname TEXT
-            );
-            CREATE TABLE IF NOT EXISTS scores (
-                player_id TEXT NOT NULL REFERENCES players(id),
-                level INTEGER NOT NULL CHECK (level BETWEEN 1 AND {MAX_LEVEL}),
-                score INTEGER NOT NULL,
-                stars INTEGER NOT NULL,
-                PRIMARY KEY (player_id, level)
-            );
-            CREATE TABLE IF NOT EXISTS runs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                player_id TEXT NOT NULL REFERENCES players(id),
-                level INTEGER NOT NULL CHECK (level BETWEEN 1 AND {MAX_LEVEL}),
-                won INTEGER NOT NULL CHECK (won IN (0, 1)),
-                score INTEGER NOT NULL CHECK (score >= 0),
-                stars INTEGER NOT NULL CHECK (stars BETWEEN 0 AND 3),
-                duration_s REAL NOT NULL CHECK (duration_s >= 0),
-                strokes_total INTEGER NOT NULL CHECK (strokes_total >= 0),
-                strokes_correct INTEGER NOT NULL CHECK (strokes_correct >= 0),
-                mistakes INTEGER NOT NULL CHECK (mistakes >= 0),
-                zombies_killed INTEGER NOT NULL CHECK (zombies_killed >= 0),
-                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );
-            CREATE TABLE IF NOT EXISTS symbol_stats (
-                player_id TEXT NOT NULL REFERENCES players(id),
-                symbol_id TEXT NOT NULL,
-                correct INTEGER NOT NULL DEFAULT 0 CHECK (correct >= 0),
-                wrong INTEGER NOT NULL DEFAULT 0 CHECK (wrong >= 0),
-                PRIMARY KEY (player_id, symbol_id)
-            );
-        """)
-        player_columns = {
-            row["name"] for row in db.execute("PRAGMA table_info(players)").fetchall()
-        }
-        if "nickname" not in player_columns:
-            with db:
-                db.execute("ALTER TABLE players ADD COLUMN nickname TEXT")
         yield db
+
+
+SCORES_SCHEMA = f"""
+    CREATE TABLE IF NOT EXISTS scores (
+        player_id TEXT NOT NULL REFERENCES players(id),
+        map INTEGER NOT NULL CHECK (map BETWEEN 1 AND {MAX_MAP}),
+        stage INTEGER NOT NULL CHECK (stage BETWEEN 1 AND {MAX_STAGE}),
+        score INTEGER NOT NULL,
+        stars INTEGER NOT NULL,
+        PRIMARY KEY (player_id, map, stage)
+    )
+"""
+
+
+def initialize_database(db: sqlite3.Connection) -> None:
+    with db:
+        # Serialize startup migrations across workers and roll back schema and data together.
+        db.executescript(f"""
+        BEGIN IMMEDIATE;
+        CREATE TABLE IF NOT EXISTS players (
+            id TEXT PRIMARY KEY,
+            nickname TEXT
+        );
+        {SCORES_SCHEMA};
+        CREATE TABLE IF NOT EXISTS runs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            player_id TEXT NOT NULL REFERENCES players(id),
+            level INTEGER NOT NULL CHECK (level BETWEEN 1 AND {MAX_STAGE}),
+            map INTEGER NOT NULL CHECK (map BETWEEN 1 AND {MAX_MAP}),
+            stage INTEGER NOT NULL CHECK (stage BETWEEN 1 AND {MAX_STAGE}),
+            won INTEGER NOT NULL CHECK (won IN (0, 1)),
+            score INTEGER NOT NULL CHECK (score >= 0),
+            stars INTEGER NOT NULL CHECK (stars BETWEEN 0 AND 3),
+            duration_s REAL NOT NULL CHECK (duration_s >= 0),
+            strokes_total INTEGER NOT NULL CHECK (strokes_total >= 0),
+            strokes_correct INTEGER NOT NULL CHECK (strokes_correct >= 0),
+            mistakes INTEGER NOT NULL CHECK (mistakes >= 0),
+            zombies_killed INTEGER NOT NULL CHECK (zombies_killed >= 0),
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS symbol_stats (
+            player_id TEXT NOT NULL REFERENCES players(id),
+            symbol_id TEXT NOT NULL,
+            correct INTEGER NOT NULL DEFAULT 0 CHECK (correct >= 0),
+            wrong INTEGER NOT NULL DEFAULT 0 CHECK (wrong >= 0),
+            PRIMARY KEY (player_id, symbol_id)
+        );
+        """)
+        player_columns = {row["name"] for row in db.execute("PRAGMA table_info(players)")}
+        if "nickname" not in player_columns:
+            db.execute("ALTER TABLE players ADD COLUMN nickname TEXT")
+
+        score_columns = {row["name"] for row in db.execute("PRAGMA table_info(scores)")}
+        if "map" not in score_columns:
+            db.execute("ALTER TABLE scores RENAME TO scores_legacy")
+            db.execute(SCORES_SCHEMA)
+            db.execute("""
+                INSERT INTO scores (player_id, map, stage, score, stars)
+                SELECT player_id, 1, level, score, stars FROM scores_legacy
+            """)
+            db.execute("DROP TABLE scores_legacy")
+
+        run_columns = {row["name"] for row in db.execute("PRAGMA table_info(runs)")}
+        if "map" not in run_columns:
+            db.execute(f"""
+                ALTER TABLE runs ADD COLUMN map INTEGER NOT NULL DEFAULT 1
+                CHECK (map BETWEEN 1 AND {MAX_MAP})
+            """)
+        if "stage" not in run_columns:
+            db.execute(f"""
+                ALTER TABLE runs ADD COLUMN stage INTEGER NOT NULL DEFAULT 1
+                CHECK (stage BETWEEN 1 AND {MAX_STAGE})
+            """)
+            db.execute("UPDATE runs SET stage = level")
+
 
 
 Database = Annotated[sqlite3.Connection, Depends(database)]
@@ -136,17 +196,17 @@ def require_player(db: sqlite3.Connection, player_id: str) -> sqlite3.Row:
 
 
 def upsert_best_score(
-    db: sqlite3.Connection, player_id: str, level: int, score: int, stars: int
+    db: sqlite3.Connection, player_id: str, map_number: int, stage: int, score: int, stars: int
 ) -> None:
     db.execute(
         """
-        INSERT INTO scores (player_id, level, score, stars) VALUES (?, ?, ?, ?)
-        ON CONFLICT (player_id, level) DO UPDATE SET
+        INSERT INTO scores (player_id, map, stage, score, stars) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (player_id, map, stage) DO UPDATE SET
             score = excluded.score, stars = excluded.stars
         WHERE excluded.score > scores.score
             OR (excluded.score = scores.score AND excluded.stars > scores.stars)
         """,
-        (player_id, level, score, stars),
+        (player_id, map_number, stage, score, stars),
     )
 
 
@@ -180,7 +240,7 @@ def create_player(
 def save_score(player_id: str, result: Score, db: Database):
     require_player(db, player_id)
     with db:
-        upsert_best_score(db, player_id, result.level, result.score, result.stars)
+        upsert_best_score(db, player_id, result.map, result.stage, result.score, result.stars)
     return {"status": "ok"}
 
 
@@ -188,7 +248,10 @@ def save_score(player_id: str, result: Score, db: Database):
 def progress(player_id: str, db: Database):
     require_player(db, player_id)
     rows = db.execute(
-        "SELECT level, score, stars FROM scores WHERE player_id = ? ORDER BY level",
+        f"""
+        SELECT map, stage, (map - 1) * {MAX_STAGE} + stage AS level, score, stars
+        FROM scores WHERE player_id = ? ORDER BY map, stage
+        """,
         (player_id,),
     )
     return {"levels": [dict(row) for row in rows]}
@@ -205,13 +268,15 @@ def record_run(player_id: str, run: RunCreate, db: Database):
         cur = db.execute(
             """
             INSERT INTO runs (
-                player_id, level, won, score, stars, duration_s,
+                player_id, level, map, stage, won, score, stars, duration_s,
                 strokes_total, strokes_correct, mistakes, zombies_killed
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 player_id,
-                run.level,
+                run.stage,  # Legacy SQLite column retains the stage within the map.
+                run.map,
+                run.stage,
                 int(run.won),
                 run.score,
                 run.stars,
@@ -236,7 +301,7 @@ def record_run(player_id: str, run: RunCreate, db: Database):
                     (player_id, symbol_id, counts.correct, counts.wrong),
                 )
         if run.won:
-            upsert_best_score(db, player_id, run.level, run.score, run.stars)
+            upsert_best_score(db, player_id, run.map, run.stage, run.score, run.stars)
     return {"run_id": run_id}
 
 
@@ -258,7 +323,10 @@ def player_stats(player_id: str, db: Database):
         (player_id,),
     ).fetchone()
     best_rows = db.execute(
-        "SELECT level, score, stars FROM scores WHERE player_id = ? ORDER BY level",
+        f"""
+        SELECT map, stage, (map - 1) * {MAX_STAGE} + stage AS level, score, stars
+        FROM scores WHERE player_id = ? ORDER BY map, stage
+        """,
         (player_id,),
     ).fetchall()
     symbol_rows = db.execute(

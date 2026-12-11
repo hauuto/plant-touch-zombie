@@ -7,16 +7,24 @@ namespace PlantTouchZombie.Gameplay
     public class Projectile : MonoBehaviour
     {
         [SerializeField] private float speed = 13f;
+        [SerializeField] private float lobArcHeight = 2.2f;
 
         private ZombieController _target;
         private PlantData _plantData;
+        private Vector3 _startPos;
         private Vector3 _lastTargetPos;
         private Action<Projectile, ZombieController, PlantData> _onImpact;
         private SpriteRenderer _sr;
         private Animator _animator;
         private bool _hasHit;
+        private bool _isLob;
+        private float _flightTime;
+        private float _elapsed;
+
         public int TraceCastId { get; private set; }
         public int TraceId { get; private set; }
+        public bool IsLob => _isLob;
+        public bool HasHit => _hasHit;
 
         public void Launch(
             PlantData plantData,
@@ -29,19 +37,27 @@ namespace PlantTouchZombie.Gameplay
             _plantData = plantData;
             _target = target;
             _onImpact = onImpact;
+            _startPos = transform.position;
             _lastTargetPos = target != null ? target.HitPoint : transform.position + Vector3.right * 5f;
+            _isLob = plantData != null && plantData.projectileStyle == ProjectileStyle.Lob;
+            _flightTime = _isLob ? Mathf.Max(0.15f, plantData.projectileFlightTime) : 0f;
+            _elapsed = 0f;
+            _hasHit = false;
+
             GameplayTrace.Record(new GameplayTrace.Entry
             {
                 kind = "projectile_launch", castId = TraceCastId, projectileId = TraceId,
-                damage = plantData.damage, source = plantData.plantType.ToString(), before = GameplayTrace.Snapshot(target)
+                damage = plantData != null ? plantData.damage : 0,
+                source = plantData != null ? plantData.plantType.ToString() : "None",
+                before = GameplayTrace.Snapshot(target)
             });
 
             _sr = GetComponent<SpriteRenderer>();
             if (_sr == null) _sr = gameObject.AddComponent<SpriteRenderer>();
-            _sr.sprite = plantData.projectileSprite;
+            if (plantData != null) _sr.sprite = plantData.projectileSprite;
             _sr.sortingOrder = 200;
 
-            if (plantData.projectileAnimator != null)
+            if (plantData != null && plantData.projectileAnimator != null)
             {
                 _animator = GetComponent<Animator>();
                 if (_animator == null) _animator = gameObject.AddComponent<Animator>();
@@ -51,6 +67,11 @@ namespace PlantTouchZombie.Gameplay
 
         private void Update()
         {
+            Step(Time.deltaTime);
+        }
+
+        public void Step(float deltaTime)
+        {
             if (_hasHit) return;
 
             if (_target != null && _target.IsAlive)
@@ -58,9 +79,26 @@ namespace PlantTouchZombie.Gameplay
                 _lastTargetPos = _target.HitPoint;
             }
 
+            if (_isLob)
+            {
+                _elapsed += Mathf.Max(0f, deltaTime);
+                float u = Mathf.Clamp01(_elapsed / _flightTime);
+                Vector3 pos = Vector3.Lerp(_startPos, _lastTargetPos, u);
+                pos.y += Mathf.Sin(u * Mathf.PI) * lobArcHeight;
+                transform.position = pos;
+                transform.rotation = Quaternion.Euler(0f, 0f, -u * 360f);
+
+                if (u >= 1f)
+                {
+                    transform.position = _lastTargetPos;
+                    Hit();
+                }
+                return;
+            }
+
             Vector3 dir = _lastTargetPos - transform.position;
             float dist = dir.magnitude;
-            float step = speed * Time.deltaTime;
+            float step = speed * deltaTime;
 
             if (dist <= step + 0.05f)
             {
@@ -92,7 +130,7 @@ namespace PlantTouchZombie.Gameplay
             });
 
             // Brief impact splat visual if configured
-            if (_plantData != null && _plantData.impactSprite != null)
+            if (_plantData != null && _plantData.impactSprite != null && Application.isPlaying)
             {
                 var splat = new GameObject("ImpactSplat");
                 splat.transform.position = transform.position;
@@ -102,7 +140,10 @@ namespace PlantTouchZombie.Gameplay
                 Destroy(splat, 0.18f);
             }
 
-            Destroy(gameObject);
+            if (Application.isPlaying)
+            {
+                Destroy(gameObject);
+            }
         }
     }
 }

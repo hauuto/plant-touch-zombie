@@ -2,12 +2,23 @@ using UnityEngine;
 
 namespace PlantTouchZombie.Data
 {
+    public enum ProjectileStyle
+    {
+        Straight = 0,
+        Lob = 1
+    }
+
     public enum PlantType
     {
         Peashooter,
         SnowPea,
         Threepeater,
-        FirePeashooter
+        FirePeashooter,
+        Repeater,
+        CabbagePult,
+        MelonPult,
+        StraightShroom,
+        LobShroom
     }
 
     [CreateAssetMenu(fileName = "PlantData", menuName = "PlantTouchZombie/Plant Data")]
@@ -19,6 +30,15 @@ namespace PlantTouchZombie.Data
         [Header("Combat")]
         public int damage = 1;
         public int maxMatchingTargets = 1;
+
+        [Header("Projectile & Lane Rules")]
+        public ProjectileStyle projectileStyle = ProjectileStyle.Straight;
+        public float projectileFlightTime = 0f;
+        public bool laneBound = false;
+        public int adjacentLaneSplash = 0;
+
+        public bool CanHitFlying => projectileStyle == ProjectileStyle.Straight;
+        public bool CanHitWaterLane => projectileStyle == ProjectileStyle.Lob;
 
         [Header("Snow Pea Effect (On Kill)")]
         public bool slowNearestOnKill = false;

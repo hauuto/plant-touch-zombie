@@ -36,6 +36,8 @@ namespace PlantTouchZombie.Gameplay
         private readonly List<float> _flagPositions = new List<float>();
         private readonly List<int> _recentLanes = new List<int>();
         private int _plannedFromWaves;
+        private bool _isMushroomStage;
+        private float _bossSmashWindup = 4.5f;
 
         public void StartLevel(
             LevelData levelData,
@@ -58,6 +60,10 @@ namespace PlantTouchZombie.Gameplay
             _flagPositions.Clear();
             AllWavesFinished = false;
             _isRunning = true;
+            _isMushroomStage = _levelData != null && _levelData.IsMushroomStage;
+            _bossSmashWindup = LevelData.ComputeSmashWindupSeconds(
+                _levelData != null ? _levelData.EffectiveSymbolLevel : 1,
+                _isMushroomStage);
 
             foreach (var wave in _levelData.waves)
             {
@@ -101,6 +107,37 @@ namespace PlantTouchZombie.Gameplay
             _activeZombies.Clear();
         }
 
+        public const int BombCartExplosionLaneRadius = 1;
+        public const float BombCartExplosionDefaultColumnWidth = 0.8f;
+
+        public event Action<ZombieController> OnBossSmashExecuted;
+        public event Action<ZombieController> OnBossSharkSurfaced;
+        public event Action<ZombieController, int> OnZombossIceball;
+        public event Action<ZombieController, int> OnZombossBungeeImp;
+
+        public static int ResolveBombCartExplosion(
+            IReadOnlyList<ZombieController> zombies,
+            int centerLane,
+            float centerX,
+            float columnWidth,
+            ZombieController source)
+        {
+            if (zombies == null) return 0;
+            int killed = 0;
+            float maxDx = Mathf.Max(0.1f, columnWidth);
+            for (int i = zombies.Count - 1; i >= 0; i--)
+            {
+                var z = zombies[i];
+                if (z == null || z == source || !z.IsTargetable || z.IsBoss) continue;
+                if (Mathf.Abs(z.LaneIndex - centerLane) <= BombCartExplosionLaneRadius
+                    && Mathf.Abs(z.transform.position.x - centerX) <= maxDx)
+                {
+                    if (z.TakeDamage(9999, null)) killed++;
+                }
+            }
+            return killed;
+        }
+
         private IEnumerator SpawnWavesCoroutine()
         {
             for (int w = 0; w < _levelData.waves.Count; w++)
@@ -125,8 +162,16 @@ namespace PlantTouchZombie.Gameplay
                     for (int i = 0; i < entry.count; i++)
                     {
                         if (!_isRunning) yield break;
-                        int lane = PickLane();
-                        SpawnZombie(entry.zombie, lane, _laneLayout.GetSpawnPosition(lane));
+                        int lane = PickLane(entry.zombie);
+                        bool isMidField = entry.spawnMode == SpawnMode.MidField || entry.zombie.zombieType == ZombieType.Bungee;
+                        Vector3 spawnPos = isMidField
+                            ? new Vector3(_laneLayout.GetColumnX(entry.spawnColumn), _laneLayout.GetLaneY(lane), 0f)
+                            : _laneLayout.GetSpawnPosition(lane);
+                        var spawned = SpawnZombie(entry.zombie, lane, spawnPos);
+                        if (entry.zombie.zombieType == ZombieType.Bungee && spawned != null)
+                        {
+                            spawned.StartBungeeDrop();
+                        }
                         ZombiesSpawned++;
                         OnProgressChanged?.Invoke(Mathf.Clamp01((float)ZombiesSpawned / _plannedFromWaves));
                         if (entry.interval > 0f)
@@ -141,13 +186,61 @@ namespace PlantTouchZombie.Gameplay
             CheckVictory();
         }
 
-        // Avoid the two most recently used lanes so zombies spread across the lawn like PvZ.
-        private int PickLane()
+        public static List<int> GetValidLanesForTerrain(
+            LaneTerrain[] laneTerrain,
+            ZombieMovementTerrain zombieTerrain,
+            IReadOnlyList<int> activeLanes = null)
         {
-            var options = new List<int>(LaneLayout.LaneCount);
+            var valid = new List<int>(LaneLayout.LaneCount);
+            bool hasActiveFilter = activeLanes != null && activeLanes.Count > 0;
             for (int l = 0; l < LaneLayout.LaneCount; l++)
-                if (!_recentLanes.Contains(l)) options.Add(l);
-            int lane = options.Count > 0 ? options[UnityEngine.Random.Range(0, options.Count)] : UnityEngine.Random.Range(0, LaneLayout.LaneCount);
+            {
+                if (hasActiveFilter)
+                {
+                    bool allowed = false;
+                    for (int a = 0; a < activeLanes.Count; a++)
+                    {
+                        if (activeLanes[a] == l) { allowed = true; break; }
+                    }
+                    if (!allowed) continue;
+                }
+                LaneTerrain lt = (laneTerrain != null && l < laneTerrain.Length) ? laneTerrain[l] : LaneTerrain.Land;
+                if (zombieTerrain == ZombieMovementTerrain.Flying)
+                {
+                    valid.Add(l);
+                }
+                else if (zombieTerrain == ZombieMovementTerrain.Water)
+                {
+                    if (lt == LaneTerrain.Water) valid.Add(l);
+                }
+                else
+                {
+                    if (lt != LaneTerrain.Water) valid.Add(l);
+                }
+            }
+            if (valid.Count == 0)
+            {
+                for (int l = 0; l < LaneLayout.LaneCount; l++) valid.Add(l);
+            }
+            return valid;
+        }
+
+        // Avoid the two most recently used lanes while respecting terrain and activeLanes restrictions.
+        private int PickLane(ZombieData zombieData)
+        {
+            ZombieMovementTerrain zTerrain = zombieData != null ? zombieData.movementTerrain : ZombieMovementTerrain.Land;
+            LaneTerrain[] terrain = _levelData != null ? _levelData.laneTerrain : null;
+            IReadOnlyList<int> active = _levelData != null ? _levelData.activeLanes : null;
+            List<int> valid = GetValidLanesForTerrain(terrain, zTerrain, active);
+
+            var options = new List<int>(valid.Count);
+            for (int i = 0; i < valid.Count; i++)
+            {
+                if (!_recentLanes.Contains(valid[i])) options.Add(valid[i]);
+            }
+            int lane = options.Count > 0
+                ? options[UnityEngine.Random.Range(0, options.Count)]
+                : valid[UnityEngine.Random.Range(0, valid.Count)];
             _recentLanes.Add(lane);
             if (_recentLanes.Count > 2) _recentLanes.RemoveAt(0);
             return lane;
@@ -166,19 +259,34 @@ namespace PlantTouchZombie.Gameplay
             var symbol = _symbolPicker != null ? _symbolPicker(null) : null;
             int sortOrder = _laneLayout.GetSortingOrderForLane(laneIndex, 2);
 
+            float speedScale = _isMushroomStage ? 0.8f : 1f;
             zombie.Initialize(
                 data,
                 laneIndex,
-                _laneLayout.BaseWalkSpeed,
+                _laneLayout.BaseWalkSpeed * speedScale,
                 _laneLayout.loseLineX,
                 sortOrder,
                 symbol,
                 _symbolPicker
             );
+            LaneTerrain lt = (_levelData != null && _levelData.laneTerrain != null && laneIndex >= 0 && laneIndex < _levelData.laneTerrain.Length)
+                ? _levelData.laneTerrain[laneIndex]
+                : LaneTerrain.Land;
+            zombie.SetLaneTerrain(lt);
+            if (data.smashPhases != null && data.smashPhases.Length > 0)
+            {
+                zombie.SetSmashWindupOverride(_bossSmashWindup);
+            }
 
             zombie.OnDied += HandleZombieDied;
             zombie.OnReachedLoseLine += HandleZombieReachedLoseLine;
             zombie.OnThrowImpsTriggered += HandleGargantuarThrowImps;
+            zombie.OnBombCartExploded += HandleBombCartExploded;
+            zombie.OnBungeeLanded += HandleBungeeLanded;
+            zombie.OnBossSmashExecuted += z => OnBossSmashExecuted?.Invoke(z);
+            zombie.OnSurfaced += HandleZombieSurfaced;
+            zombie.OnZombossIceball += (z, lane) => OnZombossIceball?.Invoke(z, lane);
+            zombie.OnZombossBungeeImp += (z, lane) => OnZombossBungeeImp?.Invoke(z, lane);
 
             _activeZombies.Add(zombie);
 
@@ -188,6 +296,42 @@ namespace PlantTouchZombie.Gameplay
             }
 
             return zombie;
+        }
+
+        private void HandleBombCartExploded(ZombieController cart)
+        {
+            if (cart == null) return;
+            float colW = _laneLayout != null ? _laneLayout.columnWidth : BombCartExplosionDefaultColumnWidth;
+            ResolveBombCartExplosion(_activeZombies, cart.LaneIndex, cart.transform.position.x, colW, cart);
+            if (JuiceManager.Instance != null)
+            {
+                JuiceManager.Instance.SpawnHitBurst(cart.HitPoint, new Color(1f, 0.45f, 0.1f, 1f), 18, JuiceManager.Instance.fireParticleSprite);
+                JuiceManager.Instance.Shake(0.28f);
+            }
+        }
+
+        private void HandleBungeeLanded(ZombieController bungee)
+        {
+            if (bungee == null || _impData == null) return;
+            TotalZombiesPlanned += 1;
+            SpawnZombie(_impData, bungee.LaneIndex, new Vector3(bungee.transform.position.x, _laneLayout.GetLaneY(bungee.LaneIndex), 0f));
+        }
+
+        private void HandleZombieSurfaced(ZombieController z)
+        {
+            if (z != null && z.Data != null && z.Data.zombieType == ZombieType.BossShark)
+            {
+                OnBossSharkSurfaced?.Invoke(z);
+            }
+        }
+
+        public ZombieController SpawnExtraZombie(ZombieData data, int laneIndex, Vector3 worldPos, bool bungeeDrop = false)
+        {
+            if (data == null || _laneLayout == null) return null;
+            TotalZombiesPlanned += 1;
+            var z = SpawnZombie(data, laneIndex, worldPos);
+            if (bungeeDrop && z != null) z.StartBungeeDrop();
+            return z;
         }
 
         private void HandleZombieDied(ZombieController zombie)
