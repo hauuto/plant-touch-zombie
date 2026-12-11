@@ -10,6 +10,8 @@ namespace PlantTouchZombie.Input
         public float confidence;
         public bool isValid;
         public string rejectReason;
+        public float oodDistance;
+        public float inferenceMs;
     }
 
     public interface ISymbolRecognizer

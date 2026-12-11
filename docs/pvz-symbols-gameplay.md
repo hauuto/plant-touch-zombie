@@ -1,0 +1,70 @@
+# Zombie mặt ký hiệu trong gameplay
+
+Bước nhận dạng AI sau tích hợp này được ghi riêng trong [Nhận dạng nét vẽ trong Gameplay](ai-recognition.md), gồm cách chạy model đã xuất, kiểm tra bằng nét mô phỏng và các giới hạn M/L hiện còn.
+
+## Cách mở và chơi thử
+
+1. Mở project `plant-touch-zombie/unity` bằng Unity **6000.5.8f1** trên nhánh `vyx`.
+2. Nếu đang chạy `SymbolsDemo`, dừng Play Mode và chờ Unity biên dịch các script mới.
+3. Mở **`Assets/Scenes/Gameplay.unity`**, chọn tab Game, đặt 16:9 rồi bấm Play.
+4. Sau đoạn lia camera, đếm ngược và thời gian đầu đợt, zombie sẽ xuất hiện. Ký hiệu cần vẽ nằm trên mặt. Các ký hiệu chờ không hiển thị phía trên đầu.
+5. Trong Editor, có thể kiểm tra đường xử lý chiến đấu bằng các phím: `1` gạch, `2` I, `3` tròn, `4` sóng, `5` V, `6` L, `7` tim, `8` tam giác, `9` N. Bấm vào Game View trước để nhận phím.
+6. Vẽ/nhập đúng ký hiệu: cây bắn đạn, zombie nhận sát thương và cập nhật ký hiệu khi đạn chạm. Sai ký hiệu: cây bị choáng theo luật cũ. Khi zombie chết, ký hiệu biến mất và thân nghiêng/mờ dần.
+
+Nhận dạng nét vẽ dùng `TouchDrawCanvas`. Nếu ONNX chưa được xuất/gán vào `SentisSymbolRecognizer`, xem [hướng dẫn tái tạo và gán model](ai-recognition.md). Các phím ở trên cung cấp ID trực tiếp để kiểm tra chiến đấu, không kiểm tra chất lượng AI. Phần tích hợp mặt dùng ánh xạ ID hiện có; phần chuẩn bị ONNX được mô tả riêng trong tài liệu AI.
+
+## Hệ số tốc độ hiện tại
+
+Theo yêu cầu giảm 0,3 ở mọi hệ số: Thường/Nón cam/Xô sắt/Bầu dục `1 → 0,7`; Imp `1,2 → 0,9`; Pogo còn gậy `1,5 → 1,2`; Gargantuar `0,5 → 0,2`. Pogo sau khi mất gậy dùng trường `walkSpeedMultiplier = 0,7` thay cho tốc độ đi bộ cố định x1 trước đây. Quãng đường từ spawn tới vạch thua là 8,7 đơn vị; tốc độ nền vẫn là `8,7 / 17,2 ≈ 0,506` đơn vị/giây. Thời gian đi liên tục tương ứng: nhóm x0,7 khoảng 24,6 giây; Imp 19,1 giây; Pogo 14,3 giây; Gargantuar 86 giây. Chưa phải số đo Android hoặc kết luận cân bằng độ khó cả 6 màn.
+
+## Phần đã nối
+
+- `ZombieData.faceVisualPrefab` tham chiếu đúng prefab cho cả 7 loại zombie. `WaveSpawner` khởi tạo prefab này rồi gắn controller chiến đấu.
+- `ZombieFaceView` ánh xạ ID chuẩn của game sang enum của gói, lấy hình thân từ `Visual`, tắt `ZombieMover` của demo để tránh hai hệ cùng di chuyển zombie.
+- Máu, tốc độ, điểm, ăn cây, nhảy Pogo, hiệu ứng chậm, đợt sinh zombie và luật thắng/thua vẫn thuộc các controller hiện tại.
+- Chỉ ký hiệu hiện tại hiển thị trên mặt; trúng đạn thì mặt chuyển sang ký hiệu tiếp theo. Chuỗi xử lý nội bộ, máu và sát thương giữ nguyên. Chuỗi đỡ đòn của boss cũng hiện lần lượt trên mặt; mặt chuyển đỏ trong pha chuẩn bị đập và vẫn có đếm ngược.
+- Mỗi zombie có `SortingGroup` theo làn. Kích thước ảnh mới được căn theo sprite cũ và giới hạn chiều cao trên sân 5 làn hiện tại.
+- Hai mặt Gargantuar/Imp dùng chung một mục tiêu. Khi boss ném Imp, ký hiệu trên lưng được ẩn, shader loại bỏ vùng Imp được ghép trong ảnh thân và spawner sinh số Imp theo `throwImpCount`. Vùng cắt này dành riêng cho ảnh `07_gargantuar.png` hiện có; khi thay ảnh phải căn lại.
+- Bộ hình mới vẫn là ảnh tĩnh có nhún/lắc và hiệu ứng chết đơn giản; chưa có animation tay chân, ăn cây hay động tác ném Imp đầy đủ.
+
+## Kiểm tra lặp lại
+
+Menu **PlantTouchZombie → Check Face Zombies in Gameplay** mở scene gameplay và chạy các tình huống có kiểm soát trong Play Mode. Menu hỏi lưu scene đang sửa trước khi chạy.
+
+Trong scene kiểm tra chưa lưu, runner vô hiệu hóa Sentis/backend, cung cấp ID ký hiệu trực tiếp và rút ngắn khoảng chờ của đợt đầu bằng bản sao dữ liệu màn. Không ghi thay đổi đó vào scene hoặc Level asset. Vì thế kết quả kiểm tra này xác minh phần tích hợp gameplay, không phải độ chính xác hay độ trễ AI.
+
+Để không làm gián đoạn Editor đang mở, lần xác minh của tác vụ chạy trên bản sao `Assets`, `Packages`, `ProjectSettings` tại `.utmp/pvz-gameplay-check/`. Log, báo cáo và ảnh nằm trong `.utmp/pvz-gameplay/`; bản sao và cache này được Git bỏ qua.
+
+Runner kiểm tra: prefab/sorting, ánh xạ 15 ký hiệu trên 7 loại zombie, không có huy hiệu ký hiệu phía trên đầu và chuỗi nội bộ giữ nguyên, cast sai/đúng và viên đạn thật, chết/điểm, khởi động cả 6 màn, boss ném Imp và đỡ đòn, hết hạn đỡ, vượt vạch thua và hạ zombie cuối để thắng.
+
+## Cập nhật: chỉ hiển thị ký hiệu trên mặt
+
+Theo yêu cầu người dùng, bỏ phần xem trước ký hiệu nhỏ trên đầu cho cả 7 loại zombie, bao gồm pha đỡ đòn của Gargantuar. Ký hiệu cần vẽ chỉ hiện trên mặt và thay đổi sau khi xử lý đòn trúng. Vòng tròn nền của huy hiệu chờ cũng được ẩn. Bộ sprite cũ dùng trong fixture đối chiếu giữ một huy hiệu ký hiệu hiện tại để có thể kiểm tra chiến đấu khi không có mặt mới.
+
+Ảnh minh chứng của tình huống đặt đủ 7 loại trên sân: [trước khi bỏ huy hiệu chờ](evidence/face-only/before-overhead-1920x1080.png), [sau khi chỉ còn ký hiệu trên mặt](evidence/face-only/after-faces-1920x1080.png). Boss đang đỡ đòn: [trước](evidence/face-only/before-boss-overhead.png), [sau](evidence/face-only/boss-after-throw.png). Báo cáo kiểm tra mới nằm tại [face-only/gameplay-check.json](evidence/face-only/gameplay-check.json).
+
+## Kết quả tích hợp ban đầu ngày 11/12/2026
+
+Unity **6000.5.8f1**, Windows Editor, **RTX 3050 Laptop / Direct3D 12**: biên dịch và Play Mode **đạt**, không có lỗi runtime trong lượt kiểm tra cuối. Báo cáo gồm 8 nhóm kiểm tra, 105 lần gán ký hiệu từ controller, 120 lượt kiểm tra mặt. Các ký hiệu được cấp bằng ID để kiểm tra tích hợp, không chạy suy luận AI.
+
+- [Báo cáo Play Mode](evidence/pvz-gameplay/gameplay-check.json) và [đối chiếu mã nguồn bản sao với workspace](evidence/pvz-gameplay/source-audit.json).
+- [Trước: ký hiệu dạng huy hiệu](evidence/pvz-gameplay/before-legacy-1920x1080.png), [sau: ký hiệu trên mặt 16:9](evidence/pvz-gameplay/after-faces-1920x1080.png), [sau: 20:9](evidence/pvz-gameplay/after-faces-2400x1080.png).
+- [Boss trước khi ném Imp](evidence/pvz-gameplay/boss-before-throw.png), [sau khi ném và bắt đầu pha đỡ](evidence/pvz-gameplay/boss-after-throw.png).
+
+Các ảnh đội hình là tình huống kiểm tra đặt đủ 7 loại trên sân, không phải đội hình xuất hiện tự nhiên ở Màn 1. Kiểm tra 6 màn xác nhận khởi động và sinh zombie, chưa phải chơi hoàn tất từng màn. Lượt này cấp ID trực tiếp; lượt nhận dạng AI từ tọa độ nét được ghi trong tài liệu AI ở trên. Chưa kiểm tra thiết bị Android thật hoặc chất lượng animation tay chân.
+
+Chạy bằng CLI khi project kiểm tra chưa mở:
+
+```powershell
+$unityExe = 'C:\Program Files\Unity\Hub\Editor\6000.5.8f1\Editor\Unity.exe'
+$checkProject = Join-Path (Get-Location) '.utmp\pvz-gameplay-check'
+$env:PTZ_CHECK_OUTPUT = Join-Path (Get-Location) '.utmp\pvz-gameplay'
+Start-Process -FilePath $unityExe -WindowStyle Hidden -Wait -ArgumentList @(
+  '-batchmode', '-projectPath', ('"' + $checkProject + '"'),
+  '-screen-width', '1920', '-screen-height', '1080',
+  '-executeMethod', 'PlantTouchZombie.EditorTools.ZombieFaceGameplayCheck.Run',
+  '-logFile', ('"' + (Join-Path $env:PTZ_CHECK_OUTPUT 'unity-gameplay-check.log') + '"')
+)
+```
+
+Runner tự thoát sau khi ghi kết quả. Không thêm `-quit` hoặc `-nographics`. Bản sao kiểm tra cần được cập nhật từ mã nguồn hiện tại trước mỗi lượt xác minh sau khi sửa code.
