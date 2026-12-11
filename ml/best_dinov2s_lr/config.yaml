@@ -1,0 +1,55 @@
+# ===== Dữ liệu =====
+data_dir: data            # chứa train/ val/ (test/ tùy chọn), dạng ImageFolder
+out_dir: runs/exp         # nơi lưu checkpoint, log, confusion matrix
+
+# Lớp (slug ASCII = tên thư mục) -> level
+levels:
+  Lv1: [gach, I, tron, gon_song]
+  Lv2: [V, L, tim]
+  Lv3: [tam_giac, N, sam]
+  Lv4: [M, vuong, E]
+  Lv5: [sao]
+  Lv6: [hexagon]
+
+# ===== Mô hình =====
+model: resnet18           # small_cnn | resnet18 | mobilenet_v3_small | efficientnet_b0 | vit_b_16 (img 224)
+pretrained: true          # dùng trọng số ImageNet (cần mạng lần đầu); bỏ qua với small_cnn
+img_size: 128
+grayscale: false          # true: chuyển ảnh xám (vẫn nhân 3 kênh cho model pretrained)
+# Tiền xử lý đồng nhất (áp dụng cả train/val/test/predict)
+preprocess:
+  enabled: true           # xám + autocontrast + nền trắng nét đen + cắt sát hình + đặt giữa ảnh vuông
+  pad: 0.12               # lề quanh hình (tỉ lệ cạnh dài)
+
+# ===== Huấn luyện =====
+epochs: 30
+batch_size: 64
+lr: 0.001
+weight_decay: 0.0001
+optimizer: adamw          # adamw | sgd
+scheduler: cosine         # cosine | none
+label_smoothing: 0.05
+early_stopping_patience: 7
+freeze_epochs: 5         # giai đoạn 1: đóng băng backbone N epoch rồi mới fine-tune (0 = tắt)
+ema: 0.99                # EMA trọng số, có warm-up (0 = tắt)
+backbone_lr_mult: 0.1     # lr phần thân = lr * hệ số này (đầu phân loại dùng lr đầy đủ); 1.0 để tắt
+mixup:
+  prob: 0.5               # xác suất áp dụng Mixup/CutMix cho mỗi batch; 0 để tắt
+  alpha: 0.4
+  cutmix_ratio: 0.5       # trong các batch được mix, tỉ lệ dùng CutMix (còn lại Mixup)
+init: null                # checkpoint khởi tạo (vd model pre-train trên dữ liệu tổng hợp)
+num_workers: 4
+seed: 42
+device: auto              # auto | cuda | cpu
+
+# ===== Augmentation (chỉ áp dụng cho train) =====
+augment:
+  rotation: 20            # xoay ngẫu nhiên trong [-20°, +20°]; 0 để tắt
+  scale: [0.85, 1.0]      # RandomResizedCrop scale
+  translate: 0.05
+  hflip: false            # cẩn thận: lật có thể đổi nghĩa (L, N, E...) -> mặc định tắt
+  color_jitter: 0.2
+  perspective: 0.2        # độ méo phối cảnh (xác suất 0.5); 0 để tắt
+  elastic: 30.0           # cường độ biến dạng đàn hồi (xác suất 0.3); 0 để tắt
+  stroke: 0.5             # xác suất làm dày/mỏng nét
+  erasing: 0.25           # xác suất che ngẫu nhiên một vùng

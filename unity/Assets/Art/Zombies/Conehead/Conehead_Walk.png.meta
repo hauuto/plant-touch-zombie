@@ -1,0 +1,1202 @@
+fileFormatVersion: 2
+guid: 442ae481ff457f34fa791bc4dc5eaa4a
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Conehead_Walk_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 900
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3d3827f5319c2a00800000000000000
+      internalID: 733120500320451902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_01
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 900
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e607e66f0db8d6760800000000000000
+      internalID: 7452766687971930222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_02
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 900
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36ad0f7f0ad1563d0800000000000000
+      internalID: -3214130181867251101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_03
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 900
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0146fc65074352950800000000000000
+      internalID: 6423598100611294224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_04
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 900
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07cb09fa3b623df90800000000000000
+      internalID: -6930152848406561680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_05
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 900
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d064f3a1d1047ba50800000000000000
+      internalID: 6536763877890147853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_06
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 900
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e83965e466f0c3e50800000000000000
+      internalID: 6790319270243242894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_07
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 900
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9afdfb684c194dd30800000000000000
+      internalID: 4455346204636602281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 720
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22817484f464cceb0800000000000000
+      internalID: -4698303004925290462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_09
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 720
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1254ee9402eed740800000000000000
+      internalID: 5178825130996159004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_10
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 720
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06220439ab85bbea0800000000000000
+      internalID: -5855989332107582880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_11
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 720
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f3e3fdee481ae380800000000000000
+      internalID: -8941307382911998991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_12
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 720
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11adbc9e1c9dc67a0800000000000000
+      internalID: -6382487145016468975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_13
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 720
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d93d2bcd2fc8266e0800000000000000
+      internalID: -1845757922555800675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_14
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 720
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75d51975cd646f8f0800000000000000
+      internalID: -507139995856708265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_15
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 720
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: beacaefa92440c650800000000000000
+      internalID: 6251071228625996523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 540
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c7d97b5391b81e90800000000000000
+      internalID: -7054693569822861369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_17
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 540
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b33c128fed75b6a40800000000000000
+      internalID: 5362476396472025915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_18
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 540
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfcb8fa81331ee3b0800000000000000
+      internalID: -5481422592957432579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_19
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 540
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 646537ba83d73b7b0800000000000000
+      internalID: -5209682661589428666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_20
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 540
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af6f5701bc60dc410800000000000000
+      internalID: 1498861720208537338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_21
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 540
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c524a13bf4ef0a620800000000000000
+      internalID: 2783504187975680604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_22
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 540
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f24d0ad033a2fbe80800000000000000
+      internalID: -8160757601011706833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_23
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 540
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b355ec56f640cc770800000000000000
+      internalID: 8632279462258300219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 360
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c429cf4389a98b50800000000000000
+      internalID: 6595989510705194177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_25
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 360
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6f859247afcf2b10800000000000000
+      internalID: 1959012680213041003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_26
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 360
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64924fa065d77c0e0800000000000000
+      internalID: -2249691680343840442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_27
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 360
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fa5ee794efbb8f20800000000000000
+      internalID: 3426042930067823345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_28
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 360
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5310a50ead0c5a8f0800000000000000
+      internalID: -529805334846766795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_29
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 360
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4de1d0261f6eebaf0800000000000000
+      internalID: -378611394246009132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_30
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 360
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46f8a8b7d950f0b20800000000000000
+      internalID: 3102704842222243684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_31
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 360
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb5acd6d1a31f3e70800000000000000
+      internalID: 9097011358127138238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_32
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 180
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff282b53f02daa040800000000000000
+      internalID: 4659767727235433215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_33
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 180
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dcb63284b6441150800000000000000
+      internalID: 5842372357699058900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_34
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 180
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ee97ed07d2ada670800000000000000
+      internalID: 8551670311981391592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_35
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 180
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f935324590db9e150800000000000000
+      internalID: 5902456634409702303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_36
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 180
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41b88d076ea8555a0800000000000000
+      internalID: -6533162962090685676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_37
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 180
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26ff5a8ae733b1e20800000000000000
+      internalID: 3322305769204219746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_38
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 180
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f43af85cf8bd62630800000000000000
+      internalID: 3902047537704444751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_39
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 180
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1927517ab1fea4d80800000000000000
+      internalID: -8265531264038767983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_40
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1afcd116e586a720800000000000000
+      internalID: 2857118236801825310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_41
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 0
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 108b1b7946608a350800000000000000
+      internalID: 6028075130346911745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_42
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 0
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7185c90fdb4c477b0800000000000000
+      internalID: -5227336947405662185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_43
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 0
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34655d90153c86fe0800000000000000
+      internalID: -1195490948242123197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_44
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 0
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d27bc89a5c67c00f0800000000000000
+      internalID: -1149413213561112787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Conehead_Walk_45
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 0
+        width: 147
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7526e8e8d4e081190800000000000000
+      internalID: -7991621812501978537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Conehead_Walk_00: 733120500320451902
+      Conehead_Walk_01: 7452766687971930222
+      Conehead_Walk_02: -3214130181867251101
+      Conehead_Walk_03: 6423598100611294224
+      Conehead_Walk_04: -6930152848406561680
+      Conehead_Walk_05: 6536763877890147853
+      Conehead_Walk_06: 6790319270243242894
+      Conehead_Walk_07: 4455346204636602281
+      Conehead_Walk_08: -4698303004925290462
+      Conehead_Walk_09: 5178825130996159004
+      Conehead_Walk_10: -5855989332107582880
+      Conehead_Walk_11: -8941307382911998991
+      Conehead_Walk_12: -6382487145016468975
+      Conehead_Walk_13: -1845757922555800675
+      Conehead_Walk_14: -507139995856708265
+      Conehead_Walk_15: 6251071228625996523
+      Conehead_Walk_16: -7054693569822861369
+      Conehead_Walk_17: 5362476396472025915
+      Conehead_Walk_18: -5481422592957432579
+      Conehead_Walk_19: -5209682661589428666
+      Conehead_Walk_20: 1498861720208537338
+      Conehead_Walk_21: 2783504187975680604
+      Conehead_Walk_22: -8160757601011706833
+      Conehead_Walk_23: 8632279462258300219
+      Conehead_Walk_24: 6595989510705194177
+      Conehead_Walk_25: 1959012680213041003
+      Conehead_Walk_26: -2249691680343840442
+      Conehead_Walk_27: 3426042930067823345
+      Conehead_Walk_28: -529805334846766795
+      Conehead_Walk_29: -378611394246009132
+      Conehead_Walk_30: 3102704842222243684
+      Conehead_Walk_31: 9097011358127138238
+      Conehead_Walk_32: 4659767727235433215
+      Conehead_Walk_33: 5842372357699058900
+      Conehead_Walk_34: 8551670311981391592
+      Conehead_Walk_35: 5902456634409702303
+      Conehead_Walk_36: -6533162962090685676
+      Conehead_Walk_37: 3322305769204219746
+      Conehead_Walk_38: 3902047537704444751
+      Conehead_Walk_39: -8265531264038767983
+      Conehead_Walk_40: 2857118236801825310
+      Conehead_Walk_41: 6028075130346911745
+      Conehead_Walk_42: -5227336947405662185
+      Conehead_Walk_43: -1195490948242123197
+      Conehead_Walk_44: -1149413213561112787
+      Conehead_Walk_45: -7991621812501978537
+      Conehead_Walk_46: -4820391647675058158
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,406 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using PlantTouchZombie.Data;
+
+namespace PlantTouchZombie.Gameplay
+{
+    public class GameManager : MonoBehaviour
+    {
+        [Header("References")]
+        public LaneLayout laneLayout;
+        public WaveSpawner waveSpawner;
+        public SpriteRenderer backgroundRenderer;
+        public Sprite dayBackground;
+        public Sprite nightBackground;
+
+        [Header("Databases & Level")]
+        public SymbolDatabase symbolDatabase;
+        public ZombieData impZombieData;
+        public List<LevelData> levels = new List<LevelData>();
+        public int startLevelIndex = 0;
+
+        [Header("Lawn Plants & Sun")]
+        [Tooltip("Sun economy + buying/placing support plants. Off = classic draw-only mode.")]
+        public bool enablePlanting = false;
+        public AudioClip chompSfx;
+        public AudioClip explodeSfx;
+        public AudioClip plantSfx;
+
+        [Header("Lawn Plant Art (optional - empty = code-drawn placeholder)")]
+        public Sprite sunSprite;
+        public Sprite sunflowerSprite;
+        public Sprite[] wallNutSprites; // healthy, cracked, very cracked
+        public Sprite cherryBombSprite;
+        public RuntimeAnimatorController sunflowerAnimator;
+        public RuntimeAnimatorController wallNutAnimator;
+        public RuntimeAnimatorController cherryBombAnimator;
+
+        public int CurrentLevelIndex { get; private set; }
+        public int Score { get; private set; }
+        public int ComboCount { get; private set; }
+        public bool IsPlaying { get; private set; }
+        public int Mistakes { get; private set; }
+        public bool IsStunned => Time.time < _stunUntil;
+
+        [Header("Balance")]
+        [Tooltip("Wrong stroke punishment: the plant is dazed and ignores input for this long.")]
+        public float misfireStunSeconds = 0.6f;
+
+        public event Action<int> OnScoreChanged;
+        public event Action<float> OnProgressChanged;
+        public event Action OnFinalWave;
+        public event Action<int> OnVictory;
+        public event Action OnGameOver;
+        public event Action<string, bool> OnSymbolCastFeedback;
+        public event Action<bool> OnHugeWave;            // arg: isFinal
+        public event Action<int> OnCountdownStep;        // 0 = Ready, 1 = Set, 2 = Plant
+
+        private PlantController _activePlant;
+        private SunManager _sun;
+        private PlantingController _planting;
+        private PlantContext _plantCtx;
+        private LevelData _currentLevel;
+        private List<SymbolEntry> _levelSymbolPool = new List<SymbolEntry>();
+        private float _lastMatchTime = -10f;
+        private float _stunUntil;
+        private Coroutine _countdown;
+
+        private void Awake()
+        {
+            Application.targetFrameRate = 60;
+            LawnArt.sun = sunSprite; LawnArt.sunflower = sunflowerSprite; LawnArt.wallNut = wallNutSprites; LawnArt.cherryBomb = cherryBombSprite;
+            LawnArt.sunflowerAnim = sunflowerAnimator; LawnArt.wallNutAnim = wallNutAnimator; LawnArt.cherryBombAnim = cherryBombAnimator;
+            _sun = GetComponent<SunManager>();
+            if (_sun == null) _sun = gameObject.AddComponent<SunManager>();
+            _planting = GetComponent<PlantingController>();
+            if (_planting == null) _planting = gameObject.AddComponent<PlantingController>();
+        }
+
+        private PlantData FindPlantData(PlantType type)
+        {
+            foreach (var lv in levels) if (lv != null && lv.plant != null && lv.plant.plantType == type) return lv.plant;
+            return null;
+        }
+
+        private void Start()
+        {
+            if (levels.Count > 0)
+            {
+                int idx = GameSession.HasExplicitSelection ? GameSession.SelectedLevelIndex : startLevelIndex;
+                StartLevel(Mathf.Clamp(idx, 0, levels.Count - 1));
+            }
+        }
+
+        public void StartLevel(int levelIndex)
+        {
+            if (levelIndex < 0 || levelIndex >= levels.Count) return;
+
+            CurrentLevelIndex = levelIndex;
+            _currentLevel = levels[levelIndex];
+            Score = 0;
+            ComboCount = 0;
+            Mistakes = 0;
+            _stunUntil = 0f;
+            _lastMatchTime = -10f;
+            IsPlaying = true;
+            if (_countdown != null) { StopCoroutine(_countdown); _countdown = null; }
+            OnScoreChanged?.Invoke(Score);
+
+            // Background Day/Night
+            if (backgroundRenderer != null)
+            {
+                backgroundRenderer.sprite = _currentLevel.isNight ? nightBackground : dayBackground;
+            }
+
+            // Build level symbol pool
+            _levelSymbolPool = symbolDatabase.GetPoolForLevel(_currentLevel.levelNumber, _currentLevel.cumulativeSymbols);
+
+            // Reset lawn plants & economy
+            SupportPlant.DestroyAll();
+            _sun.Stop(); _sun.ClearAll();
+            _planting.Stop();
+            _plantCtx = new PlantContext
+            {
+                game = this, layout = laneLayout, peaData = FindPlantData(PlantType.Peashooter),
+                chompSfx = chompSfx, explodeSfx = explodeSfx, plantSfx = plantSfx
+            };
+
+            // Spawn single center-left plant
+            if (_activePlant != null) Destroy(_activePlant.gameObject);
+            var plantObj = new GameObject("PlayerPlant_" + _currentLevel.plant.plantType);
+            plantObj.transform.position = laneLayout.PlantPosition;
+            _activePlant = plantObj.AddComponent<PlantController>();
+            _activePlant.Initialize(_currentLevel.plant, laneLayout.GetSortingOrderForLane(laneLayout.plantLaneIndex, 5));
+            var heroSlot = plantObj.AddComponent<SupportPlant>();
+            heroSlot.Init(SupportPlantKind.Hero, laneLayout.plantLaneIndex, 0, 0, _plantCtx);
+            heroSlot.OnDied += _ => HandleGameOver(null);
+
+            // Wire spawner events
+            waveSpawner.OnProgressChanged -= HandleProgressChanged;
+            waveSpawner.OnFinalWaveStarted -= HandleFinalWave;
+            waveSpawner.OnAllZombiesCleared -= HandleVictory;
+            waveSpawner.OnZombieReachedLoseLine -= HandleGameOver;
+            waveSpawner.OnZombieDefeated -= HandleZombieDefeated;
+            waveSpawner.OnHugeWaveIncoming -= HandleHugeWave;
+
+            waveSpawner.OnProgressChanged += HandleProgressChanged;
+            waveSpawner.OnFinalWaveStarted += HandleFinalWave;
+            waveSpawner.OnAllZombiesCleared += HandleVictory;
+            waveSpawner.OnZombieReachedLoseLine += HandleGameOver;
+            waveSpawner.OnZombieDefeated += HandleZombieDefeated;
+            waveSpawner.OnHugeWaveIncoming += HandleHugeWave;
+
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayGameplayBgm();
+            }
+
+            // Iconic PvZ right-to-left intro camera pan into the ~60% playable yard before starting waves
+            var camFitter = Camera.main != null ? Camera.main.GetComponent<CameraFitter2D>() : null;
+            if (camFitter != null)
+            {
+                waveSpawner.StopSpawning();
+                waveSpawner.ClearAllZombies();
+                camFitter.PlayIntroPan(() =>
+                {
+                    if (!IsPlaying) return;
+                    _countdown = StartCoroutine(ReadySetPlantThenStart());
+                });
+            }
+            else
+            {
+                _countdown = StartCoroutine(ReadySetPlantThenStart());
+            }
+        }
+
+        // PvZ "Ready... Set... PLANT!" beat before the first wave timer begins.
+        private IEnumerator ReadySetPlantThenStart()
+        {
+            OnCountdownStep?.Invoke(0);
+            yield return new WaitForSeconds(0.75f);
+            OnCountdownStep?.Invoke(1);
+            yield return new WaitForSeconds(0.75f);
+            OnCountdownStep?.Invoke(2);
+            yield return new WaitForSeconds(0.6f);
+            _countdown = null;
+            if (!IsPlaying) yield break;
+            if (enablePlanting)
+            {
+                _sun.Begin(laneLayout, _currentLevel.startingSun);
+                _planting.Begin(laneLayout, _plantCtx, SupportPlantCatalog.ForLevel(_currentLevel.levelNumber));
+            }
+            waveSpawner.StartLevel(_currentLevel, laneLayout, impZombieData, PickSymbolForZombie);
+        }
+
+        public void OnSymbolRecognized(string symbolId)
+        {
+            if (!IsPlaying || _activePlant == null || _currentLevel == null) return;
+            if (IsStunned) return; // dazed after a wrong stroke
+
+            var matching = new List<ZombieController>();
+            var active = waveSpawner.ActiveZombies;
+            for (int i = 0; i < active.Count; i++)
+            {
+                var z = active[i];
+                if (z != null && z.IsAlive && z.CurrentSymbol != null && z.CurrentSymbol.id == symbolId)
+                {
+                    matching.Add(z);
+                }
+            }
+
+            if (matching.Count == 0)
+            {
+                ComboCount = 0;
+                Mistakes++;
+                _stunUntil = Time.time + misfireStunSeconds;
+                _activePlant.Daze(misfireStunSeconds);
+                OnSymbolCastFeedback?.Invoke(symbolId, false);
+                return;
+            }
+
+            // Combo streak within 4.5s
+            ComboCount = (Time.time - _lastMatchTime <= 4.5f) ? ComboCount + 1 : 1;
+            _lastMatchTime = Time.time;
+
+            // Prioritize zombies closest to the lose line (smallest X)
+            matching.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+
+            int maxTargets = Mathf.Max(1, _activePlant.Data.maxMatchingTargets);
+            if (matching.Count > maxTargets)
+            {
+                matching.RemoveRange(maxTargets, matching.Count - maxTargets);
+            }
+
+            OnSymbolCastFeedback?.Invoke(symbolId, true);
+            _activePlant.FireAtTargets(matching, HandleProjectileImpact);
+        }
+
+        private void HandleProjectileImpact(Projectile proj, ZombieController primaryTarget, PlantData plantData)
+        {
+            if (!IsPlaying || plantData == null) return;
+
+            if (plantData.impactSfx != null && AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlaySfx(plantData.impactSfx);
+            }
+
+            Vector3 impactPos = primaryTarget != null ? primaryTarget.HitPoint : proj.transform.position;
+            bool killedPrimary = false;
+
+            if (primaryTarget != null && primaryTarget.IsAlive)
+            {
+                killedPrimary = primaryTarget.TakeDamage(plantData.damage, PickSymbolForZombie);
+            }
+
+            // Impact Juice: particle burst, micro-shake, brief hit-stop on kill
+            if (JuiceManager.Instance != null)
+            {
+                Color burstCol = plantData.plantType == PlantType.SnowPea
+                    ? new Color(0.55f, 0.92f, 1f, 1f)
+                    : (plantData.plantType == PlantType.FirePeashooter
+                        ? new Color(1f, 0.50f, 0.12f, 1f)
+                        : new Color(0.55f, 0.95f, 0.28f, 1f));
+                Sprite pSprite = plantData.plantType == PlantType.SnowPea
+                    ? JuiceManager.Instance.snowParticleSprite
+                    : (plantData.plantType == PlantType.FirePeashooter
+                        ? JuiceManager.Instance.fireParticleSprite
+                        : JuiceManager.Instance.peaParticleSprite);
+
+                JuiceManager.Instance.SpawnHitBurst(impactPos, burstCol, killedPrimary ? 14 : 8, pSprite);
+                JuiceManager.Instance.Shake(killedPrimary ? 0.16f : 0.07f);
+                if (killedPrimary) JuiceManager.Instance.HitStop(0.035f);
+            }
+
+            // Snow Pea rule: ONLY on killing blow -> slow nearest living zombie to the killed zombie
+            if (plantData.slowNearestOnKill && killedPrimary)
+            {
+                var nearest = FindNearestLivingZombies(impactPos, 1, primaryTarget);
+                if (nearest.Count > 0)
+                {
+                    nearest[0].ApplySlow(plantData.slowSpeedMultiplier, plantData.slowDuration);
+                    if (JuiceManager.Instance != null)
+                        JuiceManager.Instance.SpawnFloatingPopup(nearest[0].HitPoint, "LÀM CHẬM!", new Color(0.55f, 0.95f, 1f), 34);
+                    if (plantData.specialSfx != null && AudioManager.Instance != null)
+                    {
+                        AudioManager.Instance.PlaySfx(plantData.specialSfx);
+                    }
+                }
+            }
+
+            // Fire Peashooter rule: splash damage to N nearest living zombies
+            if (plantData.extraSplashTargets > 0)
+            {
+                Vector3 origin = plantData.splashNearHitTarget ? impactPos : _activePlant.transform.position;
+                var extraTargets = FindNearestLivingZombies(origin, plantData.extraSplashTargets, primaryTarget);
+                for (int i = 0; i < extraTargets.Count; i++)
+                {
+                    extraTargets[i].TakeDamage(Mathf.Max(0, plantData.splashDamage), null);
+                    if (JuiceManager.Instance != null)
+                        JuiceManager.Instance.SpawnHitBurst(extraTargets[i].HitPoint, new Color(1f, 0.45f, 0.1f, 1f), 10, JuiceManager.Instance.fireParticleSprite);
+                }
+                if (extraTargets.Count > 0)
+                {
+                    if (JuiceManager.Instance != null) JuiceManager.Instance.Shake(0.24f);
+                    if (plantData.specialSfx != null && AudioManager.Instance != null)
+                    {
+                        AudioManager.Instance.PlaySfx(plantData.specialSfx);
+                    }
+                }
+            }
+        }
+
+        private List<ZombieController> FindNearestLivingZombies(Vector3 origin, int count, ZombieController exclude)
+        {
+            var candidates = new List<ZombieController>();
+            var active = waveSpawner.ActiveZombies;
+            for (int i = 0; i < active.Count; i++)
+            {
+                var z = active[i];
+                if (z != null && z.IsAlive && z != exclude)
+                {
+                    candidates.Add(z);
+                }
+            }
+
+            candidates.Sort((a, b) =>
+                (a.transform.position - origin).sqrMagnitude.CompareTo((b.transform.position - origin).sqrMagnitude));
+
+            if (candidates.Count > count)
+            {
+                candidates.RemoveRange(count, candidates.Count - count);
+            }
+            return candidates;
+        }
+
+        private SymbolEntry PickSymbolForZombie(ZombieController zombie)
+        {
+            if (_levelSymbolPool == null || _levelSymbolPool.Count == 0) return null;
+
+            // Optional bias to duplicate an existing active zombie's symbol (e.g. Level 3 Threepeater)
+            if (_currentLevel != null && _currentLevel.duplicateSymbolBias > 0f && waveSpawner.ActiveZombies.Count > 0)
+            {
+                if (UnityEngine.Random.value < _currentLevel.duplicateSymbolBias)
+                {
+                    var active = waveSpawner.ActiveZombies;
+                    var sample = active[UnityEngine.Random.Range(0, active.Count)];
+                    if (sample != null && sample.IsAlive && sample.CurrentSymbol != null)
+                    {
+                        return sample.CurrentSymbol;
+                    }
+                }
+            }
+
+            return _levelSymbolPool[UnityEngine.Random.Range(0, _levelSymbolPool.Count)];
+        }
+
+        private void HandleZombieDefeated(ZombieController z)
+        {
+            if (z != null && z.Data != null)
+            {
+                float mult = 1f + Mathf.Max(0, ComboCount - 1) * 0.2f;
+                int gained = Mathf.RoundToInt(z.Data.scoreValue * mult);
+                // Score is kept only for the backend leaderboard; PvZ shows no on-screen score.
+                Score += gained;
+                OnScoreChanged?.Invoke(Score);
+            }
+        }
+
+        private void HandleProgressChanged(float progress) => OnProgressChanged?.Invoke(progress);
+
+        private void HandleHugeWave(bool isFinal)
+        {
+            if (!isFinal && AudioManager.Instance != null) AudioManager.Instance.PlayHugeWaveSfx();
+            OnHugeWave?.Invoke(isFinal);
+        }
+
+        /// <summary>1-3 stars based on wrong strokes (accuracy is the skill in this game).</summary>
+        public int ComputeStars() => Mistakes <= 2 ? 3 : (Mistakes <= 6 ? 2 : 1);
+
+        private void HandleFinalWave()
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayFinalWaveSfx();
+            OnFinalWave?.Invoke();
+        }
+
+        private void HandleVictory()
+        {
+            if (!IsPlaying) return;
+            IsPlaying = false;
+            _sun.Stop(); _planting.Stop();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayVictorySfx();
+            OnVictory?.Invoke(Score);
+        }
+
+        private void HandleGameOver(ZombieController z)
+        {
+            if (!IsPlaying) return;
+            IsPlaying = false;
+            _sun.Stop(); _planting.Stop();
+            waveSpawner.StopSpawning();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayGameOverSfx();
+            OnGameOver?.Invoke();
+        }
+    }
+}

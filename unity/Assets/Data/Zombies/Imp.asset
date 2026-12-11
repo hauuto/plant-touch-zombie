@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab7451b943f1954ca5ec083fc6d5c29, type: 3}
+  m_Name: Imp
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieData
+  zombieType: 0
+  displayNameVi: "Nh\u1ECF x\xEDu"
+  maxHp: 1
+  speedMultiplier: 1.2
+  scoreValue: 80
+  symbolChainLength: 1
+  biteDps: 1.5
+  canThrowImps: 0
+  throwHpThreshold: 5
+  throwImpCount: 3
+  animatorController: {fileID: 9100000, guid: f15d1b45d2ebd794cbc5288e222dca2b, type: 2}
+  defaultSprite: {fileID: 8011537183721030032, guid: 53265d3b13dcd304593527452e663ce7, type: 3}
+  visualScale: 0.75
+  symbolOffset: {x: 0, y: 1.05}
+  spawnSfx: {fileID: 8300000, guid: ae3ea04bdf1e22e4ba2d964df4d7b0ca, type: 3}
+  deathSfx: {fileID: 8300000, guid: 4927ccfcdeb1976428b7c97b682aa7f1, type: 3}
+  specialSfx: {fileID: 0}

@@ -1,0 +1,1500 @@
+fileFormatVersion: 2
+guid: 041da53d645e4a143b42ae5c6616b968
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Gargantuar_Death_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2368
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba6cecb9ba880dd40800000000000000
+      internalID: 5607131806711072427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_01
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 2368
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 621b42ac299a66940800000000000000
+      internalID: 5289101260314947878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_02
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 2368
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00e2cba5ee4c37030800000000000000
+      internalID: 3491350664145808896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_03
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 2368
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e29e61baa99653e50800000000000000
+      internalID: 6788448126347176238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_04
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 2368
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37cc49d35aad624f0800000000000000
+      internalID: -853754676102509453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_05
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 2368
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 355c6f14fda3f7270800000000000000
+      internalID: 8250377772924847443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_06
+      rect:
+        serializedVersion: 2
+        x: 2160
+        y: 2368
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9f396d2a00731060800000000000000
+      internalID: 6923000241212440475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_07
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2072
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1026d55d2bdbd0590800000000000000
+      internalID: -7706294811579555327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_08
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 2072
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9023f27058e3a690800000000000000
+      internalID: -7591969114592960354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_09
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 2072
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e24a3d3e83ada7d90800000000000000
+      internalID: -7099121924720843730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_10
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 2072
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66eef405be37a2f10800000000000000
+      internalID: 2245734818699538022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_11
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 2072
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99bdf72d76db38310800000000000000
+      internalID: 1406175762280602521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_12
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 2072
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05ed2309506551460800000000000000
+      internalID: 7211764960197795408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_13
+      rect:
+        serializedVersion: 2
+        x: 2160
+        y: 2072
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17e3a0cc47ede3920800000000000000
+      internalID: 2972057397331902065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1776
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6465c91a7efd98a50800000000000000
+      internalID: 6523991721164691014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_15
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 1776
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 520eeb4c3e652a430800000000000000
+      internalID: 3792689372457787429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_16
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 1776
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bb6f0e4199d5ae70800000000000000
+      internalID: 9125939438039296949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_17
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 1776
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f6923228fdb82360800000000000000
+      internalID: 7145169682246571766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_18
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 1776
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23dc54cfeccc85da0800000000000000
+      internalID: -5955785317829718734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_19
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 1776
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 483ec3053f6988c10800000000000000
+      internalID: 2056059201662018436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_20
+      rect:
+        serializedVersion: 2
+        x: 2160
+        y: 1776
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2d9f0c1da03701e0800000000000000
+      internalID: -2231761570280530645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1480
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7a82a6356b8bc560800000000000000
+      internalID: 7335109684927564412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_22
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 1480
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94e7b63273fe15e40800000000000000
+      internalID: 5643554828168429129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_23
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 1480
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acf3664434dcca5f0800000000000000
+      internalID: -743994149628919862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_24
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 1480
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5281661cf2f716f0800000000000000
+      internalID: -713834851393764772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_25
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 1480
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f1f3e350d7ddf660800000000000000
+      internalID: 7421325050737062393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_26
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 1480
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f28f9b6fed35d1b0800000000000000
+      internalID: -5632527660444843278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_27
+      rect:
+        serializedVersion: 2
+        x: 2160
+        y: 1480
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccb351719d5960ec0800000000000000
+      internalID: -3601026092408423476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1184
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28ca5cafa849f5d80800000000000000
+      internalID: -8259719866940543870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_29
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 1184
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6e529fb10bf1ad10800000000000000
+      internalID: 2135263683277905514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_30
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 1184
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b235ee1911f0fd870800000000000000
+      internalID: 8709696772495004459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_31
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 1184
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 771149f3172735f30800000000000000
+      internalID: 4563116678179983735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_32
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 1184
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ded5b0c19f1f7020800000000000000
+      internalID: 2341625042119810770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_33
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 1184
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9888a4fc7e6eb0c0800000000000000
+      internalID: -4558084289892677478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_34
+      rect:
+        serializedVersion: 2
+        x: 2160
+        y: 1184
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62f5f824012ca4b80800000000000000
+      internalID: -8409695979069022426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_35
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 888
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5745659c77f0c670800000000000000
+      internalID: 8557111406458390363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_36
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 888
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08d2f92776f95f360800000000000000
+      internalID: 7202838445702458752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_37
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 888
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc5b1276d99d043c0800000000000000
+      internalID: -4377259567740766771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_38
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 888
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f96cc2e50a7aed3e0800000000000000
+      internalID: -2026998475053545825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_39
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 888
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ee74fef64e918120800000000000000
+      internalID: 2414384903009631971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_40
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 888
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16a798bc1b0c8e940800000000000000
+      internalID: 5325718429222140513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_41
+      rect:
+        serializedVersion: 2
+        x: 2160
+        y: 888
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f32b5c03df3954b0800000000000000
+      internalID: -5451255698277325838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 592
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b6d89f4cee2bbfe0800000000000000
+      internalID: -1172291685517306183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_43
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 592
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24ec0af5d33192340800000000000000
+      internalID: 4839420428904615490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_44
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 592
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaa88815b8ef893f0800000000000000
+      internalID: -893684651711231318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_45
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 592
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dadfd66f45a1e9390800000000000000
+      internalID: -7809775751599882835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_46
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 592
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 587f1bfcd7ec43880800000000000000
+      internalID: -8632047546011617403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_47
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 592
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d556e5252638dd1b0800000000000000
+      internalID: -5630199500831300259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_48
+      rect:
+        serializedVersion: 2
+        x: 2160
+        y: 592
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e869e8cfbe276550800000000000000
+      internalID: 6153938817069443300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_49
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 296
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c777dee1c14cf120800000000000000
+      internalID: 2448904598574299077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_50
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 296
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c14b67ea9f24cad0800000000000000
+      internalID: -2682967135651937848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_51
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 296
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a7860d2e9f94db20800000000000000
+      internalID: 3158324740402612132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_52
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 296
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6a72786b65131af0800000000000000
+      internalID: -426973988612048274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_53
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 296
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c63db73511b50e40800000000000000
+      internalID: 5622094414529509063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_54
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 296
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23c795816dde9e190800000000000000
+      internalID: -7932547764849116110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_55
+      rect:
+        serializedVersion: 2
+        x: 2160
+        y: 296
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4cfbff863c8381d0800000000000000
+      internalID: -3349679531861738418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_56
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03d394456e3017f40800000000000000
+      internalID: 5724360889156058416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_57
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 0
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 216f4bf72c2c49550800000000000000
+      internalID: 6166767930399061522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gargantuar_Death_58
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 0
+        width: 360
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e806d50b2cab5b020800000000000000
+      internalID: 2356995325343654030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Gargantuar_Death_00: 5607131806711072427
+      Gargantuar_Death_01: 5289101260314947878
+      Gargantuar_Death_02: 3491350664145808896
+      Gargantuar_Death_03: 6788448126347176238
+      Gargantuar_Death_04: -853754676102509453
+      Gargantuar_Death_05: 8250377772924847443
+      Gargantuar_Death_06: 6923000241212440475
+      Gargantuar_Death_07: -7706294811579555327
+      Gargantuar_Death_08: -7591969114592960354
+      Gargantuar_Death_09: -7099121924720843730
+      Gargantuar_Death_10: 2245734818699538022
+      Gargantuar_Death_11: 1406175762280602521
+      Gargantuar_Death_12: 7211764960197795408
+      Gargantuar_Death_13: 2972057397331902065
+      Gargantuar_Death_14: 6523991721164691014
+      Gargantuar_Death_15: 3792689372457787429
+      Gargantuar_Death_16: 9125939438039296949
+      Gargantuar_Death_17: 7145169682246571766
+      Gargantuar_Death_18: -5955785317829718734
+      Gargantuar_Death_19: 2056059201662018436
+      Gargantuar_Death_20: -2231761570280530645
+      Gargantuar_Death_21: 7335109684927564412
+      Gargantuar_Death_22: 5643554828168429129
+      Gargantuar_Death_23: -743994149628919862
+      Gargantuar_Death_24: -713834851393764772
+      Gargantuar_Death_25: 7421325050737062393
+      Gargantuar_Death_26: -5632527660444843278
+      Gargantuar_Death_27: -3601026092408423476
+      Gargantuar_Death_28: -8259719866940543870
+      Gargantuar_Death_29: 2135263683277905514
+      Gargantuar_Death_30: 8709696772495004459
+      Gargantuar_Death_31: 4563116678179983735
+      Gargantuar_Death_32: 2341625042119810770
+      Gargantuar_Death_33: -4558084289892677478
+      Gargantuar_Death_34: -8409695979069022426
+      Gargantuar_Death_35: 8557111406458390363
+      Gargantuar_Death_36: 7202838445702458752
+      Gargantuar_Death_37: -4377259567740766771
+      Gargantuar_Death_38: -2026998475053545825
+      Gargantuar_Death_39: 2414384903009631971
+      Gargantuar_Death_40: 5325718429222140513
+      Gargantuar_Death_41: -5451255698277325838
+      Gargantuar_Death_42: -1172291685517306183
+      Gargantuar_Death_43: 4839420428904615490
+      Gargantuar_Death_44: -893684651711231318
+      Gargantuar_Death_45: -7809775751599882835
+      Gargantuar_Death_46: -8632047546011617403
+      Gargantuar_Death_47: -5630199500831300259
+      Gargantuar_Death_48: 6153938817069443300
+      Gargantuar_Death_49: 2448904598574299077
+      Gargantuar_Death_50: -2682967135651937848
+      Gargantuar_Death_51: 3158324740402612132
+      Gargantuar_Death_52: -426973988612048274
+      Gargantuar_Death_53: 5622094414529509063
+      Gargantuar_Death_54: -7932547764849116110
+      Gargantuar_Death_55: -3349679531861738418
+      Gargantuar_Death_56: 5724360889156058416
+      Gargantuar_Death_57: 6166767930399061522
+      Gargantuar_Death_58: 2356995325343654030
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

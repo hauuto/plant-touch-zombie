@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0332d99b1949e7c44bc98608c24b776e, type: 3}
+  m_Name: SymbolDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.SymbolDatabase
+  symbols:
+  - id: dash
+    labelVi: "g\u1EA1ch"
+    introducedAtLevel: 1
+    icon: {fileID: 21300000, guid: 1ab59617d9282d14c80398181f741f47, type: 3}
+  - id: I
+    labelVi: I
+    introducedAtLevel: 1
+    icon: {fileID: 21300000, guid: 68b509c71a6c5a544b3e36bac261686f, type: 3}
+  - id: circle
+    labelVi: "tr\xF2n"
+    introducedAtLevel: 1
+    icon: {fileID: 21300000, guid: b3fd213ca8947d449b8f696df98a4eb5, type: 3}
+  - id: wave
+    labelVi: "g\u1EE3n s\xF3ng"
+    introducedAtLevel: 1
+    icon: {fileID: 21300000, guid: c7ed0951577c193489da7c262218d560, type: 3}
+  - id: V
+    labelVi: V
+    introducedAtLevel: 2
+    icon: {fileID: 21300000, guid: 21eea6a85efae294db2a3ccbbfb87908, type: 3}
+  - id: L
+    labelVi: L
+    introducedAtLevel: 2
+    icon: {fileID: 21300000, guid: a97f7a4564122a24481bc00a7fd6a2b3, type: 3}
+  - id: heart
+    labelVi: tim
+    introducedAtLevel: 2
+    icon: {fileID: 21300000, guid: 05bdbb5f1a88fd94a99d342644c6b057, type: 3}
+  - id: triangle
+    labelVi: "tam gi\xE1c"
+    introducedAtLevel: 3
+    icon: {fileID: 21300000, guid: 3b314b455f2c6a94c92ea495332a9e2f, type: 3}
+  - id: N
+    labelVi: N
+    introducedAtLevel: 3
+    icon: {fileID: 21300000, guid: 8fa34ba30c3c5d5469448bdbb3dace4f, type: 3}
+  - id: lightning
+    labelVi: "s\u1EA5m"
+    introducedAtLevel: 3
+    icon: {fileID: 21300000, guid: 2158e325b0059014391d1ac56802c43b, type: 3}
+  - id: M
+    labelVi: M
+    introducedAtLevel: 4
+    icon: {fileID: 21300000, guid: 18b5d36f490752244abbc51186ef01f5, type: 3}
+  - id: square
+    labelVi: "vu\xF4ng"
+    introducedAtLevel: 4
+    icon: {fileID: 21300000, guid: fb2f3313c35125d4a8bd99e2e973c64e, type: 3}
+  - id: E
+    labelVi: E
+    introducedAtLevel: 4
+    icon: {fileID: 21300000, guid: 48d15437ad46eda4b9ce3fb229e335ec, type: 3}
+  - id: star
+    labelVi: sao
+    introducedAtLevel: 5
+    icon: {fileID: 21300000, guid: d508670570a614e47af6c4aa832a16e9, type: 3}
+  - id: hexagon
+    labelVi: hexagon
+    introducedAtLevel: 6
+    icon: {fileID: 21300000, guid: a06614a2824c23f439576d726e5cb9f4, type: 3}

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24bd2cc5aa6de814290b6a2c1f5d9fbb, type: 3}
+  m_Name: Peashooter
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.PlantData
+  plantType: 0
+  displayNameVi: "\u0110\u1EADu th\u01B0\u1EDDng"
+  damage: 1
+  maxMatchingTargets: 1
+  slowNearestOnKill: 0
+  slowSpeedMultiplier: 0.6
+  slowDuration: 4
+  extraSplashTargets: 0
+  splashNearHitTarget: 1
+  muzzleOffsets:
+  - {x: 0.2, y: 0.47}
+  animatorController: {fileID: 9100000, guid: a993aaa714e70904e9c404de5cf9e2dc, type: 2}
+  defaultSprite: {fileID: 7254347123250685312, guid: ce8927f5171671c44b902ee26fbd4e4c, type: 3}
+  projectileSprite: {fileID: 21300000, guid: 726a539de4dd1e044b5fab3d75792719, type: 3}
+  projectileAnimator: {fileID: 0}
+  impactSprite: {fileID: 9015489172624847846, guid: 17b81b7462ab7a34ca630b9ce10ea886, type: 3}
+  tintColor: {r: 1, g: 1, b: 1, a: 1}
+  shootSfx: {fileID: 8300000, guid: fc60bd965c5b9b44e87bd0e1cac914fb, type: 3}
+  impactSfx: {fileID: 8300000, guid: d8934d40ac93aa24082419c1818f59c1, type: 3}
+  specialSfx: {fileID: 0}

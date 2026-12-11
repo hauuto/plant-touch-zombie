@@ -1,0 +1,40 @@
+{
+  "backbone": "hf:facebook/dinov2-small",
+  "img_size": 224,
+  "classes": [
+    "E",
+    "I",
+    "L",
+    "M",
+    "N",
+    "V",
+    "gach",
+    "gon_song",
+    "hexagon",
+    "sam",
+    "sao",
+    "tam_giac",
+    "tim",
+    "tron",
+    "vuong"
+  ],
+  "temperature": 0.927481717327468,
+  "knn": 5,
+  "reject": {
+    "temperature": 0.927481717327468,
+    "ece_before": 0.003801240097908755,
+    "ece_after": 0.006791135739712531,
+    "prob_thr": 0.9430702328681946,
+    "dist_thr": 0.14940639141201975,
+    "coverage": 0.9571428571428572,
+    "acc_accepted": 0.9975124378109452,
+    "acc_all": 0.9880952380952381,
+    "wrong_rejected": 4,
+    "wrong_total": 5,
+    "correct_rejected": 14
+  },
+  "preprocess": {
+    "enabled": true,
+    "pad": 0.12
+  }
+}
