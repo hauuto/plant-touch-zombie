@@ -8,11 +8,11 @@ Tất cả 5 cây mới đã có **asset dữ liệu `PlantData` riêng** (đún
 
 | Asset `PlantData` | Thông số chính | Sprite/Animator tạm dùng từ |
 |---|---|---|
-| `Repeater.asset` (Đậu đôi) | Straight, dmg 2, 1 mục tiêu | Đã gắn `Repeater_placeholder.png` (AG-11) |
-| `CabbagePult.asset` (Bắp cải) | Lob, dmg 1, flight 0.7s | **THIẾU** sprite cây (giữ tạm `Peashooter`); đã gắn `Projectile_Cabbage.png` + `throw`/`splat` (AG-11) |
-| `MelonPult.asset` (Dưa hấu) | Lob, dmg 2, splash 2 (dmg 1), flight 1.2s | Đã gắn `MelonPult_placeholder.png` + `Projectile_Melon.png` + `throw`/`melonimpact` (AG-11) |
-| `StraightShroom.asset` (Nấm thẳng) | Straight, dmg 2, `laneBound=true` | Đã gắn `StraightShroom_placeholder.png` + `fume.ogg` (AG-11) |
-| `LobShroom.asset` (Nấm cầu) | Lob, dmg 2, flight 1.2s, `adjacentLaneSplash=1`, `laneBound=true` | Đã gắn `LobShroom_placeholder.png` + `puff.ogg`/`splat.ogg` (AG-11) |
+| `Repeater.asset` (Đậu đôi) | Straight, dmg 2, 1 mục tiêu | Đã gắn `Repeater_placeholder.png` (PPU 200, 1.00× Peashooter, AG-13) |
+| `CabbagePult.asset` (Bắp cải) | Lob, dmg 1, flight 0.7s | Đã gắn `CabbagePult_placeholder.png` (PPU 237, 1.01× Peashooter, AG-13) + `Projectile_Cabbage.png` + `throw`/`splat` |
+| `MelonPult.asset` (Dưa hấu) | Lob, dmg 2, splash 2 (dmg 1), flight 1.2s | Đã gắn `MelonPult_placeholder.png` (PPU 258, 1.15× Peashooter, AG-13) + `Projectile_Melon.png` + `throw`/`melonimpact` |
+| `StraightShroom.asset` (Nấm thẳng) | Straight, dmg 2, `laneBound=true` | Đã gắn `StraightShroom_placeholder.png` (PPU 270, 1.00× Peashooter, AG-13) + `fume.ogg` |
+| `LobShroom.asset` (Nấm cầu) | Lob, dmg 2, flight 1.2s, `adjacentLaneSplash=1`, `laneBound=true` | Đã gắn `LobShroom_placeholder.png` (PPU 233, 1.00× Peashooter, AG-13) + `puff.ogg`/`splat.ogg` |
 
 Với các màn `playerPicksPlants = true` (`1-6`, `3-5`, `3-6`, `5-5`, `5-6`), `heroPlants` gán sẵn cây mặc định để màn luôn có ≥1 cây hợp lệ trước khi có UI chọn cây.
 

@@ -40,6 +40,7 @@ namespace PlantTouchZombie.Gameplay
         private float _slideTargetY;
         private float _freezeRemaining;
         private GameObject _raftVisual;
+        private GameObject _shadowVisual;
         private GameObject _iceVisual;
         private static Sprite _raftSprite;
         private static Sprite _iceSprite;
@@ -96,6 +97,7 @@ namespace PlantTouchZombie.Gameplay
 
         private void UpdateRaftVisual(bool show)
         {
+            UpdateShadowVisual(!show);
             if (!show)
             {
                 if (_raftVisual != null) _raftVisual.SetActive(false);
@@ -105,12 +107,47 @@ namespace PlantTouchZombie.Gameplay
             {
                 _raftVisual = new GameObject("WaterRaft");
                 _raftVisual.transform.SetParent(transform, false);
-                _raftVisual.transform.localPosition = new Vector3(0f, -0.05f, 0f);
+                var assets = PvZWaterAssets.Instance;
+                bool hasLilyPad = assets != null && assets.lilyPad != null;
+                _raftVisual.transform.localPosition = hasLilyPad ? new Vector3(0f, -0.02f, 0f) : new Vector3(0f, -0.05f, 0f);
+                _raftVisual.transform.localScale = hasLilyPad ? new Vector3(0.72f, 0.72f, 1f) : Vector3.one;
                 var rsr = _raftVisual.AddComponent<SpriteRenderer>();
                 rsr.sprite = GetRaftSprite();
                 rsr.sortingOrder = _sr != null ? _sr.sortingOrder - 1 : 19;
             }
+            else if (_sr != null)
+            {
+                var rsr = _raftVisual.GetComponent<SpriteRenderer>();
+                if (rsr != null) rsr.sortingOrder = _sr.sortingOrder - 1;
+            }
             _raftVisual.SetActive(true);
+        }
+
+        private void UpdateShadowVisual(bool show)
+        {
+            var assets = PvZWaterAssets.Instance;
+            if (!show || assets == null || assets.plantShadow == null)
+            {
+                if (_shadowVisual != null) _shadowVisual.SetActive(false);
+                return;
+            }
+            if (_shadowVisual == null)
+            {
+                _shadowVisual = new GameObject("PlantShadow");
+                _shadowVisual.transform.SetParent(transform, false);
+                _shadowVisual.transform.localPosition = new Vector3(0f, -0.02f, 0f);
+                _shadowVisual.transform.localScale = new Vector3(0.72f, 0.72f, 1f);
+                var ssr = _shadowVisual.AddComponent<SpriteRenderer>();
+                ssr.sprite = assets.plantShadow;
+                ssr.color = new Color(1f, 1f, 1f, 0.75f);
+                ssr.sortingOrder = _sr != null ? _sr.sortingOrder - 2 : 18;
+            }
+            else if (_sr != null)
+            {
+                var ssr = _shadowVisual.GetComponent<SpriteRenderer>();
+                if (ssr != null) ssr.sortingOrder = _sr.sortingOrder - 2;
+            }
+            _shadowVisual.SetActive(true);
         }
 
         private void UpdateIceVisual(bool show)
@@ -134,6 +171,8 @@ namespace PlantTouchZombie.Gameplay
 
         private static Sprite GetRaftSprite()
         {
+            var assets = PvZWaterAssets.Instance;
+            if (assets != null && assets.lilyPad != null) return assets.lilyPad;
             if (_raftSprite != null) return _raftSprite;
             var tex = new Texture2D(32, 12, TextureFormat.RGBA32, false);
             var px = new Color[32 * 12];
