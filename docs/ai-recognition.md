@@ -2,6 +2,19 @@
 
 Để kiểm tra lỗi trong chính lượt chơi bằng chuột, xem [ghi và đọc luồng xử lý trong Editor](gameplay-tracing.md): log nối nét vẽ, kết quả AI, mục tiêu, đạn và máu/ký hiệu trước/sau.
 
+## Mô hình 19 lớp hiện tại (tích hợp AG-8)
+
+- **Checkpoint mặc định**: `ml/best_dinov2s_lr/final19_dinov2s_lr.joblib` (`9.943.474` byte, SHA-256 `03f883492571ca54f361101f6ba8e9a123e0a772f5e789014b82905af0216934`).
+- **ONNX đang dùng** (`unity/Assets/Models/symbol_dinov2s.onnx`, nằm ngoài Git): `96.492.175` byte, SHA-256 `7c1ddf3cc85a7fad034fa3c25b6fdd425c23165823ec973fb1fd37e5660d1675` (opset 17, không có node `Resize`, input `"image"` `[1,3,224,224]` trong `[0,1]`, output `"probs"` `[1,19]`, `"knn_dist"` `[1]`, `"feats"` `[1,768]`; đã kiểm chứng tương đương số học với `final19_dinov2s_lr.joblib` trên 6 đầu vào: `max_prob_diff = 3.129e-6`, `max_dist_diff = 6.557e-7`).
+- **Thứ tự 19 lớp (ASCII, chữ số đứng đầu)**: `2, 3, 4, 5, E, I, L, M, N, V, gach, gon_song, hexagon, sam, sao, tam_giac, tim, tron, vuong`.
+  - Ánh xạ chữ số sang ID chữ cái (`^[A-Za-z]{1,16}$`): `2 → two`, `3 → three`, `4 → four`, `5 → five`.
+  - **Chữ số chỉ là lệnh chuyển làn** (`LaneCommandInput` ở các màn có nấm), **không** đưa vào pool ký hiệu zombie hay `shared/symbols.json`.
+- **Ngưỡng từ chối của checkpoint** (`symbol_dinov2s.meta.json`): `prob_thr = 0.9223`, `dist_thr = 0.1437`, `temperature = 0.9815`, `knn = 5`, `min_ink_pixels = 40`.
+- **Kết quả LOPO 4 người** *(theo báo cáo của Khôi trong `ml/best_dinov2s_lr/lopo_summary_19.json`, chưa được kiểm chứng độc lập trong repo)*: **97,7% ± 1,1%**; bật từ chối nhận **94,5%** ảnh và đúng **100%** (chặn 12/12 dự đoán sai, từ chối nhầm 17 ảnh đúng).
+- **Lý do KHÔNG dùng `onnx/model.onnx` trong gói zip gốc của Khôi**: file đó dùng hợp đồng đầu vào/đầu ra khác với Unity Sentis của game (chuẩn hoá ImageNet nằm ngoài đồ thị, chỉ có output `"probs"` và `"feats"`, thiếu `"knn_dist"`, và chưa đóng băng position embeddings). File ONNX dùng cho game phải tuân theo hợp đồng `export_onnx.py` (chuẩn hoá trong đồ thị, có `"knn_dist"`, 0 node `Resize`), có thể tái xuất bất kỳ lúc nào bằng `.\ml\best_dinov2s_lr\prepare_unity_model.ps1`.
+
+---
+
 ## Chạy trên máy hiện tại
 
 1. Checkout nhánh `vyx`, mở thư mục `unity` trong repository bằng Unity **6000.5.8f1**.
