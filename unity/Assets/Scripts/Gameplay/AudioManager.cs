@@ -49,7 +49,7 @@ namespace PlantTouchZombie.Gameplay
 
         private void PlayBgm(AudioClip clip)
         {
-            if (clip == null || _bgmSource.clip == clip) return;
+            if (clip == null || (_bgmSource.clip == clip && _bgmSource.isPlaying)) return;
             _bgmSource.clip = clip;
             _bgmSource.volume = bgmVolume;
             _bgmSource.Play();
@@ -68,12 +68,14 @@ namespace PlantTouchZombie.Gameplay
         public void PlayVictorySfx()
         {
             _bgmSource.Stop();
+            _bgmSource.clip = null;
             PlaySfx(victorySfx);
         }
 
         public void PlayGameOverSfx()
         {
             _bgmSource.Stop();
+            _bgmSource.clip = null;
             PlaySfx(screamSfx);
             PlaySfx(gameOverSfx);
         }
