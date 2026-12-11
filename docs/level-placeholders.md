@@ -61,3 +61,7 @@ Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng
   - **Màn 5-5, 5-6**: chọn 1 trong 8 cây (`Peashooter`, `SnowPea`, `Threepeater`, `FirePeashooter`, `Repeater`, `CabbagePult`, `MelonPult`, `StraightShroom` — tất cả trừ `LobShroom`).
 - **Hai làn nước ở Map 3 & Map 4**: Sân có 5 làn (chỉ số 0..4), tài liệu ghi "Hai làn giữa là nước" nhưng không chỉ rõ cặp làn nào. Mặc định đặt ở làn 3 và 4 tính từ trên xuống — chỉ số `2` và `3` (`[Land, Land, Water, Water, Land]`), định nghĩa tại hằng số `LevelData.DefaultWaterMapLaneTerrain`.
 - **Tốc độ `Bungee` (Nhảy dù)**: Tài liệu ghi tốc độ `—` (vì rơi vào giữa sân); tạm đặt `speedMultiplier = 0.7` cho tới khi cài cơ chế rơi giữa sân.
+
+## Ảnh thay thế đã có trong repo
+
+Gói Hậu cung cấp có sprite tạm cho `Repeater`, `MelonPult`, `StraightShroom`, `LobShroom` và sprite đạn bắp cải, dưa hấu. Sprite cây Bắp cải: **THIẾU**. Đây là các tệp thay thế dự kiến cho tham chiếu Peashooter/FirePeashooter ở trên. Chúng chưa gắn vào game cho tới khi AG-11 chạy. Đường dẫn từng PNG nằm trong [manifest](assets-import-manifest.md).
