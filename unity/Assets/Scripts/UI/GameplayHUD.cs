@@ -265,7 +265,6 @@ namespace PlantTouchZombie.UI
             HideAllPopups();
             int mapIdx = gameManager.CurrentMapIndex;
             int stageIdx = gameManager.CurrentStageIndex;
-            int flatLevel = (mapIdx - 1) * MapProgress.StagesPerMap + stageIdx;
             int stars = gameManager.ComputeStars();
             MapProgress.RecordVictory(mapIdx, stageIdx, finalScore, stars);
             if (victoryScoreText != null)
@@ -275,8 +274,7 @@ namespace PlantTouchZombie.UI
             }
             if (ApiClient.Instance != null)
             {
-                // Temporary flat level (1..30); ApiClient clamps 1..6 until map/stage split PR.
-                ApiClient.Instance.SaveScore(flatLevel, finalScore, stars);
+                ApiClient.Instance.SaveScore(mapIdx, stageIdx, finalScore, stars);
                 if (!_runReported)
                 {
                     _runReported = true;

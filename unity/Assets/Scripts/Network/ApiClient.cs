@@ -6,12 +6,15 @@ using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.Networking;
+using PlantTouchZombie.Gameplay;
 
 namespace PlantTouchZombie.Network
 {
     [Serializable]
     public class LevelProgressEntry
     {
+        public int map;
+        public int stage;
         public int level;
         public int score;
         public int stars;
@@ -32,13 +35,16 @@ namespace PlantTouchZombie.Network
     [Serializable]
     public class SaveScoreRequest
     {
-        public int level;
+        public int map;
+        public int stage;
         public int score;
         public int stars;
     }
 
     public class RunReport
     {
+        public int map;
+        public int stage;
         public int level;
         public bool won;
         public int score;
@@ -70,10 +76,10 @@ namespace PlantTouchZombie.Network
         public bool IsOnline { get; private set; }
 
         private const string KeyPlayerId = "ptz_player_id";
-        private const string KeyUnlockedLevel = "ptz_unlocked_level";
         private const string KeyPendingQueue = "ptz_pending_queue";
         private const string LocalConfigResourcePath = "api_config";
-        private const int MaxLevel = 6;
+        private const int MaxMap = MapProgress.MapCount;
+        private const int MaxStage = MapProgress.StagesPerMap;
         private const int MaxSymbolsPerRun = 32;
         private const int MaxPendingQueueSize = 50;
         private const string QueueTypeRun = "run";
@@ -159,10 +165,26 @@ namespace PlantTouchZombie.Network
             StartCoroutine(EnsurePlayerCoroutine(null));
         }
 
+        public static (int map, int stage) ResolveMapStage(int map, int stage, int legacyFlatLevel)
+        {
+            if (map > 0 && stage > 0)
+            {
+                return (Math.Min(Math.Max(map, 1), MaxMap), Math.Min(Math.Max(stage, 1), MaxStage));
+            }
+            if (legacyFlatLevel > 0)
+            {
+                int flat = Math.Min(Math.Max(legacyFlatLevel, 1), MaxMap * MaxStage);
+                int m = ((flat - 1) / MaxStage) + 1;
+                int s = ((flat - 1) % MaxStage) + 1;
+                return (m, s);
+            }
+            return (1, 1);
+        }
+
         public static string BuildRunJson(RunReport r)
         {
             RunReport src = r ?? new RunReport();
-            int level = Math.Min(Math.Max(src.level, 1), MaxLevel);
+            var (map, stage) = ResolveMapStage(src.map, src.stage, src.level);
             int score = Math.Max(src.score, 0);
             int stars = Math.Min(Math.Max(src.stars, 0), 3);
             float duration = (float.IsNaN(src.durationS) || float.IsInfinity(src.durationS) || src.durationS < 0f)
@@ -175,7 +197,8 @@ namespace PlantTouchZombie.Network
 
             var sb = new StringBuilder(256);
             sb.Append('{');
-            sb.Append("\"level\":").Append(level.ToString(CultureInfo.InvariantCulture));
+            sb.Append("\"map\":").Append(map.ToString(CultureInfo.InvariantCulture));
+            sb.Append(",\"stage\":").Append(stage.ToString(CultureInfo.InvariantCulture));
             sb.Append(",\"won\":").Append(src.won ? "true" : "false");
             sb.Append(",\"score\":").Append(score.ToString(CultureInfo.InvariantCulture));
             sb.Append(",\"stars\":").Append(stars.ToString(CultureInfo.InvariantCulture));
@@ -227,32 +250,40 @@ namespace PlantTouchZombie.Network
 
         public int GetLocalUnlockedLevel()
         {
-            return Mathf.Clamp(PlayerPrefs.GetInt(KeyUnlockedLevel, 1), 1, MaxLevel);
+            return MapProgress.GetUnlockedFlat();
+        }
+
+        public int GetLocalBestScore(int map, int stage)
+        {
+            return MapProgress.GetBestScore(map, stage);
         }
 
         public int GetLocalBestScore(int level)
         {
-            return PlayerPrefs.GetInt("ptz_best_score_" + level, 0);
+            var (m, s) = ResolveMapStage(0, 0, level);
+            return MapProgress.GetBestScore(m, s);
+        }
+
+        public int GetLocalBestStars(int map, int stage)
+        {
+            return MapProgress.GetBestStars(map, stage);
         }
 
         public int GetLocalBestStars(int level)
         {
-            return PlayerPrefs.GetInt("ptz_best_stars_" + level, 0);
+            var (m, s) = ResolveMapStage(0, 0, level);
+            return MapProgress.GetBestStars(m, s);
+        }
+
+        public void SaveLocalProgress(int map, int stage, int score, int stars)
+        {
+            MapProgress.RecordVictory(map, stage, score, stars);
         }
 
         public void SaveLocalProgress(int level, int score, int stars)
         {
-            int prevScore = GetLocalBestScore(level);
-            int prevStars = GetLocalBestStars(level);
-            if (score > prevScore) PlayerPrefs.SetInt("ptz_best_score_" + level, score);
-            if (stars > prevStars) PlayerPrefs.SetInt("ptz_best_stars_" + level, stars);
-
-            int unlocked = GetLocalUnlockedLevel();
-            if (level >= unlocked && level < MaxLevel)
-            {
-                PlayerPrefs.SetInt(KeyUnlockedLevel, level + 1);
-            }
-            PlayerPrefs.Save();
+            var (m, s) = ResolveMapStage(0, 0, level);
+            MapProgress.RecordVictory(m, s, score, stars);
         }
 
         public void EnsurePlayer(Action<bool> onDone = null)
@@ -260,17 +291,25 @@ namespace PlantTouchZombie.Network
             StartCoroutine(EnsurePlayerCoroutine(onDone));
         }
 
-        public void SaveScore(int level, int score, int stars, Action<bool> onDone = null)
+        public void SaveScore(int map, int stage, int score, int stars, Action<bool> onDone = null)
         {
-            SaveLocalProgress(level, score, stars);
+            var (m, s) = ResolveMapStage(map, stage, 0);
+            MapProgress.RecordVictory(m, s, score, stars);
             var payload = new SaveScoreRequest
             {
-                level = Mathf.Clamp(level, 1, MaxLevel),
+                map = m,
+                stage = s,
                 score = Mathf.Max(0, score),
                 stars = Mathf.Clamp(stars, 1, 3)
             };
             string json = JsonUtility.ToJson(payload);
             StartCoroutine(SendOrQueueCoroutine(QueueTypeScore, json, onDone));
+        }
+
+        public void SaveScore(int level, int score, int stars, Action<bool> onDone = null)
+        {
+            var (m, s) = ResolveMapStage(0, 0, level);
+            SaveScore(m, s, score, stars, onDone);
         }
 
         public void ReportRun(RunReport r)
@@ -571,7 +610,11 @@ namespace PlantTouchZombie.Network
                         {
                             foreach (var e in resp.levels)
                             {
-                                SaveLocalProgress(e.level, e.score, e.stars);
+                                var (m, s) = ResolveMapStage(e.map, e.stage, e.level);
+                                e.map = m;
+                                e.stage = s;
+                                e.level = MapProgress.ToFlatStage(m, s);
+                                MapProgress.RecordVictory(m, s, e.score, e.stars);
                                 merged.Add(e);
                             }
                         }
@@ -581,12 +624,22 @@ namespace PlantTouchZombie.Network
 
             if (merged.Count == 0)
             {
-                for (int lv = 1; lv <= MaxLevel; lv++)
+                for (int m = 1; m <= MaxMap; m++)
                 {
-                    int s = GetLocalBestScore(lv);
-                    if (s > 0)
+                    for (int s = 1; s <= MaxStage; s++)
                     {
-                        merged.Add(new LevelProgressEntry { level = lv, score = s, stars = GetLocalBestStars(lv) });
+                        int best = MapProgress.GetBestScore(m, s);
+                        if (best > 0)
+                        {
+                            merged.Add(new LevelProgressEntry
+                            {
+                                map = m,
+                                stage = s,
+                                level = MapProgress.ToFlatStage(m, s),
+                                score = best,
+                                stars = MapProgress.GetBestStars(m, s)
+                            });
+                        }
                     }
                 }
             }
