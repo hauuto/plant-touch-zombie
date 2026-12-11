@@ -307,7 +307,7 @@ namespace PlantTouchZombie.Gameplay
             for (int i = 0; i < active.Count; i++)
             {
                 var z = active[i];
-                if (z != null && z.IsAlive && z.CurrentSymbol != null && z.CurrentSymbol.id == symbolId)
+                if (z != null && z.IsTargetable && z.CurrentSymbol != null && z.CurrentSymbol.id == symbolId)
                 {
                     matching.Add(z);
                 }
@@ -392,7 +392,63 @@ namespace PlantTouchZombie.Gameplay
                 kind = "cast_matched", castId = traceCastId, symbol = symbolId,
                 damage = shooter.Data.damage, targets = GameplayTrace.Snapshots(chosenTargets)
             });
-            shooter.FireAtTargets(chosenTargets, HandleProjectileImpact, traceCastId);
+
+            if (shooter.Data.projectileStyle == ProjectileStyle.Lob)
+            {
+                // Locked rule: lob shots deduct HP, pop symbols, and apply splash immediately at fire time.
+                for (int i = 0; i < chosenTargets.Count; i++)
+                {
+                    ResolveLobImmediateHit(chosenTargets[i], shooter.Data);
+                }
+                shooter.FireAtTargets(chosenTargets, HandleLobVisualImpact, traceCastId);
+            }
+            else
+            {
+                shooter.FireAtTargets(chosenTargets, HandleProjectileImpact, traceCastId);
+            }
+        }
+
+        private void ResolveLobImmediateHit(ZombieController primaryTarget, PlantData plantData)
+        {
+            if (primaryTarget == null || !primaryTarget.IsTargetable || plantData == null) return;
+
+            Vector3 impactPos = primaryTarget.HitPoint;
+            primaryTarget.TakeDamageImmediate(plantData.damage, PickSymbolForZombie, deferDeathUntilVisualHit: true);
+
+            if (plantData.extraSplashTargets > 0)
+            {
+                Vector3 fallbackPos = PrimaryActivePlant != null ? PrimaryActivePlant.transform.position : impactPos;
+                Vector3 origin = plantData.splashNearHitTarget ? impactPos : fallbackPos;
+                var extraTargets = FindNearestLivingZombies(origin, plantData.extraSplashTargets, primaryTarget);
+                for (int i = 0; i < extraTargets.Count; i++)
+                {
+                    extraTargets[i].TakeDamage(Mathf.Max(0, plantData.splashDamage), null);
+                }
+            }
+        }
+
+        private void HandleLobVisualImpact(Projectile proj, ZombieController primaryTarget, PlantData plantData)
+        {
+            if (plantData != null && plantData.impactSfx != null && AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlaySfx(plantData.impactSfx);
+            }
+
+            Vector3 impactPos = primaryTarget != null ? primaryTarget.HitPoint : (proj != null ? proj.transform.position : Vector3.zero);
+            bool killedPrimary = false;
+            if (primaryTarget != null && primaryTarget.IsAlive && primaryTarget.IsPendingDeath)
+            {
+                primaryTarget.CompletePendingDeath();
+                killedPrimary = true;
+            }
+
+            if (JuiceManager.Instance != null)
+            {
+                Color burstCol = new Color(0.55f, 0.95f, 0.28f, 1f);
+                JuiceManager.Instance.SpawnHitBurst(impactPos, burstCol, killedPrimary ? 14 : 8, JuiceManager.Instance.peaParticleSprite);
+                JuiceManager.Instance.Shake(killedPrimary ? 0.16f : 0.07f);
+                if (killedPrimary) JuiceManager.Instance.HitStop(0.035f);
+            }
         }
 
         private void HandleProjectileImpact(Projectile proj, ZombieController primaryTarget, PlantData plantData)
@@ -485,7 +541,7 @@ namespace PlantTouchZombie.Gameplay
             for (int i = 0; i < active.Count; i++)
             {
                 var z = active[i];
-                if (z != null && z.IsAlive && z != exclude)
+                if (z != null && z.IsTargetable && z != exclude)
                 {
                     candidates.Add(z);
                 }
