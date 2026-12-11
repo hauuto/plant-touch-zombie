@@ -103,6 +103,7 @@ namespace PlantTouchZombie.Network
 
         private readonly List<PendingRequest> _pendingQueue = new List<PendingRequest>();
         private bool _isFlushingQueue;
+        private bool _isEnsuringPlayer;
 
         private void Awake()
         {
@@ -347,53 +348,81 @@ namespace PlantTouchZombie.Network
             return null;
         }
 
+        private static bool ShouldDropForStatusCode(long responseCode)
+        {
+            if (responseCode < 400 || responseCode >= 500) return false;
+            return responseCode != 401
+                && responseCode != 403
+                && responseCode != 404
+                && responseCode != 408
+                && responseCode != 429;
+        }
+
         private IEnumerator EnsurePlayerCoroutine(Action<bool> onDone)
         {
-            // Health check first
-            using (var healthReq = UnityWebRequest.Get(baseUrl.TrimEnd('/') + "/health"))
+            if (_isEnsuringPlayer)
             {
-                healthReq.timeout = timeoutSeconds;
-                yield return healthReq.SendWebRequest();
-                IsOnline = (healthReq.result == UnityWebRequest.Result.Success);
-            }
-
-            if (!IsOnline)
-            {
-                onDone?.Invoke(false);
-                yield break;
-            }
-
-            if (!string.IsNullOrEmpty(PlayerId))
-            {
-                onDone?.Invoke(true);
-                TriggerFlushPendingQueue();
-                yield break;
-            }
-
-            using (var req = new UnityWebRequest(baseUrl.TrimEnd('/') + "/players", UnityWebRequest.kHttpVerbPOST))
-            {
-                req.uploadHandler = new UploadHandlerRaw(Array.Empty<byte>());
-                req.downloadHandler = new DownloadHandlerBuffer();
-                req.SetRequestHeader("X-API-Key", apiKey);
-                req.timeout = timeoutSeconds;
-                yield return req.SendWebRequest();
-
-                if (req.result == UnityWebRequest.Result.Success)
+                while (_isEnsuringPlayer)
                 {
-                    var resp = JsonUtility.FromJson<CreatePlayerResponse>(req.downloadHandler.text);
-                    if (resp != null && !string.IsNullOrEmpty(resp.player_id))
+                    yield return null;
+                }
+                onDone?.Invoke(IsOnline && !string.IsNullOrEmpty(PlayerId));
+                yield break;
+            }
+
+            _isEnsuringPlayer = true;
+            bool ok = false;
+            try
+            {
+                // Health check first
+                using (var healthReq = UnityWebRequest.Get(baseUrl.TrimEnd('/') + "/health"))
+                {
+                    healthReq.timeout = timeoutSeconds;
+                    yield return healthReq.SendWebRequest();
+                    IsOnline = (healthReq.result == UnityWebRequest.Result.Success);
+                }
+
+                if (IsOnline)
+                {
+                    if (!string.IsNullOrEmpty(PlayerId))
                     {
-                        PlayerId = resp.player_id;
-                        PlayerPrefs.SetString(KeyPlayerId, PlayerId);
-                        PlayerPrefs.Save();
-                        onDone?.Invoke(true);
-                        TriggerFlushPendingQueue();
-                        yield break;
+                        ok = true;
+                    }
+                    else
+                    {
+                        using (var req = new UnityWebRequest(baseUrl.TrimEnd('/') + "/players", UnityWebRequest.kHttpVerbPOST))
+                        {
+                            req.uploadHandler = new UploadHandlerRaw(Array.Empty<byte>());
+                            req.downloadHandler = new DownloadHandlerBuffer();
+                            req.SetRequestHeader("X-API-Key", apiKey);
+                            req.timeout = timeoutSeconds;
+                            yield return req.SendWebRequest();
+
+                            if (req.result == UnityWebRequest.Result.Success)
+                            {
+                                var resp = JsonUtility.FromJson<CreatePlayerResponse>(req.downloadHandler.text);
+                                if (resp != null && !string.IsNullOrEmpty(resp.player_id))
+                                {
+                                    PlayerId = resp.player_id;
+                                    PlayerPrefs.SetString(KeyPlayerId, PlayerId);
+                                    PlayerPrefs.Save();
+                                    ok = true;
+                                }
+                            }
+                        }
                     }
                 }
             }
+            finally
+            {
+                _isEnsuringPlayer = false;
+            }
 
-            onDone?.Invoke(false);
+            onDone?.Invoke(ok);
+            if (ok)
+            {
+                TriggerFlushPendingQueue();
+            }
         }
 
         private void TriggerFlushPendingQueue()
@@ -438,7 +467,7 @@ namespace PlantTouchZombie.Network
                             _pendingQueue.RemoveAt(0);
                             SavePendingQueue();
                         }
-                        else if (req.responseCode >= 400 && req.responseCode < 500)
+                        else if (ShouldDropForStatusCode(req.responseCode))
                         {
                             Debug.LogWarning($"[ApiClient] Dropping queued '{item.type}' request after HTTP {req.responseCode}.");
                             _pendingQueue.RemoveAt(0);
@@ -446,6 +475,10 @@ namespace PlantTouchZombie.Network
                         }
                         else
                         {
+                            if (req.responseCode == 401 || req.responseCode == 403)
+                            {
+                                Debug.LogWarning($"[ApiClient] Queued '{item.type}' request returned HTTP {req.responseCode}; API key may be invalid or changed. Keeping in queue.");
+                            }
                             IsOnline = false;
                             break;
                         }
@@ -460,7 +493,7 @@ namespace PlantTouchZombie.Network
 
         private IEnumerator SendOrQueueCoroutine(string type, string jsonBody, Action<bool> onDone)
         {
-            if (string.IsNullOrEmpty(PlayerId))
+            if (!IsOnline || string.IsNullOrEmpty(PlayerId))
             {
                 yield return EnsurePlayerCoroutine(null);
             }
@@ -495,13 +528,17 @@ namespace PlantTouchZombie.Network
                     onDone?.Invoke(true);
                     TriggerFlushPendingQueue();
                 }
-                else if (req.responseCode >= 400 && req.responseCode < 500)
+                else if (ShouldDropForStatusCode(req.responseCode))
                 {
                     Debug.LogWarning($"[ApiClient] Request '{type}' rejected with HTTP {req.responseCode}; not retrying.");
                     onDone?.Invoke(false);
                 }
                 else
                 {
+                    if (req.responseCode == 401 || req.responseCode == 403)
+                    {
+                        Debug.LogWarning($"[ApiClient] Request '{type}' returned HTTP {req.responseCode}; API key may be invalid or changed. Queuing for retry.");
+                    }
                     IsOnline = false;
                     EnqueuePending(type, jsonBody);
                     onDone?.Invoke(false);
