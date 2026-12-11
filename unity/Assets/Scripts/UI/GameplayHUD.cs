@@ -41,6 +41,7 @@ namespace PlantTouchZombie.UI
         public Button gameOverMenuButton;
 
         private bool _isMuted;
+        private bool _runReported;
         private int _displayedScore;
         private Coroutine _scoreTween;
         private Coroutine _progressTween;
@@ -85,6 +86,7 @@ namespace PlantTouchZombie.UI
 
         private void Start()
         {
+            _runReported = false;
             Time.timeScale = 1f;
             HideAllPopups();
             if (finalWaveBanner != null) finalWaveBanner.SetActive(false);
@@ -115,9 +117,15 @@ namespace PlantTouchZombie.UI
             if (gameManager != null && gameManager.levels != null && gameManager.CurrentLevelIndex < gameManager.levels.Count)
             {
                 var lv = gameManager.levels[gameManager.CurrentLevelIndex];
-                if (levelTitleText != null && lv != null) levelTitleText.text = $"MÀN 1-{lv.levelNumber}";
-                if (activePlantIcon != null && lv != null && lv.plant != null) activePlantIcon.sprite = lv.plant.defaultSprite;
-                if (plantNameText != null && lv != null && lv.plant != null) plantNameText.text = lv.plant.displayNameVi.ToUpperInvariant();
+                var primaryPlant = lv != null ? lv.PrimaryPlant : null;
+                if (levelTitleText != null && lv != null)
+                {
+                    int m = lv.mapIndex > 0 ? lv.mapIndex : 1;
+                    int s = lv.stageIndex > 0 ? lv.stageIndex : lv.levelNumber;
+                    levelTitleText.text = $"MÀN {m}-{s}";
+                }
+                if (activePlantIcon != null && primaryPlant != null) activePlantIcon.sprite = primaryPlant.defaultSprite;
+                if (plantNameText != null && primaryPlant != null) plantNameText.text = primaryPlant.displayNameVi.ToUpperInvariant();
             }
         }
 
@@ -130,6 +138,10 @@ namespace PlantTouchZombie.UI
 
         private void UpdateScore(int targetScore)
         {
+            if (targetScore == 0)
+            {
+                _runReported = false;
+            }
             if (scoreText == null) return;
             if (targetScore == 0)
             {
@@ -251,8 +263,10 @@ namespace PlantTouchZombie.UI
         private void ShowVictory(int finalScore)
         {
             HideAllPopups();
-            int levelNum = gameManager.CurrentLevelIndex + 1;
+            int mapIdx = gameManager.CurrentMapIndex;
+            int stageIdx = gameManager.CurrentStageIndex;
             int stars = gameManager.ComputeStars();
+            MapProgress.RecordVictory(mapIdx, stageIdx, finalScore, stars);
             if (victoryScoreText != null)
             {
                 string rating = stars == 3 ? "HOÀN HẢO!" : (stars == 2 ? "RẤT TỐT!" : "QUA MÀN");
@@ -260,7 +274,12 @@ namespace PlantTouchZombie.UI
             }
             if (ApiClient.Instance != null)
             {
-                ApiClient.Instance.SaveScore(levelNum, finalScore, stars);
+                ApiClient.Instance.SaveScore(mapIdx, stageIdx, finalScore, stars);
+                if (!_runReported)
+                {
+                    _runReported = true;
+                    ApiClient.Instance.ReportRun(gameManager.BuildRunReport(true, finalScore, stars));
+                }
             }
 
             if (nextLevelButton != null)
@@ -274,6 +293,11 @@ namespace PlantTouchZombie.UI
         private void ShowGameOver()
         {
             HideAllPopups();
+            if (!_runReported && gameManager != null && ApiClient.Instance != null)
+            {
+                _runReported = true;
+                ApiClient.Instance.ReportRun(gameManager.BuildRunReport(false, gameManager.Score, 0));
+            }
             if (gameOverPanel != null) gameOverPanel.SetActive(true);
         }
 
@@ -303,6 +327,7 @@ namespace PlantTouchZombie.UI
         private void RetryLevel()
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
+            _runReported = false;
             Time.timeScale = 1f;
             HideAllPopups();
             gameManager.StartLevel(gameManager.CurrentLevelIndex);
@@ -312,9 +337,16 @@ namespace PlantTouchZombie.UI
         private void GoToNextLevel()
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
+            _runReported = false;
             Time.timeScale = 1f;
             HideAllPopups();
             int nextIdx = Mathf.Min(gameManager.CurrentLevelIndex + 1, gameManager.levels.Count - 1);
+            if (nextIdx >= 0 && nextIdx < gameManager.levels.Count && gameManager.levels[nextIdx] != null)
+            {
+                var nextLv = gameManager.levels[nextIdx];
+                GameSession.SelectedMapIndex = nextLv.mapIndex > 0 ? nextLv.mapIndex : 1;
+                GameSession.SelectedStageIndex = nextLv.stageIndex > 0 ? nextLv.stageIndex : (nextIdx + 1);
+            }
             GameSession.SelectedLevelIndex = nextIdx;
             GameSession.HasExplicitSelection = true;
             gameManager.StartLevel(nextIdx);

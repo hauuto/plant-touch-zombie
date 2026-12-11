@@ -47,5 +47,18 @@ namespace PlantTouchZombie.Data
             }
             return pool;
         }
+
+        public List<SymbolEntry> GetPoolForLevel(LevelData levelData)
+        {
+            if (levelData == null) return new List<SymbolEntry>();
+            int effectiveLevel = levelData.symbolLevel > 0 ? levelData.symbolLevel : levelData.levelNumber;
+            var pool = GetPoolForLevel(effectiveLevel, levelData.cumulativeSymbols);
+            if (levelData.excludedSymbols != null && levelData.excludedSymbols.Count > 0)
+            {
+                var excluded = new HashSet<string>(levelData.excludedSymbols);
+                pool.RemoveAll(s => s != null && excluded.Contains(s.id));
+            }
+            return pool;
+        }
     }
 }

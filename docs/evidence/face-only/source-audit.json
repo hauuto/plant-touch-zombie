@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "scope": "Face-only symbols for all seven prefabs, no queued overhead badges, hidden chains and boss rules preserved.",
+  "checks": [
+    "All seven visual prefabs spawn through WaveSpawner; lane SortingGroups match the lawn.",
+    "105 controller-to-face assignments / 120 face slots; no overhead symbol badges on any face prefab; internal chain lengths unchanged.",
+    "Basic: wrong cast -> stun/no damage; two correct casts -> real projectiles, symbol change, death, score and hidden symbols.",
+    "Six real levels start and spawn face zombies with their own stats and allowed symbol pools.",
+    "Boss throw: three gameplay Imps; passenger ink and baked body hidden; three-symbol parry succeeds.",
+    "Missing the boss parry deadline still destroys the hero and triggers Game Over.",
+    "Lose-line event remains connected through the new prefab.",
+    "Last zombie death still triggers victory; backend and progress writes were disabled for this check."
+  ],
+  "files": [
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ZombieController.cs",
+      "sha256": "fb86289baa6aecdd9a1a0dad3bd532139761045cb486e1eefce042d5192e46b5",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Editor/ZombieFaceGameplayCheck.cs",
+      "sha256": "3ae7d3b2d109828daa4a2f169404624fa2054287ca9bca212042b0c7e6ed525f",
+      "tested_copy_matches": true
+    }
+  ],
+  "before_capture_source": ".utmp/trace-verification/gameplay: preceding passing run with overhead previews",
+  "after_capture_source": ".utmp/face-only-check: updated passing run with the same controlled seven-zombie lineup layout",
+  "ai_inference_retested": false,
+  "android_tested": false
+}

@@ -2254,7 +2254,7 @@ MonoBehaviour:
   sentisRecognizer: {fileID: 806882276}
   lineWidth: 0.12
   minPointDistancePx: 8
-  multiStrokeGraceSeconds: 0.03
+  multiStrokeGraceSeconds: 0.35
   drawingColor: {r: 1, g: 0.96, b: 0.55, a: 0.95}
   successColor: {r: 0.35, g: 1, b: 0.45, a: 0.95}
   failColor: {r: 1, g: 0.32, b: 0.32, a: 0.9}
@@ -2288,9 +2288,11 @@ MonoBehaviour:
   probThreshold: 0.7
   distThreshold: 0.35
   minInkPixels: 35
+  modelMetadata: {fileID: 4900000, guid: 6173dae59c034cd4fba5c57a45cbbb2b, type: 3}
+  useModelRejectionThresholds: 0
   preferGpu: 1
   warmUpOnStart: 1
-  maxMsPerFrame: 14
+  maxMsPerFrame: 2.5
   logTiming: 1
   modelAsset: {fileID: 5022602860645237092, guid: aa52848f7bf4db94c8d8fe884483e55b, type: 3}
   backendType: 512

@@ -1,11 +1,14 @@
-"""Export ViT-B/16 + StandardScaler + LogisticRegression + Temperature + kNN OOD
-from final_vit_b16_lr.joblib into a single self-contained ONNX model for Unity Sentis.
+"""Export DINOv2-small + StandardScaler + LogisticRegression + Temperature + kNN OOD
+from final_dinov2s_lr.joblib into a single self-contained ONNX model for Unity Sentis.
 
 Usage:
-    python export_onnx.py --model final_vit_b16_lr.joblib --out ../../unity/Assets/Models/symbol_vit_b16.onnx
+    python export_onnx.py --model final_dinov2s_lr.joblib --out ../../unity/Assets/Models/symbol_dinov2s.onnx
 """
 import argparse
 import json
+import hashlib
+import types
+from importlib.metadata import version
 from pathlib import Path
 
 import joblib
@@ -16,6 +19,7 @@ import torch.nn.functional as F
 
 from common import MEAN, STD
 from features import build_backbone
+from reject import MIN_INK_PX
 
 
 class FusedViTSymbolNet(nn.Module):
@@ -77,16 +81,40 @@ class FusedViTSymbolNet(nn.Module):
         return probs, knn_mean_dist
 
 
+def freeze_dinov2_position_embeddings(backbone, image_size):
+    """Evaluate input-independent bicubic interpolation once for the fixed export size.
+
+    Unity Inference Engine 2.6.1 falls back to nearest for ONNX Resize(mode=cubic).
+    Keeping that node would change the backbone's positional embeddings in Unity.
+    """
+    if not getattr(backbone, "hf", False) or "dinov2" not in backbone.name:
+        return False
+    embeddings = backbone.net.embeddings
+    patch_size = backbone.net.config.patch_size
+    token_count = (image_size // patch_size) ** 2 + 1
+    dummy_tokens = torch.zeros(1, token_count, embeddings.position_embeddings.shape[-1])
+    with torch.no_grad():
+        positions = embeddings.interpolate_pos_encoding(dummy_tokens, image_size, image_size).detach().clone()
+    embeddings.register_buffer("unity_position_embeddings", positions)
+
+    def fixed_positions(self, tokens, height, width):
+        return self.unity_position_embeddings
+
+    embeddings.interpolate_pos_encoding = types.MethodType(fixed_positions, embeddings)
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="final_vit_b16_lr.joblib")
-    ap.add_argument("--out", default="../../unity/Assets/Models/symbol_vit_b16.onnx")
+    ap.add_argument("--model", default="final_dinov2s_lr.joblib")
+    ap.add_argument("--out", default="../../unity/Assets/Models/symbol_dinov2s.onnx")
+    ap.add_argument("--backbone-revision", help="Hugging Face commit revision for a reproducible backbone download")
     ap.add_argument("--opset", type=int, default=15)
     ap.add_argument("--fp16", action="store_true", help="Convert ONNX weights to FP16 (~170MB instead of ~330MB)")
     args = ap.parse_args()
 
     M = joblib.load(args.model)
-    backbone = build_backbone(M["backbone"], "cpu")
+    backbone = build_backbone(M["backbone"], "cpu", revision=args.backbone_revision)
     fused = FusedViTSymbolNet(
         backbone=backbone,
         clf_pipeline=M["clf"],
@@ -98,6 +126,19 @@ def main():
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     dummy = torch.ones(1, 3, int(M.get("img_size", 224)), int(M.get("img_size", 224)), dtype=torch.float32)
+
+    # Parity-gate the rewrite against the original PyTorch model before exporting.
+    generator = torch.Generator().manual_seed(42)
+    parity_inputs = [dummy, torch.zeros_like(dummy), torch.rand(dummy.shape, generator=generator)]
+    with torch.no_grad():
+        original_outputs = [(p.clone(), d.clone()) for p, d in (fused(x) for x in parity_inputs)]
+    frozen_positions = freeze_dinov2_position_embeddings(backbone, int(M.get("img_size", 224)))
+    with torch.no_grad():
+        frozen_outputs = [fused(x) for x in parity_inputs]
+    position_prob_diff = max(float((a[0]-b[0]).abs().max()) for a, b in zip(original_outputs, frozen_outputs))
+    position_dist_diff = max(float((a[1]-b[1]).abs().max()) for a, b in zip(original_outputs, frozen_outputs))
+    if position_prob_diff > 1e-6 or position_dist_diff > 1e-6:
+        raise RuntimeError(f"Position-embedding freeze changed outputs: probs={position_prob_diff}, distance={position_dist_diff}")
 
     print(f"Exporting ONNX (opset {args.opset}) to {out_path} ...")
     # Disable PyTorch MHA fastpath so MultiheadAttention exports as standard MatMul+Softmax ops for Unity Sentis
@@ -112,6 +153,12 @@ def main():
         do_constant_folding=True,
         dynamo=False,
     )
+
+    import onnx
+    graph = onnx.load(str(out_path))
+    onnx.checker.check_model(graph)
+    if frozen_positions and any(node.op_type == "Resize" for node in graph.graph.node):
+        raise RuntimeError("Fixed-size DINOv2 export still contains a Resize operation.")
 
     # Verify ONNX output matches PyTorch numerically
     import onnxruntime as ort
@@ -142,6 +189,19 @@ def main():
         "knn": int(M.get("knn", 5)),
         "reject": M.get("reject", {}),
         "preprocess": M.get("preprocess", {"enabled": True, "pad": 0.12}),
+        "min_ink_pixels": MIN_INK_PX,
+        "backbone_revision": getattr(getattr(getattr(backbone, "net", None), "config", None), "_commit_hash", None),
+        "checkpoint_sha256": hashlib.sha256(Path(args.model).read_bytes()).hexdigest(),
+        "onnx_sha256": hashlib.sha256(out_path.read_bytes()).hexdigest(),
+        "export_versions": {package: version(package) for package in ("torch", "torchvision", "transformers", "scikit-learn", "onnx", "onnxruntime")},
+        "fp32_export_smoke": {"max_prob_diff": max_diff, "dist_diff": dist_diff, "input": "single all-white tensor"},
+        "fixed_position_embeddings": {
+            "enabled": frozen_positions,
+            "image_size": int(M.get("img_size", 224)),
+            "parity_inputs": ["white", "black", "seeded_random"],
+            "max_prob_diff": position_prob_diff,
+            "max_distance_diff": position_dist_diff,
+        },
     }
     meta_path = out_path.with_suffix(".meta.json")
     meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")

@@ -1,16 +1,30 @@
 services:
   backend:
     build: ../backend
+    restart: unless-stopped
     environment:
       API_KEY: ${API_KEY:?Set API_KEY in .env}
       SQLITE_DATA_DIR: ${SQLITE_DATA_DIR:-/app/data}
     volumes:
       - sqlite_data:${SQLITE_DATA_DIR:-/app/data}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   caddy:
     image: caddy:2
+    restart: unless-stopped
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     environment:
       DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
     ports:
@@ -20,6 +34,11 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   sqlite_data:

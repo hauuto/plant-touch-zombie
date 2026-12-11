@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a22cec29af255b4aab870c0a57c4c0c0, type: 3}
+  m_Name: SymbolLibrary
+  m_EditorClassIdentifier:
+  entries:
+  - id: 0
+    displayName: "G\u1EA1ch"
+    level: 1
+    sprite: {fileID: 21300000, guid: 2de3f982ae905fc18d28adf20c25cd3b, type: 3}
+  - id: 1
+    displayName: I
+    level: 1
+    sprite: {fileID: 21300000, guid: aac61b5a0ef2561f93ffcefe56340889, type: 3}
+  - id: 2
+    displayName: "Tr\xF2n"
+    level: 1
+    sprite: {fileID: 21300000, guid: ae93094eac6d5ff58f25c27878ab596f, type: 3}
+  - id: 3
+    displayName: "G\u1EE3n s\xF3ng"
+    level: 1
+    sprite: {fileID: 21300000, guid: ab1da486e7f55519a9d745c7dc8b875d, type: 3}
+  - id: 4
+    displayName: V
+    level: 2
+    sprite: {fileID: 21300000, guid: 0f456edc60245b32bd8a3ea826f645ae, type: 3}
+  - id: 5
+    displayName: L
+    level: 2
+    sprite: {fileID: 21300000, guid: b2642b473e2a5e79b7780c2e6b291f85, type: 3}
+  - id: 6
+    displayName: Tim
+    level: 2
+    sprite: {fileID: 21300000, guid: b7eb5aff5f5b599b9e746863aae95795, type: 3}
+  - id: 7
+    displayName: "Tam gi\xE1c"
+    level: 3
+    sprite: {fileID: 21300000, guid: 0f5963efa7cf5403ab4a6b1150193a78, type: 3}
+  - id: 8
+    displayName: N
+    level: 3
+    sprite: {fileID: 21300000, guid: 8eb53bef66555cfeb2448554b067d5e3, type: 3}
+  - id: 9
+    displayName: "S\u1EA5m"
+    level: 3
+    sprite: {fileID: 21300000, guid: 85df913100395476a25d793f45fcb61e, type: 3}
+  - id: 10
+    displayName: M
+    level: 4
+    sprite: {fileID: 21300000, guid: afbab8711bd3505993b9b1c6ac8b2525, type: 3}
+  - id: 11
+    displayName: "Vu\xF4ng"
+    level: 4
+    sprite: {fileID: 21300000, guid: 8b8b2a53014e5c719456dbab6c8b4ebf, type: 3}
+  - id: 12
+    displayName: E
+    level: 4
+    sprite: {fileID: 21300000, guid: e4ceeabd4b735f728f8e8defca209b9f, type: 3}
+  - id: 13
+    displayName: Sao
+    level: 5
+    sprite: {fileID: 21300000, guid: 20fd66c5726e5ae19e9b0827960ade2e, type: 3}
+  - id: 14
+    displayName: Hexagon
+    level: 6
+    sprite: {fileID: 21300000, guid: ad67870f99a65c5787e3c6847aecf183, type: 3}

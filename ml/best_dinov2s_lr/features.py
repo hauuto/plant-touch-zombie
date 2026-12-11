@@ -10,12 +10,12 @@ from torchvision import models
 
 
 class Backbone(torch.nn.Module):
-    def __init__(self, name):
+    def __init__(self, name, revision=None):
         super().__init__()
         self.name, self.hf = name, name.startswith("hf:")
         if self.hf:
             from transformers import AutoModel
-            self.net = AutoModel.from_pretrained(name[3:])
+            self.net = AutoModel.from_pretrained(name[3:], revision=revision)
         elif name == "resnet50":
             self.net = models.resnet50(weights="DEFAULT"); self.net.fc = torch.nn.Identity()
         elif name == "efficientnet_b0":
@@ -34,5 +34,5 @@ class Backbone(torch.nn.Module):
         return self.net(x).flatten(1)
 
 
-def build_backbone(name, device):
-    return None if name == "none" else Backbone(name).to(device)
+def build_backbone(name, device, revision=None):
+    return None if name == "none" else Backbone(name, revision=revision).to(device)

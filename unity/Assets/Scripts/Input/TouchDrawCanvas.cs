@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -31,20 +32,46 @@ namespace PlantTouchZombie.Input
         [Header("Drawing Style")]
         public float lineWidth = 0.12f;
         public float minPointDistancePx = 8f;
-        public float multiStrokeGraceSeconds = 0.03f;
+        [Tooltip("Wait after lifting the finger so another stroke can complete the same symbol.")]
+        public float multiStrokeGraceSeconds = 0.35f;
         public Color drawingColor = new Color(1f, 0.96f, 0.55f, 0.95f);
         public Color successColor = new Color(0.35f, 1f, 0.45f, 0.95f);
         public Color failColor = new Color(1f, 0.32f, 0.32f, 0.9f);
 
         private readonly SimpleGestureRecognizer _fallbackRecognizer = new SimpleGestureRecognizer();
         private LineRenderer _line;
+        private Material _trailMaterial;
+        private readonly Stack<LineRenderer> _linePool = new Stack<LineRenderer>();
+        private readonly HashSet<LineRenderer> _pooled = new HashSet<LineRenderer>();
+        private readonly List<LineRenderer> _strokeLines = new List<LineRenderer>();
+        private readonly Queue<Gesture> _queued = new Queue<Gesture>();
+        private readonly List<TrailFade> _fades = new List<TrailFade>();
+        private Gesture _activeGesture;
+        private Gesture _feedbackGesture;
+        private bool _feedbackHandled;
+        private int _generation;
         private readonly List<List<Vector2>> _strokes = new List<List<Vector2>>();
         private List<Vector2> _currentStroke;
         private bool _isDrawing;
         private bool _isRecognizing;
         private float _submitTimer = -1f;
-        private float _fadeTimer = 0f;
-        private Color _fadeColor;
+        private sealed class Gesture
+        {
+            public int traceId;
+            public List<List<Vector2>> strokes;
+            public List<LineRenderer> lines;
+        }
+        private sealed class TrailFade
+        {
+            public List<LineRenderer> lines;
+            public Color color;
+            public float remaining = 0.28f;
+        }
+
+        public bool IsRecognizing => _isRecognizing;
+        public event Action<RecognitionResult> OnRecognitionCompleted;
+        /// <summary>Inspect the normalized raster before inference; it is disposed after the callback.</summary>
+        public event Action<Texture2D> OnRasterPrepared;
 
         private void Awake()
         {
@@ -52,20 +79,10 @@ namespace PlantTouchZombie.Input
             if (httpRecognizer == null) httpRecognizer = GetComponent<HttpSymbolRecognizer>();
             if (sentisRecognizer == null) sentisRecognizer = GetComponent<SentisSymbolRecognizer>();
 
-            _line = gameObject.GetComponent<LineRenderer>();
-            if (_line == null) _line = gameObject.AddComponent<LineRenderer>();
-            _line.positionCount = 0;
-            _line.startWidth = lineWidth;
-            _line.endWidth = lineWidth * 0.7f;
-            _line.numCapVertices = 4;
-            _line.numCornerVertices = 4;
-            _line.sortingOrder = 500;
-            _line.useWorldSpace = true;
-
-            var mat = new Material(Shader.Find("Sprites/Default"));
-            _line.material = mat;
-            _line.startColor = drawingColor;
-            _line.endColor = drawingColor;
+            _trailMaterial = new Material(Shader.Find("Sprites/Default"));
+            var first = GetComponent<LineRenderer>();
+            if (first == null) first = gameObject.AddComponent<LineRenderer>();
+            ReturnLine(first);
         }
 
         private void OnEnable()
@@ -73,6 +90,7 @@ namespace PlantTouchZombie.Input
             if (gameManager != null)
             {
                 gameManager.OnSymbolCastFeedback += HandleCastFeedback;
+                gameManager.OnScoreChanged += HandleScoreChanged;
             }
         }
 
@@ -81,12 +99,47 @@ namespace PlantTouchZombie.Input
             if (gameManager != null)
             {
                 gameManager.OnSymbolCastFeedback -= HandleCastFeedback;
+                gameManager.OnScoreChanged -= HandleScoreChanged;
             }
+            ResetInput();
+        }
+
+        private void HandleScoreChanged(int score)
+        {
+            if (score == 0) ResetInput(); // Retry/new level must not inherit old recognition jobs.
+        }
+
+        private void ResetInput()
+        {
+            _generation++;
+            foreach (var gesture in _queued) ReturnLines(gesture.lines);
+            _queued.Clear();
+            ReturnLines(_strokeLines);
+            _strokeLines.Clear();
+            foreach (var fade in _fades) ReturnLines(fade.lines);
+            _fades.Clear();
+            if (_activeGesture != null) ReturnLines(_activeGesture.lines);
+            _activeGesture = _feedbackGesture = null;
+            _strokes.Clear();
+            _currentStroke = null;
+            _line = null;
+            _isDrawing = _isRecognizing = false;
+            _submitTimer = -1f;
+        }
+
+        private void OnDestroy()
+        {
+            if (_trailMaterial != null) Destroy(_trailMaterial);
         }
 
         private void Update()
         {
-            if (gameManager == null || !gameManager.IsPlaying) return;
+            UpdateFades();
+            if (gameManager == null || !gameManager.IsPlaying)
+            {
+                if (_strokes.Count > 0 || _queued.Count > 0 || _activeGesture != null) ResetInput();
+                return;
+            }
 
             HandlePointerInput();
             HandleDebugKeyboard();
@@ -100,15 +153,7 @@ namespace PlantTouchZombie.Input
                 }
             }
 
-            if (_fadeTimer > 0f)
-            {
-                _fadeTimer -= Time.deltaTime;
-                float a = Mathf.Clamp01(_fadeTimer / 0.28f);
-                var c = new Color(_fadeColor.r, _fadeColor.g, _fadeColor.b, a);
-                _line.startColor = c;
-                _line.endColor = c;
-                if (_fadeTimer <= 0f) _line.positionCount = 0;
-            }
+            ProcessQueue();
         }
 
         private void HandlePointerInput()
@@ -150,32 +195,57 @@ namespace PlantTouchZombie.Input
                     return;
                 }
 
-                _isDrawing = true;
-                _submitTimer = -1f;
-                _fadeTimer = 0f;
-                _currentStroke = new List<Vector2> { screenPos };
-                _strokes.Add(_currentStroke);
-
-                _line.startColor = drawingColor;
-                _line.endColor = drawingColor;
-                _line.positionCount = 1;
-                _line.SetPosition(0, ScreenToWorld(screenPos));
+                BeginStroke(screenPos);
             }
             else if (held && _isDrawing && _currentStroke != null)
             {
-                if (Vector2.Distance(_currentStroke[_currentStroke.Count - 1], screenPos) >= minPointDistancePx)
-                {
-                    _currentStroke.Add(screenPos);
-                    int idx = _line.positionCount;
-                    _line.positionCount = idx + 1;
-                    _line.SetPosition(idx, ScreenToWorld(screenPos));
-                }
+                AppendStroke(screenPos);
             }
             else if (up && _isDrawing)
             {
-                _isDrawing = false;
-                _submitTimer = multiStrokeGraceSeconds;
+                EndStroke(screenPos);
             }
+        }
+
+        // Pointer adapters and the Editor replay check use the same stroke collection path.
+        public void BeginStroke(Vector2 screenPos)
+        {
+            if (gameManager == null || !gameManager.IsPlaying || _isDrawing) return;
+            _isDrawing = true;
+            _submitTimer = -1f;
+            _currentStroke = new List<Vector2> { screenPos };
+            _strokes.Add(_currentStroke);
+            _line = AcquireLine();
+            _strokeLines.Add(_line);
+            _line.positionCount = 1;
+            _line.SetPosition(0, ScreenToWorld(screenPos));
+        }
+
+        public void AppendStroke(Vector2 screenPos)
+        {
+            if (!_isDrawing || _currentStroke == null || _line == null) return;
+            if (Vector2.Distance(_currentStroke[_currentStroke.Count - 1], screenPos) < minPointDistancePx) return;
+            _currentStroke.Add(screenPos);
+            int index = _line.positionCount;
+            _line.positionCount = index + 1;
+            _line.SetPosition(index, ScreenToWorld(screenPos));
+        }
+
+        public void EndStroke(Vector2 screenPos)
+        {
+            if (!_isDrawing || _currentStroke == null) return;
+            // Preserve the final point even when it is closer than the normal sample interval.
+            if ((_currentStroke[_currentStroke.Count - 1] - screenPos).sqrMagnitude > 0.01f)
+            {
+                _currentStroke.Add(screenPos);
+                int index = _line.positionCount;
+                _line.positionCount = index + 1;
+                _line.SetPosition(index, ScreenToWorld(screenPos));
+            }
+            _isDrawing = false;
+            _currentStroke = null;
+            _line = null;
+            _submitTimer = Mathf.Max(0.01f, multiStrokeGraceSeconds);
         }
 
         private ISymbolRecognizer GetActiveRecognizer()
@@ -195,42 +265,137 @@ namespace PlantTouchZombie.Input
         private void SubmitStrokes()
         {
             if (_strokes.Count == 0) return;
-            if (_isRecognizing) { _submitTimer = 0.02f; return; } // queue instead of silently dropping the stroke
-
-            var snapshotStrokes = new List<List<Vector2>>(_strokes);
-            _strokes.Clear();
-            _currentStroke = null;
-
-            Texture2D raster = StrokeRasterizer.Rasterize(snapshotStrokes, 224, 0.12f, 3);
-            _isRecognizing = true;
-
-            GetActiveRecognizer().Recognize(snapshotStrokes, raster, res =>
+            var gesture = new Gesture
             {
-                _isRecognizing = false;
-                if (raster != null) Destroy(raster);
+                traceId = GameplayTrace.NextId(),
+                strokes = new List<List<Vector2>>(_strokes),
+                lines = new List<LineRenderer>(_strokeLines)
+            };
+            _strokes.Clear();
+            _strokeLines.Clear();
+            _currentStroke = null;
+            _submitTimer = -1f;
+            GameplayTrace.Record(new GameplayTrace.Entry
+            {
+                kind = "gesture_submitted", gestureId = gesture.traceId, strokeCount = gesture.strokes.Count,
+                pointCount = GameplayTrace.CountPoints(gesture.strokes),
+                source = recognizerMode.ToString()
+            });
+            if (_queued.Count >= 4)
+            {
+                GameplayTrace.Record(new GameplayTrace.Entry { kind = "gesture_dropped", gestureId = gesture.traceId, detail = "recognition_queue_full" });
+                Fade(gesture.lines, failColor);
+                OnRecognitionCompleted?.Invoke(new RecognitionResult { isValid = false, rejectReason = "Recognition queue is full" });
+                return;
+            }
+            _queued.Enqueue(gesture);
+        }
 
+        private void ProcessQueue()
+        {
+            if (_isRecognizing || _queued.Count == 0) return;
+            var gesture = _queued.Dequeue();
+            _activeGesture = gesture;
+            Texture2D raster = StrokeRasterizer.Rasterize(gesture.strokes, 224, 0.12f, 3);
+            GameplayTrace.Raster(gesture.traceId, raster);
+            OnRasterPrepared?.Invoke(raster);
+            _isRecognizing = true;
+            int generation = _generation;
+            bool completed = false;
+            Action<RecognitionResult> complete = res =>
+            {
+                if (completed) return;
+                completed = true;
+                if (raster != null) Destroy(raster);
+                if (this == null || generation != _generation)
+                {
+                    GameplayTrace.Record(new GameplayTrace.Entry { kind = "recognition_discarded", gestureId = gesture.traceId, detail = "input_reset_or_scene_unloaded" });
+                    return;
+                }
+                _isRecognizing = false;
+                _activeGesture = null;
+                _feedbackGesture = gesture;
+                _feedbackHandled = false;
+                GameplayTrace.Record(new GameplayTrace.Entry
+                {
+                    kind = "recognition_result", gestureId = gesture.traceId, symbol = res.symbolId,
+                    accepted = res.isValid, confidence = res.confidence, oodDistance = res.oodDistance,
+                    inferenceMs = res.inferenceMs, detail = res.rejectReason, source = recognizerMode.ToString()
+                });
                 if (res.isValid && !string.IsNullOrEmpty(res.symbolId))
                 {
-                    gameManager.OnSymbolRecognized(res.symbolId);
+                    gameManager.OnSymbolRecognized(res.symbolId, gesture.traceId);
                 }
-                else
-                {
-                    TriggerFade(failColor);
-                }
-            });
+                if (!_feedbackHandled) Fade(gesture.lines, res.isValid ? drawingColor : failColor);
+                _feedbackGesture = null;
+                OnRecognitionCompleted?.Invoke(res);
+            };
+            try { GetActiveRecognizer().Recognize(gesture.strokes, raster, complete); }
+            catch (Exception exception)
+            {
+                complete(new RecognitionResult { isValid = false, rejectReason = "Recognizer error: " + exception.Message });
+                Debug.LogWarning("[TouchDrawCanvas] " + exception.Message);
+            }
         }
 
         private void HandleCastFeedback(string symbolId, bool matched)
         {
-            TriggerFade(matched ? successColor : failColor);
+            if (_feedbackGesture == null) return;
+            _feedbackHandled = true;
+            Fade(_feedbackGesture.lines, matched ? successColor : failColor);
         }
 
-        private void TriggerFade(Color color)
+        private void Fade(List<LineRenderer> lines, Color color)
         {
-            _fadeColor = color;
-            _fadeTimer = 0.28f;
-            _line.startColor = color;
-            _line.endColor = color;
+            _fades.Add(new TrailFade { lines = lines, color = color });
+        }
+
+        private LineRenderer AcquireLine()
+        {
+            LineRenderer line;
+            if (_linePool.Count > 0) { line = _linePool.Pop(); _pooled.Remove(line); }
+            else
+            {
+                var child = new GameObject("StrokeTrail");
+                child.transform.SetParent(transform, false);
+                line = child.AddComponent<LineRenderer>();
+            }
+            line.sharedMaterial = _trailMaterial;
+            line.startWidth = lineWidth;
+            line.endWidth = lineWidth * 0.7f;
+            line.numCapVertices = line.numCornerVertices = 4;
+            line.sortingOrder = 500;
+            line.useWorldSpace = true;
+            line.positionCount = 0;
+            line.startColor = line.endColor = drawingColor;
+            return line;
+        }
+
+        private void ReturnLine(LineRenderer line)
+        {
+            if (line == null || !_pooled.Add(line)) return;
+            line.positionCount = 0;
+            _linePool.Push(line);
+        }
+
+        private void ReturnLines(List<LineRenderer> lines)
+        {
+            foreach (var line in lines) ReturnLine(line);
+        }
+
+        private void UpdateFades()
+        {
+            for (int i = _fades.Count - 1; i >= 0; i--)
+            {
+                var fade = _fades[i];
+                fade.remaining -= Time.unscaledDeltaTime;
+                var color = fade.color;
+                color.a *= Mathf.Clamp01(fade.remaining / 0.28f);
+                foreach (var line in fade.lines) if (line != null) line.startColor = line.endColor = color;
+                if (fade.remaining > 0f) continue;
+                ReturnLines(fade.lines);
+                _fades.RemoveAt(i);
+            }
         }
 
         private Vector3 ScreenToWorld(Vector2 screenPos)
@@ -244,6 +409,20 @@ namespace PlantTouchZombie.Input
         private void HandleDebugKeyboard()
         {
 #if UNITY_EDITOR
+            if (gameManager != null && gameManager.HasLaneBoundHero)
+            {
+                // On mushroom stages, keys 1..5 issue lane-move commands (digits 2..5 require 19-class model on device).
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha1)) gameManager.OnSymbolRecognized("I");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha2)) gameManager.OnSymbolRecognized("two");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha3)) gameManager.OnSymbolRecognized("three");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha4)) gameManager.OnSymbolRecognized("four");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha5)) gameManager.OnSymbolRecognized("five");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha6)) gameManager.OnSymbolRecognized("L");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha7)) gameManager.OnSymbolRecognized("heart");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha8)) gameManager.OnSymbolRecognized("triangle");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha9)) gameManager.OnSymbolRecognized("N");
+                return;
+            }
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha1)) gameManager.OnSymbolRecognized("dash");
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha2)) gameManager.OnSymbolRecognized("I");
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha3)) gameManager.OnSymbolRecognized("circle");

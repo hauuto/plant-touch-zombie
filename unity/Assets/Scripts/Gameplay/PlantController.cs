@@ -9,6 +9,10 @@ namespace PlantTouchZombie.Gameplay
     public class PlantController : MonoBehaviour
     {
         public PlantData Data { get; private set; }
+        public int CurrentLane { get; private set; }
+        public bool IsSliding => _slideRemaining > 0f;
+        public bool IsFrozen => _freezeRemaining > 0f;
+        public bool CanShootNow => !IsSliding && !IsFrozen;
         public float heroScale = 1.28f;
         public Vector3 MuzzlePosition => GetMuzzle(0);
 
@@ -30,6 +34,125 @@ namespace PlantTouchZombie.Gameplay
         private float _recoilTimer;
         private Vector3 _recoilScale = Vector3.one;
         private float _dazeTimer;
+        private float _slideRemaining;
+        private float _slideDuration;
+        private float _slideStartY;
+        private float _slideTargetY;
+        private float _freezeRemaining;
+        private GameObject _raftVisual;
+        private GameObject _iceVisual;
+        private static Sprite _raftSprite;
+        private static Sprite _iceSprite;
+
+        public void SetLane(int lane, bool onWaterLane)
+        {
+            CurrentLane = lane;
+            UpdateRaftVisual(onWaterLane);
+        }
+
+        public void SlideToLane(int targetLane, float targetY, float duration, int sortingOrder, bool targetOnWaterLane)
+        {
+            CurrentLane = targetLane;
+            if (_sr != null) _sr.sortingOrder = sortingOrder;
+            UpdateRaftVisual(targetOnWaterLane);
+
+            if (duration <= 0.001f)
+            {
+                _slideRemaining = 0f;
+                var p = transform.position;
+                p.y = targetY;
+                transform.position = p;
+                return;
+            }
+
+            _slideStartY = transform.position.y;
+            _slideTargetY = targetY;
+            _slideDuration = duration;
+            _slideRemaining = duration;
+        }
+
+        public void ApplyFreeze(float duration)
+        {
+            _freezeRemaining = Mathf.Max(_freezeRemaining, duration);
+            UpdateIceVisual(_freezeRemaining > 0f);
+        }
+
+        public void StepTimersForTest(float dt)
+        {
+            if (_slideRemaining > 0f)
+            {
+                _slideRemaining = Mathf.Max(0f, _slideRemaining - dt);
+                float u = _slideDuration > 0f ? 1f - (_slideRemaining / _slideDuration) : 1f;
+                var p = transform.position;
+                p.y = Mathf.Lerp(_slideStartY, _slideTargetY, u);
+                transform.position = p;
+            }
+            if (_freezeRemaining > 0f)
+            {
+                _freezeRemaining = Mathf.Max(0f, _freezeRemaining - dt);
+                UpdateIceVisual(_freezeRemaining > 0f);
+            }
+        }
+
+        private void UpdateRaftVisual(bool show)
+        {
+            if (!show)
+            {
+                if (_raftVisual != null) _raftVisual.SetActive(false);
+                return;
+            }
+            if (_raftVisual == null)
+            {
+                _raftVisual = new GameObject("WaterRaft");
+                _raftVisual.transform.SetParent(transform, false);
+                _raftVisual.transform.localPosition = new Vector3(0f, -0.05f, 0f);
+                var rsr = _raftVisual.AddComponent<SpriteRenderer>();
+                rsr.sprite = GetRaftSprite();
+                rsr.sortingOrder = _sr != null ? _sr.sortingOrder - 1 : 19;
+            }
+            _raftVisual.SetActive(true);
+        }
+
+        private void UpdateIceVisual(bool show)
+        {
+            if (!show)
+            {
+                if (_iceVisual != null) _iceVisual.SetActive(false);
+                return;
+            }
+            if (_iceVisual == null)
+            {
+                _iceVisual = new GameObject("IceBlock");
+                _iceVisual.transform.SetParent(transform, false);
+                _iceVisual.transform.localPosition = new Vector3(0f, 0.35f, 0f);
+                var isr = _iceVisual.AddComponent<SpriteRenderer>();
+                isr.sprite = GetIceSprite();
+                isr.sortingOrder = _sr != null ? _sr.sortingOrder + 2 : 25;
+            }
+            _iceVisual.SetActive(true);
+        }
+
+        private static Sprite GetRaftSprite()
+        {
+            if (_raftSprite != null) return _raftSprite;
+            var tex = new Texture2D(32, 12, TextureFormat.RGBA32, false);
+            var px = new Color[32 * 12];
+            for (int i = 0; i < px.Length; i++) px[i] = new Color(0.24f, 0.62f, 0.28f, 0.92f);
+            tex.SetPixels(px); tex.Apply();
+            _raftSprite = Sprite.Create(tex, new Rect(0, 0, 32, 12), new Vector2(0.5f, 0.5f), 40f);
+            return _raftSprite;
+        }
+
+        private static Sprite GetIceSprite()
+        {
+            if (_iceSprite != null) return _iceSprite;
+            var tex = new Texture2D(28, 28, TextureFormat.RGBA32, false);
+            var px = new Color[28 * 28];
+            for (int i = 0; i < px.Length; i++) px[i] = new Color(0.55f, 0.88f, 1f, 0.55f);
+            tex.SetPixels(px); tex.Apply();
+            _iceSprite = Sprite.Create(tex, new Rect(0, 0, 28, 28), new Vector2(0.5f, 0.5f), 32f);
+            return _iceSprite;
+        }
 
         /// <summary>Wrong-stroke feedback: plant shudders and greys out while it can't shoot.</summary>
         public void Daze(float duration) { _dazeTimer = Mathf.Max(_dazeTimer, duration); }
@@ -76,6 +199,8 @@ namespace PlantTouchZombie.Gameplay
 
             _aimAngle = Mathf.Lerp(_aimAngle, 0f, Time.deltaTime * 6f);
 
+            StepTimersForTest(Time.deltaTime);
+
             float dazeWobble = 0f;
             if (_dazeTimer > 0f)
             {
@@ -83,7 +208,10 @@ namespace PlantTouchZombie.Gameplay
                 dazeWobble = Mathf.Sin(Time.time * 45f) * 7f * Mathf.Clamp01(_dazeTimer / 0.3f);
             }
             if (_sr != null && Data != null)
-                _sr.color = _dazeTimer > 0f ? Color.Lerp(Data.tintColor, new Color(0.55f, 0.55f, 0.55f, 1f), 0.6f) : Data.tintColor;
+            {
+                if (IsFrozen) _sr.color = Color.Lerp(Data.tintColor, new Color(0.5f, 0.85f, 1f, 1f), 0.65f);
+                else _sr.color = _dazeTimer > 0f ? Color.Lerp(Data.tintColor, new Color(0.55f, 0.55f, 0.55f, 1f), 0.6f) : Data.tintColor;
+            }
 
             transform.localScale = new Vector3(
                 heroScale * sx * _recoilScale.x,
@@ -95,7 +223,8 @@ namespace PlantTouchZombie.Gameplay
 
         public void FireAtTargets(
             List<ZombieController> targets,
-            Action<Projectile, ZombieController, PlantData> onProjectileImpact)
+            Action<Projectile, ZombieController, PlantData> onProjectileImpact,
+            int traceCastId = 0)
         {
             if (Data == null || targets == null || targets.Count == 0) return;
 
@@ -136,7 +265,7 @@ namespace PlantTouchZombie.Gameplay
                 var projObj = new GameObject("Projectile_" + Data.plantType);
                 projObj.transform.position = GetMuzzle(i);
                 var proj = projObj.AddComponent<Projectile>();
-                proj.Launch(Data, target, onProjectileImpact);
+                proj.Launch(Data, target, onProjectileImpact, traceCastId);
             }
         }
     }

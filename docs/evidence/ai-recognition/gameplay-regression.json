@@ -1,0 +1,26 @@
+{
+    "unityVersion": "6000.5.8f1",
+    "graphicsDevice": "NVIDIA GeForce RTX 3050 6GB Laptop GPU / Direct3D12",
+    "passed": true,
+    "checks": [
+        "All seven visual prefabs spawn through WaveSpawner; lane SortingGroups match the lawn.",
+        "105 controller-to-face assignments / 120 face slots; queued symbols exclude the current face symbol.",
+        "Basic: wrong cast -> stun/no damage; two correct casts -> real projectiles, symbol change, death, score and hidden symbols.",
+        "Six real levels start and spawn face zombies with their own stats and allowed symbol pools.",
+        "Boss throw: three gameplay Imps; passenger ink and baked body hidden; three-symbol parry succeeds.",
+        "Missing the boss parry deadline still destroys the hero and triggers Game Over.",
+        "Lose-line event remains connected through the new prefab.",
+        "Last zombie death still triggers victory; backend and progress writes were disabled for this check."
+    ],
+    "captures": [
+        "before-legacy-1920x1080.png",
+        "after-faces-1920x1080.png",
+        "after-faces-2400x1080.png",
+        "basic-after-correct-cast.png",
+        "boss-before-throw.png",
+        "boss-after-throw.png"
+    ],
+    "error": "",
+    "aiInferenceTested": false,
+    "androidTested": false
+}

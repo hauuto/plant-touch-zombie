@@ -1,0 +1,214 @@
+{
+  "zombies": [
+    {
+      "key": "01_imp",
+      "sprite": "Art/Zombies/01_imp.png",
+      "pixelsPerUnit": 750.625,
+      "pivotX": 0.466666667,
+      "pivotY": 0.103357472,
+      "speedMultiplier": 1.2,
+      "faces": [
+        {
+          "name": "Face_Main",
+          "x": -0.1039134,
+          "y": 1.2016653,
+          "canvasSize": 0.4979047
+        }
+      ]
+    },
+    {
+      "key": "02_normal",
+      "sprite": "Art/Zombies/02_normal.png",
+      "pixelsPerUnit": 516.6037736,
+      "pivotX": 0.51705653,
+      "pivotY": 0.051532942,
+      "speedMultiplier": 1.0,
+      "faces": [
+        {
+          "name": "Face_Main",
+          "x": -0.3629474,
+          "y": 2.1951059,
+          "canvasSize": 0.6000005
+        }
+      ]
+    },
+    {
+      "key": "03_conehead",
+      "sprite": "Art/Zombies/03_conehead.png",
+      "pixelsPerUnit": 570.9433962,
+      "pivotX": 0.522896699,
+      "pivotY": 0.04238806,
+      "speedMultiplier": 1.0,
+      "faces": [
+        {
+          "name": "Face_Main",
+          "x": -0.3187707,
+          "y": 1.6586583,
+          "canvasSize": 0.3661564
+        }
+      ]
+    },
+    {
+      "key": "04_pogo",
+      "sprite": "Art/Zombies/04_pogo.png",
+      "pixelsPerUnit": 567.9245283,
+      "pivotX": 0.54250797,
+      "pivotY": 0.03708134,
+      "speedMultiplier": 1.5,
+      "faces": [
+        {
+          "name": "Face_Main",
+          "x": -0.2438704,
+          "y": 2.0971096,
+          "canvasSize": 0.4790207
+        }
+      ]
+    },
+    {
+      "key": "05_buckethead",
+      "sprite": "Art/Zombies/05_buckethead.png",
+      "pixelsPerUnit": 576.2264151,
+      "pivotX": 0.551987768,
+      "pivotY": 0.037406484,
+      "speedMultiplier": 1.0,
+      "faces": [
+        {
+          "name": "Face_Main",
+          "x": -0.3253929,
+          "y": 1.8117878,
+          "canvasSize": 0.4487044
+        }
+      ]
+    },
+    {
+      "key": "06_football",
+      "sprite": "Art/Zombies/06_football.png",
+      "pixelsPerUnit": 455.4716981,
+      "pivotX": 0.496649916,
+      "pivotY": 0.041002278,
+      "speedMultiplier": 1.0,
+      "faces": [
+        {
+          "name": "Face_Main",
+          "x": -0.2327258,
+          "y": 2.0747722,
+          "canvasSize": 0.4481788
+        }
+      ]
+    },
+    {
+      "key": "07_gargantuar",
+      "sprite": "Art/Zombies/07_gargantuar.png",
+      "pixelsPerUnit": 314.7368421,
+      "pivotX": 0.519197952,
+      "pivotY": 0.0804769,
+      "speedMultiplier": 0.5,
+      "faces": [
+        {
+          "name": "Face_Main",
+          "x": -1.0659699,
+          "y": 2.6688963,
+          "canvasSize": 0.6223165
+        },
+        {
+          "name": "Face_ImpPassenger",
+          "x": 0.5353679,
+          "y": 3.3710702,
+          "canvasSize": 0.3705886
+        }
+      ]
+    }
+  ],
+  "symbols": [
+    {
+      "id": 0,
+      "displayName": "Gạch",
+      "level": 1,
+      "sprite": "Art/Symbols/lv1-gach.png"
+    },
+    {
+      "id": 1,
+      "displayName": "I",
+      "level": 1,
+      "sprite": "Art/Symbols/lv1-i.png"
+    },
+    {
+      "id": 2,
+      "displayName": "Tròn",
+      "level": 1,
+      "sprite": "Art/Symbols/lv1-tron.png"
+    },
+    {
+      "id": 3,
+      "displayName": "Gợn sóng",
+      "level": 1,
+      "sprite": "Art/Symbols/lv1-gon-song.png"
+    },
+    {
+      "id": 4,
+      "displayName": "V",
+      "level": 2,
+      "sprite": "Art/Symbols/lv2-v.png"
+    },
+    {
+      "id": 5,
+      "displayName": "L",
+      "level": 2,
+      "sprite": "Art/Symbols/lv2-l.png"
+    },
+    {
+      "id": 6,
+      "displayName": "Tim",
+      "level": 2,
+      "sprite": "Art/Symbols/lv2-tim.png"
+    },
+    {
+      "id": 7,
+      "displayName": "Tam giác",
+      "level": 3,
+      "sprite": "Art/Symbols/lv3-tam-giac.png"
+    },
+    {
+      "id": 8,
+      "displayName": "N",
+      "level": 3,
+      "sprite": "Art/Symbols/lv3-n.png"
+    },
+    {
+      "id": 9,
+      "displayName": "Sấm",
+      "level": 3,
+      "sprite": "Art/Symbols/lv3-sam.png"
+    },
+    {
+      "id": 10,
+      "displayName": "M",
+      "level": 4,
+      "sprite": "Art/Symbols/lv4-m.png"
+    },
+    {
+      "id": 11,
+      "displayName": "Vuông",
+      "level": 4,
+      "sprite": "Art/Symbols/lv4-vuong.png"
+    },
+    {
+      "id": 12,
+      "displayName": "E",
+      "level": 4,
+      "sprite": "Art/Symbols/lv4-e.png"
+    },
+    {
+      "id": 13,
+      "displayName": "Sao",
+      "level": 5,
+      "sprite": "Art/Symbols/lv5-sao.png"
+    },
+    {
+      "id": 14,
+      "displayName": "Hexagon",
+      "level": 6,
+      "sprite": "Art/Symbols/lv6-hexagon.png"
+    }
+  ]
+}

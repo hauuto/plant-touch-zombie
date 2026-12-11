@@ -10,22 +10,72 @@ namespace PlantTouchZombie.Gameplay
         public ZombieData Data { get; private set; }
         public int LaneIndex { get; private set; }
         public int CurrentHp { get; private set; }
+        public int TraceId { get; private set; }
         /// <summary>Front of the symbol chain: the stroke that hits this zombie.</summary>
         public SymbolEntry CurrentSymbol => _chain.Count > 0 ? _chain[0] : null;
         public bool IsAlive { get; private set; }
+        public bool IsPendingDeath { get; private set; }
+        public bool IsSubmerged => _submergeCycle != null && _submergeCycle.IsSubmerged;
+        public bool IsTargetable => IsAlive && !IsPendingDeath && !IsSubmerged;
         public bool IsSlowed => _slowTimer > 0f;
         public bool IsWindingUp => _windupTimer > 0f;
+        public bool IsNewspaperBroken => _newspaperBroken;
+        public bool IsBalloonPopped => _balloonPopped;
+        public ZombieMovementTerrain RuntimeMovementTerrain => _runtimeTerrain;
+        public bool IsImmuneToSplashAndMultiTarget => Data != null && Data.zombieType == ZombieType.ScreenDoor;
+        public bool IsBoss => Data != null && (
+            (Data.smashPhases != null && Data.smashPhases.Length > 0)
+            || Data.zombieType == ZombieType.Gargantuar
+            || Data.zombieType == ZombieType.BossShroomGargantuar
+            || Data.zombieType == ZombieType.BossShark
+            || Data.zombieType == ZombieType.BossFogGargantuar
+            || Data.zombieType == ZombieType.BossZomboss);
+        public float EffectiveSpeedMultiplier
+        {
+            get
+            {
+                if (Data == null) return 1f;
+                if (Data.zombieType == ZombieType.Newspaper && _newspaperBroken) return NewspaperRageSpeed;
+                return Data.speedMultiplier;
+            }
+        }
+
+        public const float NewspaperRageSpeed = 1.8f;
+        public const float BungeeDropSeconds = 0.5f;
+        public const int ZombossPhaseHp = 13;
+        public const float ZombossPhaseTransitionStunSeconds = 2.0f;
+        public const float ZombossImpDropIntervalSeconds = 8.0f;
+        public const float ZombossIceballIntervalSeconds = 10.0f;
+        public const float ZombossFreezeDurationSeconds = 4.0f;
+
+        public int BossPhase { get; private set; } = 1;
+        public bool IsBossTransitionStunned => _zombossTransitionStun > 0f;
+
+        public string[] GetSymbolChainIds()
+        {
+            var ids = new string[_chain.Count];
+            for (int i = 0; i < ids.Length; i++) ids[i] = _chain[i] != null ? _chain[i].id : null;
+            return ids;
+        }
 
         public Vector3 HitPoint => transform.position + new Vector3(0f, 0.65f * (Data != null ? Data.visualScale : 1f), 0f);
 
         public event Action<ZombieController> OnDied;
         public event Action<ZombieController> OnReachedLoseLine;
         public event Action<ZombieController> OnThrowImpsTriggered;
+        public event Action<ZombieController> OnSurfaced;
+        public event Action<ZombieController> OnBungeeLanded;
+        public event Action<ZombieController> OnBombCartExploded;
+        public event Action<ZombieController> OnBossSmashExecuted;
+        public event Action<ZombieController, int> OnZombossIceball;
+        public event Action<ZombieController, int> OnZombossBungeeImp;
 
         const int MaxBadges = 3;
 
         private SpriteRenderer _bodyRenderer;
         private Animator _animator;
+        private ZombieFaceView _faceView;
+        private bool _faceHasSymbol;
         private Transform _badgeRoot;
         private readonly SpriteRenderer[] _badgeBg = new SpriteRenderer[MaxBadges];
         private readonly SpriteRenderer[] _badgeIcon = new SpriteRenderer[MaxBadges];
@@ -50,10 +100,115 @@ namespace PlantTouchZombie.Gameplay
         private float _vaultTimer;
         private float _vaultFromX, _vaultToX;
 
+        // special zombie runtime state
+        private bool _newspaperBroken;
+        private bool _balloonPopped;
+        private ZombieMovementTerrain _runtimeTerrain;
+        private LaneTerrain _laneTerrain = LaneTerrain.Land;
+        private SubmergeCycle _submergeCycle;
+        private float _dropTimer;
+        private float _dropStartY;
+        private bool _bungeeDroppedImp;
+        private bool _externalSymbolHidden;
+
         // boss
         private int _nextPhase;
         private float _windupTimer;
         private float _stunTimer;
+        private float _smashWindupOverride;
+        private float _zombossTransitionStun;
+        private float _zombossImpTimer;
+        private float _zombossIceballTimer;
+
+        public void SetSmashWindupOverride(float seconds)
+        {
+            _smashWindupOverride = seconds;
+        }
+
+        public void SetLaneTerrain(LaneTerrain terrain)
+        {
+            _laneTerrain = terrain;
+        }
+
+        public void SetExternalSymbolHidden(bool hidden)
+        {
+            if (_externalSymbolHidden == hidden) return;
+            _externalSymbolHidden = hidden;
+            UpdateSymbolVisibility();
+        }
+
+        public bool IsSymbolVisible => IsAlive && !IsPendingDeath && !IsSubmerged && !_externalSymbolHidden;
+
+        public void StartBungeeDrop(float dropHeight = 3.0f)
+        {
+            _dropTimer = BungeeDropSeconds;
+            _dropStartY = _laneY + dropHeight;
+            var p = transform.position;
+            p.y = _dropStartY;
+            transform.position = p;
+        }
+
+        public void StepSpecialTimersForTest(float dt)
+        {
+            if (!IsAlive) return;
+            if (_submergeCycle != null)
+            {
+                bool prevSub = _submergeCycle.IsSubmerged;
+                _submergeCycle.Step(dt, out bool justSurfaced);
+                if (prevSub != _submergeCycle.IsSubmerged)
+                {
+                    UpdateSymbolVisibility();
+                }
+                if (justSurfaced)
+                {
+                    OnSurfaced?.Invoke(this);
+                }
+            }
+            if (_dropTimer > 0f)
+            {
+                _dropTimer = Mathf.Max(0f, _dropTimer - dt);
+                float u = 1f - (_dropTimer / BungeeDropSeconds);
+                var p = transform.position;
+                p.y = Mathf.Lerp(_dropStartY, _laneY, u);
+                transform.position = p;
+                if (_dropTimer <= 0f && !_bungeeDroppedImp)
+                {
+                    _bungeeDroppedImp = true;
+                    OnBungeeLanded?.Invoke(this);
+                }
+            }
+            if (Data != null && Data.zombieType == ZombieType.BossZomboss)
+            {
+                if (_zombossTransitionStun > 0f)
+                {
+                    _zombossTransitionStun = Mathf.Max(0f, _zombossTransitionStun - dt);
+                }
+                else
+                {
+                    _zombossImpTimer -= dt;
+                    if (_zombossImpTimer <= 0f)
+                    {
+                        _zombossImpTimer += ZombossImpDropIntervalSeconds;
+                        int impLane = UnityEngine.Random.Range(0, LaneLayout.LaneCount);
+                        OnZombossBungeeImp?.Invoke(this, impLane);
+                    }
+
+                    _zombossIceballTimer -= dt;
+                    if (_zombossIceballTimer <= 0f)
+                    {
+                        _zombossIceballTimer += ZombossIceballIntervalSeconds;
+                        int freezeLane = UnityEngine.Random.Range(0, LaneLayout.LaneCount);
+                        OnZombossIceball?.Invoke(this, freezeLane);
+                    }
+                }
+            }
+        }
+
+        private void UpdateSymbolVisibility()
+        {
+            bool show = IsSymbolVisible;
+            if (_badgeRoot != null) _badgeRoot.gameObject.SetActive(show);
+        }
 
         private static Sprite _circleBadgeSprite;
 
@@ -67,30 +222,60 @@ namespace PlantTouchZombie.Gameplay
             Func<ZombieController, SymbolEntry> symbolProvider = null)
         {
             Data = data;
+            TraceId = GameplayTrace.NextId();
             LaneIndex = laneIndex;
             CurrentHp = data.maxHp;
             _baseWalkSpeed = baseWalkSpeed;
             _loseLineX = loseLineX;
             _symbolProvider = symbolProvider;
             IsAlive = true;
+            IsPendingDeath = false;
+            _newspaperBroken = false;
+            _balloonPopped = false;
+            _bungeeDroppedImp = false;
+            _dropTimer = 0f;
+            _externalSymbolHidden = false;
+            BossPhase = 1;
+            _zombossTransitionStun = 0f;
+            _zombossImpTimer = ZombossImpDropIntervalSeconds;
+            _zombossIceballTimer = ZombossIceballIntervalSeconds;
+            _runtimeTerrain = data != null ? data.movementTerrain : ZombieMovementTerrain.Land;
+            _submergeCycle = null;
+            if (data != null && data.zombieType == ZombieType.Snorkel)
+            {
+                _submergeCycle = new SubmergeCycle(SubmergeCycle.SnorkelSubmergeSeconds, SubmergeCycle.SnorkelSurfaceSeconds, startSubmerged: false);
+            }
+            else if (data != null && data.zombieType == ZombieType.BossShark)
+            {
+                _submergeCycle = new SubmergeCycle(SubmergeCycle.SharkSubmergeSeconds, SubmergeCycle.SharkSurfaceSeconds, startSubmerged: false);
+            }
             _laneY = transform.position.y;
             _hopClock = UnityEngine.Random.Range(0f, 0.3f);
 
             transform.localScale = Vector3.one * data.visualScale;
 
-            _bodyRenderer = GetComponent<SpriteRenderer>();
-            if (_bodyRenderer == null) _bodyRenderer = gameObject.AddComponent<SpriteRenderer>();
-            _bodyRenderer.sprite = data.defaultSprite;
-            _bodyRenderer.sortingOrder = sortingOrder;
-
-            _animator = GetComponent<Animator>();
-            if (_animator == null) _animator = gameObject.AddComponent<Animator>();
-            _animator.runtimeAnimatorController = data.animatorController;
+            if (data.faceVisualPrefab != null)
+            {
+                _faceView = gameObject.AddComponent<ZombieFaceView>();
+                _faceView.Initialize(data, sortingOrder);
+                _bodyRenderer = _faceView.Body;
+            }
+            else
+            {
+                _bodyRenderer = GetComponent<SpriteRenderer>();
+                if (_bodyRenderer == null) _bodyRenderer = gameObject.AddComponent<SpriteRenderer>();
+                _bodyRenderer.sprite = data.defaultSprite;
+                _bodyRenderer.sortingOrder = sortingOrder;
+                _animator = GetComponent<Animator>();
+                if (_animator == null) _animator = gameObject.AddComponent<Animator>();
+                _animator.runtimeAnimatorController = data.animatorController;
+            }
 
             BuildSymbolBadges(sortingOrder + 5);
             _chain.Clear();
             if (initialSymbol != null) _chain.Add(initialSymbol);
             RefillChain(Mathf.Max(1, data.symbolChainLength));
+            GameplayTrace.Record(new GameplayTrace.Entry { kind = "zombie_spawn", after = GameplayTrace.Snapshot(this) });
         }
 
         // ---------------- symbol chain ----------------
@@ -99,7 +284,8 @@ namespace PlantTouchZombie.Gameplay
         {
             _badgeRoot = new GameObject("SymbolChain").transform;
             _badgeRoot.SetParent(transform, false);
-            _badgeRoot.localPosition = new Vector3(Data.symbolOffset.x, Data.symbolOffset.y, 0f);
+            Vector2 offset = _faceView != null ? _faceView.QueueOffset : Data.symbolOffset;
+            _badgeRoot.localPosition = new Vector3(offset.x, offset.y, 0f);
 
             for (int i = 0; i < MaxBadges; i++)
             {
@@ -136,9 +322,12 @@ namespace PlantTouchZombie.Gameplay
         private void RefreshBadges()
         {
             _symbolPopTimer = 0.22f;
+            _faceHasSymbol = _faceView != null && _faceView.SetSymbol(CurrentSymbol != null ? CurrentSymbol.id : null);
             for (int i = 0; i < MaxBadges; i++)
             {
-                bool on = i < _chain.Count && _chain[i] != null;
+                // Show only the current symbol. Face prefabs render it themselves;
+                // legacy sprites retain one fallback badge, with no queued previews.
+                bool on = i == 0 && !_faceHasSymbol && i < _chain.Count && _chain[i] != null;
                 _badgeBg[i].gameObject.SetActive(on);
                 if (!on) continue;
                 _badgeIcon[i].sprite = _chain[i].icon;
@@ -151,9 +340,11 @@ namespace PlantTouchZombie.Gameplay
             for (int i = 0; i < MaxBadges; i++)
             {
                 if (_badgeBg[i] == null) continue;
-                float sc = i == 0 ? frontScale : 0.44f;
+                float sc = i == 0 ? frontScale : (_faceView != null ? _faceView.QueueScale : 0.44f);
                 _badgeBg[i].transform.localScale = Vector3.one * sc;
                 _badgeBg[i].transform.localPosition = i == 0 ? Vector3.zero : new Vector3(0.38f + (i - 1) * 0.42f, -0.06f, 0f);
+                if (_faceHasSymbol && i > 0)
+                    _badgeBg[i].transform.localPosition = new Vector3((i - 1 - (_chain.Count - 2) * 0.5f) * 0.42f, 0f, 0f);
                 Color bg = IsWindingUp ? new Color(1f, 0.55f, 0.5f, 0.95f) : new Color(1f, 1f, 1f, i == 0 ? 0.92f : 0.7f);
                 _badgeBg[i].color = bg;
                 _badgeIcon[i].color = new Color(1f, 1f, 1f, i == 0 ? 1f : 0.75f);
@@ -173,9 +364,66 @@ namespace PlantTouchZombie.Gameplay
         /// symbol: it pops the front of the chain (refilled when empty). Null = plain damage (auto
         /// peas, splash, bombs) that leaves the chain alone.
         /// </summary>
+        public bool TakeDamageImmediate(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider, bool deferDeathUntilVisualHit)
+        {
+            if (!IsAlive || IsPendingDeath || IsSubmerged) return false;
+
+            if (deferDeathUntilVisualHit && CurrentHp - amount <= 0)
+            {
+                CurrentHp = 0;
+                IsPendingDeath = true;
+                _hitFlashTimer = 0.14f;
+                _chain.Clear();
+                RefreshBadges();
+                if (_badgeRoot != null) _badgeRoot.gameObject.SetActive(false);
+                if (_countdownText != null) _countdownText.gameObject.SetActive(false);
+                return true;
+            }
+
+            return TakeDamage(amount, nextSymbolProvider);
+        }
+
+        public void CompletePendingDeath()
+        {
+            if (!IsAlive || !IsPendingDeath) return;
+            Die();
+        }
+
         public bool TakeDamage(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider)
         {
-            if (!IsAlive) return false;
+#if UNITY_EDITOR
+            var before = GameplayTrace.Snapshot(this);
+#endif
+            bool killed = ApplyDamage(amount, nextSymbolProvider);
+#if UNITY_EDITOR
+            GameplayTrace.Record(new GameplayTrace.Entry
+            {
+                kind = "damage_applied", damage = amount, before = before, after = GameplayTrace.Snapshot(this),
+                source = nextSymbolProvider != null ? "drawn_symbol" : "plain_damage"
+            });
+#endif
+            return killed;
+        }
+
+        private bool ApplyDamage(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider)
+        {
+            if (!IsAlive || IsSubmerged) return false;
+
+            // Special first-hit transitions (direct drawn strokes)
+            if (nextSymbolProvider != null && Data != null)
+            {
+                if (Data.zombieType == ZombieType.Newspaper && !_newspaperBroken)
+                {
+                    _newspaperBroken = true;
+                }
+                else if (Data.zombieType == ZombieType.Balloon && !_balloonPopped)
+                {
+                    _balloonPopped = true;
+                    _runtimeTerrain = (_laneTerrain == LaneTerrain.Water)
+                        ? ZombieMovementTerrain.Water
+                        : ZombieMovementTerrain.Land;
+                }
+            }
 
             CurrentHp -= amount;
             _hitFlashTimer = 0.14f;
@@ -186,9 +434,20 @@ namespace PlantTouchZombie.Gameplay
                 return true;
             }
 
+            // Dr. Zomboss 2-phase transition (26 = 13 + 13): 2s immobile stun and reset smash phase for Phase 2
+            if (Data != null && Data.zombieType == ZombieType.BossZomboss && BossPhase == 1 && CurrentHp <= ZombossPhaseHp)
+            {
+                BossPhase = 2;
+                _zombossTransitionStun = ZombossPhaseTransitionStunSeconds;
+                _nextPhase = 0;
+                _windupTimer = 0f;
+                if (_countdownText != null) _countdownText.gameObject.SetActive(false);
+            }
+
             if (Data.canThrowImps && !_hasThrownImps && CurrentHp < Data.throwHpThreshold)
             {
                 _hasThrownImps = true;
+                if (_faceView != null) _faceView.RemovePassenger();
                 if (_animator != null) _animator.SetTrigger("Throw");
                 OnThrowImpsTriggered?.Invoke(this);
             }
@@ -229,19 +488,34 @@ namespace PlantTouchZombie.Gameplay
             if (_badgeRoot != null) _badgeRoot.gameObject.SetActive(false);
             if (_countdownText != null) _countdownText.gameObject.SetActive(false);
             if (_animator != null) _animator.SetTrigger("Die");
+            if (_faceView != null) _faceView.PlayDeath();
+            if (Data != null && Data.zombieType == ZombieType.BombCart)
+            {
+                OnBombCartExploded?.Invoke(this);
+            }
             OnDied?.Invoke(this);
-            Destroy(gameObject, 2.2f);
+            if (Application.isPlaying) Destroy(gameObject, 2.2f);
         }
 
         // ---------------- boss smash phases ----------------
 
         private void TryStartSmashPhase()
         {
-            if (Data.smashPhases == null || _nextPhase >= Data.smashPhases.Length || IsWindingUp) return;
-            if ((float)CurrentHp / Data.maxHp > Data.smashPhases[_nextPhase]) return;
+            if (Data.smashPhases == null || _nextPhase >= Data.smashPhases.Length || IsWindingUp || IsBossTransitionStunned) return;
+            float hpFraction;
+            if (Data.zombieType == ZombieType.BossZomboss)
+            {
+                float phaseHp = BossPhase == 1 ? (CurrentHp - ZombossPhaseHp) : CurrentHp;
+                hpFraction = phaseHp / ZombossPhaseHp;
+            }
+            else
+            {
+                hpFraction = (float)CurrentHp / Data.maxHp;
+            }
+            if (hpFraction > Data.smashPhases[_nextPhase]) return;
             _nextPhase++;
 
-            _windupTimer = Data.smashWindupSeconds;
+            _windupTimer = _smashWindupOverride > 0f ? _smashWindupOverride : Data.smashWindupSeconds;
             _chain.Clear();
             int guard = 0;
             while (_chain.Count < 3 && guard++ < 20 && _symbolProvider != null)
@@ -261,7 +535,14 @@ namespace PlantTouchZombie.Gameplay
         {
             var go = new GameObject("SmashCountdown");
             go.transform.SetParent(transform, false);
-            go.transform.localPosition = new Vector3(Data.symbolOffset.x, Data.symbolOffset.y + 0.75f, 0f);
+            Vector2 offset = _faceView != null ? _faceView.QueueOffset : Data.symbolOffset;
+            float y = offset.y + 0.75f;
+            if (_faceView != null)
+            {
+                float topLimit = (2.15f - transform.position.y) / Mathf.Max(0.01f, transform.lossyScale.y);
+                if (y > topLimit) { y = topLimit; offset.x -= 0.8f; }
+            }
+            go.transform.localPosition = new Vector3(offset.x, y, 0f);
             _countdownText = go.AddComponent<TextMesh>();
             _countdownText.characterSize = 0.1f;
             _countdownText.fontSize = 64;
@@ -298,6 +579,7 @@ namespace PlantTouchZombie.Gameplay
                 JuiceManager.Instance.SpawnFloatingPopup(transform.position + Vector3.up * 0.5f, "RẦM!", new Color(0.9f, 0.85f, 0.8f), 70);
             }
             if (Data.spawnSfx != null && AudioManager.Instance != null) AudioManager.Instance.PlaySfx(Data.spawnSfx);
+            OnBossSmashExecuted?.Invoke(this);
             _chain.Clear();
             RefillChain(Data.symbolChainLength);
         }
@@ -307,6 +589,7 @@ namespace PlantTouchZombie.Gameplay
         private void Update()
         {
             if (!IsAlive) return;
+            if (_faceView != null) _faceView.SetWalking(false);
 
             if (_slowTimer > 0f)
             {
@@ -323,6 +606,9 @@ namespace PlantTouchZombie.Gameplay
                 else _bodyRenderer.color = Color.white;
             }
 
+            StepSpecialTimersForTest(Time.deltaTime);
+            if (_dropTimer > 0f) return;
+
             UpdateBadgeAnim();
 
             // boss windup / stun freeze movement
@@ -334,9 +620,9 @@ namespace PlantTouchZombie.Gameplay
                 if (_windupTimer <= 0f) Smash();
                 return;
             }
-            if (_stunTimer > 0f) { _stunTimer -= Time.deltaTime; transform.localRotation = Quaternion.Euler(0f, 0f, 6f); return; }
+            if (_stunTimer > 0f || _zombossTransitionStun > 0f) { if (_stunTimer > 0f) _stunTimer -= Time.deltaTime; transform.localRotation = Quaternion.Euler(0f, 0f, 6f); return; }
 
-            float speed = _baseWalkSpeed * Data.speedMultiplier * _slowMultiplier;
+            float speed = _baseWalkSpeed * EffectiveSpeedMultiplier * _slowMultiplier;
             bool hopping = Data.hops && !_lostPogo;
 
             // pogo vault in progress
@@ -353,8 +639,8 @@ namespace PlantTouchZombie.Gameplay
                 return;
             }
 
-            // eating plants in the way
-            var blocker = SupportPlant.FindBlocking(LaneIndex, transform.position.x);
+            // eating plants in the way (pending-death zombies no longer bite)
+            var blocker = IsPendingDeath ? null : SupportPlant.FindBlocking(LaneIndex, transform.position.x);
             if (blocker != null)
             {
                 if (hopping)
@@ -376,23 +662,32 @@ namespace PlantTouchZombie.Gameplay
             if (hopping) UpdateHop(speed);
             else
             {
-                if (Data.hops) speed /= Mathf.Max(1f, Data.speedMultiplier); // walking without the stick
+                if (Data.hops) speed = _baseWalkSpeed * Data.walkSpeedMultiplier * _slowMultiplier;
                 transform.position += Vector3.left * (speed * Time.deltaTime);
+                if (_faceView != null) _faceView.SetWalking(true);
             }
             CheckLoseLine();
         }
 
-        private void CheckLoseLine()
+        public void CheckLoseLine()
         {
+            if (!IsAlive || IsPendingDeath) return;
             if (transform.position.x <= _loseLineX)
             {
+                GameplayTrace.Record(new GameplayTrace.Entry { kind = "lose_line", before = GameplayTrace.Snapshot(this) });
                 IsAlive = false;
+                if (_faceView != null) _faceView.SetWalking(false);
                 OnReachedLoseLine?.Invoke(this);
             }
         }
 
         private void UpdateBadgeAnim()
         {
+            if (_faceView != null)
+            {
+                _symbolPopTimer = Mathf.Max(0f, _symbolPopTimer - Time.deltaTime);
+                _faceView.SetFeedback(IsWindingUp, transform.position.x < _loseLineX + 2.6f, _symbolPopTimer / 0.22f);
+            }
             if (_badgeBg[0] == null || !_badgeBg[0].gameObject.activeSelf) return;
             bool inDanger = transform.position.x < _loseLineX + 2.6f;
             float front = 0.64f;

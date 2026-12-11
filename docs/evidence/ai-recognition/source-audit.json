@@ -1,0 +1,64 @@
+{
+  "scope": "Isolated Unity project checked against workspace after final AI and gameplay regression runs.",
+  "all_listed_files_exact": true,
+  "files": [
+    {
+      "path": "unity/Assets/Scripts/Input/ISymbolRecognizer.cs",
+      "workspace_sha256": "f3e005e5e3c739a290873fe3c08782882c9a4d8ee891df4440a2caed5655e063",
+      "tested_sha256": "f3e005e5e3c739a290873fe3c08782882c9a4d8ee891df4440a2caed5655e063",
+      "exact_match": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/TouchDrawCanvas.cs",
+      "workspace_sha256": "5157fd1c1ecabdb4647498f342f7ac79e48fa5e73d600bc9719265b0b3aa3ca3",
+      "tested_sha256": "5157fd1c1ecabdb4647498f342f7ac79e48fa5e73d600bc9719265b0b3aa3ca3",
+      "exact_match": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/SentisSymbolRecognizer.cs",
+      "workspace_sha256": "e7c5dc96aceaa3857fbe8b23fe0e5fee87c33dea240a1d8272124548425a6589",
+      "tested_sha256": "e7c5dc96aceaa3857fbe8b23fe0e5fee87c33dea240a1d8272124548425a6589",
+      "exact_match": true
+    },
+    {
+      "path": "unity/Assets/Editor/AiRecognitionSetup.cs",
+      "workspace_sha256": "09933c5b32362b0b77a603344765fabd00ea7120551094c93252e13638ab2161",
+      "tested_sha256": "09933c5b32362b0b77a603344765fabd00ea7120551094c93252e13638ab2161",
+      "exact_match": true
+    },
+    {
+      "path": "unity/Assets/Editor/AiStrokeGameplayCheck.cs",
+      "workspace_sha256": "efa3c61a1bfbe6dbd2073be6abcd769c63ce4cab279190954cdd485d6a79205c",
+      "tested_sha256": "efa3c61a1bfbe6dbd2073be6abcd769c63ce4cab279190954cdd485d6a79205c",
+      "exact_match": true
+    },
+    {
+      "path": "unity/Assets/Editor/ZombieFaceGameplayCheck.cs",
+      "workspace_sha256": "60467a861ecce6db1ab946202d8cfb3066de27969a896992b6e090608e52ed2b",
+      "tested_sha256": "60467a861ecce6db1ab946202d8cfb3066de27969a896992b6e090608e52ed2b",
+      "exact_match": true
+    },
+    {
+      "path": "unity/Assets/Editor/Fixtures/ai-stroke-cases.json",
+      "workspace_sha256": "00ecbaecb5164bcc7aa99be11a1bdac6cfc929592bcf3fe26e2ff4beeb49a0ae",
+      "tested_sha256": "00ecbaecb5164bcc7aa99be11a1bdac6cfc929592bcf3fe26e2ff4beeb49a0ae",
+      "exact_match": true
+    },
+    {
+      "path": "unity/Assets/Models/symbol_dinov2s.onnx",
+      "workspace_sha256": "fcaf59706b205088c721247f55c7026632e937e3f7dc5c2040595b967546d9a2",
+      "tested_sha256": "fcaf59706b205088c721247f55c7026632e937e3f7dc5c2040595b967546d9a2",
+      "exact_match": true
+    },
+    {
+      "path": "unity/Assets/Models/symbol_dinov2s.meta.json",
+      "workspace_sha256": "706785e7f2e71670f56227eb9ffa745f45db6bae4310aea61e6b24698de67d10",
+      "tested_sha256": "706785e7f2e71670f56227eb9ffa745f45db6bae4310aea61e6b24698de67d10",
+      "exact_match": true
+    }
+  ],
+  "checkpoint_sha256": "0f1cc5e6b6989e9665f3ef23ebf9887e9868336bb56331340055762bf8d66332",
+  "backbone_revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+  "raw_tensor_capture_note": "18 NCHW float32 captures remain in ignored .utmp/ai/unity/rasters; reproduce with the AI check menu.",
+  "quality_note": "Integration passed. Correct and accepted on 13/15 synthetic canonical shapes; M -> V, L rejected; unknown scribble accepted as star."
+}

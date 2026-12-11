@@ -2,6 +2,13 @@ using UnityEngine;
 
 namespace PlantTouchZombie.Data
 {
+    public enum ZombieMovementTerrain
+    {
+        Land = 0,
+        Water = 1,
+        Flying = 2
+    }
+
     public enum ZombieType
     {
         Imp,
@@ -10,7 +17,18 @@ namespace PlantTouchZombie.Data
         Pogo,
         Buckethead,
         Football,
-        Gargantuar
+        Gargantuar,
+        Newspaper,
+        DuckyTube,
+        Snorkel,
+        Balloon,
+        ScreenDoor,
+        Bungee,
+        BombCart,
+        BossShroomGargantuar,
+        BossShark,
+        BossFogGargantuar,
+        BossZomboss
     }
 
     [CreateAssetMenu(fileName = "ZombieData", menuName = "PlantTouchZombie/Zombie Data")]
@@ -36,8 +54,11 @@ namespace PlantTouchZombie.Data
         public float smashWindupSeconds = 4.5f;
 
         [Header("Movement Style")]
+        public ZombieMovementTerrain movementTerrain = ZombieMovementTerrain.Land;
         [Tooltip("Pogo-style: travels in discrete hops (moves only while airborne) instead of walking.")]
         public bool hops = false;
+        [Tooltip("Baseline speed multiplier after losing the pogo stick.")]
+        public float walkSpeedMultiplier = 1f;
         public float hopHeight = 0.55f;
         public float hopAirTime = 0.55f;
         public float hopGroundTime = 0.16f;
@@ -48,6 +69,8 @@ namespace PlantTouchZombie.Data
         public int throwImpCount = 3;
 
         [Header("Visuals & Audio")]
+        [Tooltip("Optional face-symbol prefab. Gameplay movement and combat remain owned by ZombieController.")]
+        public GameObject faceVisualPrefab;
         public RuntimeAnimatorController animatorController;
         public Sprite defaultSprite;
         public float visualScale = 1f;

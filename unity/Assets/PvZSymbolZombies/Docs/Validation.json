@@ -1,0 +1,16 @@
+{
+  "csharp_files_syntax_checked": 8,
+  "native_yaml_assets_checked": 11,
+  "prefabs": 7,
+  "symbol_pngs_unchanged": 15,
+  "zombie_pngs_unchanged": 7,
+  "face_anchors": 8,
+  "symbol_face_placements_checked": 120,
+  "unity_editor_available": false,
+  "unity_play_mode_tested": false,
+  "unity_csharp_compilation_tested": false,
+  "shader_gpu_tested": false,
+  "target_unity_editor": "6000.5.8f1",
+  "project_version_file": "6000.5.8f1",
+  "native_reserialization_requires_user_editor": true
+}

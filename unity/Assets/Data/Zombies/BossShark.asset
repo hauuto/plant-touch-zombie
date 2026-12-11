@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab7451b943f1954ca5ec083fc6d5c29, type: 3}
+  m_Name: BossShark
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieData
+  zombieType: 15
+  displayNameVi: "C\xE1 M\u1EADp Zombie"
+  maxHp: 20
+  speedMultiplier: 0.2
+  scoreValue: 1500
+  symbolChainLength: 2
+  biteDps: 2
+  smashPhases:
+  - 0.6
+  smashWindupSeconds: 4.5
+  movementTerrain: 1
+  hops: 0
+  walkSpeedMultiplier: 0.2
+  hopHeight: 0.55
+  hopAirTime: 0.55
+  hopGroundTime: 0.16
+  canThrowImps: 0
+  throwHpThreshold: 5
+  throwImpCount: 3
+  faceVisualPrefab: {fileID: 1000, guid: 97ad45e566bc5bbb97f38c11186e14fb, type: 3}
+  animatorController: {fileID: 9100000, guid: c04000c0c54e5e3408000e852ab87611, type: 2}
+  defaultSprite: {fileID: 7229946936006681999, guid: f9fbfde4f9a450d4f83b090a999215b6, type: 3}
+  visualScale: 0.78
+  symbolOffset: {x: 0, y: 2.05}
+  spawnSfx: {fileID: 8300000, guid: 13f29b64d425d3645a522d3b72d7862f, type: 3}
+  deathSfx: {fileID: 8300000, guid: 911502d6e232bae40afcdbec215e341f, type: 3}
+  specialSfx: {fileID: 8300000, guid: 6acd2eb23d274e34b8c60adac6a780b3, type: 3}

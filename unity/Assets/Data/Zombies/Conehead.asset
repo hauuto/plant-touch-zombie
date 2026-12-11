@@ -15,13 +15,14 @@ MonoBehaviour:
   zombieType: 2
   displayNameVi: "N\xF3n cam"
   maxHp: 3
-  speedMultiplier: 1
+  speedMultiplier: 0.7
   scoreValue: 180
   symbolChainLength: 2
   biteDps: 1
   canThrowImps: 0
   throwHpThreshold: 5
   throwImpCount: 3
+  faceVisualPrefab: {fileID: 1000, guid: bde834c6b6fa56f1a5b5ed8786078d1b, type: 3}
   animatorController: {fileID: 9100000, guid: d0996c35e6c1ae94dba01d6572abd27e, type: 2}
   defaultSprite: {fileID: 733120500320451902, guid: 442ae481ff457f34fa791bc4dc5eaa4a, type: 3}
   visualScale: 0.8

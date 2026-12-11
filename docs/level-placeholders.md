@@ -1,0 +1,61 @@
+# Ghi chú Placeholder và Quy tắc chia đợt cho 30 màn (`levels.json`)
+
+Tài liệu này ghi lại mọi sprite/prefab thay thế tạm thời, quy tắc chia đợt và các hành vi đặc biệt chưa cài khi tạo 5 asset cây mới, 11 asset zombie/boss mới và 30 asset `unity/Assets/Data/Levels/Map{m}/M{m}S{s}.asset` theo thiết kế 11/12/2026.
+
+## 1. Asset dữ liệu 5 cây mới (`unity/Assets/Data/Plants/`)
+
+Tất cả 5 cây mới đã có **asset dữ liệu `PlantData` riêng** (đúng sát thương, kiểu đạn `Straight`/`Lob`, `projectileFlightTime`, `laneBound`, splash); hình ảnh/âm thanh tạm dùng lại từ cây gần nhất:
+
+| Asset `PlantData` | Thông số chính | Sprite/Animator tạm dùng từ |
+|---|---|---|
+| `Repeater.asset` (Đậu đôi) | Straight, dmg 2, 1 mục tiêu | `Peashooter.asset` |
+| `CabbagePult.asset` (Bắp cải) | Lob, dmg 1, flight 0.7s | `Peashooter.asset` |
+| `MelonPult.asset` (Dưa hấu) | Lob, dmg 2, splash 2 (dmg 1), flight 1.2s | `FirePeashooter.asset` |
+| `StraightShroom.asset` (Nấm thẳng) | Straight, dmg 2, `laneBound=true` | `Peashooter.asset` |
+| `LobShroom.asset` (Nấm cầu) | Lob, dmg 2, flight 1.2s, `adjacentLaneSplash=1`, `laneBound=true` | `FirePeashooter.asset` |
+
+Với các màn `playerPicksPlants = true` (`1-6`, `3-5`, `3-6`, `5-5`, `5-6`), `heroPlants` gán sẵn cây mặc định để màn luôn có ≥1 cây hợp lệ trước khi có UI chọn cây.
+
+## 2. Asset dữ liệu 7 zombie thường mới + 4 boss mới (`unity/Assets/Data/Zombies/`)
+
+Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng** (đúng máu, tốc độ nền, `movementTerrain`, `smashPhases`); hình ảnh tạm dùng lại từ zombie gần nhất (chỉ cần đổi `defaultSprite` / `faceVisualPrefab` / `animatorController` trên `.asset`, không cứng trong code):
+
+| Asset `ZombieData` | Máu / Tốc độ / Địa hình | Visual tạm dùng từ | Hành vi đặc biệt CHƯA cài (làm vòng sau) |
+|---|---|---|---|
+| `Newspaper.asset` (Đọc báo) | 3 / 0.7 / Land | `Conehead.asset` | Đã cài: phá báo ở nét đầu → tốc độ 1.8 |
+| `DuckyTube.asset` (Phao) | 2 / 0.7 / Water | `Basic.asset` | Đã cài: chỉ sinh ở làn Water |
+| `Snorkel.asset` (Ống thở) | 3 / 0.7 / Water | `Conehead.asset` | Đã cài: `SubmergeCycle` 3s lặn / 3s nổi |
+| `Balloon.asset` (Bong bóng) | 2 / 0.9 / Flying | `Pogo.asset` (`hops=false`) | Đã cài: nét đầu chọc bóng → đi bộ Land hoặc Water |
+| `ScreenDoor.asset` (Cửa chắn) | 4 / 0.6 / Land | `Buckethead.asset` | Đã cài: miễn sát thương lan và mục tiêu phụ đa mục tiêu |
+| `Bungee.asset` (Nhảy dù) | 2 / 0.7 (tạm) / Land | `Imp.asset` | Đã cài: rơi giữa sân 0.5s rồi thả 1 Imp (`M5S2` MidField) |
+| `BombCart.asset` (Xe mìn) | 5 / 0.5 / Land | `Buckethead.asset` | Đã cài: nổ khi chết, diệt zombie thường trong 1 ô (không diệt boss) |
+| `BossShroomGargantuar.asset` | 14 / 0.2 / Land, `[0.75, 0.4]` | `Gargantuar.asset` | Đã cài: phun bào tử ẩn ký hiệu 2.5s mỗi pha đập |
+| `BossShark.asset` | 20 / 0.2 / Water, `[0.6]` | `Gargantuar.asset` | Đã cài: `SubmergeCycle` 3s lặn mỗi 6s, nổi sinh 2 Phao |
+| `BossFogGargantuar.asset` | 16 / 0.2 / Land, `[0.8, 0.55, 0.3]` | `Gargantuar.asset` | Đã cài: phủ sương kín sân 3s mỗi pha đập |
+| `BossZomboss.asset` | 26 / 0.2 / Land, `[0.5]` | `Gargantuar.asset` | Đã cài: 2 pha 13+13, bất động 2s, cầu băng 4s (chu kỳ 10s), thả Imp nhảy dù mỗi 8s |
+
+## 3. Placeholder nền map (`mapTheme`)
+
+| Map | Asset đang dùng | Ghi chú |
+|---|---|---|
+| Map 1 (Vườn ngày) | `Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg` | Nền thật |
+| Map 2 (Vườn đêm) | `Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg` | Nền thật |
+| Map 3 (Sông) | `Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg` | **Placeholder** (chưa có nền Sông ngày) |
+| Map 4 (Sông tối) | `Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg` | **Placeholder** (chưa có nền Sông tối) |
+| Map 5 (Nóc nhà) | `Assets/PvZSymbolZombies/Art/Maps/03_Roof_Day.jpg` | Nền thật |
+
+## 4. Quy tắc chia đợt (từ mục 8 & mục 9)
+
+- **Map thường** (Map 1, Map 3, Map 5 trừ màn `5-4`): **8 đợt**, `delayBeforeWave = [9, 8, 7, 6, 5, 7, 6, 5]`. Đợt 5 đặt `isHugeWave = true`; đợt 8 đặt `isHugeWave = true, isFinalWave = true`.
+- **Map có nấm** (Map 2, Map 4, và màn `5-4`): **6 đợt**, `delayBeforeWave = [8, 7, 6, 6, 5, 5]`. Đợt 3 đặt `isHugeWave = true`; đợt 6 đặt `isHugeWave = true, isFinalWave = true`.
+- **Phân bổ số lượng**: Mỗi đợt có tối thiểu 1 zombie; phần dư chia theo trọng số tăng dần về đợt lớn và đợt cuối. Tổng số zombie của mỗi màn khớp chính xác cột **Con** trong bảng mục 8.
+- **Boss**: Các màn 6 (`1-6`, `2-6`, `3-6`, `4-6`, `5-6`) đặt 1 Boss vào **đợt cuối**.
+
+## 5. Điểm mơ hồ & danh sách ứng viên chọn cây (`PlantPickerRules`)
+
+- **Danh sách ứng viên chọn cây (`playerPicksPlants = true`)** đặt tại một chỗ duy nhất `PlantPickerRules.cs`:
+  - **Màn 1-6**: chọn 1 trong 3 cây (`Peashooter`, `SnowPea`, `Threepeater`).
+  - **Màn 3-5, 3-6**: chọn cặp gồm 1 cây đạn thẳng (`SnowPea`, `Threepeater`, `FirePeashooter`, `Repeater`) và 1 cây đạn vòng cầu (`CabbagePult`, `MelonPult`).
+  - **Màn 5-5, 5-6**: chọn 1 trong 8 cây (`Peashooter`, `SnowPea`, `Threepeater`, `FirePeashooter`, `Repeater`, `CabbagePult`, `MelonPult`, `StraightShroom` — tất cả trừ `LobShroom`).
+- **Hai làn nước ở Map 3 & Map 4**: Sân có 5 làn (chỉ số 0..4), tài liệu ghi "Hai làn giữa là nước" nhưng không chỉ rõ cặp làn nào. Mặc định đặt ở làn 3 và 4 tính từ trên xuống — chỉ số `2` và `3` (`[Land, Land, Water, Water, Land]`), định nghĩa tại hằng số `LevelData.DefaultWaterMapLaneTerrain`.
+- **Tốc độ `Bungee` (Nhảy dù)**: Tài liệu ghi tốc độ `—` (vì rơi vào giữa sân); tạm đặt `speedMultiplier = 0.7` cho tới khi cài cơ chế rơi giữa sân.

@@ -1,0 +1,360 @@
+{
+  "passed": true,
+  "base_main": "258964e71b5b964e652cdd6c931b57fef0f38525",
+  "unity_version": "6000.5.8f1",
+  "graphics_device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU / Direct3D12",
+  "gameplay_groups": 8,
+  "ai_replay_cases": 19,
+  "synthetic_quality": {
+    "canonical_cases": 15,
+    "correct_top1": 14,
+    "accepted_and_correct": 13,
+    "rejected_canonical": [
+      "L"
+    ],
+    "accepted_wrong": [
+      {
+        "case": "M",
+        "predicted": "V"
+      }
+    ],
+    "unknown_scribble": {
+      "name": "unknown_scribble",
+      "expectedId": "",
+      "targetId": "dash",
+      "predictedId": "star",
+      "rejectReason": "",
+      "faceAfter": "dash",
+      "accepted": true,
+      "top1Correct": false,
+      "confidence": 0.9999204874038696,
+      "oodDistance": 0.16791695356369019,
+      "inferenceMs": 121.05560302734375,
+      "totalMs": 554.6493530273438,
+      "hpBefore": 5,
+      "hpAfter": 5,
+      "mistakesDelta": 1,
+      "strokeCount": 1,
+      "raster": "rasters/unknown_scribble.png",
+      "probabilities": [
+        1.880865047043656e-10,
+        2.345338516224118e-15,
+        2.0593420767484397e-14,
+        7.676216046093032e-05,
+        4.1443178099356826e-13,
+        5.5369151104323056e-12,
+        1.3415465405230975e-09,
+        6.974253531459584e-13,
+        6.254513795767025e-09,
+        4.6550055476934915e-11,
+        0.9999204874038696,
+        2.717162033150089e-06,
+        8.772142734425614e-11,
+        1.722124911207254e-13,
+        5.463254382220839e-08
+      ]
+    }
+  },
+  "numerical_parity": {
+    "input_pixels_exact": true,
+    "all_top1_match": true,
+    "max_probability_diff": 1.989305019378662e-06,
+    "max_distance_diff": 5.662441253662109e-07,
+    "probability_atol": 0.0001,
+    "distance_atol": 0.0001,
+    "passed": true
+  },
+  "onnx_sha256": "fcaf59706b205088c721247f55c7026632e937e3f7dc5c2040595b967546d9a2",
+  "checkpoint_sha256": "0f1cc5e6b6989e9665f3ef23ebf9887e9868336bb56331340055762bf8d66332",
+  "speed_changes": [
+    {
+      "type": "Basic",
+      "before": "1",
+      "after": "0.7"
+    },
+    {
+      "type": "Conehead",
+      "before": "1",
+      "after": "0.7"
+    },
+    {
+      "type": "Buckethead",
+      "before": "1",
+      "after": "0.7"
+    },
+    {
+      "type": "Football",
+      "before": "1",
+      "after": "0.7"
+    },
+    {
+      "type": "Imp",
+      "before": "1.2",
+      "after": "0.9"
+    },
+    {
+      "type": "Pogo",
+      "before": "1.5",
+      "after": "1.2"
+    },
+    {
+      "type": "Gargantuar",
+      "before": "0.5",
+      "after": "0.2"
+    }
+  ],
+  "pogo_after_losing_stick": "0.7",
+  "unity_guid_count": 406,
+  "duplicate_guids": {},
+  "python_ast_files": 5,
+  "source_files": [
+    {
+      "path": "unity/Assets/Scripts/Data/LevelData.cs",
+      "sha256": "a9379ab46f4c59eeccc8251c5973e523d8376b9cca191a6bdb0f9375e91dabf7",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Data/PlantData.cs",
+      "sha256": "fb5ae8b9698ad9565b8717045634e46c8ba2fab8204aeb0e6cb47eb2fcc512a9",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Data/SymbolDatabase.cs",
+      "sha256": "019c4ce3d12fa6986867b544ec9c9faf6326f509676a9676620563070f011b78",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Data/ZombieData.cs",
+      "sha256": "4bacd3ca442bb0c30c9833c19ed60bdfd2797cb96d15571c94454c4be3d6a1df",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/AudioManager.cs",
+      "sha256": "1bb656fd90330cefcdbddb1734e5f0b18197c3375e2637f17e61b9cb6744ff3a",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/CameraFitter2D.cs",
+      "sha256": "a54ddb5366e5c288a73b4a9131c07428dcdaaf494011d17c6c4d624ef86a080e",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/GameManager.cs",
+      "sha256": "6bfc4f99b33c60c7f338b159c5f32197c549e02c28ee895c3527948f24a30ad6",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/GameplayTrace.cs",
+      "sha256": "69200f1ede2d344cd38d76d417761d0f1824cd0e365a0b97e63b20cc1e3ebd49",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/GameSession.cs",
+      "sha256": "0190ba8c752f87fdb77309bd3ae9f3c7cde81764c26a9c6cb04f1b249b11292c",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/JuiceManager.cs",
+      "sha256": "3cf1b1c5c31717959e47c79bdec7d34e5389213c469130d74d2a64f450f877a1",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/LaneLayout.cs",
+      "sha256": "9de5e0720866698a8cece417f16617bf7f3636193167faa76c55420b4eebedb7",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/LawnArt.cs",
+      "sha256": "4f6ab356a98893e0d11e6ea7bdf6d397ea83cb174b8d21c60798eaf81f656dcd",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/PlantController.cs",
+      "sha256": "1762aaaa2e505a834a4f18f26fba71bd75ef953cd4b5b01b2bb27f08a84505c3",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/PlantingController.cs",
+      "sha256": "69077b2e766ac65a7c1242651b2a3f38a5598427d4fc81082e4b5402183d6820",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ProceduralArt.cs",
+      "sha256": "98adb1b25a32914ad2b9b0f31e1a46746c590d3d059ace0b5cd3dfb2dd983055",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/Projectile.cs",
+      "sha256": "7b5070f8fcb3da41f6f86a8867b9a8dcc2e5ef553662dd7ea62a07e0743271fa",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/SunManager.cs",
+      "sha256": "2253d8c75e90a017a1259ca408a934dc51f7a77dc86ff926142db79c15bb900b",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/SupportPlant.cs",
+      "sha256": "adf1aac2d4c85bda101867ec2be5949b5d3c1d493c47f422cbbb03f3f2e34850",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/WaveSpawner.cs",
+      "sha256": "a57a31adaa541330c48ad70a9de38cc844cb8d621f3ab1e66977a2e7fe454647",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ZombieController.cs",
+      "sha256": "24952f42239bedbacdebd03a5e2520a303cb957cb124cc87ccfd91283f0b70a7",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ZombieFaceView.cs",
+      "sha256": "3ebb13b61cded0d02b2bb884d0923453031b41ba7051dfbc7a001fdf90a15ba5",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/HttpSymbolRecognizer.cs",
+      "sha256": "f03e11fccff4bad69becddf6657c89dcf3c1e8849b595566b244bbc761f5582a",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/ISymbolRecognizer.cs",
+      "sha256": "f3e005e5e3c739a290873fe3c08782882c9a4d8ee891df4440a2caed5655e063",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/SentisSymbolRecognizer.cs",
+      "sha256": "e7c5dc96aceaa3857fbe8b23fe0e5fee87c33dea240a1d8272124548425a6589",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/SimpleGestureRecognizer.cs",
+      "sha256": "f94d63ba7a4b09720ca1fc1b5644bced133e7da41421e7a64379d56c547fef3a",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/StrokeRasterizer.cs",
+      "sha256": "2aff0cc715485901c7d151e20177655dc0ac00f918eba3b37121436e8fd3788e",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/SymbolSlugMapper.cs",
+      "sha256": "618816b25ef0e282e55962a6d8c78557378019bab8f0006ba240f44a23c62d15",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/TouchDrawCanvas.cs",
+      "sha256": "ae08fa8577f61992c915738d3a0ce52dd8dc72433182222b2ae91f80b9f35dbf",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Network/ApiClient.cs",
+      "sha256": "41a8f838d230f3cdf76055d8384a8371fa079ec60007722fe28059d56cf2ddeb",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/GameplayHUD.cs",
+      "sha256": "01bce597126c3fccfc41b5ef7ba8a3d273649117e14013ce1a7357a2bb589f17",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/MainMenuController.cs",
+      "sha256": "557c8d362aa3b8fdf532600c95671277294b2ec0f71986ca87271f24bd570910",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/PvZHudSkin.cs",
+      "sha256": "c13a2b95d5375676153ba154876a246566415283e46543e1b3b91545fd3d5ecf",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/PvZMenuSkin.cs",
+      "sha256": "17365debd19050c624ec1cc3aea53a3829264961d04ec960d2c9876a5b703fea",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/PvZUiAssets.cs",
+      "sha256": "9cae77353050f531daa4e3fb897d2e93d660fc6ab09a677df60d198bffa94cad",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/SafeAreaFitter.cs",
+      "sha256": "4eb234d9550b2d88ea850dd6ce4e9bf982024553ca1fcea29828122727be6768",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/SeedBankUI.cs",
+      "sha256": "5c0f504a010e9d51690fca4a1538f1eb2717d70ea2fff08bc0afa753ce8b42dc",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Editor/ZombieFaceGameplayCheck.cs",
+      "sha256": "3ae7d3b2d109828daa4a2f169404624fa2054287ca9bca212042b0c7e6ed525f",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Editor/AiStrokeGameplayCheck.cs",
+      "sha256": "efa3c61a1bfbe6dbd2073be6abcd769c63ce4cab279190954cdd485d6a79205c",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Editor/AiRecognitionSetup.cs",
+      "sha256": "09933c5b32362b0b77a603344765fabd00ea7120551094c93252e13638ab2161",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Basic.asset",
+      "sha256": "46aa37d02ca22b2549ddd23c0f8fae57883b131e4c1e2d90389aeee4f8f69b61",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Buckethead.asset",
+      "sha256": "b9954737972996592d11812bff59f458953ab38028104ec07b32d726940dfa91",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Conehead.asset",
+      "sha256": "cf5f8fac042f69e3fb644515a16a4a3b7972f7ccafa8cee69e88a80f1a0ccc9f",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Football.asset",
+      "sha256": "ac205dddbaf9a1d2be158fbecbf5b322e309000a689e8532d0929c1c2ea7d8ae",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Gargantuar.asset",
+      "sha256": "556cf598645ffca3efe2d1adb4301d0a453cc35a4c17b0463ed5f46378ff22e0",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Imp.asset",
+      "sha256": "9910e611d86e5beb4c1cc9ef5e1e5314050edd08bbf53036611bc17707338c36",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Pogo.asset",
+      "sha256": "70e4a2d453f5311ac54fa8370aad0fd23466834c1eb5a14838d853ed98736c13",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Scenes/Gameplay.unity",
+      "sha256": "410ac4b3c719b80c0b04c310ee2b961fd89a8d19c8f53ba8d8116f23633850ef",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/ProjectSettings/ProjectSettings.asset",
+      "sha256": "e1d11e3d9a10e07e8fcf6850d996971ef3f2047fdfdf1ab3ea57fc6fcae2ea35",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Packages/manifest.json",
+      "sha256": "19abf4e9d2bfe22607e24bc8bb8be54c62b8c122610f9c83d0c66e778b6fcb6e",
+      "tested_copy_matches": true
+    }
+  ],
+  "android_tested": false,
+  "full_six_level_playthrough": false,
+  "scope": "Final isolated Windows Editor checks after updating vyx to origin/main and applying the speed changes. No backend writes. Synthetic replay accuracy is reported separately from integration success."
+}
