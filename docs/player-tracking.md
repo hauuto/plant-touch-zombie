@@ -3,6 +3,7 @@
 ## Định danh người chơi
 
 - Mỗi bản cài game tự động đăng ký một `player_id` (UUID v4) qua `POST /players` trong `ApiClient.EnsurePlayer` và lưu cục bộ trong `PlayerPrefs` tại khoá `ptz_player_id`.
+- Tại một thời điểm chỉ có một lượt đăng ký (`EnsurePlayer`) chạy; các lời gọi đồng thời sẽ chờ lượt đang chạy hoàn tất rồi dùng chung kết quả để tránh tạo trùng nhiều `player_id`.
 - Không có hệ thống tài khoản hay đăng nhập, không sử dụng `SystemInfo.deviceUniqueIdentifier` và không thu thập dữ liệu cá nhân.
 
 ## Dữ liệu gửi lên server
@@ -19,8 +20,9 @@ Khi thắng màn, `ShowVictory` vẫn giữ lời gọi `SaveScore` (`POST /play
 ## Hàng đợi gửi lại khi offline
 
 - Cả `/runs` và `/scores` đều đi qua cùng hàng đợi lưu bền trong `PlayerPrefs` (khoá `ptz_pending_queue`, tối đa 50 mục; nếu đầy sẽ bỏ mục cũ nhất).
-- Khi `EnsurePlayer` thành công hoặc sau mỗi lần gửi thành công, `ApiClient` tự xả hàng đợi theo thứ tự vào trước ra trước và dừng lại ở mục lỗi đầu tiên.
-- Phản hồi HTTP `4xx` (lỗi dữ liệu) bị loại khỏi hàng đợi kèm cảnh báo (`Debug.LogWarning`, không in header hay API key) để tránh lặp vô hạn; lỗi mạng, timeout và HTTP `5xx` được giữ lại để gửi lại lần sau.
+- Khi `EnsurePlayer` thành công hoặc sau mỗi lần gửi thành công, `ApiClient` tự xả hàng đợi theo thứ tự vào trước ra trước và dừng lại ở mục lỗi đầu tiên. Nếu game mở lên lúc offline (`IsOnline == false`), lần gửi tiếp theo sẽ kiểm tra lại `/health` qua `EnsurePlayer` trước khi xếp hàng.
+- Các mã được **giữ lại** để gửi lần sau: HTTP `401`, `403`, `404`, `408`, `429`, mọi lỗi mạng, timeout và HTTP `5xx` (riêng `401`/`403` ghi thêm cảnh báo API key có thể sai hoặc đã đổi, không in header hay key).
+- Các mã `4xx` còn lại (như `400`, `422`) bị **loại bỏ** kèm `Debug.LogWarning` (có mã lỗi, không in header hay API key) để tránh lặp vô hạn.
 
 ## Giới hạn đã biết
 
