@@ -15,6 +15,10 @@ namespace PlantTouchZombie.Gameplay
         public SymbolEntry CurrentSymbol => _chain.Count > 0 ? _chain[0] : null;
         public bool IsAlive { get; private set; }
         public bool IsPendingDeath { get; private set; }
+        public int PendingIncomingDamage { get; private set; }
+        public bool HasLethalPendingDamage => IsAlive && PendingIncomingDamage >= CurrentHp;
+        public void AddPendingDamage(int amount) { if (amount > 0) PendingIncomingDamage += amount; }
+        public void ClearPendingDamage(int amount) { if (amount > 0) PendingIncomingDamage = Mathf.Max(0, PendingIncomingDamage - amount); }
         public bool IsSubmerged => _submergeCycle != null && _submergeCycle.IsSubmerged;
         public bool IsTargetable => IsAlive && !IsPendingDeath && !IsSubmerged;
         public bool IsSlowed => _slowTimer > 0f;
@@ -224,6 +228,7 @@ namespace PlantTouchZombie.Gameplay
             Func<ZombieController, SymbolEntry> symbolProvider = null)
         {
             Data = data;
+            PendingIncomingDamage = 0;
             TraceId = GameplayTrace.NextId();
             LaneIndex = laneIndex;
             CurrentHp = data.maxHp;
@@ -493,6 +498,7 @@ namespace PlantTouchZombie.Gameplay
         private void Die()
         {
             IsAlive = false;
+            PendingIncomingDamage = 0;
             if (Data.hops)
             {
                 transform.position = new Vector3(transform.position.x, _laneY, transform.position.z);
