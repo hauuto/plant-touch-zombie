@@ -331,11 +331,11 @@ namespace PlantTouchZombie.Gameplay
         private IEnumerator ReadySetPlantThenStart()
         {
             OnCountdownStep?.Invoke(0);
-            yield return new WaitForSeconds(0.75f);
+            yield return new WaitForSeconds(0.55f);
             OnCountdownStep?.Invoke(1);
-            yield return new WaitForSeconds(0.75f);
+            yield return new WaitForSeconds(0.55f);
             OnCountdownStep?.Invoke(2);
-            yield return new WaitForSeconds(0.6f);
+            yield return new WaitForSeconds(0.40f);
             _countdown = null;
             if (!IsPlaying) yield break;
             if (enablePlanting)
