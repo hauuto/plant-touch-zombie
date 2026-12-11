@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using PlantTouchZombie.Data;
+using PlantTouchZombie.Network;
 
 namespace PlantTouchZombie.Gameplay
 {
@@ -66,6 +67,11 @@ namespace PlantTouchZombie.Gameplay
         private float _lastMatchTime = -10f;
         private float _stunUntil;
         private Coroutine _countdown;
+        private int _strokesTotal;
+        private int _strokesCorrect;
+        private int _zombiesKilled;
+        private float _levelStartTime;
+        private readonly Dictionary<string, (int correct, int wrong)> _symbolStats = new Dictionary<string, (int correct, int wrong)>();
 
         private void Awake()
         {
@@ -102,6 +108,11 @@ namespace PlantTouchZombie.Gameplay
             Score = 0;
             ComboCount = 0;
             Mistakes = 0;
+            _strokesTotal = 0;
+            _strokesCorrect = 0;
+            _zombiesKilled = 0;
+            _symbolStats.Clear();
+            _levelStartTime = Time.time;
             _stunUntil = 0f;
             _lastMatchTime = -10f;
             IsPlaying = true;
@@ -236,6 +247,9 @@ namespace PlantTouchZombie.Gameplay
 
             if (matching.Count == 0)
             {
+                // Note: symbolId is the AI-recognized symbol, not necessarily the symbol the player intended to draw.
+                _strokesTotal++;
+                RecordSymbolStat(symbolId, false);
                 GameplayTrace.Record(new GameplayTrace.Entry
                 {
                     kind = "cast_mismatch", castId = traceCastId, symbol = symbolId,
@@ -248,6 +262,11 @@ namespace PlantTouchZombie.Gameplay
                 OnSymbolCastFeedback?.Invoke(symbolId, false);
                 return;
             }
+
+            // Note: symbolId is the AI-recognized symbol, not necessarily the symbol the player intended to draw.
+            _strokesTotal++;
+            _strokesCorrect++;
+            RecordSymbolStat(symbolId, true);
 
             // Combo streak within 4.5s
             ComboCount = (Time.time - _lastMatchTime <= 4.5f) ? ComboCount + 1 : 1;
@@ -399,6 +418,10 @@ namespace PlantTouchZombie.Gameplay
 
         private void HandleZombieDefeated(ZombieController z)
         {
+            if (z != null)
+            {
+                _zombiesKilled++;
+            }
             if (z != null && z.Data != null)
             {
                 float mult = 1f + Mathf.Max(0, ComboCount - 1) * 0.2f;
@@ -407,6 +430,37 @@ namespace PlantTouchZombie.Gameplay
                 Score += gained;
                 OnScoreChanged?.Invoke(Score);
             }
+        }
+
+        private void RecordSymbolStat(string symbolId, bool correct)
+        {
+            if (string.IsNullOrEmpty(symbolId)) return;
+            _symbolStats.TryGetValue(symbolId, out var counts);
+            if (correct) counts.correct++;
+            else counts.wrong++;
+            _symbolStats[symbolId] = counts;
+        }
+
+        public RunReport BuildRunReport(bool won, int score, int stars)
+        {
+            return new RunReport
+            {
+                level = CurrentLevelIndex + 1,
+                won = won,
+                score = score,
+                stars = stars,
+                durationS = Mathf.Max(0f, Time.time - _levelStartTime),
+                strokesTotal = _strokesTotal,
+                strokesCorrect = _strokesCorrect,
+                mistakes = Mistakes,
+                zombiesKilled = _zombiesKilled,
+                symbols = new Dictionary<string, (int correct, int wrong)>(_symbolStats)
+            };
+        }
+
+        public RunReport BuildRunReport(bool won)
+        {
+            return BuildRunReport(won, Score, won ? ComputeStars() : 0);
         }
 
         private void HandleProgressChanged(float progress) => OnProgressChanged?.Invoke(progress);
