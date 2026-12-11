@@ -1,3 +1,4 @@
+import sqlite3
 from uuid import UUID
 
 import pytest
@@ -30,10 +31,27 @@ def test_create_player(client, monkeypatch):
     response = client.post("/players")
     assert response.status_code == 201
     assert UUID(response.json()["player_id"])
+    assert response.json()["nickname"] is None
     with TestClient(app) as public:
         assert public.post("/players").status_code == 401
     monkeypatch.delenv("API_KEY")
     assert client.post("/players").status_code == 401
+
+
+def test_create_player_with_nickname_and_validation(client):
+    response = client.post("/players", json={"nickname": "Hau"})
+    assert response.status_code == 201
+    data = response.json()
+    assert UUID(data["player_id"])
+    assert data["nickname"] == "Hau"
+
+    stats = client.get(f"/players/{data['player_id']}/stats")
+    assert stats.status_code == 200
+    assert stats.json()["nickname"] == "Hau"
+    assert stats.json()["accuracy"] is None
+
+    assert client.post("/players", json={"nickname": ""}).status_code == 422
+    assert client.post("/players", json={"nickname": "a" * 25}).status_code == 422
 
 
 def test_save_score(client, player_id):
@@ -64,3 +82,232 @@ def test_progress_returns_best_score_per_level(client, player_id):
     ]}
     assert client.get("/players/unknown/progress").status_code == 404
     assert client.get(f"{path}/progress", headers={"X-API-Key": "wrong"}).status_code == 401
+
+
+def test_runs_accumulate_symbol_stats_and_best_rules(client):
+    pid = client.post("/players", json={"nickname": "Khoi"}).json()["player_id"]
+
+    # Loss with high score must NOT update best scores
+    loss_payload = {
+        "level": 1,
+        "won": False,
+        "score": 999,
+        "stars": 0,
+        "duration_s": 42.5,
+        "strokes_total": 10,
+        "strokes_correct": 6,
+        "mistakes": 4,
+        "zombies_killed": 5,
+        "symbols": {
+            "circle": {"correct": 4, "wrong": 1},
+            "lightning": {"correct": 2, "wrong": 3},
+        },
+    }
+    r1 = client.post(f"/players/{pid}/runs", json=loss_payload)
+    assert r1.status_code == 201
+    assert isinstance(r1.json()["run_id"], int)
+    assert client.get(f"/players/{pid}/progress").json() == {"levels": []}
+
+    # First win updates best
+    win1_payload = {
+        "level": 1,
+        "won": True,
+        "score": 150,
+        "stars": 2,
+        "duration_s": 60.0,
+        "strokes_total": 10,
+        "strokes_correct": 9,
+        "mistakes": 1,
+        "zombies_killed": 12,
+        "symbols": {
+            "circle": {"correct": 6, "wrong": 0},
+            "lightning": {"correct": 3, "wrong": 1},
+        },
+    }
+    r2 = client.post(f"/players/{pid}/runs", json=win1_payload)
+    assert r2.status_code == 201
+    assert r2.json()["run_id"] > r1.json()["run_id"]
+
+    # Equal score with higher stars updates best
+    win2_payload = {
+        "level": 1,
+        "won": True,
+        "score": 150,
+        "stars": 3,
+        "duration_s": 50.5,
+        "strokes_total": 5,
+        "strokes_correct": 5,
+        "mistakes": 0,
+        "zombies_killed": 8,
+    }
+    r3 = client.post(f"/players/{pid}/runs", json=win2_payload)
+    assert r3.status_code == 201
+
+    stats = client.get(f"/players/{pid}/stats")
+    assert stats.status_code == 200
+    body = stats.json()
+    assert body["player_id"] == pid
+    assert body["nickname"] == "Khoi"
+    assert body["total_runs"] == 3
+    assert body["wins"] == 2
+    assert body["total_playtime_s"] == pytest.approx(153.0)
+    assert body["strokes_total"] == 25
+    assert body["strokes_correct"] == 20
+    assert body["accuracy"] == pytest.approx(20 / 25)
+    assert body["zombies_killed"] == 25
+    assert body["best"] == [{"level": 1, "score": 150, "stars": 3}]
+    assert body["symbols"] == [
+        {"symbol_id": "circle", "correct": 10, "wrong": 1, "accuracy": pytest.approx(10 / 11)},
+        {"symbol_id": "lightning", "correct": 5, "wrong": 4, "accuracy": pytest.approx(5 / 9)},
+    ]
+
+
+def test_runs_validation_and_errors(client, player_id):
+    base_run = {
+        "level": 2,
+        "won": True,
+        "score": 100,
+        "stars": 2,
+        "duration_s": 30.0,
+        "strokes_total": 10,
+        "strokes_correct": 8,
+        "mistakes": 2,
+        "zombies_killed": 7,
+    }
+
+    # strokes_correct > strokes_total -> 422
+    assert client.post(
+        f"/players/{player_id}/runs",
+        json={**base_run, "strokes_total": 5, "strokes_correct": 6},
+    ).status_code == 422
+
+    # level 0 and level 7 -> 422
+    for invalid_level in (0, 7):
+        assert client.post(
+            f"/players/{player_id}/runs",
+            json={**base_run, "level": invalid_level},
+        ).status_code == 422
+
+    # Invalid symbol_id (non-letters or too long) -> 422
+    assert client.post(
+        f"/players/{player_id}/runs",
+        json={**base_run, "symbols": {"bad_1": {"correct": 1, "wrong": 0}}},
+    ).status_code == 422
+    assert client.post(
+        f"/players/{player_id}/runs",
+        json={**base_run, "symbols": {"a" * 17: {"correct": 1, "wrong": 0}}},
+    ).status_code == 422
+
+    # More than 32 symbols -> 422
+    too_many = {f"sym{chr(65 + (i % 26))}{chr(97 + (i // 26))}": {"correct": 1, "wrong": 0} for i in range(33)}
+    assert client.post(
+        f"/players/{player_id}/runs",
+        json={**base_run, "symbols": too_many},
+    ).status_code == 422
+
+    # Unknown player -> 404
+    assert client.post("/players/unknown/runs", json=base_run).status_code == 404
+    assert client.get("/players/unknown/stats").status_code == 404
+
+    # Missing/wrong API key -> 401
+    with TestClient(app) as public:
+        assert public.post(f"/players/{player_id}/runs", json=base_run).status_code == 401
+        assert public.get(f"/players/{player_id}/stats").status_code == 401
+        assert public.get("/stats/overview").status_code == 401
+
+
+def test_stats_overview_aggregates_and_sorts_symbols(client):
+    p1 = client.post("/players", json={"nickname": "Alice"}).json()["player_id"]
+    p2 = client.post("/players").json()["player_id"]
+
+    client.post(f"/players/{p1}/runs", json={
+        "level": 1,
+        "won": True,
+        "score": 200,
+        "stars": 3,
+        "duration_s": 40.0,
+        "strokes_total": 10,
+        "strokes_correct": 8,
+        "mistakes": 2,
+        "zombies_killed": 10,
+        "symbols": {
+            "circle": {"correct": 5, "wrong": 0},     # 1.0
+            "triangle": {"correct": 1, "wrong": 3},   # 0.25
+        },
+    })
+    client.post(f"/players/{p2}/runs", json={
+        "level": 6,
+        "won": False,
+        "score": 50,
+        "stars": 0,
+        "duration_s": 20.0,
+        "strokes_total": 10,
+        "strokes_correct": 4,
+        "mistakes": 6,
+        "zombies_killed": 3,
+        "symbols": {
+            "square": {"correct": 2, "wrong": 2},     # 0.5
+            "triangle": {"correct": 1, "wrong": 1},   # combined 2/6 = 0.333...
+        },
+    })
+
+    response = client.get("/stats/overview")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["players"] == 2
+    assert body["runs"] == 2
+    assert body["wins"] == 1
+    assert body["accuracy"] == pytest.approx(12 / 20)
+    assert body["symbols"] == [
+        {"symbol_id": "triangle", "correct": 2, "wrong": 4, "accuracy": pytest.approx(2 / 6)},
+        {"symbol_id": "square", "correct": 2, "wrong": 2, "accuracy": pytest.approx(0.5)},
+        {"symbol_id": "circle", "correct": 5, "wrong": 0, "accuracy": pytest.approx(1.0)},
+    ]
+
+
+def test_legacy_database_migrates_safely(tmp_path, monkeypatch):
+    # Create an old-schema SQLite DB (players without nickname, no runs/symbol_stats)
+    db_file = tmp_path / "game.sqlite3"
+    with sqlite3.connect(db_file) as conn:
+        conn.executescript("""
+            CREATE TABLE players (id TEXT PRIMARY KEY);
+            CREATE TABLE scores (
+                player_id TEXT NOT NULL REFERENCES players(id),
+                level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 6),
+                score INTEGER NOT NULL,
+                stars INTEGER NOT NULL,
+                PRIMARY KEY (player_id, level)
+            );
+            INSERT INTO players (id) VALUES ('legacy-player');
+            INSERT INTO scores (player_id, level, score, stars) VALUES ('legacy-player', 3, 500, 3);
+        """)
+
+    monkeypatch.setenv("SQLITE_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("API_KEY", "pytest-key")
+    with TestClient(app, headers={"X-API-Key": "pytest-key"}) as client:
+        # Old progress still readable
+        prog = client.get("/players/legacy-player/progress")
+        assert prog.status_code == 200
+        assert prog.json() == {"levels": [{"level": 3, "score": 500, "stars": 3}]}
+
+        # New stats endpoint works on migrated player (nickname is None)
+        stats = client.get("/players/legacy-player/stats")
+        assert stats.status_code == 200
+        assert stats.json() == {
+            "player_id": "legacy-player",
+            "nickname": None,
+            "total_runs": 0,
+            "wins": 0,
+            "total_playtime_s": 0.0,
+            "strokes_total": 0,
+            "strokes_correct": 0,
+            "accuracy": None,
+            "zombies_killed": 0,
+            "best": [{"level": 3, "score": 500, "stars": 3}],
+            "symbols": [],
+        }
+
+        # Creating a new player with nickname works on the migrated DB
+        created = client.post("/players", json={"nickname": "NewPlayer"})
+        assert created.status_code == 201
+        assert created.json()["nickname"] == "NewPlayer"
