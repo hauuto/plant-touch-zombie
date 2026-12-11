@@ -36,6 +36,7 @@ namespace PlantTouchZombie.Editor
             public List<string> heroPlants = new List<string>();
             public bool playerPicksPlants;
             public List<string> laneTerrain = new List<string>();
+            public List<int> activeLanes = new List<int>();
             public bool fogEnabled;
             public List<string> excludedSymbols = new List<string>();
             public float duplicateSymbolBias;
@@ -59,6 +60,8 @@ namespace PlantTouchZombie.Editor
             public string zombie;
             public int count;
             public float interval;
+            public string spawnMode;
+            public int spawnColumn;
         }
 
         private static readonly Dictionary<string, string> PlantAssetMap = new Dictionary<string, string>
@@ -289,6 +292,9 @@ namespace PlantTouchZombie.Editor
                     asset.excludedSymbols = row.excludedSymbols != null
                         ? new List<string>(row.excludedSymbols)
                         : new List<string>();
+                    asset.activeLanes = row.activeLanes != null
+                        ? new List<int>(row.activeLanes)
+                        : new List<int>();
 
                     asset.laneTerrain = new LaneTerrain[5];
                     for (int lane = 0; lane < 5; lane++)
@@ -359,11 +365,18 @@ namespace PlantTouchZombie.Editor
                                         errors++;
                                         continue;
                                     }
+                                    SpawnMode sMode = SpawnMode.EdgeRight;
+                                    if (!string.IsNullOrEmpty(er.spawnMode) && Enum.TryParse(er.spawnMode, true, out SpawnMode parsedMode))
+                                    {
+                                        sMode = parsedMode;
+                                    }
                                     wd.entries.Add(new WaveSpawnEntry
                                     {
                                         zombie = zd,
                                         count = er.count,
-                                        interval = er.interval
+                                        interval = er.interval,
+                                        spawnMode = sMode,
+                                        spawnColumn = er.spawnColumn > 0 ? er.spawnColumn : 4
                                     });
                                 }
                             }

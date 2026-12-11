@@ -11,12 +11,20 @@ namespace PlantTouchZombie.Data
         RoofSlope = 2
     }
 
+    public enum SpawnMode
+    {
+        EdgeRight = 0,
+        MidField = 1
+    }
+
     [Serializable]
     public class WaveSpawnEntry
     {
         public ZombieData zombie;
         public int count = 1;
         public float interval = 1.6f;
+        public SpawnMode spawnMode = SpawnMode.EdgeRight;
+        public int spawnColumn = 4;
     }
 
     [Serializable]
@@ -58,6 +66,8 @@ namespace PlantTouchZombie.Data
         public List<PlantData> heroPlants = new List<PlantData>();
         public bool playerPicksPlants = false;
         public LaneTerrain[] laneTerrain = new LaneTerrain[5];
+        [Tooltip("Optional subset of lanes (0..4) allowed to spawn zombies. Empty = all 5 lanes.")]
+        public List<int> activeLanes = new List<int>();
         public bool fogEnabled = false;
         public List<string> excludedSymbols = new List<string>();
         public Sprite mapTheme;

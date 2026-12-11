@@ -409,6 +409,20 @@ namespace PlantTouchZombie.Input
         private void HandleDebugKeyboard()
         {
 #if UNITY_EDITOR
+            if (gameManager != null && gameManager.HasLaneBoundHero)
+            {
+                // On mushroom stages, keys 1..5 issue lane-move commands (digits 2..5 require 19-class model on device).
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha1)) gameManager.OnSymbolRecognized("I");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha2)) gameManager.OnSymbolRecognized("two");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha3)) gameManager.OnSymbolRecognized("three");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha4)) gameManager.OnSymbolRecognized("four");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha5)) gameManager.OnSymbolRecognized("five");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha6)) gameManager.OnSymbolRecognized("L");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha7)) gameManager.OnSymbolRecognized("heart");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha8)) gameManager.OnSymbolRecognized("triangle");
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha9)) gameManager.OnSymbolRecognized("N");
+                return;
+            }
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha1)) gameManager.OnSymbolRecognized("dash");
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha2)) gameManager.OnSymbolRecognized("I");
             if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha3)) gameManager.OnSymbolRecognized("circle");
