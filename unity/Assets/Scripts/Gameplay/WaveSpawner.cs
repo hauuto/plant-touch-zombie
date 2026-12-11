@@ -36,6 +36,8 @@ namespace PlantTouchZombie.Gameplay
         private readonly List<float> _flagPositions = new List<float>();
         private readonly List<int> _recentLanes = new List<int>();
         private int _plannedFromWaves;
+        private bool _isMushroomStage;
+        private float _bossSmashWindup = 4.5f;
 
         public void StartLevel(
             LevelData levelData,
@@ -58,6 +60,10 @@ namespace PlantTouchZombie.Gameplay
             _flagPositions.Clear();
             AllWavesFinished = false;
             _isRunning = true;
+            _isMushroomStage = _levelData != null && _levelData.IsMushroomStage;
+            _bossSmashWindup = LevelData.ComputeSmashWindupSeconds(
+                _levelData != null ? _levelData.EffectiveSymbolLevel : 1,
+                _isMushroomStage);
 
             foreach (var wave in _levelData.waves)
             {
@@ -125,7 +131,7 @@ namespace PlantTouchZombie.Gameplay
                     for (int i = 0; i < entry.count; i++)
                     {
                         if (!_isRunning) yield break;
-                        int lane = PickLane();
+                        int lane = PickLane(entry.zombie);
                         SpawnZombie(entry.zombie, lane, _laneLayout.GetSpawnPosition(lane));
                         ZombiesSpawned++;
                         OnProgressChanged?.Invoke(Mathf.Clamp01((float)ZombiesSpawned / _plannedFromWaves));
@@ -141,13 +147,47 @@ namespace PlantTouchZombie.Gameplay
             CheckVictory();
         }
 
-        // Avoid the two most recently used lanes so zombies spread across the lawn like PvZ.
-        private int PickLane()
+        public static List<int> GetValidLanesForTerrain(LaneTerrain[] laneTerrain, ZombieMovementTerrain zombieTerrain)
         {
-            var options = new List<int>(LaneLayout.LaneCount);
+            var valid = new List<int>(LaneLayout.LaneCount);
             for (int l = 0; l < LaneLayout.LaneCount; l++)
-                if (!_recentLanes.Contains(l)) options.Add(l);
-            int lane = options.Count > 0 ? options[UnityEngine.Random.Range(0, options.Count)] : UnityEngine.Random.Range(0, LaneLayout.LaneCount);
+            {
+                LaneTerrain lt = (laneTerrain != null && l < laneTerrain.Length) ? laneTerrain[l] : LaneTerrain.Land;
+                if (zombieTerrain == ZombieMovementTerrain.Flying)
+                {
+                    valid.Add(l);
+                }
+                else if (zombieTerrain == ZombieMovementTerrain.Water)
+                {
+                    if (lt == LaneTerrain.Water) valid.Add(l);
+                }
+                else
+                {
+                    if (lt != LaneTerrain.Water) valid.Add(l);
+                }
+            }
+            if (valid.Count == 0)
+            {
+                for (int l = 0; l < LaneLayout.LaneCount; l++) valid.Add(l);
+            }
+            return valid;
+        }
+
+        // Avoid the two most recently used lanes while respecting terrain restrictions.
+        private int PickLane(ZombieData zombieData)
+        {
+            ZombieMovementTerrain zTerrain = zombieData != null ? zombieData.movementTerrain : ZombieMovementTerrain.Land;
+            LaneTerrain[] terrain = _levelData != null ? _levelData.laneTerrain : null;
+            List<int> valid = GetValidLanesForTerrain(terrain, zTerrain);
+
+            var options = new List<int>(valid.Count);
+            for (int i = 0; i < valid.Count; i++)
+            {
+                if (!_recentLanes.Contains(valid[i])) options.Add(valid[i]);
+            }
+            int lane = options.Count > 0
+                ? options[UnityEngine.Random.Range(0, options.Count)]
+                : valid[UnityEngine.Random.Range(0, valid.Count)];
             _recentLanes.Add(lane);
             if (_recentLanes.Count > 2) _recentLanes.RemoveAt(0);
             return lane;
@@ -166,15 +206,20 @@ namespace PlantTouchZombie.Gameplay
             var symbol = _symbolPicker != null ? _symbolPicker(null) : null;
             int sortOrder = _laneLayout.GetSortingOrderForLane(laneIndex, 2);
 
+            float speedScale = _isMushroomStage ? 0.8f : 1f;
             zombie.Initialize(
                 data,
                 laneIndex,
-                _laneLayout.BaseWalkSpeed,
+                _laneLayout.BaseWalkSpeed * speedScale,
                 _laneLayout.loseLineX,
                 sortOrder,
                 symbol,
                 _symbolPicker
             );
+            if (data.smashPhases != null && data.smashPhases.Length > 0)
+            {
+                zombie.SetSmashWindupOverride(_bossSmashWindup);
+            }
 
             zombie.OnDied += HandleZombieDied;
             zombie.OnReachedLoseLine += HandleZombieReachedLoseLine;
