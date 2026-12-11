@@ -41,6 +41,7 @@ namespace PlantTouchZombie.UI
         public Button gameOverMenuButton;
 
         private bool _isMuted;
+        private bool _runReported;
         private int _displayedScore;
         private Coroutine _scoreTween;
         private Coroutine _progressTween;
@@ -85,6 +86,7 @@ namespace PlantTouchZombie.UI
 
         private void Start()
         {
+            _runReported = false;
             Time.timeScale = 1f;
             HideAllPopups();
             if (finalWaveBanner != null) finalWaveBanner.SetActive(false);
@@ -130,6 +132,10 @@ namespace PlantTouchZombie.UI
 
         private void UpdateScore(int targetScore)
         {
+            if (targetScore == 0)
+            {
+                _runReported = false;
+            }
             if (scoreText == null) return;
             if (targetScore == 0)
             {
@@ -261,6 +267,11 @@ namespace PlantTouchZombie.UI
             if (ApiClient.Instance != null)
             {
                 ApiClient.Instance.SaveScore(levelNum, finalScore, stars);
+                if (!_runReported)
+                {
+                    _runReported = true;
+                    ApiClient.Instance.ReportRun(gameManager.BuildRunReport(true, finalScore, stars));
+                }
             }
 
             if (nextLevelButton != null)
@@ -274,6 +285,11 @@ namespace PlantTouchZombie.UI
         private void ShowGameOver()
         {
             HideAllPopups();
+            if (!_runReported && gameManager != null && ApiClient.Instance != null)
+            {
+                _runReported = true;
+                ApiClient.Instance.ReportRun(gameManager.BuildRunReport(false, gameManager.Score, 0));
+            }
             if (gameOverPanel != null) gameOverPanel.SetActive(true);
         }
 
@@ -303,6 +319,7 @@ namespace PlantTouchZombie.UI
         private void RetryLevel()
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
+            _runReported = false;
             Time.timeScale = 1f;
             HideAllPopups();
             gameManager.StartLevel(gameManager.CurrentLevelIndex);
@@ -312,6 +329,7 @@ namespace PlantTouchZombie.UI
         private void GoToNextLevel()
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
+            _runReported = false;
             Time.timeScale = 1f;
             HideAllPopups();
             int nextIdx = Mathf.Min(gameManager.CurrentLevelIndex + 1, gameManager.levels.Count - 1);
