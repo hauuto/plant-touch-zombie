@@ -1,6 +1,7 @@
 param(
     [string]$Python = 'python',
-    [string]$BackboneRevision = 'ed25f3a31f01632728cabb09d1542f84ab7b0056'
+    [string]$BackboneRevision = 'ed25f3a31f01632728cabb09d1542f84ab7b0056',
+    [string]$Model = (Join-Path $PSScriptRoot 'final19_dinov2s_lr.joblib')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -40,9 +41,10 @@ try {
 
     $exportOutput = Join-Path $cacheRoot 'export.stdout.log'
     $exportErrors = Join-Path $cacheRoot 'export.stderr.log'
+    $resolvedModel = if ([System.IO.Path]::IsPathRooted($Model)) { $Model } else { Join-Path $PSScriptRoot $Model }
     $exportProcess = Start-Process -FilePath $venvPython -WindowStyle Hidden -Wait -PassThru -ArgumentList @(
         ('"' + (Join-Path $PSScriptRoot 'export_onnx.py') + '"'),
-        '--model', ('"' + (Join-Path $PSScriptRoot 'final_dinov2s_lr.joblib') + '"'),
+        '--model', ('"' + $resolvedModel + '"'),
         '--out', ('"' + (Join-Path $staging 'symbol_dinov2s.onnx') + '"'),
         '--backbone-revision', $BackboneRevision
     ) -RedirectStandardOutput $exportOutput -RedirectStandardError $exportErrors
