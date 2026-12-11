@@ -15,13 +15,13 @@ MonoBehaviour:
   levelNumber: 28
   levelTitle: "M\xE0n 5-4: N\u1EA5m tr\xEAn m\xE1i d\u1ED1c"
   isNight: 0
-  plant: {fileID: 11400000, guid: d1b42e7833cb7de45a96ddd551e6d765, type: 2}
+  plant: {fileID: 11400000, guid: 4472651d3cac1f846881dc13dd868e50, type: 2}
   mapIndex: 5
   stageIndex: 4
   symbolLevel: 6
   heroPlants:
-  - {fileID: 11400000, guid: d1b42e7833cb7de45a96ddd551e6d765, type: 2}
-  - {fileID: 11400000, guid: d1b42e7833cb7de45a96ddd551e6d765, type: 2}
+  - {fileID: 11400000, guid: 4472651d3cac1f846881dc13dd868e50, type: 2}
+  - {fileID: 11400000, guid: 4472651d3cac1f846881dc13dd868e50, type: 2}
   playerPicksPlants: 0
   laneTerrain: 0200000000000000000000000000000002000000
   fogEnabled: 0

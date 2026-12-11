@@ -79,5 +79,27 @@ namespace PlantTouchZombie.Data
             (heroPlants != null && heroPlants.Count > 0 && heroPlants[0] != null) ? heroPlants[0] : plant;
 
         public int EffectiveSymbolLevel => symbolLevel > 0 ? symbolLevel : levelNumber;
+
+        public bool IsMushroomStage
+        {
+            get
+            {
+                if (mapIndex == 5 && stageIndex == 4) return true;
+                if (heroPlants != null)
+                {
+                    for (int i = 0; i < heroPlants.Count; i++)
+                    {
+                        if (heroPlants[i] != null && heroPlants[i].laneBound) return true;
+                    }
+                }
+                return plant != null && plant.laneBound;
+            }
+        }
+
+        public static float ComputeSmashWindupSeconds(int symLevel, bool isMushroomStage)
+        {
+            float baseSec = symLevel <= 2 ? 4.5f : (symLevel <= 4 ? 5.5f : 6.5f);
+            return isMushroomStage ? baseSec + 1.0f : baseSec;
+        }
     }
 }

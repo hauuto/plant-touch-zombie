@@ -72,14 +72,14 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
       count: 1
       interval: 0
-    - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
+    - zombie: {fileID: 11400000, guid: f35d7231ed25c234eb76d5236394f963, type: 2}
       count: 1
       interval: 0
   - delayBeforeWave: 6
     isFinalWave: 0
     isHugeWave: 0
     entries:
-    - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
+    - zombie: {fileID: 11400000, guid: f35d7231ed25c234eb76d5236394f963, type: 2}
       count: 2
       interval: 2.2
   - delayBeforeWave: 5

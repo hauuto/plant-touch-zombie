@@ -67,12 +67,11 @@ namespace PlantTouchZombie.Editor
             { "SnowPea", "SnowPea" },
             { "Threepeater", "Threepeater" },
             { "FirePeashooter", "FirePeashooter" },
-            // Placeholders documented in docs/level-placeholders.md
-            { "Repeater", "FirePeashooter" },
-            { "CabbagePult", "Peashooter" },
-            { "MelonPult", "FirePeashooter" },
-            { "StraightShroom", "Peashooter" },
-            { "LobShroom", "FirePeashooter" }
+            { "Repeater", "Repeater" },
+            { "CabbagePult", "CabbagePult" },
+            { "MelonPult", "MelonPult" },
+            { "StraightShroom", "StraightShroom" },
+            { "LobShroom", "LobShroom" }
         };
 
         private static readonly Dictionary<string, string> ZombieAssetMap = new Dictionary<string, string>
@@ -84,23 +83,161 @@ namespace PlantTouchZombie.Editor
             { "Buckethead", "Buckethead" },
             { "Football", "Football" },
             { "Gargantuar", "Gargantuar" },
-            // Placeholders documented in docs/level-placeholders.md
-            { "Newspaper", "Conehead" },
-            { "DuckyTube", "Basic" },
-            { "Snorkel", "Conehead" },
-            { "Balloon", "Pogo" },
-            { "ScreenDoor", "Buckethead" },
-            { "Bungee", "Imp" },
-            { "BombCart", "Buckethead" },
-            { "BossShroomGargantuar", "Gargantuar" },
-            { "BossShark", "Gargantuar" },
-            { "BossFogGargantuar", "Gargantuar" },
-            { "BossZomboss", "Gargantuar" }
+            { "Newspaper", "Newspaper" },
+            { "DuckyTube", "DuckyTube" },
+            { "Snorkel", "Snorkel" },
+            { "Balloon", "Balloon" },
+            { "ScreenDoor", "ScreenDoor" },
+            { "Bungee", "Bungee" },
+            { "BombCart", "BombCart" },
+            { "BossShroomGargantuar", "BossShroomGargantuar" },
+            { "BossShark", "BossShark" },
+            { "BossFogGargantuar", "BossFogGargantuar" },
+            { "BossZomboss", "BossZomboss" }
         };
+
+        public static void EnsureNewPlantAndZombieAssets()
+        {
+            // 5 new PlantData assets (visuals temporarily cloned from nearest existing plant)
+            var pea = AssetDatabase.LoadAssetAtPath<PlantData>($"{PlantsRoot}/Peashooter.asset");
+            var fire = AssetDatabase.LoadAssetAtPath<PlantData>($"{PlantsRoot}/FirePeashooter.asset");
+
+            UpsertPlant("Repeater", PlantType.Repeater, "Đậu đôi", pea,
+                damage: 2, maxTargets: 1, style: ProjectileStyle.Straight, flight: 0f,
+                laneBound: false, extraSplash: 0, splashDmg: 0, adjSplash: 0, tint: new Color(0.85f, 1f, 0.75f, 1f));
+            UpsertPlant("CabbagePult", PlantType.CabbagePult, "Bắp cải", pea,
+                damage: 1, maxTargets: 1, style: ProjectileStyle.Lob, flight: 0.7f,
+                laneBound: false, extraSplash: 0, splashDmg: 0, adjSplash: 0, tint: new Color(0.75f, 1f, 0.65f, 1f));
+            UpsertPlant("MelonPult", PlantType.MelonPult, "Dưa hấu", fire,
+                damage: 2, maxTargets: 1, style: ProjectileStyle.Lob, flight: 1.2f,
+                laneBound: false, extraSplash: 2, splashDmg: 1, adjSplash: 0, tint: new Color(0.55f, 0.95f, 0.55f, 1f));
+            UpsertPlant("StraightShroom", PlantType.StraightShroom, "Nấm thẳng", pea,
+                damage: 2, maxTargets: 1, style: ProjectileStyle.Straight, flight: 0f,
+                laneBound: true, extraSplash: 0, splashDmg: 0, adjSplash: 0, tint: new Color(0.82f, 0.65f, 1f, 1f));
+            UpsertPlant("LobShroom", PlantType.LobShroom, "Nấm cầu", fire,
+                damage: 2, maxTargets: 1, style: ProjectileStyle.Lob, flight: 1.2f,
+                laneBound: true, extraSplash: 0, splashDmg: 0, adjSplash: 1, tint: new Color(0.75f, 0.55f, 1f, 1f));
+
+            // 7 new regular zombies + 4 new bosses (visuals temporarily cloned from nearest existing zombie)
+            var imp = AssetDatabase.LoadAssetAtPath<ZombieData>($"{ZombiesRoot}/Imp.asset");
+            var basic = AssetDatabase.LoadAssetAtPath<ZombieData>($"{ZombiesRoot}/Basic.asset");
+            var cone = AssetDatabase.LoadAssetAtPath<ZombieData>($"{ZombiesRoot}/Conehead.asset");
+            var pogo = AssetDatabase.LoadAssetAtPath<ZombieData>($"{ZombiesRoot}/Pogo.asset");
+            var bucket = AssetDatabase.LoadAssetAtPath<ZombieData>($"{ZombiesRoot}/Buckethead.asset");
+            var garg = AssetDatabase.LoadAssetAtPath<ZombieData>($"{ZombiesRoot}/Gargantuar.asset");
+
+            UpsertZombie("Newspaper", ZombieType.Newspaper, "Zombie Đọc báo", cone,
+                maxHp: 3, speed: 0.7f, terrain: ZombieMovementTerrain.Land, biteDps: 1f, score: 150, smash: null, throwImps: false);
+            UpsertZombie("DuckyTube", ZombieType.DuckyTube, "Zombie Phao", basic,
+                maxHp: 2, speed: 0.7f, terrain: ZombieMovementTerrain.Water, biteDps: 1f, score: 120, smash: null, throwImps: false);
+            UpsertZombie("Snorkel", ZombieType.Snorkel, "Zombie Ống thở", cone,
+                maxHp: 3, speed: 0.7f, terrain: ZombieMovementTerrain.Water, biteDps: 1f, score: 180, smash: null, throwImps: false);
+            UpsertZombie("Balloon", ZombieType.Balloon, "Zombie Bong bóng", pogo,
+                maxHp: 2, speed: 0.9f, terrain: ZombieMovementTerrain.Flying, biteDps: 1f, score: 160, smash: null, throwImps: false);
+            UpsertZombie("ScreenDoor", ZombieType.ScreenDoor, "Zombie Cửa chắn", bucket,
+                maxHp: 4, speed: 0.6f, terrain: ZombieMovementTerrain.Land, biteDps: 1f, score: 220, smash: null, throwImps: false);
+            UpsertZombie("Bungee", ZombieType.Bungee, "Zombie Nhảy dù", imp,
+                maxHp: 2, speed: 0.7f, terrain: ZombieMovementTerrain.Land, biteDps: 1f, score: 180, smash: null, throwImps: false);
+            UpsertZombie("BombCart", ZombieType.BombCart, "Zombie Xe mìn", bucket,
+                maxHp: 5, speed: 0.5f, terrain: ZombieMovementTerrain.Land, biteDps: 1f, score: 250, smash: null, throwImps: false);
+
+            UpsertZombie("BossShroomGargantuar", ZombieType.BossShroomGargantuar, "Guarantula Nấm", garg,
+                maxHp: 14, speed: 0.2f, terrain: ZombieMovementTerrain.Land, biteDps: 2f, score: 1200, smash: new[] { 0.75f, 0.4f }, throwImps: false);
+            UpsertZombie("BossShark", ZombieType.BossShark, "Cá Mập Zombie", garg,
+                maxHp: 20, speed: 0.2f, terrain: ZombieMovementTerrain.Water, biteDps: 2f, score: 1500, smash: new[] { 0.6f }, throwImps: false);
+            UpsertZombie("BossFogGargantuar", ZombieType.BossFogGargantuar, "Guarantula Sương", garg,
+                maxHp: 16, speed: 0.2f, terrain: ZombieMovementTerrain.Land, biteDps: 2f, score: 1400, smash: new[] { 0.8f, 0.55f, 0.3f }, throwImps: false);
+            UpsertZombie("BossZomboss", ZombieType.BossZomboss, "Dr. Zomboss", garg,
+                maxHp: 26, speed: 0.2f, terrain: ZombieMovementTerrain.Land, biteDps: 2f, score: 2000, smash: new[] { 0.5f }, throwImps: false);
+
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void UpsertPlant(
+            string fileName, PlantType type, string displayNameVi, PlantData visualSource,
+            int damage, int maxTargets, ProjectileStyle style, float flight,
+            bool laneBound, int extraSplash, int splashDmg, int adjSplash, Color tint)
+        {
+            string path = $"{PlantsRoot}/{fileName}.asset";
+            PlantData asset = AssetDatabase.LoadAssetAtPath<PlantData>(path);
+            bool isNew = asset == null;
+            if (isNew) asset = ScriptableObject.CreateInstance<PlantData>();
+
+            asset.plantType = type;
+            asset.displayNameVi = displayNameVi;
+            asset.damage = damage;
+            asset.maxMatchingTargets = maxTargets;
+            asset.projectileStyle = style;
+            asset.projectileFlightTime = flight;
+            asset.laneBound = laneBound;
+            asset.extraSplashTargets = extraSplash;
+            asset.splashDamage = splashDmg;
+            asset.splashNearHitTarget = true;
+            asset.adjacentLaneSplash = adjSplash;
+            asset.slowNearestOnKill = false;
+            asset.tintColor = tint;
+
+            if (visualSource != null)
+            {
+                asset.muzzleOffsets = visualSource.muzzleOffsets != null ? (Vector2[])visualSource.muzzleOffsets.Clone() : new[] { new Vector2(0.19f, 0.47f) };
+                asset.animatorController = visualSource.animatorController;
+                asset.defaultSprite = visualSource.defaultSprite;
+                asset.projectileSprite = visualSource.projectileSprite;
+                asset.projectileAnimator = visualSource.projectileAnimator;
+                asset.impactSprite = visualSource.impactSprite;
+                asset.shootSfx = visualSource.shootSfx;
+                asset.impactSfx = visualSource.impactSfx;
+                asset.specialSfx = visualSource.specialSfx;
+            }
+
+            if (isNew) AssetDatabase.CreateAsset(asset, path);
+            else EditorUtility.SetDirty(asset);
+        }
+
+        private static void UpsertZombie(
+            string fileName, ZombieType type, string displayNameVi, ZombieData visualSource,
+            int maxHp, float speed, ZombieMovementTerrain terrain, float biteDps, int score,
+            float[] smash, bool throwImps)
+        {
+            string path = $"{ZombiesRoot}/{fileName}.asset";
+            ZombieData asset = AssetDatabase.LoadAssetAtPath<ZombieData>(path);
+            bool isNew = asset == null;
+            if (isNew) asset = ScriptableObject.CreateInstance<ZombieData>();
+
+            asset.zombieType = type;
+            asset.displayNameVi = displayNameVi;
+            asset.maxHp = maxHp;
+            asset.speedMultiplier = speed;
+            asset.movementTerrain = terrain;
+            asset.biteDps = biteDps;
+            asset.scoreValue = score;
+            asset.symbolChainLength = visualSource != null ? visualSource.symbolChainLength : 1;
+            asset.hops = false;
+            asset.walkSpeedMultiplier = speed;
+            asset.smashPhases = smash ?? new float[0];
+            asset.smashWindupSeconds = 4.5f;
+            asset.canThrowImps = throwImps;
+
+            if (visualSource != null)
+            {
+                asset.faceVisualPrefab = visualSource.faceVisualPrefab;
+                asset.animatorController = visualSource.animatorController;
+                asset.defaultSprite = visualSource.defaultSprite;
+                asset.visualScale = visualSource.visualScale;
+                asset.symbolOffset = visualSource.symbolOffset;
+                asset.spawnSfx = visualSource.spawnSfx;
+                asset.deathSfx = visualSource.deathSfx;
+                asset.specialSfx = visualSource.specialSfx;
+            }
+
+            if (isNew) AssetDatabase.CreateAsset(asset, path);
+            else EditorUtility.SetDirty(asset);
+        }
 
         [MenuItem("PlantTouchZombie/Generate Levels From Table")]
         public static void GenerateLevelsFromTable()
         {
+            EnsureNewPlantAndZombieAssets();
             string fullTablePath = Path.GetFullPath(TablePath);
             if (!File.Exists(fullTablePath))
             {
@@ -358,6 +495,23 @@ namespace PlantTouchZombie.Editor
                     bool same = legacyIds.SequenceEqual(newIds);
                     if (!same) failures++;
                     sb.AppendLine($"Level_{lv:00} (symbolLevel={oldAsset.symbolLevel}, levelNumber={oldAsset.levelNumber}): {(same ? "IDENTICAL" : "MISMATCH")} [{string.Join(",", newIds)}]");
+                }
+
+                sb.AppendLine("=== AUDIT EXCLUDED SYMBOLS (M1S1, M2S1, M4S1) ===");
+                foreach (var (m, s, expectHasI) in new[] { (1, 1, true), (2, 1, false), (4, 1, false) })
+                {
+                    var lvAsset = AssetDatabase.LoadAssetAtPath<LevelData>($"{LevelsRoot}/Map{m}/M{m}S{s}.asset");
+                    if (lvAsset == null)
+                    {
+                        sb.AppendLine($"M{m}S{s}: MISSING");
+                        failures++;
+                        continue;
+                    }
+                    var ids = db.GetPoolForLevel(lvAsset).Select(sym => sym.id).ToList();
+                    bool hasI = ids.Contains("I");
+                    bool okI = (hasI == expectHasI);
+                    if (!okI) failures++;
+                    sb.AppendLine($"M{m}S{s} (symbolLevel={lvAsset.symbolLevel}, isMushroom={lvAsset.IsMushroomStage}, hasI={hasI}, expectedHasI={expectHasI}): {(okI ? "OK" : "FAIL")} [{string.Join(",", ids)}]");
                 }
             }
 

@@ -15,12 +15,12 @@ MonoBehaviour:
   levelNumber: 8
   levelTitle: "M\xE0n 2-2: M\u1EDF \u0111\u1EE7 5 l\xE0n"
   isNight: 1
-  plant: {fileID: 11400000, guid: d1b42e7833cb7de45a96ddd551e6d765, type: 2}
+  plant: {fileID: 11400000, guid: 4472651d3cac1f846881dc13dd868e50, type: 2}
   mapIndex: 2
   stageIndex: 2
   symbolLevel: 2
   heroPlants:
-  - {fileID: 11400000, guid: d1b42e7833cb7de45a96ddd551e6d765, type: 2}
+  - {fileID: 11400000, guid: 4472651d3cac1f846881dc13dd868e50, type: 2}
   playerPicksPlants: 0
   laneTerrain: 0000000000000000000000000000000000000000
   fogEnabled: 0

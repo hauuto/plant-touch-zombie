@@ -21,7 +21,7 @@ MonoBehaviour:
   symbolLevel: 4
   heroPlants:
   - {fileID: 11400000, guid: 1f666664abf553c46bad75a75b0b9005, type: 2}
-  - {fileID: 11400000, guid: d1b42e7833cb7de45a96ddd551e6d765, type: 2}
+  - {fileID: 11400000, guid: cafd952920d3954419f6c212c990edf3, type: 2}
   playerPicksPlants: 0
   laneTerrain: 0000000000000000010000000100000000000000
   fogEnabled: 0
@@ -56,14 +56,14 @@ MonoBehaviour:
     isFinalWave: 0
     isHugeWave: 0
     entries:
-    - zombie: {fileID: 11400000, guid: 10643f20485f560488013c1537bc6814, type: 2}
+    - zombie: {fileID: 11400000, guid: 10b33a4463f9e454eb7f49e4bf31a88c, type: 2}
       count: 3
       interval: 2.2
   - delayBeforeWave: 5
     isFinalWave: 0
     isHugeWave: 1
     entries:
-    - zombie: {fileID: 11400000, guid: 10643f20485f560488013c1537bc6814, type: 2}
+    - zombie: {fileID: 11400000, guid: 10b33a4463f9e454eb7f49e4bf31a88c, type: 2}
       count: 4
       interval: 0.9
   - delayBeforeWave: 7
@@ -80,14 +80,14 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 5159e0ce408cf7d4abed670842692772, type: 2}
       count: 2
       interval: 2.2
-    - zombie: {fileID: 11400000, guid: 53d0ec02ef6557d42b7b28c260c4ec20, type: 2}
+    - zombie: {fileID: 11400000, guid: f6cfae6409b41c847a50f37ced56a674, type: 2}
       count: 1
       interval: 0
   - delayBeforeWave: 5
     isFinalWave: 1
     isHugeWave: 1
     entries:
-    - zombie: {fileID: 11400000, guid: 53d0ec02ef6557d42b7b28c260c4ec20, type: 2}
+    - zombie: {fileID: 11400000, guid: f6cfae6409b41c847a50f37ced56a674, type: 2}
       count: 3
       interval: 0.9
     - zombie: {fileID: 11400000, guid: 8344a3fbdc45d5a4a8119e5a88c1b10b, type: 2}
