@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 574d0c9a962c5411a40fd5ac0ce23bb3, type: 3}
+  m_Name: Bungee
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.BakedZombieVisuals
+  material: {fileID: 2100000, guid: a63d2867a9bc01742a5002c1b8e31182, type: 2}
+  states:
+  - name: airborne
+    symbols:
+    - {fileID: 21300000, guid: 4889606abadc568b90a521f0f7797582, type: 3}
+    - {fileID: 21300000, guid: 49256e8a21fe5d47822cb53b69a1cf9a, type: 3}
+    - {fileID: 21300000, guid: b888b1eb5555518cac6233a5106227e6, type: 3}
+    - {fileID: 21300000, guid: 9c8bc4484c28567ab911ce7cdcafd5f7, type: 3}
+    - {fileID: 21300000, guid: 602de58a83f45c1baaca01edc2b611fd, type: 3}
+    - {fileID: 21300000, guid: 97b255e297f1519ea6aab7e61a7ad137, type: 3}
+    - {fileID: 21300000, guid: ba85ccb8d1b15a82b6f53909ff8dc283, type: 3}
+    - {fileID: 21300000, guid: 4413a1278f9c5981babea55f09cb4c4e, type: 3}
+    - {fileID: 21300000, guid: 872300a1d90d5ee1a1c6a9d8cb4077e7, type: 3}
+    - {fileID: 21300000, guid: 6bf806cb95d055288c7453bf69b61a72, type: 3}
+    - {fileID: 21300000, guid: 8a84fa48859e59aebd34591bf65e9e81, type: 3}
+    - {fileID: 21300000, guid: 059ea0270ead5a58ab46208031af3c0a, type: 3}
+    - {fileID: 21300000, guid: 35985528f04f5a309a7c2c6595c7ed61, type: 3}
+    - {fileID: 21300000, guid: da8246beb49d5af5b951748493fcf7c8, type: 3}
+    - {fileID: 21300000, guid: 65e6da0aa6cf554f9148644896057cb8, type: 3}
+    hiddenSprite: {fileID: 0}
+    headRect: {x: 0.19668616, y: 0.41676453, z: 0.6707602, w: 0.805349}
+    face0: {x: 0.43177387, y: 0.5472929, z: 0.14222223, w: 0.10082192}
+    face1: {x: 0, y: 0, z: 0, w: 0}
+  - name: landed
+    symbols:
+    - {fileID: 21300000, guid: 190bbb0a3c9855dbaa069318d9cd119e, type: 3}
+    - {fileID: 21300000, guid: f510a108354854c69c4f1cd258fd3017, type: 3}
+    - {fileID: 21300000, guid: c23148d244ba5ef480f9a21e5a0933fd, type: 3}
+    - {fileID: 21300000, guid: a7b7a5465a0c5ae8bbdabdee8dd52454, type: 3}
+    - {fileID: 21300000, guid: 90424b5ead2e5cbcac95c7bf72236b54, type: 3}
+    - {fileID: 21300000, guid: a3807a7bad6d5403a45781f750ec91c9, type: 3}
+    - {fileID: 21300000, guid: 776ad0a8365951559eeb78850582387f, type: 3}
+    - {fileID: 21300000, guid: f76b753c62c259209f180ab59c5a7302, type: 3}
+    - {fileID: 21300000, guid: d9dc22f7cd185d1ebfff9937bc3e1c58, type: 3}
+    - {fileID: 21300000, guid: 7edfa7f1b9c651deac4f8f7c36c08baa, type: 3}
+    - {fileID: 21300000, guid: eef0453d2c5b50a4b6698c8032f26d47, type: 3}
+    - {fileID: 21300000, guid: c5a5117a969c5106aaf07effbb06e2a6, type: 3}
+    - {fileID: 21300000, guid: f192e6309daf577a8fc7beb188f63fce, type: 3}
+    - {fileID: 21300000, guid: 80faa012c71f531289d93963e4f9922f, type: 3}
+    - {fileID: 21300000, guid: f672d4822f2455f78d26facb67b88e8b, type: 3}
+    hiddenSprite: {fileID: 0}
+    headRect: {x: 0.19668616, y: 0.41676453, z: 0.6707602, w: 0.805349}
+    face0: {x: 0.4322612, y: 0.54696673, z: 0.14222223, w: 0.10082192}
+    face1: {x: 0, y: 0, z: 0, w: 0}

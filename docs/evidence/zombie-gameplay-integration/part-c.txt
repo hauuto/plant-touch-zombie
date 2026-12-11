@@ -1,0 +1,11 @@
+=== PART C: FOG, SPORES & BOSSES SELF TEST ===
+Case | Details | Result
+1. Spores hide all symbols for 2.5s then restore | at0=True, at1.5s=True, at2.6s=False | PASS
+2. Fog hides right 40% (x=2.0) and shows left 60% (x=-1.0) | rightHidden=True, leftVisible=True | PASS
+3. BossShroomGargantuar (14 HP, 2.5s spores) & BossFogGargantuar (16 HP, 3s fog) | durationsOk=True, assetsOk=True | PASS
+4. BossShark immune while submerged & fires OnSurfaced (2 DuckyTube) | subImmune=True, surfacedOk=True, surfaceCount=1 | PASS
+5. Dr. Zomboss transitions Phase 1->2 at HP 13 with 2s immobile stun | p1=True, p2Stun=True, stunEnded=True | PASS
+6. Dr. Zomboss fires Bungee Imp at 8s and Iceball at 10s | impAt8s=True, iceAt10s=True | PASS
+7. Iceball locks plant on lane for 4s then releases | at0=True, at2s=True, at4.1s=True | PASS
+8. Defeating Zomboss (13+13) triggers OnDied cleanly | died=True, alive=False, hp=0 | PASS
+=== PARTC_TEST_FAILURES=0 ===

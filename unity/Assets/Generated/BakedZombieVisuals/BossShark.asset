@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 574d0c9a962c5411a40fd5ac0ce23bb3, type: 3}
+  m_Name: BossShark
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.BakedZombieVisuals
+  material: {fileID: 2100000, guid: a63d2867a9bc01742a5002c1b8e31182, type: 2}
+  states:
+  - name: surface
+    symbols:
+    - {fileID: 21300000, guid: 41297956377c5056a4185bc9a45d89d8, type: 3}
+    - {fileID: 21300000, guid: c75907ddbd975f0da1d32eec0d919105, type: 3}
+    - {fileID: 21300000, guid: 591a4a3815f259a4b0a3a78f7016c8d9, type: 3}
+    - {fileID: 21300000, guid: 23328bd01a49593ebf0dbe6ec83646ed, type: 3}
+    - {fileID: 21300000, guid: 490221358a375a16a2d73506fb616660, type: 3}
+    - {fileID: 21300000, guid: 2be56ee1bd7355d191d6f4e250029731, type: 3}
+    - {fileID: 21300000, guid: ee86b5eef1cc5a95ac4fa1171ebe6805, type: 3}
+    - {fileID: 21300000, guid: 7ed97d29a4735a8299c250bfc66911d5, type: 3}
+    - {fileID: 21300000, guid: 3e5c5c61549d53a7a599a4dd48c0413d, type: 3}
+    - {fileID: 21300000, guid: a190a267f3a3516f92a15cac95da0b79, type: 3}
+    - {fileID: 21300000, guid: e8e62fd498835172815c72c4bbe03092, type: 3}
+    - {fileID: 21300000, guid: 019888acea725d5691385df14c39bdcb, type: 3}
+    - {fileID: 21300000, guid: d7be67dfd96155afb2f372702c567533, type: 3}
+    - {fileID: 21300000, guid: 61a448c024635b07be1b33ef3327f962, type: 3}
+    - {fileID: 21300000, guid: b16f5070efb85c4cabba42561ebdc212, type: 3}
+    hiddenSprite: {fileID: 0}
+    headRect: {x: 0.20423177, y: 0.60561526, z: 0.45527345, w: 1}
+    face0: {x: 0.33235678, y: 0.74658203, z: 0.0753125, w: 0.12046875}
+    face1: {x: 0, y: 0, z: 0, w: 0}
+  - name: submerged
+    symbols: []
+    hiddenSprite: {fileID: 21300000, guid: 55804dca85a85ef7815076fb95950e80, type: 3}
+    headRect: {x: 0, y: 0, z: 0, w: 0}
+    face0: {x: 0, y: 0, z: 0, w: 0}
+    face1: {x: 0, y: 0, z: 0, w: 0}

@@ -1,0 +1,13 @@
+=== PART B: SPECIAL ZOMBIES & MID-FIELD SPAWN SELF TEST ===
+Case | Details | Result
+1. Newspaper breaks on 1st drawn stroke -> speed 0.7 to 1.8 | before=0.7, after=1.8 | PASS
+2. ScreenDoor flagged splash/multi-target immune & takes direct hit | immune=True, hpAfterDirect=3 | PASS
+3. Snorkel submerged -> not targetable, hidden symbol, immune to damage | up=True, sub=True, hp=3 | PASS
+4. Snorkel resurfaces after 3s -> targetable & takes damage | upAgain=True, hp=2 | PASS
+5. Balloon popped over Land -> Land zombie with 1 HP | startFly=True, popped=True, terrain=Land, hp=1 | PASS
+6. Balloon popped over Water lane -> Water zombie with 1 HP | popped=True, terrain=Water, hp=1 | PASS
+7. BombCart explosion kills 2 nearby zombies, leaves far zombie alive | killed=2, farAlive=True | PASS
+8. BombCart explosion does NOT kill boss | killed=0, bossHp=16 | PASS
+9. Bungee drops in 0.5s and triggers OnBungeeLanded (spawns Imp) | midAir=True, landed=True | PASS
+10. M4S5 (4 Imps) & M5S2 (5 Bungees) configured with SpawnMode.MidField | m45Mid=4 (exp 4), m52Mid=5 (exp 5) | PASS
+=== PARTB_TEST_FAILURES=0 ===

@@ -21,6 +21,7 @@ namespace PlantTouchZombie.Gameplay
         public bool IsWindingUp => _windupTimer > 0f;
         public bool IsNewspaperBroken => _newspaperBroken;
         public bool IsBalloonPopped => _balloonPopped;
+        public bool IsBungeeDropping => _dropTimer > 0f;
         public ZombieMovementTerrain RuntimeMovementTerrain => _runtimeTerrain;
         public bool IsImmuneToSplashAndMultiTarget => Data != null && Data.zombieType == ZombieType.ScreenDoor;
         public bool IsBoss => Data != null && (
@@ -74,7 +75,7 @@ namespace PlantTouchZombie.Gameplay
 
         private SpriteRenderer _bodyRenderer;
         private Animator _animator;
-        private ZombieFaceView _faceView;
+        private ZombieVisualView _faceView;
         private bool _faceHasSymbol;
         private Transform _badgeRoot;
         private readonly SpriteRenderer[] _badgeBg = new SpriteRenderer[MaxBadges];
@@ -208,6 +209,7 @@ namespace PlantTouchZombie.Gameplay
         {
             bool show = IsSymbolVisible;
             if (_badgeRoot != null) _badgeRoot.gameObject.SetActive(show);
+            if (_faceView != null) _faceView.SetSymbolVisibility(show);
         }
 
         private static Sprite _circleBadgeSprite;
@@ -254,7 +256,13 @@ namespace PlantTouchZombie.Gameplay
 
             transform.localScale = Vector3.one * data.visualScale;
 
-            if (data.faceVisualPrefab != null)
+            if (data.bakedVisuals != null)
+            {
+                _faceView = gameObject.AddComponent<BakedZombieView>();
+                _faceView.Initialize(data, sortingOrder);
+                _bodyRenderer = _faceView.Body;
+            }
+            else if (data.faceVisualPrefab != null)
             {
                 _faceView = gameObject.AddComponent<ZombieFaceView>();
                 _faceView.Initialize(data, sortingOrder);
@@ -333,6 +341,7 @@ namespace PlantTouchZombie.Gameplay
                 _badgeIcon[i].sprite = _chain[i].icon;
             }
             LayoutBadges(0.64f);
+            UpdateSymbolVisibility();
         }
 
         private void LayoutBadges(float frontScale)
@@ -366,10 +375,11 @@ namespace PlantTouchZombie.Gameplay
         /// </summary>
         public bool TakeDamageImmediate(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider, bool deferDeathUntilVisualHit)
         {
-            if (!IsAlive || IsPendingDeath || IsSubmerged) return false;
+            if (!IsAlive || IsPendingDeath || IsSubmerged || amount <= 0) return false;
 
             if (deferDeathUntilVisualHit && CurrentHp - amount <= 0)
             {
+                if (_faceView != null) { _faceView.DropHead(); _faceView.BeginPendingDeath(); }
                 CurrentHp = 0;
                 IsPendingDeath = true;
                 _hitFlashTimer = 0.14f;
@@ -407,7 +417,11 @@ namespace PlantTouchZombie.Gameplay
 
         private bool ApplyDamage(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider)
         {
-            if (!IsAlive || IsSubmerged) return false;
+            if (!IsAlive || IsPendingDeath || IsSubmerged || amount <= 0) return false;
+
+            // Snapshot the OLD face before HP, state or symbol changes. Plain splash
+            // also drops one head; rejected/zero damage and pending deaths never do.
+            if (_faceView != null) _faceView.DropHead();
 
             // Special first-hit transitions (direct drawn strokes)
             if (nextSymbolProvider != null && Data != null)

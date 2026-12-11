@@ -1,0 +1,28 @@
+{
+    "passed": true,
+    "aiInferenceTested": false,
+    "androidTested": false,
+    "unityVersion": "6000.5.8f1",
+    "error": "",
+    "stages": 30,
+    "newTypes": 11,
+    "stateCases": 20,
+    "symbolCases": 165,
+    "damageCases": 72,
+    "checks": [
+        "Real Gameplay loads 30 stages; WaveSpawner instantiates correct art for every wave type on valid terrain.",
+        "All 18 types drop exactly one old head per positive hit; zero, dead and submerged hits do not; lob death does not duplicate.",
+        "Special state transitions, 15 canonical IDs, fog hiding and resurfacing use authored PNGs.",
+        "Rendered before-hit, after-damage and death snapshots; dead bodies stay upright and fade while detached heads fall."
+    ],
+    "captures": [
+        "map-1-zombies.png",
+        "map-2-zombies.png",
+        "map-3-zombies.png",
+        "map-4-zombies.png",
+        "map-5-zombies.png",
+        "heads-before-hit.png",
+        "heads-after-damage.png",
+        "heads-after-kill.png"
+    ]
+}

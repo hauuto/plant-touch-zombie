@@ -323,7 +323,7 @@ namespace PlantTouchZombie.Gameplay
 
         private ZombieController SpawnZombie(ZombieData data, int laneIndex, Vector3 worldPos)
         {
-            var go = data.faceVisualPrefab != null
+            var go = data.bakedVisuals == null && data.faceVisualPrefab != null
                 ? Instantiate(data.faceVisualPrefab, worldPos, Quaternion.identity)
                 : new GameObject();
             go.name = "Zombie_" + data.zombieType;

@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 574d0c9a962c5411a40fd5ac0ce23bb3, type: 3}
+  m_Name: ScreenDoor
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.BakedZombieVisuals
+  material: {fileID: 2100000, guid: a63d2867a9bc01742a5002c1b8e31182, type: 2}
+  states:
+  - name: intact
+    symbols:
+    - {fileID: 21300000, guid: dcff1f46cfe55dab80506f3876154893, type: 3}
+    - {fileID: 21300000, guid: 0055c226183e5fbc89304b012dae0ae5, type: 3}
+    - {fileID: 21300000, guid: 844be811b3fd519f807bc3fefd784215, type: 3}
+    - {fileID: 21300000, guid: 8e286e73e2805c8985d6ad08f26b6cca, type: 3}
+    - {fileID: 21300000, guid: a5084a78f0745bffa16a727c090ec7c0, type: 3}
+    - {fileID: 21300000, guid: cec9a0b445f95c02a11c37f9de079861, type: 3}
+    - {fileID: 21300000, guid: 0ac5c5cf72bc5976b05f946dcefaa0b5, type: 3}
+    - {fileID: 21300000, guid: 470bb91879935c3992eaa2e227ab90c1, type: 3}
+    - {fileID: 21300000, guid: cb9c3ef6146159b5a2d0bfd731fcd9ee, type: 3}
+    - {fileID: 21300000, guid: ac091d88e37156e2be65a946e207e5c6, type: 3}
+    - {fileID: 21300000, guid: e41600707c4555e585798f750cd92db9, type: 3}
+    - {fileID: 21300000, guid: a43d4940e06a5ae48f59e3810b197186, type: 3}
+    - {fileID: 21300000, guid: 32c67711a1795f7b87c5ef3a40eb49fb, type: 3}
+    - {fileID: 21300000, guid: b1fe6d57cb5b51368a10de909a51c527, type: 3}
+    - {fileID: 21300000, guid: 23ff89f125a7501eab91f27c1b2e1dfd, type: 3}
+    hiddenSprite: {fileID: 0}
+    headRect: {x: 0.09723809, y: 0.63227636, z: 0.6656191, w: 1}
+    face0: {x: 0.3795238, y: 0.7867156, z: 0.17051429, w: 0.12080107}
+    face1: {x: 0, y: 0, z: 0, w: 0}
+  - name: damage1
+    symbols:
+    - {fileID: 21300000, guid: a1d3ad53499e56edb33e5225e3f970d6, type: 3}
+    - {fileID: 21300000, guid: 5fb6330be33a537c935ba015041399c2, type: 3}
+    - {fileID: 21300000, guid: 8038851f96ce57ba9554e78a84aad313, type: 3}
+    - {fileID: 21300000, guid: fbc14bf6d87a5e2cb1fa93dd031eaba2, type: 3}
+    - {fileID: 21300000, guid: 1899e66c324f5be8893a79b13bd9cd83, type: 3}
+    - {fileID: 21300000, guid: f78541d2b99853c5b9fc1eb8fd04de26, type: 3}
+    - {fileID: 21300000, guid: 7e45b0791cc25172ab16431a271dcbe8, type: 3}
+    - {fileID: 21300000, guid: deb64f7461715872a49df45d383260c5, type: 3}
+    - {fileID: 21300000, guid: e718b598ceac556c944d9d10c6bd9c9e, type: 3}
+    - {fileID: 21300000, guid: f4ad186daa9658119422bd57f92bb5d4, type: 3}
+    - {fileID: 21300000, guid: 51c502a93e9d567fbf1d19fd25dc8f4d, type: 3}
+    - {fileID: 21300000, guid: 272f36748cc65159894dac369b61fab9, type: 3}
+    - {fileID: 21300000, guid: b9fac6c63f7e55769c0b3d7a0b5381ac, type: 3}
+    - {fileID: 21300000, guid: 12b3786849235802b226a1cb4b7e254b, type: 3}
+    - {fileID: 21300000, guid: 4aec1a85a4405ff1a632b80263ff725b, type: 3}
+    hiddenSprite: {fileID: 0}
+    headRect: {x: 0.096285716, y: 0.6308745, z: 0.66466665, w: 1}
+    face0: {x: 0.37904763, y: 0.787717, z: 0.17051429, w: 0.12144192}
+    face1: {x: 0, y: 0, z: 0, w: 0}
+  - name: damage2
+    symbols:
+    - {fileID: 21300000, guid: 71011e27b73d5107849a5a01805c1fc4, type: 3}
+    - {fileID: 21300000, guid: 7e9ca644683652e79f1c88ad55e82cec, type: 3}
+    - {fileID: 21300000, guid: 15ddb1b4722b58eb8b087e7571313aa7, type: 3}
+    - {fileID: 21300000, guid: d06b378f35c0532ba7dbe301ba6e0ccb, type: 3}
+    - {fileID: 21300000, guid: dea04f34af5055649ed56a625eab34c9, type: 3}
+    - {fileID: 21300000, guid: c70f82586caa5d9dac2029b1d5a6a774, type: 3}
+    - {fileID: 21300000, guid: e491dd64b03d5c8eba09cf1ae9c89d98, type: 3}
+    - {fileID: 21300000, guid: f4ed731c70ca5e738ecf99860ea22c29, type: 3}
+    - {fileID: 21300000, guid: e45fd4e632c8514a985dc6f7a5bcd7c2, type: 3}
+    - {fileID: 21300000, guid: 3949c7bd7c3f5141adb1750ee7252174, type: 3}
+    - {fileID: 21300000, guid: 20a521a2d82453dda0494634262519c9, type: 3}
+    - {fileID: 21300000, guid: a37aa9212efc59aa8e964735a9e9da99, type: 3}
+    - {fileID: 21300000, guid: 0ef8cfe4c2f95ca1bf7372e20e202457, type: 3}
+    - {fileID: 21300000, guid: d4f8598dbce157dd8222f2894f2adb82, type: 3}
+    - {fileID: 21300000, guid: e4e2dbb969a4585c9f59f3e095e0c256, type: 3}
+    hiddenSprite: {fileID: 0}
+    headRect: {x: 0.095714286, y: 0.632243, z: 0.66714287, w: 1}
+    face0: {x: 0.38047618, y: 0.7873832, z: 0.17142858, w: 0.121121496}
+    face1: {x: 0, y: 0, z: 0, w: 0}

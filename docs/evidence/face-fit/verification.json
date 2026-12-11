@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "unity": "6000.5.8f1",
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU / Direct3D12",
+  "face_margin_cases": 240,
+  "scope": "15 symbols x 8 face slots x rest/maximum hit pulse; sample ink including shader expansion against the gray face region through the UV warp, plus visual camera captures.",
+  "source_files": [
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ZombieFaceView.cs",
+      "sha256": "d0288703d09ddb652ce839736524d15ed41cfd093bccb9835573497ec7b749d2",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/PvZSymbolZombies/Shaders/FaceInk.shader",
+      "sha256": "55eaf2e85a8fcf1fb829275941ce964d98e715fa243290e4301aa5fca7b4ddce",
+      "tested_copy_matches": true
+    },
+    {
+      "path": "unity/Assets/Editor/ZombieFaceGameplayCheck.cs",
+      "sha256": "1cf4697e6b00c08005b2bca0f9f2f21ce25d73a75a733074b8ff8b1006dcb7d2",
+      "tested_copy_matches": true
+    }
+  ],
+  "gameplay_groups": 8,
+  "source_pngs_unchanged": true,
+  "android_tested": false,
+  "publication": "Local work only. No commit, push or PR was performed for this face-fit update."
+}

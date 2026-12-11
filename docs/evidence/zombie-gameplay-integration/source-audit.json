@@ -1,0 +1,559 @@
+{
+  "passed": true,
+  "scope": "Post-merge Unity validation snapshot before publication; no clean clone or Android validation.",
+  "main_merged": "5725a0a12e60bd25a8665dfad941a5b57c6c5f39",
+  "head_at_validation": "5680bedd93f366821825d3f9c0590c5dec4c5176",
+  "source_files_match_tested_copy": 135,
+  "unique_guids": 1006,
+  "original_archive_files_preserved": 799,
+  "original_png_guids_preserved": 377,
+  "regressions": {
+    "part-b.txt": true,
+    "part-c.txt": true,
+    "lob.txt": true,
+    "wave-gate.txt": true,
+    "audio-selection.txt": true
+  },
+  "files": [
+    {
+      "path": "unity/Assets/Scripts/Data/BakedZombieVisuals.cs",
+      "sha256": "4e5df907638d690b9129fd93d16e8209939bbf64ec25596e091793989d19652a"
+    },
+    {
+      "path": "unity/Assets/Scripts/Data/LevelCatalog.cs",
+      "sha256": "75aaafc7bb5b805dcbf06699fc92b9be9c8a8d9736db6f33a1e6368749bf0582"
+    },
+    {
+      "path": "unity/Assets/Scripts/Data/LevelData.cs",
+      "sha256": "d9158d9c12f47c5498e10b35969419cbeaff86d30f9db93e6582d6515f1fee74"
+    },
+    {
+      "path": "unity/Assets/Scripts/Data/PlantData.cs",
+      "sha256": "c575635d45818fd68df4e6cf487380a5c9e1a5f64c899815a7168eb4622eaff3"
+    },
+    {
+      "path": "unity/Assets/Scripts/Data/SymbolDatabase.cs",
+      "sha256": "36612df7e4494e6e01c6871154a0c824f7a40f296c4eb1818702aa68bbb32f61"
+    },
+    {
+      "path": "unity/Assets/Scripts/Data/ZombieData.cs",
+      "sha256": "a1b170fe12dac07ef69bc5869d62b74e70845249aa15fb5ee81ee73a5803dd43"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/AudioManager.cs",
+      "sha256": "d1a47ce2979c7f94c8306e03eba90910bcd02197b185d01ece21d4076a41aa0e"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/BakedZombieView.cs",
+      "sha256": "d66e7a51445b929a7550aa4f12265a5edaa03b3e79c077b8ec3b614c7fb51807"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/CameraFitter2D.cs",
+      "sha256": "a54ddb5366e5c288a73b4a9131c07428dcdaaf494011d17c6c4d624ef86a080e"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/FallingZombieHead.cs",
+      "sha256": "ab35a7f0d19eea77fe19bcdcf1e69aac60fc5f4e24382ab6b6a8eb0599a60552"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/GameManager.cs",
+      "sha256": "3afb261c6bf8fd279c7c0f86096a9072a03a6c1459f5ca8e9ccfaecfc213530e"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/GameplayTrace.cs",
+      "sha256": "9622628af75b2a86e4c05b43f0664a203506a9d40e56715cdfbc06fbee23aa83"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/GameSession.cs",
+      "sha256": "a9838ddd629958f770e3d3229d8b3fbd06532f208f64fbbac7e5eb3099dba2a5"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/HeroFiringRules.cs",
+      "sha256": "95ef5c1cf9bb3760115494e86e0ca1bed9659f11aca34fff9cceaf51eb09043b"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/JuiceManager.cs",
+      "sha256": "3cf1b1c5c31717959e47c79bdec7d34e5389213c469130d74d2a64f450f877a1"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/LaneCommandInput.cs",
+      "sha256": "39403f41d837c28b24d7dcab4532b5d1cee42e89317ee448294cd16c85d45f32"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/LaneLayout.cs",
+      "sha256": "9de5e0720866698a8cece417f16617bf7f3636193167faa76c55420b4eebedb7"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/LawnArt.cs",
+      "sha256": "4f6ab356a98893e0d11e6ea7bdf6d397ea83cb174b8d21c60798eaf81f656dcd"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/LevelAmbientAudio.cs",
+      "sha256": "66a8509441eb0b5b248a4ccd7ffbb479b48ef78fe6232317def2464c56f8621f"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/PlantController.cs",
+      "sha256": "e0ccd950c69a84d44dd7262517281bb09465424f95ac1f7dfccaa6aa326ffab2"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/PlantingController.cs",
+      "sha256": "69077b2e766ac65a7c1242651b2a3f38a5598427d4fc81082e4b5402183d6820"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/PlantPickerRules.cs",
+      "sha256": "13800a2dd9b37f815c5ef498c39dd05f7da0e486ac0715cf12558ce66464da7a"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ProceduralArt.cs",
+      "sha256": "98adb1b25a32914ad2b9b0f31e1a46746c590d3d059ace0b5cd3dfb2dd983055"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/Projectile.cs",
+      "sha256": "bb46ca4b603ea25d7765357d168efbeff2c5b6ecd856ae766dedcb0c1f8b86a0"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/PvZAmbientAudioAssets.cs",
+      "sha256": "02c1eed2773d89564d1e4838aa872e0b052218da8629e20ad58e170800649cf8"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/SubmergeCycle.cs",
+      "sha256": "de4da5951bf760766fc7a1b547f50e2f747f9b3fd9d644a7dd12b9ffe24652e7"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/SunManager.cs",
+      "sha256": "2253d8c75e90a017a1259ca408a934dc51f7a77dc86ff926142db79c15bb900b"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/SupportPlant.cs",
+      "sha256": "adf1aac2d4c85bda101867ec2be5949b5d3c1d493c47f422cbbb03f3f2e34850"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/SymbolVisibility.cs",
+      "sha256": "be60bc53b091f5afe37b8dc71b49b9c6b34006331a1e8763756e0e67cb298317"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/WaveGate.cs",
+      "sha256": "f91686a13b763e4f11139953417ce0abfedb02165568c7cae706f0b60e149526"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/WaveSpawner.cs",
+      "sha256": "c868db013b10bdc979ac2e54bb2439f560c2eca91d4f9e92808ad9a99c2a8470"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ZombieController.cs",
+      "sha256": "50b077fad3befd3e1843cf02e9f7d6f63238edbfe3ccaeded8742e31173180cf"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ZombieFaceView.cs",
+      "sha256": "d4ec0d32c333cf8fbc931e6b8de5d4908db1fa71ca5879ac7997b110c76050c2"
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/ZombieVisualView.cs",
+      "sha256": "99f03a78670d7f81901548f0a3ff13af79d329308d4725b89bab4c8821983643"
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/HttpSymbolRecognizer.cs",
+      "sha256": "f03e11fccff4bad69becddf6657c89dcf3c1e8849b595566b244bbc761f5582a"
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/ISymbolRecognizer.cs",
+      "sha256": "f3e005e5e3c739a290873fe3c08782882c9a4d8ee891df4440a2caed5655e063"
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/SentisSymbolRecognizer.cs",
+      "sha256": "a54154a4156adcc5fdfe4e262f10478d0a144368f84f0e58afe45df13dd5f8f3"
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/SimpleGestureRecognizer.cs",
+      "sha256": "f94d63ba7a4b09720ca1fc1b5644bced133e7da41421e7a64379d56c547fef3a"
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/StrokeRasterizer.cs",
+      "sha256": "2aff0cc715485901c7d151e20177655dc0ac00f918eba3b37121436e8fd3788e"
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/SymbolSlugMapper.cs",
+      "sha256": "618816b25ef0e282e55962a6d8c78557378019bab8f0006ba240f44a23c62d15"
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/TouchDrawCanvas.cs",
+      "sha256": "63a08a3c3b4a0471c71852ffac45b2efe6f31c3e2db9cfd5e36306a426a64419"
+    },
+    {
+      "path": "unity/Assets/Scripts/Network/ApiClient.cs",
+      "sha256": "06f81908811055cefee058e98987ec426dffe9ef30165a0c75aea5757c9a852c"
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/GameplayHUD.cs",
+      "sha256": "dff6cf2511fa2f489559bced0f917dc867b713de9017282d73c70f52bf32d4ab"
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/MainMenuController.cs",
+      "sha256": "d52629f11f6bb8f0716e42fddf9a73e828a52fd510e147cf0ffe26042430c47c"
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/PvZHudSkin.cs",
+      "sha256": "c13a2b95d5375676153ba154876a246566415283e46543e1b3b91545fd3d5ecf"
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/PvZMenuSkin.cs",
+      "sha256": "279c7e9c399d643aa45464650789ca1d163959eb4cf3a8638fbd2310363a6c30"
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/PvZUiAssets.cs",
+      "sha256": "b2a3d25d9e64a6a21fe79346d90415c3d8721366ebd5d293b9bd62eed302af10"
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/SafeAreaFitter.cs",
+      "sha256": "4eb234d9550b2d88ea850dd6ce4e9bf982024553ca1fcea29828122727be6768"
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/SceneLoader.cs",
+      "sha256": "5a65af29862c5930f6c2e09ef58134f6fec85cf8d6c32bbc34621f195e7d193e"
+    },
+    {
+      "path": "unity/Assets/Scripts/UI/SeedBankUI.cs",
+      "sha256": "5c0f504a010e9d51690fca4a1538f1eb2717d70ea2fff08bc0afa753ce8b42dc"
+    },
+    {
+      "path": "unity/Assets/Editor/BakedZombieAssetBuilder.cs",
+      "sha256": "a9202a1433a5a98ab041b966356b16d80e085d9419a01897228884423e59bfe4"
+    },
+    {
+      "path": "unity/Assets/Editor/BakedZombieIntegrationCheck.cs",
+      "sha256": "95c7998045d4b49c9586b66ff16465a824959caa833c15df75771288e29b60ba"
+    },
+    {
+      "path": "unity/Assets/PvZSymbolZombies/Shaders/FaceInk.shader",
+      "sha256": "2200a840373b6df13cfceeee0b3962d14aa98cd80bdc87d774ac9da157806af7"
+    },
+    {
+      "path": "unity/Assets/Data/BakedZombieFaceRegions.json",
+      "sha256": "826ae60dde633571cd4428fc350fdc8fc63358650f99651ba7c39a26bb63015c"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BakedZombie.mat",
+      "sha256": "92633ef0269dbb506e29fb64585cd3db01e776739728dfeee9c2fbdbb48ba23f"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BakedZombie.mat.meta",
+      "sha256": "7282ea3cc1628d5ae1257fbf92b00906fa6b4b051cbbc006d83841bebccfd9e0"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/Balloon.asset",
+      "sha256": "035c27540bd6682756767cae41ef72b7036a2223807e2489529056989e3edab7"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/Balloon.asset.meta",
+      "sha256": "4cf06b24206d099332d561af8cea79fcc36b75896ff8fdf0d1b5b088f9aa11c0"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BombCart.asset",
+      "sha256": "b076a633338f05867767c3db3a223ec047cedeca35ea32acad89589694202756"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BombCart.asset.meta",
+      "sha256": "34b62169fa00f7827941912b4217365591bf9de49f195faf28320fa59a302080"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BossFogGargantuar.asset",
+      "sha256": "1693214fa278b91769eaa3b002ac4a5af2be315ff103a66832931638d3616270"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BossFogGargantuar.asset.meta",
+      "sha256": "2240aa0be0fd99a325b34d31a423630bcdf150d089b2c3d3efd5ec2d759f9bea"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BossShark.asset",
+      "sha256": "9ab2ce3226ec3e944e842156720348d77d14b6f4a86b39ddc8034a67e0843f07"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BossShark.asset.meta",
+      "sha256": "ca994f5e9c688bd1271d0504fbb781749c52fd6212657466f71037d557ad888a"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BossShroomGargantuar.asset",
+      "sha256": "617d5ca32ee256a57d370de8e1249bb2c7ec1909329559887e4f5ada1d9c6616"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BossShroomGargantuar.asset.meta",
+      "sha256": "f2541c480b25c619f5951081c0524c217d93d2248b947bffe06881fff4b66754"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BossZomboss.asset",
+      "sha256": "9d6ae2e682defd1e92cfececf8e302cd0ce5ec0b78a14b65ceabdbf32f4603d6"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/BossZomboss.asset.meta",
+      "sha256": "17474d697f33648ce5c6297a4d1b6ba3c68eef24496469f0efb8b67b0ef2773a"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/Bungee.asset",
+      "sha256": "ca54abb1f238a32a58e4d8e4b360f8add976d6378fbc948901a11c638fcd4e8f"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/Bungee.asset.meta",
+      "sha256": "dab11cd626accde04d0609b538d9f83bd5a726f2cc9d5e54921d5d506dbf20a1"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/DuckyTube.asset",
+      "sha256": "7012505ac46c9eb892b1c6197249240e97208a119931eaa12732d1ecfb506b62"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/DuckyTube.asset.meta",
+      "sha256": "6bb976253404f43732ed579fe9576b6e5c4ebfe34df0f2cedb4e90dda854ee19"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/Newspaper.asset",
+      "sha256": "4d5dcadca6ea032cca8cc2f1e03f98ad75797c5b2413ea513ac4d300195f2a97"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/Newspaper.asset.meta",
+      "sha256": "a98307f8a56ed1ffebca6ba5055f581a90f5c9443fb8582b6a8fda0fd31d84b7"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/ScreenDoor.asset",
+      "sha256": "8ea1c8482e4f9f6f607c4743f0aa570143353db26523cda7ff511ec4bc338fac"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/ScreenDoor.asset.meta",
+      "sha256": "e376b147ddffb0c48ec2321b30aab458bf076ea5ad4dd8ccbdd73f3902d482a0"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/Snorkel.asset",
+      "sha256": "8797e8f80f455b1bb24a17d333818577eed1e5e7c738f546f361d534f4dd1b36"
+    },
+    {
+      "path": "unity/Assets/Generated/BakedZombieVisuals/Snorkel.asset.meta",
+      "sha256": "151b78b1ae3cea37de11a6f5070c964e953546b63417f6bd865bc0e7df501684"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Level_01.asset",
+      "sha256": "980daea6073b7c32c34e695a733c5829fc49b92080589cfda5d84181bddf04a9"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Level_02.asset",
+      "sha256": "16e2e0473183af4ef1c41a3fd4e065a10e856ada4358df6b97d823cdbe01518f"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Level_03.asset",
+      "sha256": "aad15682199dc2fde9d57a56a0df8e7d71f6a76c7c24fbcd8894787cda48a6f4"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Level_04.asset",
+      "sha256": "7d46f53aa8f7b6be5c342f2c9f491b730a7a40ef96cb8295a453472f2f72229d"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Level_05.asset",
+      "sha256": "84e9dd0b199ebca3435f47a5a6ee5082ddbeabcfa29d3134c4f4b8ae6d2c9aeb"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Level_06.asset",
+      "sha256": "edc314dd7f77fb9f2a525b2569c9582253c2c728db5e6e8bac6fea7fafe434c6"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map1/M1S1.asset",
+      "sha256": "eef8993c4f0280ed708820d5efefabb2f4fa270bf75191c4ccf35192e636bdde"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map1/M1S2.asset",
+      "sha256": "b50541773de617431eaeaa9deaf2c9fca5bfe69568b242672a5c0075e0e30169"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map1/M1S3.asset",
+      "sha256": "6d9e3b80daebeb303c2614d0dacbad476b370c3b4140c01a85e1ff64b26b6344"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map1/M1S4.asset",
+      "sha256": "73a911e8e17e5aa574acfd9bf9238ff76c161842a15b71f2d3350711f78c7e7f"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map1/M1S5.asset",
+      "sha256": "70e0e36460504325f06a4732add681e2a4654b3e7831852772741d0368701cee"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map1/M1S6.asset",
+      "sha256": "c9827e0a83bf290bf6333bb586b959c3fee0e135a82acd3a0ab1fd05093af78b"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map2/M2S1.asset",
+      "sha256": "732d03a78cccb638be193ff3f1a420cd25612105bfdf3fbad9dc91f5b409d67e"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map2/M2S2.asset",
+      "sha256": "c910388b89a0869d7a1afcaa4589f94f15d1e3a31c4e82687c8918f90a64b5d7"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map2/M2S3.asset",
+      "sha256": "c1d4c1a4dfe7ea75589ea5c361222ce2a101d713fcb099575a326787b290d20b"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map2/M2S4.asset",
+      "sha256": "7e1c9ac464d875f194895d5fc6fa12bb103a0884e17052ad1cd84f33ee768932"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map2/M2S5.asset",
+      "sha256": "06cac0d976fe00bf8052a7305e143c8dc03b5bba1e6a448a6ae718331fe2343b"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map2/M2S6.asset",
+      "sha256": "689a0d0d64eabb0ca806739593aaccf19128dc517e6c46a624ed57020ae8f32b"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map3/M3S1.asset",
+      "sha256": "bb87ec0a00f696c8a50250ee15b6dfaee641e0f1cf88dcf304fddf8957bd4345"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map3/M3S2.asset",
+      "sha256": "fe5704c2272ceffbe08ca9d00d786544d01da3518df54e2558e071d5cc33c664"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map3/M3S3.asset",
+      "sha256": "bd599c31585b451daf0256261bd34a00e33e134de888df652a0ea7d3bb737065"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map3/M3S4.asset",
+      "sha256": "49a4b608d9a1e0a6d8619fc5870d15fce71b8115607f7cb615ff80d0ac5bb6df"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map3/M3S5.asset",
+      "sha256": "ed9b5cd07cce608c1c87913620d5059c839595713ec55a66f15a1ff9c209f4ff"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map3/M3S6.asset",
+      "sha256": "d4d284fd26e16c47f76912160313f363c1b70abf9ae04f79a0e4377b441f7c90"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map4/M4S1.asset",
+      "sha256": "56b3dba2a5a0ff109b6e4e52fcb0e93dce5d7d1db51ffa0a56f7f23bef73b6dd"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map4/M4S2.asset",
+      "sha256": "f03489f97b7b740d9dcc0dcf43b524cf366fec57d4f21f39fefc35ddb792f137"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map4/M4S3.asset",
+      "sha256": "8003b1b1f12dbd78ad302128f89a484d0d03d916563cfd70915ea6bc364a97c7"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map4/M4S4.asset",
+      "sha256": "7e9a8dfb810e4900ed905a43d4b2bbfbb26256152e8f77007dae970087250af4"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map4/M4S5.asset",
+      "sha256": "e9fb81811e60116dd9e3e96210d25341ca6ecc2cd672155b7f7c0a765c6af790"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map4/M4S6.asset",
+      "sha256": "e8facfce50941d00f0de02d15ce473b8167730906976f4cec58dd5d2ceb38311"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map5/M5S1.asset",
+      "sha256": "a006eb114ae3d25fed1da003616ac287c866f46d8de9b8e179e4d4f3a2d0769b"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map5/M5S2.asset",
+      "sha256": "5e25c5d164049aeb583a28cf8e3ed322b654f79b9e9265ffb11a52cc9185052a"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map5/M5S3.asset",
+      "sha256": "919a811880f0f9009b2f0d64edf13519d40f9164585858133156418cd5eab3fc"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map5/M5S4.asset",
+      "sha256": "ea4e17fdcc6aac94fce7401e2da95482d758d947ce0e1f74a8327de88656c347"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map5/M5S5.asset",
+      "sha256": "5a883b81b0d3a59627f9d92d8b4d78e7275e48aadc274dd83f040fcde19d70aa"
+    },
+    {
+      "path": "unity/Assets/Data/Levels/Map5/M5S6.asset",
+      "sha256": "30e18bdcf36441cc12a286ef1028cfcdd6347bdd3d7eaee1f0d1f57c49fc29b5"
+    },
+    {
+      "path": "unity/Assets/Data/LevelTable/levels.json",
+      "sha256": "a60eec9d88eee10bf7ca7c4e9c089cc761ea3bb850529c2973c59aa09ae5406e"
+    },
+    {
+      "path": "unity/Assets/Resources/LevelCatalog.asset",
+      "sha256": "4d3a3b28943b5cb20b54f2704abb6b465d2b8efa655574f6610be594e2699634"
+    },
+    {
+      "path": "unity/Assets/Scenes/Gameplay.unity",
+      "sha256": "bd77d88e23f677bc2e1951d57e29b407b7a7337f935607b59fa90b77821bda44"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Balloon.asset",
+      "sha256": "35221747771b33a48c0fc2faa34bb184d02db3acd3f3755f47cb177c67c67f24"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Basic.asset",
+      "sha256": "46aa37d02ca22b2549ddd23c0f8fae57883b131e4c1e2d90389aeee4f8f69b61"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/BombCart.asset",
+      "sha256": "88b415b69a77375ed60627f36eaedc8993f5042dd600e366e7e443048700fefb"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/BossFogGargantuar.asset",
+      "sha256": "83327f0e6960eda9164a70afdc6cb7dbf37de99162f8bdafebd95d36bfc2a334"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/BossShark.asset",
+      "sha256": "6dcdea1e8d15bd4ca8dca3d69360575eaaf795655dd4e99e585c4b9c12a28651"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/BossShroomGargantuar.asset",
+      "sha256": "ddb7a806e4182b4c79490f42492e9139734e9cc21b72af11848f648495987a0c"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/BossZomboss.asset",
+      "sha256": "720ef690f566d51df904846d742dec4a22d3f75ca185adb5ccb1c3955867735f"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Buckethead.asset",
+      "sha256": "b9954737972996592d11812bff59f458953ab38028104ec07b32d726940dfa91"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Bungee.asset",
+      "sha256": "763aa1151ea5d89f27a1d7186363ad761ab87dd4af627f57d9f4548d2853d5d0"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Conehead.asset",
+      "sha256": "cf5f8fac042f69e3fb644515a16a4a3b7972f7ccafa8cee69e88a80f1a0ccc9f"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/DuckyTube.asset",
+      "sha256": "5a3cc49bd61d3ab10d169dd65e80e62a8867d577dcc07cae75182d79930c6acf"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Football.asset",
+      "sha256": "ac205dddbaf9a1d2be158fbecbf5b322e309000a689e8532d0929c1c2ea7d8ae"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Gargantuar.asset",
+      "sha256": "556cf598645ffca3efe2d1adb4301d0a453cc35a4c17b0463ed5f46378ff22e0"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Imp.asset",
+      "sha256": "9910e611d86e5beb4c1cc9ef5e1e5314050edd08bbf53036611bc17707338c36"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Newspaper.asset",
+      "sha256": "dbc27923c9e7e53cbf85ae5897879b2be70d52645ece1592f69a1be0508449b2"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Pogo.asset",
+      "sha256": "70e4a2d453f5311ac54fa8370aad0fd23466834c1eb5a14838d853ed98736c13"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/ScreenDoor.asset",
+      "sha256": "ebd89ad604948412e856580d4891ac50091210850efda8aa7d9c30313865cc74"
+    },
+    {
+      "path": "unity/Assets/Data/Zombies/Snorkel.asset",
+      "sha256": "61f0bcc12a78906731576327187ea59a074889b34452d7645b3108e77306f0bd"
+    }
+  ]
+}

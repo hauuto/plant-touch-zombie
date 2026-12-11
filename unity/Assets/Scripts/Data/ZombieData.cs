@@ -71,6 +71,8 @@ namespace PlantTouchZombie.Data
         [Header("Visuals & Audio")]
         [Tooltip("Optional face-symbol prefab. Gameplay movement and combat remain owned by ZombieController.")]
         public GameObject faceVisualPrefab;
+        [Tooltip("Baked full-body symbol sprites and special-state art; takes precedence over the legacy prefab.")]
+        public BakedZombieVisuals bakedVisuals;
         public RuntimeAnimatorController animatorController;
         public Sprite defaultSprite;
         public float visualScale = 1f;

@@ -1,0 +1,144 @@
+{
+  "passed": true,
+  "archive": "PvZ_All_18_Zombies_15Symbols_PNG.zip",
+  "archive_sha256": "339086108ac8ad0ec666e4c525a75cfc9ca64682f50319cb64de4687c336fd73",
+  "destination": "unity/Assets/PvZBakedSymbols",
+  "supplied_files": 799,
+  "zombie_types": 18,
+  "old_types": 7,
+  "new_types": 11,
+  "visible_states": 25,
+  "total_states": 27,
+  "baked_symbol_pngs": 375,
+  "hidden_state_pngs": [
+    "02_New_11/10_snorkel/submerged/hidden_no_symbol.png",
+    "02_New_11/16_shark/submerged/hidden_no_symbol.png"
+  ],
+  "reference_symbol_pngs": 15,
+  "preview_jpgs": 25,
+  "source_png_bytes_preserved": true,
+  "source_guids_preserved": 377,
+  "unity_reserialized_sidecars": 0,
+  "symbol_ids_and_unlock_levels_match_project": true,
+  "zip_crc_checked_on_read": true,
+  "types": [
+    {
+      "zombie": "01_imp",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "02_normal",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "03_conehead",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "04_pogo",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "05_buckethead",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "06_football",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "07_gargantuar",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "08_newspaper",
+      "states": [
+        "angry",
+        "default"
+      ]
+    },
+    {
+      "zombie": "09_duckytube",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "10_snorkel",
+      "states": [
+        "submerged",
+        "surface"
+      ]
+    },
+    {
+      "zombie": "11_balloon",
+      "states": [
+        "flying",
+        "grounded"
+      ]
+    },
+    {
+      "zombie": "12_screendoor",
+      "states": [
+        "damage1",
+        "damage2",
+        "intact"
+      ]
+    },
+    {
+      "zombie": "13_parachute",
+      "states": [
+        "airborne",
+        "landed"
+      ]
+    },
+    {
+      "zombie": "14_minecart",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "15_gargantuar_mushroom",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "16_shark",
+      "states": [
+        "submerged",
+        "surface"
+      ]
+    },
+    {
+      "zombie": "17_gargantuar_fog",
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "zombie": "18_zomboss",
+      "states": [
+        "damage1",
+        "damage2",
+        "intact"
+      ]
+    }
+  ],
+  "gameplay_or_level_binding_changed": false
+}

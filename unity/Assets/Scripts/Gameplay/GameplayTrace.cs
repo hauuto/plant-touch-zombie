@@ -54,7 +54,7 @@ namespace PlantTouchZombie.Gameplay
         public static ZombieState Snapshot(ZombieController zombie)
         {
             if (zombie == null) return null;
-            var face = zombie.GetComponent<ZombieFaceView>();
+            var face = zombie.GetComponent<ZombieVisualView>();
             return new ZombieState
             {
                 id = zombie.TraceId, lane = zombie.LaneIndex, hp = zombie.CurrentHp,

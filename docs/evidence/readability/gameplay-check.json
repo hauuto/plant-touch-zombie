@@ -1,0 +1,242 @@
+{
+    "unityVersion": "6000.5.8f1",
+    "graphicsDevice": "NVIDIA GeForce RTX 3050 6GB Laptop GPU / Direct3D12",
+    "passed": true,
+    "checks": [
+        "All seven visual prefabs spawn through WaveSpawner; lane SortingGroups match the lawn.",
+        "105 controller-to-face assignments / 120 face slots; no overhead symbol badges on any face prefab; internal chain lengths unchanged.",
+        "Basic: wrong cast -> stun/no damage; two correct casts -> real projectiles, symbol change, death, score and hidden symbols.",
+        "Six real levels start and spawn face zombies with their own stats and allowed symbol pools.",
+        "Boss throw: three gameplay Imps; passenger ink and baked body hidden; three-symbol parry succeeds.",
+        "Missing the boss parry deadline still destroys the hero and triggers Game Over.",
+        "Lose-line event remains connected through the new prefab.",
+        "Last zombie death still triggers victory; backend and progress writes were disabled for this check."
+    ],
+    "captures": [
+        "conehead-lanes-1280x720.png",
+        "conehead-lanes-1280x576.png",
+        "conehead-symbols-1280x720.png",
+        "conehead-symbols-1280x576.png",
+        "before-legacy-1920x1080.png",
+        "after-faces-1920x1080.png",
+        "after-faces-2400x1080.png",
+        "basic-after-correct-cast.png",
+        "boss-before-throw.png",
+        "boss-after-throw.png"
+    ],
+    "error": "",
+    "aiInferenceTested": false,
+    "androidTested": false,
+    "readability": [
+        {
+            "type": "Imp",
+            "lane": 0,
+            "bodyWorldHeight": 0.8100000023841858,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Imp",
+            "lane": 1,
+            "bodyWorldHeight": 0.8100000023841858,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Imp",
+            "lane": 2,
+            "bodyWorldHeight": 0.8100000023841858,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Imp",
+            "lane": 3,
+            "bodyWorldHeight": 0.8100000023841858,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Imp",
+            "lane": 4,
+            "bodyWorldHeight": 0.8100000023841858,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Basic",
+            "lane": 0,
+            "bodyWorldHeight": 1.2960001230239869,
+            "faceCanvasAt360px": 20.7857608795166
+        },
+        {
+            "type": "Basic",
+            "lane": 1,
+            "bodyWorldHeight": 1.2960001230239869,
+            "faceCanvasAt360px": 20.7857608795166
+        },
+        {
+            "type": "Basic",
+            "lane": 2,
+            "bodyWorldHeight": 1.2960001230239869,
+            "faceCanvasAt360px": 20.7857608795166
+        },
+        {
+            "type": "Basic",
+            "lane": 3,
+            "bodyWorldHeight": 1.2960001230239869,
+            "faceCanvasAt360px": 20.7857608795166
+        },
+        {
+            "type": "Basic",
+            "lane": 4,
+            "bodyWorldHeight": 1.2960001230239869,
+            "faceCanvasAt360px": 20.7857608795166
+        },
+        {
+            "type": "Conehead",
+            "lane": 0,
+            "bodyWorldHeight": 1.4399999380111695,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Conehead",
+            "lane": 1,
+            "bodyWorldHeight": 1.4399999380111695,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Conehead",
+            "lane": 2,
+            "bodyWorldHeight": 1.4399999380111695,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Conehead",
+            "lane": 3,
+            "bodyWorldHeight": 1.4399999380111695,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Conehead",
+            "lane": 4,
+            "bodyWorldHeight": 1.4399999380111695,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Pogo",
+            "lane": 0,
+            "bodyWorldHeight": 1.2167998552322388,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Pogo",
+            "lane": 1,
+            "bodyWorldHeight": 1.2167998552322388,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Pogo",
+            "lane": 2,
+            "bodyWorldHeight": 1.2167998552322388,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Pogo",
+            "lane": 3,
+            "bodyWorldHeight": 1.2167998552322388,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Pogo",
+            "lane": 4,
+            "bodyWorldHeight": 1.2167998552322388,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Buckethead",
+            "lane": 0,
+            "bodyWorldHeight": 1.3839999437332154,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Buckethead",
+            "lane": 1,
+            "bodyWorldHeight": 1.3839999437332154,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Buckethead",
+            "lane": 2,
+            "bodyWorldHeight": 1.3839999437332154,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Buckethead",
+            "lane": 3,
+            "bodyWorldHeight": 1.3839999437332154,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Buckethead",
+            "lane": 4,
+            "bodyWorldHeight": 1.3839999437332154,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Football",
+            "lane": 0,
+            "bodyWorldHeight": 1.5579999685287476,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Football",
+            "lane": 1,
+            "bodyWorldHeight": 1.5579999685287476,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Football",
+            "lane": 2,
+            "bodyWorldHeight": 1.5579999685287476,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Football",
+            "lane": 3,
+            "bodyWorldHeight": 1.5579999685287476,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Football",
+            "lane": 4,
+            "bodyWorldHeight": 1.5579999685287476,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Gargantuar",
+            "lane": 0,
+            "bodyWorldHeight": 1.5989999771118165,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Gargantuar",
+            "lane": 1,
+            "bodyWorldHeight": 1.5989999771118165,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Gargantuar",
+            "lane": 2,
+            "bodyWorldHeight": 1.5989999771118165,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Gargantuar",
+            "lane": 3,
+            "bodyWorldHeight": 1.5989999771118165,
+            "faceCanvasAt360px": 20.74576187133789
+        },
+        {
+            "type": "Gargantuar",
+            "lane": 4,
+            "bodyWorldHeight": 1.5989999771118165,
+            "faceCanvasAt360px": 20.74576187133789
+        }
+    ]
+}
