@@ -18,3 +18,5 @@ __pycache__/
 *.onnx.data
 .utmp/
 *_BurstDebugInformation_DoNotShip/
+unity/Assets/Resources/api_config.json
+unity/Assets/Resources/api_config.json.meta
