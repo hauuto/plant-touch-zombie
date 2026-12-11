@@ -39,6 +39,8 @@ namespace PlantTouchZombie.Gameplay
         public RuntimeAnimatorController cherryBombAnimator;
 
         public int CurrentLevelIndex { get; private set; }
+        public int CurrentMapIndex => _currentLevel != null && _currentLevel.mapIndex > 0 ? _currentLevel.mapIndex : 1;
+        public int CurrentStageIndex => _currentLevel != null && _currentLevel.stageIndex > 0 ? _currentLevel.stageIndex : (CurrentLevelIndex + 1);
         public int Score { get; private set; }
         public int ComboCount { get; private set; }
         public bool IsPlaying { get; private set; }
@@ -86,17 +88,60 @@ namespace PlantTouchZombie.Gameplay
 
         private PlantData FindPlantData(PlantType type)
         {
-            foreach (var lv in levels) if (lv != null && lv.plant != null && lv.plant.plantType == type) return lv.plant;
+            foreach (var lv in levels)
+            {
+                var p = lv != null ? lv.PrimaryPlant : null;
+                if (p != null && p.plantType == type) return p;
+            }
             return null;
         }
 
         private void Start()
         {
+            TryLoadGeneratedMapLevelsInEditor();
             if (levels.Count > 0)
             {
-                int idx = GameSession.HasExplicitSelection ? GameSession.SelectedLevelIndex : startLevelIndex;
+                int idx = startLevelIndex;
+                if (GameSession.HasExplicitSelection)
+                {
+                    int found = FindLevelIndex(GameSession.SelectedMapIndex, GameSession.SelectedStageIndex);
+                    idx = found >= 0 ? found : GameSession.SelectedLevelIndex;
+                }
                 StartLevel(Mathf.Clamp(idx, 0, levels.Count - 1));
             }
+        }
+
+        private int FindLevelIndex(int mapIndex, int stageIndex)
+        {
+            for (int i = 0; i < levels.Count; i++)
+            {
+                var lv = levels[i];
+                if (lv != null && lv.mapIndex == mapIndex && lv.stageIndex == stageIndex)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        private void TryLoadGeneratedMapLevelsInEditor()
+        {
+#if UNITY_EDITOR
+            if (levels.Count >= MapProgress.TotalStages) return;
+            var loaded = new List<LevelData>(MapProgress.TotalStages);
+            for (int m = 1; m <= MapProgress.MapCount; m++)
+            {
+                for (int s = 1; s <= MapProgress.StagesPerMap; s++)
+                {
+                    var lv = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelData>($"Assets/Data/Levels/Map{m}/M{m}S{s}.asset");
+                    if (lv != null) loaded.Add(lv);
+                }
+            }
+            if (loaded.Count == MapProgress.TotalStages)
+            {
+                levels = loaded;
+            }
+#endif
         }
 
         public void StartLevel(int levelIndex)
@@ -116,22 +161,26 @@ namespace PlantTouchZombie.Gameplay
             _stunUntil = 0f;
             _lastMatchTime = -10f;
             IsPlaying = true;
+            PlantData primaryPlant = _currentLevel.PrimaryPlant;
             GameplayTrace.Record(new GameplayTrace.Entry
             {
-                kind = "level_start", level = _currentLevel.levelNumber, damage = _currentLevel.plant.damage,
-                source = _currentLevel.plant.plantType.ToString(), detail = "enablePlanting=" + enablePlanting
+                kind = "level_start", level = _currentLevel.levelNumber, damage = primaryPlant != null ? primaryPlant.damage : 1,
+                source = primaryPlant != null ? primaryPlant.plantType.ToString() : "None", detail = "enablePlanting=" + enablePlanting
             });
             if (_countdown != null) { StopCoroutine(_countdown); _countdown = null; }
             OnScoreChanged?.Invoke(Score);
 
-            // Background Day/Night
+            // Background Day/Night or mapTheme
             if (backgroundRenderer != null)
             {
-                backgroundRenderer.sprite = _currentLevel.isNight ? nightBackground : dayBackground;
+                if (_currentLevel.mapTheme != null)
+                    backgroundRenderer.sprite = _currentLevel.mapTheme;
+                else
+                    backgroundRenderer.sprite = _currentLevel.isNight ? nightBackground : dayBackground;
             }
 
             // Build level symbol pool
-            _levelSymbolPool = symbolDatabase.GetPoolForLevel(_currentLevel.levelNumber, _currentLevel.cumulativeSymbols);
+            _levelSymbolPool = symbolDatabase.GetPoolForLevel(_currentLevel);
 
             // Reset lawn plants & economy
             SupportPlant.DestroyAll();
@@ -145,10 +194,10 @@ namespace PlantTouchZombie.Gameplay
 
             // Spawn single center-left plant
             if (_activePlant != null) Destroy(_activePlant.gameObject);
-            var plantObj = new GameObject("PlayerPlant_" + _currentLevel.plant.plantType);
+            var plantObj = new GameObject("PlayerPlant_" + (primaryPlant != null ? primaryPlant.plantType.ToString() : "Default"));
             plantObj.transform.position = laneLayout.PlantPosition;
             _activePlant = plantObj.AddComponent<PlantController>();
-            _activePlant.Initialize(_currentLevel.plant, laneLayout.GetSortingOrderForLane(laneLayout.plantLaneIndex, 5));
+            _activePlant.Initialize(primaryPlant, laneLayout.GetSortingOrderForLane(laneLayout.plantLaneIndex, 5));
             var heroSlot = plantObj.AddComponent<SupportPlant>();
             heroSlot.Init(SupportPlantKind.Hero, laneLayout.plantLaneIndex, 0, 0, _plantCtx);
             heroSlot.OnDied += _ => HandleGameOver(null);
@@ -443,9 +492,12 @@ namespace PlantTouchZombie.Gameplay
 
         public RunReport BuildRunReport(bool won, int score, int stars)
         {
+            // Temporary flat level (1..30): ApiClient currently clamps 1..6 and legacy backend rejects level > 6.
+            // Do NOT ship an external APK from this PR until backend/ApiClient split (map, stage).
+            int flatLevel = (CurrentMapIndex - 1) * MapProgress.StagesPerMap + CurrentStageIndex;
             return new RunReport
             {
-                level = CurrentLevelIndex + 1,
+                level = flatLevel,
                 won = won,
                 score = score,
                 stars = stars,
