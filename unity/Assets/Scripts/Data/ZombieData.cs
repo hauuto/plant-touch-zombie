@@ -17,7 +17,18 @@ namespace PlantTouchZombie.Data
         Pogo,
         Buckethead,
         Football,
-        Gargantuar
+        Gargantuar,
+        Newspaper,
+        DuckyTube,
+        Snorkel,
+        Balloon,
+        ScreenDoor,
+        Bungee,
+        BombCart,
+        BossShroomGargantuar,
+        BossShark,
+        BossFogGargantuar,
+        BossZomboss
     }
 
     [CreateAssetMenu(fileName = "ZombieData", menuName = "PlantTouchZombie/Zombie Data")]

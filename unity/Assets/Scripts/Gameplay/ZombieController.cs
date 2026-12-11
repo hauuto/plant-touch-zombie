@@ -14,6 +14,8 @@ namespace PlantTouchZombie.Gameplay
         /// <summary>Front of the symbol chain: the stroke that hits this zombie.</summary>
         public SymbolEntry CurrentSymbol => _chain.Count > 0 ? _chain[0] : null;
         public bool IsAlive { get; private set; }
+        public bool IsPendingDeath { get; private set; }
+        public bool IsTargetable => IsAlive && !IsPendingDeath;
         public bool IsSlowed => _slowTimer > 0f;
         public bool IsWindingUp => _windupTimer > 0f;
 
@@ -64,6 +66,12 @@ namespace PlantTouchZombie.Gameplay
         private int _nextPhase;
         private float _windupTimer;
         private float _stunTimer;
+        private float _smashWindupOverride;
+
+        public void SetSmashWindupOverride(float seconds)
+        {
+            _smashWindupOverride = seconds;
+        }
 
         private static Sprite _circleBadgeSprite;
 
@@ -84,6 +92,7 @@ namespace PlantTouchZombie.Gameplay
             _loseLineX = loseLineX;
             _symbolProvider = symbolProvider;
             IsAlive = true;
+            IsPendingDeath = false;
             _laneY = transform.position.y;
             _hopClock = UnityEngine.Random.Range(0f, 0.3f);
 
@@ -199,6 +208,31 @@ namespace PlantTouchZombie.Gameplay
         /// symbol: it pops the front of the chain (refilled when empty). Null = plain damage (auto
         /// peas, splash, bombs) that leaves the chain alone.
         /// </summary>
+        public bool TakeDamageImmediate(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider, bool deferDeathUntilVisualHit)
+        {
+            if (!IsAlive || IsPendingDeath) return false;
+
+            if (deferDeathUntilVisualHit && CurrentHp - amount <= 0)
+            {
+                CurrentHp = 0;
+                IsPendingDeath = true;
+                _hitFlashTimer = 0.14f;
+                _chain.Clear();
+                RefreshBadges();
+                if (_badgeRoot != null) _badgeRoot.gameObject.SetActive(false);
+                if (_countdownText != null) _countdownText.gameObject.SetActive(false);
+                return true;
+            }
+
+            return TakeDamage(amount, nextSymbolProvider);
+        }
+
+        public void CompletePendingDeath()
+        {
+            if (!IsAlive || !IsPendingDeath) return;
+            Die();
+        }
+
         public bool TakeDamage(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider)
         {
 #if UNITY_EDITOR
@@ -285,7 +319,7 @@ namespace PlantTouchZombie.Gameplay
             if ((float)CurrentHp / Data.maxHp > Data.smashPhases[_nextPhase]) return;
             _nextPhase++;
 
-            _windupTimer = Data.smashWindupSeconds;
+            _windupTimer = _smashWindupOverride > 0f ? _smashWindupOverride : Data.smashWindupSeconds;
             _chain.Clear();
             int guard = 0;
             while (_chain.Count < 3 && guard++ < 20 && _symbolProvider != null)
@@ -405,8 +439,8 @@ namespace PlantTouchZombie.Gameplay
                 return;
             }
 
-            // eating plants in the way
-            var blocker = SupportPlant.FindBlocking(LaneIndex, transform.position.x);
+            // eating plants in the way (pending-death zombies no longer bite)
+            var blocker = IsPendingDeath ? null : SupportPlant.FindBlocking(LaneIndex, transform.position.x);
             if (blocker != null)
             {
                 if (hopping)
@@ -435,8 +469,9 @@ namespace PlantTouchZombie.Gameplay
             CheckLoseLine();
         }
 
-        private void CheckLoseLine()
+        public void CheckLoseLine()
         {
+            if (!IsAlive || IsPendingDeath) return;
             if (transform.position.x <= _loseLineX)
             {
                 GameplayTrace.Record(new GameplayTrace.Entry { kind = "lose_line", before = GameplayTrace.Snapshot(this) });

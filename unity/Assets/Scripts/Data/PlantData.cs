@@ -13,7 +13,12 @@ namespace PlantTouchZombie.Data
         Peashooter,
         SnowPea,
         Threepeater,
-        FirePeashooter
+        FirePeashooter,
+        Repeater,
+        CabbagePult,
+        MelonPult,
+        StraightShroom,
+        LobShroom
     }
 
     [CreateAssetMenu(fileName = "PlantData", menuName = "PlantTouchZombie/Plant Data")]

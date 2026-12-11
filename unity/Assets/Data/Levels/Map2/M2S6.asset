@@ -15,13 +15,13 @@ MonoBehaviour:
   levelNumber: 12
   levelTitle: "M\xE0n 2-6: Boss Guarantula N\u1EA5m"
   isNight: 1
-  plant: {fileID: 11400000, guid: d1b42e7833cb7de45a96ddd551e6d765, type: 2}
+  plant: {fileID: 11400000, guid: 4472651d3cac1f846881dc13dd868e50, type: 2}
   mapIndex: 2
   stageIndex: 6
   symbolLevel: 3
   heroPlants:
-  - {fileID: 11400000, guid: d1b42e7833cb7de45a96ddd551e6d765, type: 2}
-  - {fileID: 11400000, guid: d1b42e7833cb7de45a96ddd551e6d765, type: 2}
+  - {fileID: 11400000, guid: 4472651d3cac1f846881dc13dd868e50, type: 2}
+  - {fileID: 11400000, guid: 4472651d3cac1f846881dc13dd868e50, type: 2}
   playerPicksPlants: 0
   laneTerrain: 0000000000000000000000000000000000000000
   fogEnabled: 0
@@ -77,6 +77,6 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 6bc23626ee029d948854d2f7aca8ed5e, type: 2}
       count: 2
       interval: 0.9
-    - zombie: {fileID: 11400000, guid: 891b2e121a761704abc8e6b98780f673, type: 2}
+    - zombie: {fileID: 11400000, guid: af915b2970aea47489ae59698cfec850, type: 2}
       count: 1
       interval: 0

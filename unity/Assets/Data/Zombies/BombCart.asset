@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab7451b943f1954ca5ec083fc6d5c29, type: 3}
+  m_Name: BombCart
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieData
+  zombieType: 13
+  displayNameVi: "Zombie Xe m\xECn"
+  maxHp: 5
+  speedMultiplier: 0.5
+  scoreValue: 250
+  symbolChainLength: 3
+  biteDps: 1
+  smashPhases: []
+  smashWindupSeconds: 4.5
+  movementTerrain: 0
+  hops: 0
+  walkSpeedMultiplier: 0.5
+  hopHeight: 0.55
+  hopAirTime: 0.55
+  hopGroundTime: 0.16
+  canThrowImps: 0
+  throwHpThreshold: 5
+  throwImpCount: 3
+  faceVisualPrefab: {fileID: 1000, guid: 58ac4b4d709652e6b97d752899120197, type: 3}
+  animatorController: {fileID: 9100000, guid: e5125c03d2f4dbb43914f5043fc578e4, type: 2}
+  defaultSprite: {fileID: -4698940628609097280, guid: 038e45eb40e74bc4689b7b55effffc61, type: 3}
+  visualScale: 0.8
+  symbolOffset: {x: 0, y: 1.45}
+  spawnSfx: {fileID: 0}
+  deathSfx: {fileID: 8300000, guid: b0268b2b1fe14ac4784489325c71bd85, type: 3}
+  specialSfx: {fileID: 0}

@@ -15,12 +15,12 @@ MonoBehaviour:
   levelNumber: 26
   levelTitle: "M\xE0n 5-2: Zombie Nh\u1EA3y d\xF9"
   isNight: 0
-  plant: {fileID: 11400000, guid: 1f666664abf553c46bad75a75b0b9005, type: 2}
+  plant: {fileID: 11400000, guid: 065e5674fdf76594ea8778a422d34d8e, type: 2}
   mapIndex: 5
   stageIndex: 2
   symbolLevel: 6
   heroPlants:
-  - {fileID: 11400000, guid: 1f666664abf553c46bad75a75b0b9005, type: 2}
+  - {fileID: 11400000, guid: 065e5674fdf76594ea8778a422d34d8e, type: 2}
   playerPicksPlants: 0
   laneTerrain: 0200000000000000000000000000000002000000
   fogEnabled: 0
@@ -55,14 +55,14 @@ MonoBehaviour:
     isFinalWave: 0
     isHugeWave: 0
     entries:
-    - zombie: {fileID: 11400000, guid: 6bc23626ee029d948854d2f7aca8ed5e, type: 2}
+    - zombie: {fileID: 11400000, guid: 57485994b5f086c4abe6111e2b94cb88, type: 2}
       count: 2
       interval: 2.2
   - delayBeforeWave: 5
     isFinalWave: 0
     isHugeWave: 1
     entries:
-    - zombie: {fileID: 11400000, guid: 6bc23626ee029d948854d2f7aca8ed5e, type: 2}
+    - zombie: {fileID: 11400000, guid: 57485994b5f086c4abe6111e2b94cb88, type: 2}
       count: 3
       interval: 0.9
   - delayBeforeWave: 7

@@ -95,6 +95,6 @@ MonoBehaviour:
     - zombie: {fileID: 11400000, guid: 8344a3fbdc45d5a4a8119e5a88c1b10b, type: 2}
       count: 2
       interval: 0.9
-    - zombie: {fileID: 11400000, guid: 891b2e121a761704abc8e6b98780f673, type: 2}
+    - zombie: {fileID: 11400000, guid: 2355713003acebf4b89d2f17f2375446, type: 2}
       count: 1
       interval: 0
