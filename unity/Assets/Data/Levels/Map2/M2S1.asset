@@ -32,7 +32,7 @@ MonoBehaviour:
   cumulativeSymbols: 1
   duplicateSymbolBias: 0.15
   waves:
-  - delayBeforeWave: 8
+  - delayBeforeWave: 3
     isFinalWave: 0
     isHugeWave: 0
     entries:

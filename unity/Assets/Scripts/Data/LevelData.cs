@@ -71,6 +71,8 @@ namespace PlantTouchZombie.Data
         public bool fogEnabled = false;
         public List<string> excludedSymbols = new List<string>();
         public Sprite mapTheme;
+        [Tooltip("Optional BGM clip override for this level (null falls back to map/default BGM).")]
+        public AudioClip bgm;
 
         [Header("Sun Economy")]
         public int startingSun = 50;

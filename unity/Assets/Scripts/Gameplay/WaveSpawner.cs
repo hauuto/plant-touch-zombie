@@ -36,6 +36,7 @@ namespace PlantTouchZombie.Gameplay
         private readonly List<float> _flagPositions = new List<float>();
         private readonly List<int> _recentLanes = new List<int>();
         private int _plannedFromWaves;
+        private float _highestReportedProgress;
         private bool _isMushroomStage;
         private float _bossSmashWindup = 4.5f;
 
@@ -56,6 +57,7 @@ namespace PlantTouchZombie.Gameplay
             TotalZombiesPlanned = 0;
             ZombiesDefeated = 0;
             ZombiesSpawned = 0;
+            _highestReportedProgress = 0f;
             _recentLanes.Clear();
             _flagPositions.Clear();
             AllWavesFinished = false;
@@ -140,12 +142,29 @@ namespace PlantTouchZombie.Gameplay
 
         private IEnumerator SpawnWavesCoroutine()
         {
+            int previousWaveTotalHp = 0;
             for (int w = 0; w < _levelData.waves.Count; w++)
             {
                 var wave = _levelData.waves[w];
-                if (wave.delayBeforeWave > 0f)
+                bool isFirstWave = w == 0;
+                bool isBossWave = WaveContainsBoss(wave);
+                float minDelay = Mathf.Max(0f, wave.delayBeforeWave);
+                float hardCap = WaveGate.ComputeHardCap(minDelay, wave.IsHuge);
+
+                float elapsed = 0f;
+                while (_isRunning && !WaveGate.ShouldRelease(
+                    GetAliveTotalHp(),
+                    previousWaveTotalHp,
+                    elapsed,
+                    minDelay,
+                    hardCap,
+                    wave.IsHuge,
+                    GetAliveCount(),
+                    isFirstWave,
+                    isBossWave))
                 {
-                    yield return new WaitForSeconds(wave.delayBeforeWave);
+                    yield return null;
+                    elapsed += Time.deltaTime;
                 }
 
                 if (!_isRunning) yield break;
@@ -156,6 +175,7 @@ namespace PlantTouchZombie.Gameplay
                     if (hugeWaveWarningSeconds > 0f) yield return new WaitForSeconds(hugeWaveWarningSeconds);
                 }
 
+                int waveTotalHp = 0;
                 foreach (var entry in wave.entries)
                 {
                     if (entry.zombie == null) continue;
@@ -172,18 +192,73 @@ namespace PlantTouchZombie.Gameplay
                         {
                             spawned.StartBungeeDrop();
                         }
+                        waveTotalHp += Mathf.Max(1, entry.zombie.maxHp);
                         ZombiesSpawned++;
-                        OnProgressChanged?.Invoke(Mathf.Clamp01((float)ZombiesSpawned / _plannedFromWaves));
                         if (entry.interval > 0f)
                         {
                             yield return new WaitForSeconds(entry.interval);
                         }
                     }
                 }
+                previousWaveTotalHp = waveTotalHp;
             }
 
             AllWavesFinished = true;
             CheckVictory();
+        }
+
+        private static bool WaveContainsBoss(WaveDefinition wave)
+        {
+            if (wave == null || wave.entries == null) return false;
+            for (int i = 0; i < wave.entries.Count; i++)
+            {
+                var z = wave.entries[i].zombie;
+                if (z == null) continue;
+                if ((z.smashPhases != null && z.smashPhases.Length > 0)
+                    || z.zombieType == ZombieType.Gargantuar
+                    || z.zombieType == ZombieType.BossShroomGargantuar
+                    || z.zombieType == ZombieType.BossShark
+                    || z.zombieType == ZombieType.BossFogGargantuar
+                    || z.zombieType == ZombieType.BossZomboss)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private int GetAliveCount()
+        {
+            int count = 0;
+            for (int i = 0; i < _activeZombies.Count; i++)
+            {
+                var z = _activeZombies[i];
+                if (z != null && z.IsAlive && !z.IsPendingDeath) count++;
+            }
+            return count;
+        }
+
+        private int GetAliveTotalHp()
+        {
+            int total = 0;
+            for (int i = 0; i < _activeZombies.Count; i++)
+            {
+                var z = _activeZombies[i];
+                if (z != null && z.IsAlive && !z.IsPendingDeath)
+                {
+                    total += Mathf.Max(0, z.CurrentHp);
+                }
+            }
+            return total;
+        }
+
+        private void NotifyDefeatProgress()
+        {
+            _highestReportedProgress = WaveGate.ComputeMonotonicProgress(
+                ZombiesDefeated,
+                TotalZombiesPlanned,
+                _highestReportedProgress);
+            OnProgressChanged?.Invoke(_highestReportedProgress);
         }
 
         public static List<int> GetValidLanesForTerrain(
@@ -338,6 +413,7 @@ namespace PlantTouchZombie.Gameplay
         {
             _activeZombies.Remove(zombie);
             ZombiesDefeated++;
+            NotifyDefeatProgress();
 
             if (zombie.Data != null && zombie.Data.deathSfx != null && AudioManager.Instance != null)
             {

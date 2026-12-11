@@ -25,7 +25,7 @@
       "expectedTotalZombies": 11,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -148,7 +148,7 @@
       "expectedTotalZombies": 11,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -276,7 +276,7 @@
       "expectedTotalZombies": 12,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -399,7 +399,7 @@
       "expectedTotalZombies": 13,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -537,7 +537,7 @@
       "expectedTotalZombies": 15,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -665,7 +665,7 @@
       "expectedTotalZombies": 14,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -795,7 +795,7 @@
       "expectedTotalZombies": 8,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -900,7 +900,7 @@
       "expectedTotalZombies": 11,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -1007,7 +1007,7 @@
       "expectedTotalZombies": 14,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -1119,7 +1119,7 @@
       "expectedTotalZombies": 13,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -1231,7 +1231,7 @@
       "expectedTotalZombies": 15,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -1348,7 +1348,7 @@
       "expectedTotalZombies": 12,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -1454,11 +1454,11 @@
       "fogEnabled": false,
       "excludedSymbols": [],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map3_pool_day.jpg",
       "expectedTotalZombies": 19,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -1588,11 +1588,11 @@
       "fogEnabled": false,
       "excludedSymbols": [],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map3_pool_day.jpg",
       "expectedTotalZombies": 17,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -1717,11 +1717,11 @@
       "fogEnabled": false,
       "excludedSymbols": [],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map3_pool_day.jpg",
       "expectedTotalZombies": 25,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -1851,11 +1851,11 @@
       "fogEnabled": false,
       "excludedSymbols": [],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map3_pool_day.jpg",
       "expectedTotalZombies": 22,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -1990,11 +1990,11 @@
       "fogEnabled": false,
       "excludedSymbols": [],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map3_pool_day.jpg",
       "expectedTotalZombies": 26,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -2134,11 +2134,11 @@
       "fogEnabled": false,
       "excludedSymbols": [],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map3_pool_day.jpg",
       "expectedTotalZombies": 24,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -2280,11 +2280,11 @@
         "I"
       ],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map4_pool_night.jpg",
       "expectedTotalZombies": 11,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -2382,11 +2382,11 @@
         "I"
       ],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map4_pool_night.jpg",
       "expectedTotalZombies": 12,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -2494,11 +2494,11 @@
         "I"
       ],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map4_pool_night.jpg",
       "expectedTotalZombies": 14,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -2601,11 +2601,11 @@
         "I"
       ],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map4_pool_night.jpg",
       "expectedTotalZombies": 11,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -2703,11 +2703,11 @@
         "I"
       ],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map4_pool_night.jpg",
       "expectedTotalZombies": 17,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -2819,11 +2819,11 @@
         "I"
       ],
       "duplicateSymbolBias": 0.15,
-      "mapTheme": "Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg",
+      "mapTheme": "Assets/Art/Backgrounds/map4_pool_night.jpg",
       "expectedTotalZombies": 7,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -2927,7 +2927,7 @@
       "expectedTotalZombies": 20,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -3055,7 +3055,7 @@
       "expectedTotalZombies": 20,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -3182,7 +3182,7 @@
       "expectedTotalZombies": 17,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -3313,7 +3313,7 @@
       "expectedTotalZombies": 11,
       "waves": [
         {
-          "delayBeforeWave": 8.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -3417,7 +3417,7 @@
       "expectedTotalZombies": 14,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
@@ -3555,7 +3555,7 @@
       "expectedTotalZombies": 17,
       "waves": [
         {
-          "delayBeforeWave": 9.0,
+          "delayBeforeWave": 3.0,
           "isHuge": false,
           "isFinal": false,
           "entries": [
