@@ -144,6 +144,11 @@ namespace PlantTouchZombie.Input
                 {
                     return;
                 }
+                // Taps on suns / placing a selected seed packet take priority over drawing.
+                if (PlantingController.Instance != null && PlantingController.Instance.HandlePointerDown(screenPos))
+                {
+                    return;
+                }
 
                 _isDrawing = true;
                 _submitTimer = -1f;

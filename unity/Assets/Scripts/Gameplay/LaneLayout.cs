@@ -6,19 +6,50 @@ namespace PlantTouchZombie.Gameplay
     {
         public const int LaneCount = 5;
 
-        [Header("Lawn World Coordinates (1400x600 @ 100 PPU, 60% Yard Framing)")]
+        [Header("Lawn World Coordinates (1400x600 @ 100 PPU). Measured tiles: 80x100 px, 9 cols from x=255px, 5 rows from y=80px")]
         [Tooltip("Feet Y positions for lanes 0 (top) to 4 (bottom), aligned to the 5 grass rows.")]
-        public float[] laneFeetY = new float[LaneCount] { 1.15f, 0.28f, -0.59f, -1.46f, -2.33f };
+        public float[] laneFeetY = new float[LaneCount] { 1.35f, 0.35f, -0.65f, -1.65f, -2.65f };
 
-        public float plantX = -3.65f;
+        public float plantX = -4.05f;
         public int plantLaneIndex = 2;
         public float spawnX = 3.95f;
-        public float loseLineX = -4.40f;
+        public float loseLineX = -4.75f;
 
         [Header("Baseline Speed (Design: x1.0 pace across 60% playable lawn)")]
-        public float baseCrossTimeSeconds = 16.5f;
+        public float baseCrossTimeSeconds = 17.2f;
 
         public float BaseWalkSpeed => Mathf.Abs(spawnX - loseLineX) / Mathf.Max(1f, baseCrossTimeSeconds);
+
+        [Header("Planting Grid (PvZ tiles are 80px = 0.8 units)")]
+        public int columnCount = 9;
+        public float columnWidth = 0.8f;
+        public float rowHeight = 1.0f;
+        [Tooltip("Feet sit this far above the tile's bottom edge.")]
+        public float feetAboveTileBottom = 0.15f;
+
+        /// <summary>Visual centre of a tile (feet are near the bottom of the tile).</summary>
+        public float GetTileCenterY(int lane) => GetLaneY(lane) - feetAboveTileBottom + rowHeight * 0.5f;
+
+        /// <summary>Column 0 is the hero plant's column.</summary>
+        public float GetColumnX(int col) => plantX + col * columnWidth;
+
+        /// <summary>Maps a world point (finger on a tile) to a lawn cell. Tiles extend from a lane's feet up ~0.87.</summary>
+        public bool TryGetCell(Vector3 world, out int lane, out int col)
+        {
+            lane = -1; col = -1;
+            float best = float.MaxValue;
+            for (int l = 0; l < LaneCount; l++)
+            {
+                float d = Mathf.Abs(world.y - GetTileCenterY(l));
+                if (d < best) { best = d; lane = l; }
+            }
+            if (best > rowHeight * 0.5f) { lane = -1; return false; }
+            col = Mathf.RoundToInt((world.x - plantX) / columnWidth);
+            if (col < 0 || col >= columnCount) { col = -1; return false; }
+            return true;
+        }
+
+        public Vector3 GetCellPosition(int lane, int col) => new Vector3(GetColumnX(col), GetLaneY(lane), 0f);
 
         public Vector3 PlantPosition => new Vector3(plantX, GetLaneY(plantLaneIndex), 0f);
 

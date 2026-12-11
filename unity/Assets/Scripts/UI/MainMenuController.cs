@@ -27,11 +27,16 @@ namespace PlantTouchZombie.UI
         [Tooltip("Enable to allow jumping to any level during demo/grading.")]
         public bool unlockAllForDemo = true;
 
+        [Header("Menu Decorations (PvZ-style lawn scene)")]
+        public Sprite[] decorZombies;
+        public Sprite[] decorPlants;
+
         private bool _isMuted;
 
         private void Start()
         {
             Time.timeScale = 1f;
+            PvZMenuSkin.Apply(this);
             if (homePanel != null) homePanel.SetActive(true);
             if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
 
@@ -102,8 +107,15 @@ namespace PlantTouchZombie.UI
                 {
                     int best = ApiClient.Instance != null ? ApiClient.Instance.GetLocalBestScore(levelNum) : 0;
                     levelScoreLabels[i].text = canPlay
-                        ? (best > 0 ? "Cao nhất: " + best : "Sẵn sàng")
-                        : "Đã khoá";
+                        ? (best > 0 ? "Cao nhất: " + best : "Chưa chơi")
+                        : "ĐÃ KHOÁ";
+                }
+                if (levelButtons[i] != null)
+                {
+                    var img = levelButtons[i].GetComponent<Image>();
+                    if (img != null) img.color = canPlay ? Color.white : new Color(0.5f, 0.5f, 0.5f);
+                    var lk = levelButtons[i].transform.Find("LockIcon");
+                    if (lk != null) lk.gameObject.SetActive(!canPlay);
                 }
             }
         }
@@ -127,7 +139,7 @@ namespace PlantTouchZombie.UI
         {
             _isMuted = !_isMuted;
             AudioListener.volume = _isMuted ? 0f : 1f;
-            if (muteLabel != null) muteLabel.text = _isMuted ? "Âm thanh: Tắt" : "Âm thanh: Bật";
+            if (muteLabel != null) muteLabel.text = _isMuted ? "ÂM THANH: TẮT" : "ÂM THANH: BẬT";
         }
 
         private void LaunchLevel(int levelIndex)

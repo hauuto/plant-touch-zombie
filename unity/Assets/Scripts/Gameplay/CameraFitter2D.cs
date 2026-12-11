@@ -19,7 +19,7 @@ namespace PlantTouchZombie.Gameplay
 
         [Header("Vertical Framing")]
         [Tooltip("Minimum ortho size so all 5 lanes (top lane zombie + symbol badge down to bottom lane feet) fit.")]
-        public float minFrameSize = 2.8f;
+        public float minFrameSize = 2.95f;
         [Tooltip("World Y of the background's top edge. Camera is pushed up until its top touches this, revealing the top lane.")]
         public float backgroundTopY = 3.0f;
 

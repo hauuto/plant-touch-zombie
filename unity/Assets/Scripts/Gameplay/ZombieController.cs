@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using PlantTouchZombie.Data;
 
@@ -9,9 +10,11 @@ namespace PlantTouchZombie.Gameplay
         public ZombieData Data { get; private set; }
         public int LaneIndex { get; private set; }
         public int CurrentHp { get; private set; }
-        public SymbolEntry CurrentSymbol { get; private set; }
+        /// <summary>Front of the symbol chain: the stroke that hits this zombie.</summary>
+        public SymbolEntry CurrentSymbol => _chain.Count > 0 ? _chain[0] : null;
         public bool IsAlive { get; private set; }
         public bool IsSlowed => _slowTimer > 0f;
+        public bool IsWindingUp => _windupTimer > 0f;
 
         public Vector3 HitPoint => transform.position + new Vector3(0f, 0.65f * (Data != null ? Data.visualScale : 1f), 0f);
 
@@ -19,10 +22,17 @@ namespace PlantTouchZombie.Gameplay
         public event Action<ZombieController> OnReachedLoseLine;
         public event Action<ZombieController> OnThrowImpsTriggered;
 
+        const int MaxBadges = 3;
+
         private SpriteRenderer _bodyRenderer;
         private Animator _animator;
-        private SpriteRenderer _symbolBadgeBg;
-        private SpriteRenderer _symbolIconRenderer;
+        private Transform _badgeRoot;
+        private readonly SpriteRenderer[] _badgeBg = new SpriteRenderer[MaxBadges];
+        private readonly SpriteRenderer[] _badgeIcon = new SpriteRenderer[MaxBadges];
+        private TextMesh _countdownText;
+
+        private readonly List<SymbolEntry> _chain = new List<SymbolEntry>();
+        private Func<ZombieController, SymbolEntry> _symbolProvider;
 
         private float _baseWalkSpeed;
         private float _loseLineX;
@@ -34,6 +44,17 @@ namespace PlantTouchZombie.Gameplay
         private float _laneY;
         private float _hopClock;
 
+        // eating
+        private float _chompTimer;
+        private bool _lostPogo;
+        private float _vaultTimer;
+        private float _vaultFromX, _vaultToX;
+
+        // boss
+        private int _nextPhase;
+        private float _windupTimer;
+        private float _stunTimer;
+
         private static Sprite _circleBadgeSprite;
 
         public void Initialize(
@@ -42,13 +63,15 @@ namespace PlantTouchZombie.Gameplay
             float baseWalkSpeed,
             float loseLineX,
             int sortingOrder,
-            SymbolEntry initialSymbol)
+            SymbolEntry initialSymbol,
+            Func<ZombieController, SymbolEntry> symbolProvider = null)
         {
             Data = data;
             LaneIndex = laneIndex;
             CurrentHp = data.maxHp;
             _baseWalkSpeed = baseWalkSpeed;
             _loseLineX = loseLineX;
+            _symbolProvider = symbolProvider;
             IsAlive = true;
             _laneY = transform.position.y;
             _hopClock = UnityEngine.Random.Range(0f, 0.3f);
@@ -64,49 +87,98 @@ namespace PlantTouchZombie.Gameplay
             if (_animator == null) _animator = gameObject.AddComponent<Animator>();
             _animator.runtimeAnimatorController = data.animatorController;
 
-            BuildSymbolBadge(sortingOrder + 5);
-            SetSymbol(initialSymbol);
+            BuildSymbolBadges(sortingOrder + 5);
+            _chain.Clear();
+            if (initialSymbol != null) _chain.Add(initialSymbol);
+            RefillChain(Mathf.Max(1, data.symbolChainLength));
         }
 
-        private void BuildSymbolBadge(int sortingOrder)
+        // ---------------- symbol chain ----------------
+
+        private void BuildSymbolBadges(int sortingOrder)
         {
-            var badgeObj = new GameObject("SymbolBadge");
-            badgeObj.transform.SetParent(transform, false);
-            badgeObj.transform.localPosition = new Vector3(Data.symbolOffset.x, Data.symbolOffset.y, 0f);
+            _badgeRoot = new GameObject("SymbolChain").transform;
+            _badgeRoot.SetParent(transform, false);
+            _badgeRoot.localPosition = new Vector3(Data.symbolOffset.x, Data.symbolOffset.y, 0f);
 
-            // Soft white circle backdrop for high mobile readability
-            _symbolBadgeBg = badgeObj.AddComponent<SpriteRenderer>();
-            _symbolBadgeBg.sprite = GetOrCreateCircleBadgeSprite();
-            _symbolBadgeBg.color = new Color(1f, 1f, 1f, 0.88f);
-            _symbolBadgeBg.sortingOrder = sortingOrder;
-            badgeObj.transform.localScale = Vector3.one * 0.62f;
+            for (int i = 0; i < MaxBadges; i++)
+            {
+                var badge = new GameObject("Badge" + i);
+                badge.transform.SetParent(_badgeRoot, false);
+                _badgeBg[i] = badge.AddComponent<SpriteRenderer>();
+                _badgeBg[i].sprite = GetOrCreateCircleBadgeSprite();
+                _badgeBg[i].sortingOrder = sortingOrder + (MaxBadges - i) * 2;
 
-            var iconObj = new GameObject("SymbolIcon");
-            iconObj.transform.SetParent(badgeObj.transform, false);
-            iconObj.transform.localPosition = Vector3.zero;
-            iconObj.transform.localScale = Vector3.one * 0.42f;
-
-            _symbolIconRenderer = iconObj.AddComponent<SpriteRenderer>();
-            _symbolIconRenderer.sortingOrder = sortingOrder + 1;
+                var icon = new GameObject("Icon");
+                icon.transform.SetParent(badge.transform, false);
+                icon.transform.localScale = Vector3.one * 0.42f;
+                _badgeIcon[i] = icon.AddComponent<SpriteRenderer>();
+                _badgeIcon[i].sortingOrder = _badgeBg[i].sortingOrder + 1;
+            }
         }
 
+        private void RefillChain(int length)
+        {
+            if (_symbolProvider == null) { RefreshBadges(); return; }
+            int target = Mathf.Clamp(Mathf.Min(length, CurrentHp), 1, MaxBadges);
+            int guard = 0;
+            while (_chain.Count < target && guard++ < 12)
+            {
+                var s = _symbolProvider(this);
+                if (s == null) break;
+                // avoid the same symbol twice in a row inside one chain
+                if (_chain.Count > 0 && _chain[_chain.Count - 1] == s && guard < 8) continue;
+                _chain.Add(s);
+            }
+            RefreshBadges();
+        }
+
+        private void RefreshBadges()
+        {
+            _symbolPopTimer = 0.22f;
+            for (int i = 0; i < MaxBadges; i++)
+            {
+                bool on = i < _chain.Count && _chain[i] != null;
+                _badgeBg[i].gameObject.SetActive(on);
+                if (!on) continue;
+                _badgeIcon[i].sprite = _chain[i].icon;
+            }
+            LayoutBadges(0.64f);
+        }
+
+        private void LayoutBadges(float frontScale)
+        {
+            for (int i = 0; i < MaxBadges; i++)
+            {
+                if (_badgeBg[i] == null) continue;
+                float sc = i == 0 ? frontScale : 0.44f;
+                _badgeBg[i].transform.localScale = Vector3.one * sc;
+                _badgeBg[i].transform.localPosition = i == 0 ? Vector3.zero : new Vector3(0.38f + (i - 1) * 0.42f, -0.06f, 0f);
+                Color bg = IsWindingUp ? new Color(1f, 0.55f, 0.5f, 0.95f) : new Color(1f, 1f, 1f, i == 0 ? 0.92f : 0.7f);
+                _badgeBg[i].color = bg;
+                _badgeIcon[i].color = new Color(1f, 1f, 1f, i == 0 ? 1f : 0.75f);
+            }
+        }
+
+        /// <summary>Legacy API: replaces the whole chain with one symbol.</summary>
         public void SetSymbol(SymbolEntry symbol)
         {
-            CurrentSymbol = symbol;
-            if (_symbolIconRenderer != null)
-            {
-                _symbolIconRenderer.sprite = symbol != null ? symbol.icon : null;
-            }
-            _symbolPopTimer = 0.22f;
+            _chain.Clear();
+            if (symbol != null) _chain.Add(symbol);
+            RefreshBadges();
         }
 
+        /// <summary>
+        /// Deal damage. A non-null <paramref name="nextSymbolProvider"/> means the hit came from a drawn
+        /// symbol: it pops the front of the chain (refilled when empty). Null = plain damage (auto
+        /// peas, splash, bombs) that leaves the chain alone.
+        /// </summary>
         public bool TakeDamage(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider)
         {
             if (!IsAlive) return false;
 
             CurrentHp -= amount;
             _hitFlashTimer = 0.14f;
-            // No knockback: pushing zombies back made multi-HP zombies effectively slower (too easy).
 
             if (CurrentHp <= 0)
             {
@@ -114,7 +186,6 @@ namespace PlantTouchZombie.Gameplay
                 return true;
             }
 
-            // Gargantuar special: when HP drops below threshold (< 5), throw 3 Imps once
             if (Data.canThrowImps && !_hasThrownImps && CurrentHp < Data.throwHpThreshold)
             {
                 _hasThrownImps = true;
@@ -122,18 +193,26 @@ namespace PlantTouchZombie.Gameplay
                 OnThrowImpsTriggered?.Invoke(this);
             }
 
-            // Still alive -> assign a fresh symbol
             if (nextSymbolProvider != null)
             {
-                SetSymbol(nextSymbolProvider(this));
+                _symbolProvider = nextSymbolProvider;
+                if (_chain.Count > 0) _chain.RemoveAt(0);
+
+                if (IsWindingUp && _chain.Count == 0) { Parry(); return false; }
+                if (_chain.Count == 0) RefillChain(Data.symbolChainLength);
             }
+
+            // trim queued symbols that the remaining HP can no longer absorb
+            while (_chain.Count > Mathf.Max(1, CurrentHp) && !IsWindingUp) _chain.RemoveAt(_chain.Count - 1);
+
+            TryStartSmashPhase();
+            RefreshBadges();
             return false;
         }
 
         public void ApplySlow(float speedMultiplier, float duration)
         {
             if (!IsAlive) return;
-            // Design rule: do NOT stack slow factor; refresh timer only.
             _slowMultiplier = Mathf.Min(_slowMultiplier, speedMultiplier);
             _slowTimer = duration;
         }
@@ -146,11 +225,84 @@ namespace PlantTouchZombie.Gameplay
                 transform.position = new Vector3(transform.position.x, _laneY, transform.position.z);
                 transform.localScale = Vector3.one * Data.visualScale;
             }
-            if (_symbolBadgeBg != null) _symbolBadgeBg.gameObject.SetActive(false);
+            transform.localRotation = Quaternion.identity;
+            if (_badgeRoot != null) _badgeRoot.gameObject.SetActive(false);
+            if (_countdownText != null) _countdownText.gameObject.SetActive(false);
             if (_animator != null) _animator.SetTrigger("Die");
             OnDied?.Invoke(this);
             Destroy(gameObject, 2.2f);
         }
+
+        // ---------------- boss smash phases ----------------
+
+        private void TryStartSmashPhase()
+        {
+            if (Data.smashPhases == null || _nextPhase >= Data.smashPhases.Length || IsWindingUp) return;
+            if ((float)CurrentHp / Data.maxHp > Data.smashPhases[_nextPhase]) return;
+            _nextPhase++;
+
+            _windupTimer = Data.smashWindupSeconds;
+            _chain.Clear();
+            int guard = 0;
+            while (_chain.Count < 3 && guard++ < 20 && _symbolProvider != null)
+            {
+                var s = _symbolProvider(this);
+                if (s != null && (_chain.Count == 0 || _chain[_chain.Count - 1] != s)) _chain.Add(s);
+            }
+            if (_animator != null) _animator.SetTrigger("Throw");
+            if (_countdownText == null) BuildCountdown();
+            _countdownText.gameObject.SetActive(true);
+            if (JuiceManager.Instance != null)
+                JuiceManager.Instance.SpawnFloatingPopup(HitPoint + Vector3.up * 1.2f, "VẼ NHANH ĐỂ ĐỠ!", new Color(1f, 0.35f, 0.25f), 52);
+            RefreshBadges();
+        }
+
+        private void BuildCountdown()
+        {
+            var go = new GameObject("SmashCountdown");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(Data.symbolOffset.x, Data.symbolOffset.y + 0.75f, 0f);
+            _countdownText = go.AddComponent<TextMesh>();
+            _countdownText.characterSize = 0.1f;
+            _countdownText.fontSize = 64;
+            _countdownText.anchor = TextAnchor.MiddleCenter;
+            _countdownText.fontStyle = FontStyle.Bold;
+            _countdownText.color = new Color(1f, 0.3f, 0.2f);
+            go.GetComponent<MeshRenderer>().sortingOrder = 420;
+        }
+
+        private void Parry()
+        {
+            _windupTimer = 0f;
+            _stunTimer = 1.6f;
+            transform.position += Vector3.right * 0.5f;
+            if (_countdownText != null) _countdownText.gameObject.SetActive(false);
+            if (JuiceManager.Instance != null)
+            {
+                JuiceManager.Instance.SpawnFloatingPopup(HitPoint + Vector3.up * 0.8f, "ĐỠ ĐƯỢC!", new Color(0.5f, 1f, 0.4f), 60);
+                JuiceManager.Instance.Shake(0.1f);
+            }
+            RefillChain(Data.symbolChainLength);
+        }
+
+        private void Smash()
+        {
+            _windupTimer = 0f;
+            if (_countdownText != null) _countdownText.gameObject.SetActive(false);
+            var victim = SupportPlant.FindNearestAhead(LaneIndex, transform.position.x, 2.4f);
+            if (victim != null) victim.Kill();
+            else transform.position += Vector3.left * 1.0f; // leaps forward when nothing to crush
+            if (JuiceManager.Instance != null)
+            {
+                JuiceManager.Instance.Shake(0.14f);
+                JuiceManager.Instance.SpawnFloatingPopup(transform.position + Vector3.up * 0.5f, "RẦM!", new Color(0.9f, 0.85f, 0.8f), 70);
+            }
+            if (Data.spawnSfx != null && AudioManager.Instance != null) AudioManager.Instance.PlaySfx(Data.spawnSfx);
+            _chain.Clear();
+            RefillChain(Data.symbolChainLength);
+        }
+
+        // ---------------- update ----------------
 
         private void Update()
         {
@@ -161,57 +313,101 @@ namespace PlantTouchZombie.Gameplay
                 _slowTimer -= Time.deltaTime;
                 if (_slowTimer <= 0f) _slowMultiplier = 1f;
             }
+            if (_hitFlashTimer > 0f) _hitFlashTimer -= Time.deltaTime;
 
-            if (_hitFlashTimer > 0f)
-            {
-                _hitFlashTimer -= Time.deltaTime;
-            }
-
-            // Visual tint priority: hit flash > slow tint > normal
             if (_bodyRenderer != null)
             {
-                if (_hitFlashTimer > 0f)
-                    _bodyRenderer.color = new Color(1f, 0.7f, 0.7f, 1f);
-                else if (_slowTimer > 0f)
-                    _bodyRenderer.color = new Color(0.55f, 0.85f, 1f, 1f);
-                else
-                    _bodyRenderer.color = Color.white;
+                if (_hitFlashTimer > 0f) _bodyRenderer.color = new Color(1f, 0.7f, 0.7f, 1f);
+                else if (IsWindingUp) _bodyRenderer.color = Color.Lerp(Color.white, new Color(1f, 0.55f, 0.5f), Mathf.PingPong(Time.time * 4f, 1f));
+                else if (_slowTimer > 0f) _bodyRenderer.color = new Color(0.55f, 0.85f, 1f, 1f);
+                else _bodyRenderer.color = Color.white;
             }
 
-            // Pop animation on symbol change + danger pulse when close to lose line
-            if (_symbolBadgeBg != null)
+            UpdateBadgeAnim();
+
+            // boss windup / stun freeze movement
+            if (IsWindingUp)
             {
-                bool inDanger = transform.position.x < _loseLineX + 2.6f;
-                if (_symbolPopTimer > 0f)
-                {
-                    _symbolPopTimer -= Time.deltaTime;
-                    float t = 1f - Mathf.Clamp01(_symbolPopTimer / 0.22f);
-                    float scale = Mathf.Lerp(0.88f, 0.64f, Ease.OutBack(t));
-                    _symbolBadgeBg.transform.localScale = Vector3.one * scale;
-                }
-                else if (inDanger)
-                {
-                    float pulse = 0.64f + Mathf.Sin(Time.time * 10f) * 0.06f;
-                    _symbolBadgeBg.transform.localScale = Vector3.one * pulse;
-                    _symbolBadgeBg.color = new Color(1f, 0.78f, 0.78f, 0.95f);
-                }
-                else
-                {
-                    _symbolBadgeBg.transform.localScale = Vector3.one * 0.64f;
-                    _symbolBadgeBg.color = new Color(1f, 1f, 1f, 0.90f);
-                }
+                _windupTimer -= Time.deltaTime;
+                if (_countdownText != null) _countdownText.text = Mathf.CeilToInt(_windupTimer).ToString();
+                transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 30f) * 2f);
+                if (_windupTimer <= 0f) Smash();
+                return;
+            }
+            if (_stunTimer > 0f) { _stunTimer -= Time.deltaTime; transform.localRotation = Quaternion.Euler(0f, 0f, 6f); return; }
+
+            float speed = _baseWalkSpeed * Data.speedMultiplier * _slowMultiplier;
+            bool hopping = Data.hops && !_lostPogo;
+
+            // pogo vault in progress
+            if (_vaultTimer > 0f)
+            {
+                _vaultTimer -= Time.deltaTime;
+                float u = 1f - Mathf.Clamp01(_vaultTimer / 0.7f);
+                var vp = transform.position;
+                vp.x = Mathf.Lerp(_vaultFromX, _vaultToX, u);
+                vp.y = _laneY + Mathf.Sin(u * Mathf.PI) * 1.3f;
+                transform.position = vp;
+                if (_vaultTimer <= 0f) { _lostPogo = true; vp.y = _laneY; transform.position = vp; transform.localScale = Vector3.one * Data.visualScale; }
+                CheckLoseLine();
+                return;
             }
 
-            // Move right-to-left
-            float speed = _baseWalkSpeed * Data.speedMultiplier * _slowMultiplier;
-            if (Data.hops) UpdateHop(speed);
-            else transform.position += Vector3.left * (speed * Time.deltaTime);
+            // eating plants in the way
+            var blocker = SupportPlant.FindBlocking(LaneIndex, transform.position.x);
+            if (blocker != null)
+            {
+                if (hopping)
+                {
+                    // PvZ pogo: vaults over the first plant, then walks without the stick
+                    _vaultTimer = 0.7f;
+                    _vaultFromX = transform.position.x;
+                    _vaultToX = blocker.transform.position.x - 0.55f;
+                    return;
+                }
+                blocker.TakeBite(Data.biteDps * Time.deltaTime);
+                _chompTimer -= Time.deltaTime;
+                if (_chompTimer <= 0f) { _chompTimer = 0.55f; blocker.PlayChomp(); }
+                transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 14f) * 4f);
+                return;
+            }
+            transform.localRotation = Quaternion.identity;
 
+            if (hopping) UpdateHop(speed);
+            else
+            {
+                if (Data.hops) speed /= Mathf.Max(1f, Data.speedMultiplier); // walking without the stick
+                transform.position += Vector3.left * (speed * Time.deltaTime);
+            }
+            CheckLoseLine();
+        }
+
+        private void CheckLoseLine()
+        {
             if (transform.position.x <= _loseLineX)
             {
                 IsAlive = false;
                 OnReachedLoseLine?.Invoke(this);
             }
+        }
+
+        private void UpdateBadgeAnim()
+        {
+            if (_badgeBg[0] == null || !_badgeBg[0].gameObject.activeSelf) return;
+            bool inDanger = transform.position.x < _loseLineX + 2.6f;
+            float front = 0.64f;
+            if (_symbolPopTimer > 0f)
+            {
+                _symbolPopTimer -= Time.deltaTime;
+                float t = 1f - Mathf.Clamp01(_symbolPopTimer / 0.22f);
+                front = Mathf.Lerp(0.88f, 0.64f, Ease.OutBack(t));
+            }
+            else if (inDanger || IsWindingUp)
+            {
+                front = 0.64f + Mathf.Sin(Time.time * 10f) * 0.06f;
+            }
+            _badgeBg[0].transform.localScale = Vector3.one * front;
+            if (inDanger && !IsWindingUp && _symbolPopTimer <= 0f) _badgeBg[0].color = new Color(1f, 0.78f, 0.78f, 0.95f);
         }
 
         // PvZ pogo: bounces continuously (no resting on the ground), moving forward at a constant
@@ -229,7 +425,7 @@ namespace PlantTouchZombie.Gameplay
             transform.position = pos;
 
             float s = Data.visualScale;
-            float contact = Mathf.Max(0f, 1f - Mathf.Min(u, 1f - u) / 0.12f); // 1 at contact, 0 mid-air
+            float contact = Mathf.Max(0f, 1f - Mathf.Min(u, 1f - u) / 0.12f);
             float squash = contact * 0.12f - (1f - contact) * 0.03f;
             transform.localScale = new Vector3(s * (1f + squash), s * (1f - squash), 1f);
         }
@@ -249,12 +445,9 @@ namespace PlantTouchZombie.Gameplay
                 for (int x = 0; x < size; x++)
                 {
                     float d = Vector2.Distance(new Vector2(x, y), new Vector2(center, center));
-                    if (d <= innerR)
-                        tex.SetPixel(x, y, Color.white);
-                    else if (d <= outerR)
-                        tex.SetPixel(x, y, new Color(0.15f, 0.15f, 0.15f, 0.95f));
-                    else
-                        tex.SetPixel(x, y, Color.clear);
+                    if (d <= innerR) tex.SetPixel(x, y, Color.white);
+                    else if (d <= outerR) tex.SetPixel(x, y, new Color(0.15f, 0.15f, 0.15f, 0.95f));
+                    else tex.SetPixel(x, y, Color.clear);
                 }
             }
             tex.Apply();

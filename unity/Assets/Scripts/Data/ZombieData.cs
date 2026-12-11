@@ -24,6 +24,17 @@ namespace PlantTouchZombie.Data
         public float speedMultiplier = 1f;
         public int scoreValue = 100;
 
+        [Header("Symbols & Eating")]
+        [Tooltip("How many symbols are shown queued above the head; each correct stroke pops the front one.")]
+        [Range(1, 3)] public int symbolChainLength = 1;
+        [Tooltip("Plant HP (bite-seconds) eaten per second while chewing.")]
+        public float biteDps = 1f;
+
+        [Header("Boss Phases")]
+        [Tooltip("At these HP fractions the boss winds up a smash: player must draw a 3-symbol chain in time.")]
+        public float[] smashPhases = new float[0];
+        public float smashWindupSeconds = 4.5f;
+
         [Header("Movement Style")]
         [Tooltip("Pogo-style: travels in discrete hops (moves only while airborne) instead of walking.")]
         public bool hops = false;

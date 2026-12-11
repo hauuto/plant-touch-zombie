@@ -168,7 +168,8 @@ namespace PlantTouchZombie.Gameplay
                 _laneLayout.BaseWalkSpeed,
                 _laneLayout.loseLineX,
                 sortOrder,
-                symbol
+                symbol,
+                _symbolPicker
             );
 
             zombie.OnDied += HandleZombieDied;

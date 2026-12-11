@@ -31,6 +31,9 @@ namespace PlantTouchZombie.Data
         public bool isNight = false;
         public PlantData plant;
 
+        [Header("Sun Economy")]
+        public int startingSun = 50;
+
         [Header("Symbol Generation")]
         [Tooltip("True = include symbols from previous levels up to this level.")]
         public bool cumulativeSymbols = true;

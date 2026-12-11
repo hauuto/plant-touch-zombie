@@ -103,6 +103,7 @@ namespace PlantTouchZombie.UI
             if (scoreText != null) scoreText.gameObject.SetActive(false);
             if (castFeedbackText != null) castFeedbackText.gameObject.SetActive(false);
             PvZHudSkin.Apply(this);
+            if (gameManager != null && gameManager.enablePlanting) SeedBankUI.Attach(this);
             BuildCenterBanner();
             BuildMeterHead();
 
@@ -393,6 +394,8 @@ namespace PlantTouchZombie.UI
         private Sprite ResolveHeadSprite()
         {
             if (meterHeadSprite != null) return meterHeadSprite;
+            var ui = PvZUiAssets.Instance;
+            if (ui != null && ui.flagHead != null) return ui.flagHead;
             if (gameManager == null || gameManager.levels.Count == 0) return null;
             var lv = gameManager.levels[Mathf.Clamp(gameManager.CurrentLevelIndex, 0, gameManager.levels.Count - 1)];
             foreach (var w in lv.waves)
@@ -408,7 +411,7 @@ namespace PlantTouchZombie.UI
             go.transform.SetParent(flagMeterFill.transform, false);
             _meterHead = (RectTransform)go.transform;
             _meterHead.anchorMin = _meterHead.anchorMax = new Vector2(1f, 0.5f);
-            _meterHead.sizeDelta = new Vector2(46f, 46f);
+            _meterHead.sizeDelta = new Vector2(54f, 54f);
             var img = go.AddComponent<Image>();
             img.preserveAspect = true;
             img.raycastTarget = false;
@@ -429,6 +432,7 @@ namespace PlantTouchZombie.UI
             }
             if (flagMeterFill == null || gameManager == null || gameManager.waveSpawner == null) return;
 
+            var ui = PvZUiAssets.Instance;
             var positions = gameManager.waveSpawner.FlagPositions;
             for (int i = 0; i < positions.Count; i++)
             {
@@ -438,21 +442,40 @@ namespace PlantTouchZombie.UI
                 flag.transform.SetParent(flagMeterFill.transform, false);
                 var rt = (RectTransform)flag.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(x, 0.5f);
-                rt.sizeDelta = new Vector2(22f, 40f);
-                rt.anchoredPosition = new Vector2(0f, 6f);
+                rt.sizeDelta = new Vector2(44f, 44f);
+                rt.anchoredPosition = new Vector2(0f, 8f);
 
-                var pole = new GameObject("Pole", typeof(RectTransform)).GetComponent<RectTransform>();
-                pole.SetParent(rt, false);
-                pole.anchorMin = new Vector2(0f, 0f); pole.anchorMax = new Vector2(0f, 1f);
-                pole.pivot = new Vector2(0f, 0.5f);
-                pole.sizeDelta = new Vector2(3f, 0f);
-                var pi = pole.gameObject.AddComponent<Image>(); pi.color = new Color(0.35f, 0.22f, 0.1f); pi.raycastTarget = false;
+                if (ui != null && ui.flagPole != null && ui.flagCloth != null)
+                {
+                    var pole = new GameObject("Pole", typeof(RectTransform)).GetComponent<RectTransform>();
+                    pole.SetParent(rt, false);
+                    pole.anchorMin = Vector2.zero; pole.anchorMax = Vector2.one;
+                    pole.offsetMin = pole.offsetMax = Vector2.zero;
+                    var pi = pole.gameObject.AddComponent<Image>();
+                    pi.sprite = ui.flagPole; pi.preserveAspect = true; pi.raycastTarget = false;
 
-                var cloth = new GameObject("Cloth", typeof(RectTransform)).GetComponent<RectTransform>();
-                cloth.SetParent(rt, false);
-                cloth.anchorMin = new Vector2(0f, 0.55f); cloth.anchorMax = new Vector2(1f, 1f);
-                cloth.offsetMin = new Vector2(3f, 0f); cloth.offsetMax = Vector2.zero;
-                var ci = cloth.gameObject.AddComponent<Image>(); ci.color = new Color(0.85f, 0.12f, 0.1f); ci.raycastTarget = false;
+                    var cloth = new GameObject("Cloth", typeof(RectTransform)).GetComponent<RectTransform>();
+                    cloth.SetParent(rt, false);
+                    cloth.anchorMin = Vector2.zero; cloth.anchorMax = Vector2.one;
+                    cloth.offsetMin = cloth.offsetMax = Vector2.zero;
+                    var ci = cloth.gameObject.AddComponent<Image>();
+                    ci.sprite = ui.flagCloth; ci.preserveAspect = true; ci.raycastTarget = false;
+                }
+                else
+                {
+                    var pole = new GameObject("Pole", typeof(RectTransform)).GetComponent<RectTransform>();
+                    pole.SetParent(rt, false);
+                    pole.anchorMin = new Vector2(0f, 0f); pole.anchorMax = new Vector2(0f, 1f);
+                    pole.pivot = new Vector2(0f, 0.5f);
+                    pole.sizeDelta = new Vector2(3f, 0f);
+                    var pi = pole.gameObject.AddComponent<Image>(); pi.color = new Color(0.35f, 0.22f, 0.1f); pi.raycastTarget = false;
+
+                    var cloth = new GameObject("Cloth", typeof(RectTransform)).GetComponent<RectTransform>();
+                    cloth.SetParent(rt, false);
+                    cloth.anchorMin = new Vector2(0f, 0.55f); cloth.anchorMax = new Vector2(1f, 1f);
+                    cloth.offsetMin = new Vector2(3f, 0f); cloth.offsetMax = Vector2.zero;
+                    var ci = cloth.gameObject.AddComponent<Image>(); ci.color = new Color(0.85f, 0.12f, 0.1f); ci.raycastTarget = false;
+                }
 
                 _flags.Add(rt);
                 _flagAt.Add(positions[i]);

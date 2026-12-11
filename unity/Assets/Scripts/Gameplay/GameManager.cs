@@ -21,6 +21,22 @@ namespace PlantTouchZombie.Gameplay
         public List<LevelData> levels = new List<LevelData>();
         public int startLevelIndex = 0;
 
+        [Header("Lawn Plants & Sun")]
+        [Tooltip("Sun economy + buying/placing support plants. Off = classic draw-only mode.")]
+        public bool enablePlanting = false;
+        public AudioClip chompSfx;
+        public AudioClip explodeSfx;
+        public AudioClip plantSfx;
+
+        [Header("Lawn Plant Art (optional - empty = code-drawn placeholder)")]
+        public Sprite sunSprite;
+        public Sprite sunflowerSprite;
+        public Sprite[] wallNutSprites; // healthy, cracked, very cracked
+        public Sprite cherryBombSprite;
+        public RuntimeAnimatorController sunflowerAnimator;
+        public RuntimeAnimatorController wallNutAnimator;
+        public RuntimeAnimatorController cherryBombAnimator;
+
         public int CurrentLevelIndex { get; private set; }
         public int Score { get; private set; }
         public int ComboCount { get; private set; }
@@ -42,6 +58,9 @@ namespace PlantTouchZombie.Gameplay
         public event Action<int> OnCountdownStep;        // 0 = Ready, 1 = Set, 2 = Plant
 
         private PlantController _activePlant;
+        private SunManager _sun;
+        private PlantingController _planting;
+        private PlantContext _plantCtx;
         private LevelData _currentLevel;
         private List<SymbolEntry> _levelSymbolPool = new List<SymbolEntry>();
         private float _lastMatchTime = -10f;
@@ -51,6 +70,18 @@ namespace PlantTouchZombie.Gameplay
         private void Awake()
         {
             Application.targetFrameRate = 60;
+            LawnArt.sun = sunSprite; LawnArt.sunflower = sunflowerSprite; LawnArt.wallNut = wallNutSprites; LawnArt.cherryBomb = cherryBombSprite;
+            LawnArt.sunflowerAnim = sunflowerAnimator; LawnArt.wallNutAnim = wallNutAnimator; LawnArt.cherryBombAnim = cherryBombAnimator;
+            _sun = GetComponent<SunManager>();
+            if (_sun == null) _sun = gameObject.AddComponent<SunManager>();
+            _planting = GetComponent<PlantingController>();
+            if (_planting == null) _planting = gameObject.AddComponent<PlantingController>();
+        }
+
+        private PlantData FindPlantData(PlantType type)
+        {
+            foreach (var lv in levels) if (lv != null && lv.plant != null && lv.plant.plantType == type) return lv.plant;
+            return null;
         }
 
         private void Start()
@@ -86,12 +117,25 @@ namespace PlantTouchZombie.Gameplay
             // Build level symbol pool
             _levelSymbolPool = symbolDatabase.GetPoolForLevel(_currentLevel.levelNumber, _currentLevel.cumulativeSymbols);
 
+            // Reset lawn plants & economy
+            SupportPlant.DestroyAll();
+            _sun.Stop(); _sun.ClearAll();
+            _planting.Stop();
+            _plantCtx = new PlantContext
+            {
+                game = this, layout = laneLayout, peaData = FindPlantData(PlantType.Peashooter),
+                chompSfx = chompSfx, explodeSfx = explodeSfx, plantSfx = plantSfx
+            };
+
             // Spawn single center-left plant
             if (_activePlant != null) Destroy(_activePlant.gameObject);
             var plantObj = new GameObject("PlayerPlant_" + _currentLevel.plant.plantType);
             plantObj.transform.position = laneLayout.PlantPosition;
             _activePlant = plantObj.AddComponent<PlantController>();
             _activePlant.Initialize(_currentLevel.plant, laneLayout.GetSortingOrderForLane(laneLayout.plantLaneIndex, 5));
+            var heroSlot = plantObj.AddComponent<SupportPlant>();
+            heroSlot.Init(SupportPlantKind.Hero, laneLayout.plantLaneIndex, 0, 0, _plantCtx);
+            heroSlot.OnDied += _ => HandleGameOver(null);
 
             // Wire spawner events
             waveSpawner.OnProgressChanged -= HandleProgressChanged;
@@ -142,6 +186,11 @@ namespace PlantTouchZombie.Gameplay
             yield return new WaitForSeconds(0.6f);
             _countdown = null;
             if (!IsPlaying) yield break;
+            if (enablePlanting)
+            {
+                _sun.Begin(laneLayout, _currentLevel.startingSun);
+                _planting.Begin(laneLayout, _plantCtx, SupportPlantCatalog.ForLevel(_currentLevel.levelNumber));
+            }
             waveSpawner.StartLevel(_currentLevel, laneLayout, impZombieData, PickSymbolForZombie);
         }
 
@@ -247,7 +296,7 @@ namespace PlantTouchZombie.Gameplay
                 var extraTargets = FindNearestLivingZombies(origin, plantData.extraSplashTargets, primaryTarget);
                 for (int i = 0; i < extraTargets.Count; i++)
                 {
-                    extraTargets[i].TakeDamage(Mathf.Max(0, plantData.splashDamage), PickSymbolForZombie);
+                    extraTargets[i].TakeDamage(Mathf.Max(0, plantData.splashDamage), null);
                     if (JuiceManager.Instance != null)
                         JuiceManager.Instance.SpawnHitBurst(extraTargets[i].HitPoint, new Color(1f, 0.45f, 0.1f, 1f), 10, JuiceManager.Instance.fireParticleSprite);
                 }
@@ -339,6 +388,7 @@ namespace PlantTouchZombie.Gameplay
         {
             if (!IsPlaying) return;
             IsPlaying = false;
+            _sun.Stop(); _planting.Stop();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayVictorySfx();
             OnVictory?.Invoke(Score);
         }
@@ -347,6 +397,8 @@ namespace PlantTouchZombie.Gameplay
         {
             if (!IsPlaying) return;
             IsPlaying = false;
+            _sun.Stop(); _planting.Stop();
+            waveSpawner.StopSpawning();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayGameOverSfx();
             OnGameOver?.Invoke();
         }

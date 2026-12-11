@@ -37,12 +37,12 @@ namespace PlantTouchZombie.UI
             if (hud == null) return;
             Font font = hud.levelTitleText != null ? hud.levelTitleText.font : null;
 
-            // --- Seed bank (top-left): wood board + seed packet + plant name ---
+            // --- Seed bank (top-left): real PvZ wood board + seed packet + plant name ---
             RectTransform seedBank = hud.activePlantIcon != null ? hud.activePlantIcon.transform.parent as RectTransform : null;
             if (seedBank != null)
             {
                 Place(seedBank, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -10), new Vector2(330, 116));
-                Skin(seedBank.gameObject, Wood(), WoodTop);
+                Skin(seedBank.gameObject, Wood(), Color.white);
 
                 var packet = NewChild("SeedPacket", seedBank);
                 Place(packet, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(84, 96));
@@ -61,7 +61,7 @@ namespace PlantTouchZombie.UI
                 hud.plantNameText = nameText;
             }
 
-            // --- Level label: bottom-right, left of the flag meter (PvZ "Level 1-1") ---
+            // --- Level label: bottom-right, left of the flag meter (PvZ "MÀN 1-1") ---
             if (hud.levelTitleText != null)
             {
                 var lt = hud.levelTitleText.rectTransform;
@@ -71,18 +71,35 @@ namespace PlantTouchZombie.UI
                 StyleText(hud.levelTitleText, 38, new Color32(255, 226, 90, 255), TextAnchor.MiddleRight);
             }
 
-            // --- Flag meter: dark rounded frame + glossy green fill ---
+            // --- Flag meter: real PvZ FlagMeter empty + full green bar ---
             if (hud.flagMeterFill != null)
             {
+                var assets = PvZUiAssets.Instance;
                 var meter = hud.flagMeterFill.transform.parent as RectTransform;
-                Place(meter, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-24, 24), new Vector2(430, 54));
-                Skin(meter.gameObject, Meter(), Color.white);
+                Place(meter, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-24, 22), new Vector2(430, 68));
+                var mImg = meter.GetComponent<Image>();
+                if (mImg == null) mImg = meter.gameObject.AddComponent<Image>();
+                if (assets != null && assets.flagMeterEmpty != null)
+                {
+                    mImg.sprite = assets.flagMeterEmpty;
+                    mImg.type = Image.Type.Simple;
+                    mImg.color = Color.white;
+                }
+                else
+                {
+                    Skin(meter.gameObject, Meter(), Color.white);
+                }
+
                 var fillRt = hud.flagMeterFill.rectTransform;
-                fillRt.anchorMin = new Vector2(0.025f, 0.2f);
-                fillRt.anchorMax = new Vector2(0.975f, 0.8f);
+                fillRt.anchorMin = Vector2.zero;
+                fillRt.anchorMax = Vector2.one;
                 fillRt.offsetMin = fillRt.offsetMax = Vector2.zero;
-                hud.flagMeterFill.sprite = Rounded("meterfill", 64, 14, 0, GreenTop, GreenBottom, GreenEdge, 0.35f, false);
+                hud.flagMeterFill.sprite = (assets != null && assets.flagMeterFull != null)
+                    ? assets.flagMeterFull
+                    : Rounded("meterfill", 64, 14, 0, GreenTop, GreenBottom, GreenEdge, 0.35f, false);
                 hud.flagMeterFill.type = Image.Type.Filled;
+                hud.flagMeterFill.fillMethod = Image.FillMethod.Horizontal;
+                hud.flagMeterFill.fillOrigin = (int)Image.OriginHorizontal.Right;
                 hud.flagMeterFill.color = Color.white;
             }
 
@@ -91,9 +108,10 @@ namespace PlantTouchZombie.UI
             if (hud.muteButton != null) StyleButton(hud.muteButton, new Vector2(-198, -12), new Vector2(170, 68), 26);
 
             // --- Dialogs ---
-            StyleDialog(hud.pausePanel, Stone(), new Color32(160, 255, 90, 255));
-            StyleDialog(hud.victoryPanel, Wood(), new Color32(255, 226, 90, 255));
-            StyleDialog(hud.gameOverPanel, null, Color.white);
+            var uiAssets = PvZUiAssets.Instance;
+            StyleDialog(hud.pausePanel, uiAssets != null && uiAssets.stoneDialog != null ? uiAssets.stoneDialog : Stone(), new Color32(160, 255, 90, 255), useSimpleSprite: uiAssets != null && uiAssets.stoneDialog != null);
+            StyleDialog(hud.victoryPanel, uiAssets != null && uiAssets.victoryBack != null ? uiAssets.victoryBack : Wood(), new Color32(255, 226, 90, 255), useSimpleSprite: uiAssets != null && uiAssets.victoryBack != null);
+            StyleDialog(hud.gameOverPanel, null, Color.white, useSimpleSprite: false);
             if (hud.victoryScoreText != null) StyleText(hud.victoryScoreText, 40, TextCream, TextAnchor.MiddleCenter);
         }
 
@@ -106,7 +124,7 @@ namespace PlantTouchZombie.UI
             StyleAnyButton(b, fontSize);
         }
 
-        static void StyleAnyButton(Button b, int fontSize)
+        public static void StyleAnyButton(Button b, int fontSize)
         {
             var img = b.GetComponent<Image>();
             if (img != null) { img.sprite = Green(); img.type = Image.Type.Sliced; img.color = Color.white; }
@@ -121,7 +139,7 @@ namespace PlantTouchZombie.UI
             if (b.GetComponent<PressSquish>() == null) b.gameObject.AddComponent<PressSquish>();
         }
 
-        static void StyleDialog(GameObject panel, Sprite boxSprite, Color titleColor)
+        static void StyleDialog(GameObject panel, Sprite boxSprite, Color titleColor, bool useSimpleSprite = false)
         {
             if (panel == null) return;
             var dim = panel.GetComponent<Image>();
@@ -130,22 +148,31 @@ namespace PlantTouchZombie.UI
             var box = panel.transform.Find("Box");
             if (box != null && boxSprite != null)
             {
-                Skin(box.gameObject, boxSprite, Color.white);
-                // Inner inset panel for depth
-                var inset = NewChild("Inset", (RectTransform)box);
-                inset.anchorMin = Vector2.zero; inset.anchorMax = Vector2.one;
-                inset.offsetMin = new Vector2(26, 26); inset.offsetMax = new Vector2(-26, -120);
-                var ii = inset.gameObject.AddComponent<Image>();
-                ii.sprite = Rounded("inset", 64, 18, 0, new Color(0, 0, 0, 0.22f), new Color(0, 0, 0, 0.12f), new Color(0, 0, 0, 0f), 0f, false);
-                ii.type = Image.Type.Sliced; ii.raycastTarget = false;
-                inset.SetSiblingIndex(0);
+                var img = box.GetComponent<Image>();
+                if (img == null) img = box.gameObject.AddComponent<Image>();
+                img.sprite = boxSprite;
+                img.type = useSimpleSprite ? Image.Type.Simple : Image.Type.Sliced;
+                img.preserveAspect = false;
+                img.color = Color.white;
+
+                if (!useSimpleSprite)
+                {
+                    // Inner inset panel for depth when using 9-sliced procedural frame
+                    var inset = NewChild("Inset", (RectTransform)box);
+                    inset.anchorMin = Vector2.zero; inset.anchorMax = Vector2.one;
+                    inset.offsetMin = new Vector2(26, 26); inset.offsetMax = new Vector2(-26, -120);
+                    var ii = inset.gameObject.AddComponent<Image>();
+                    ii.sprite = Rounded("inset", 64, 18, 0, new Color(0, 0, 0, 0.22f), new Color(0, 0, 0, 0.12f), new Color(0, 0, 0, 0f), 0f, false);
+                    ii.type = Image.Type.Sliced; ii.raycastTarget = false;
+                    inset.SetSiblingIndex(0);
+                }
             }
 
             foreach (var b in panel.GetComponentsInChildren<Button>(true)) StyleAnyButton(b, 34);
             foreach (var t in panel.GetComponentsInChildren<Text>(true))
             {
                 if (t.GetComponentInParent<Button>() != null) continue;
-                if (t.name == "Title") StyleText(t, 62, titleColor, TextAnchor.MiddleCenter);
+                if (t.name == "Title") StyleText(t, 56, titleColor, TextAnchor.MiddleCenter);
             }
         }
 
@@ -159,7 +186,8 @@ namespace PlantTouchZombie.UI
             t.color = color;
             t.alignment = align;
             t.raycastTarget = false;
-            var o = t.GetComponent<Outline>() ?? t.gameObject.AddComponent<Outline>();
+            var o = t.GetComponent<Outline>();
+            if (o == null) o = t.gameObject.AddComponent<Outline>();
             o.effectColor = TextDark;
             o.effectDistance = new Vector2(3, -3);
             if (t.GetComponent<Shadow>() == null || t.GetComponents<Shadow>().Length < 2)
@@ -194,22 +222,43 @@ namespace PlantTouchZombie.UI
 
         static void Skin(GameObject go, Sprite sprite, Color tint)
         {
-            var img = go.GetComponent<Image>() ?? go.AddComponent<Image>();
+            var img = go.GetComponent<Image>();
+            if (img == null) img = go.AddComponent<Image>();
             img.sprite = sprite;
             img.type = Image.Type.Sliced;
             img.color = Color.white;
         }
 
-        // ---------- procedural sprites ----------
+        // ---------- real PvZ sprites with procedural fallbacks ----------
 
-        static Sprite Wood() => Rounded("wood", 96, 22, 6, WoodTop, WoodBottom, WoodEdge, 0.25f, true);
-        static Sprite Stone() => Rounded("stone", 96, 26, 7, StoneTop, StoneBottom, StoneEdge, 0.22f, false);
-        static Sprite Green() => Rounded("green", 96, 30, 5, GreenTop, GreenBottom, GreenEdge, 0.45f, false);
-        static Sprite Packet() => Rounded("packet", 64, 12, 4, PacketTop, PacketBottom, PacketEdge, 0.3f, false);
-        static Sprite Meter() => Rounded("meter", 64, 26, 4, MeterTop, MeterBottom, new Color32(12, 8, 4, 255), 0.1f, false);
+        public static Sprite Wood()
+        {
+            var a = PvZUiAssets.Instance;
+            return (a != null && a.woodBoard != null) ? a.woodBoard : Rounded("wood", 96, 22, 6, WoodTop, WoodBottom, WoodEdge, 0.25f, true);
+        }
+        public static Sprite Stone()
+        {
+            var a = PvZUiAssets.Instance;
+            return (a != null && a.stoneDialog != null) ? a.stoneDialog : Rounded("stone", 96, 26, 7, StoneTop, StoneBottom, StoneEdge, 0.22f, false);
+        }
+        public static Sprite Green()
+        {
+            var a = PvZUiAssets.Instance;
+            return (a != null && a.greenButton != null) ? a.greenButton : Rounded("green", 96, 30, 5, GreenTop, GreenBottom, GreenEdge, 0.45f, false);
+        }
+        public static Sprite Packet()
+        {
+            var a = PvZUiAssets.Instance;
+            return (a != null && a.seedPacket != null) ? a.seedPacket : Rounded("packet", 64, 12, 4, PacketTop, PacketBottom, PacketEdge, 0.3f, false);
+        }
+        public static Sprite Meter()
+        {
+            var a = PvZUiAssets.Instance;
+            return (a != null && a.flagMeterEmpty != null) ? a.flagMeterEmpty : Rounded("meter", 64, 26, 4, MeterTop, MeterBottom, new Color32(12, 8, 4, 255), 0.1f, false);
+        }
 
         /// <summary>Rounded rect with vertical gradient, dark border, glossy top highlight and optional wood grain. 9-sliced.</summary>
-        static Sprite Rounded(string key, int size, int radius, int border, Color top, Color bottom, Color edge, float gloss, bool grain)
+        public static Sprite Rounded(string key, int size, int radius, int border, Color top, Color bottom, Color edge, float gloss, bool grain)
         {
             if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
