@@ -155,7 +155,7 @@ namespace PlantTouchZombie.UI
                 if (b == null) continue;
                 bool night = i >= 3;
                 var img = b.GetComponent<Image>();
-                if (night && ui != null && ui.challengeWindow != null)
+                if (ui != null && ui.challengeWindow != null)
                 {
                     img.sprite = ui.challengeWindow;
                     img.type = Image.Type.Sliced;
@@ -168,16 +168,37 @@ namespace PlantTouchZombie.UI
                 var cb = b.colors; cb.pressedColor = new Color(0.85f, 0.85f, 0.85f); cb.disabledColor = new Color(0.55f, 0.55f, 0.55f); b.colors = cb;
                 if (b.GetComponent<PressSquish>() == null) b.gameObject.AddComponent<PressSquish>();
 
-                // big level number badge
+                // Level number badge: uses SelectorScreen_LevelNumbers.png glyph when available, Text fallback otherwise
                 var badge = New("NumberBadge", (RectTransform)b.transform);
                 Place(badge, new Vector2(0, 1), new Vector2(0, 1), new Vector2(-14, 18), new Vector2(92, 92), new Vector2(0, 1));
                 Img(badge, PvZHudSkin.Green());
-                var nt = New("Num", badge);
-                Fill(nt, 0, 0, 0, 0);
-                var ntx = nt.gameObject.AddComponent<Text>();
-                ntx.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                ntx.text = (i + 1).ToString();
-                PvZHudSkin.StyleText(ntx, 56, Cream, TextAnchor.MiddleCenter);
+                Text ntx = null;
+                int digit = i + 1;
+                if (ui != null && ui.levelNumbersSheet != null && digit >= 0 && digit <= 9 && ui.levelNumbersSheet.width >= 120)
+                {
+                    float cellW = ui.levelNumbersSheet.width / 10f;
+                    float cellH = ui.levelNumbersSheet.height;
+                    var numSprite = Sprite.Create(
+                        ui.levelNumbersSheet,
+                        new Rect(digit * cellW, 0f, cellW, cellH),
+                        new Vector2(0.5f, 0.5f),
+                        100f);
+                    var numImgGo = New("NumSprite", badge);
+                    Fill(numImgGo, 18, 16, -18, -16);
+                    var numImg = numImgGo.gameObject.AddComponent<Image>();
+                    numImg.sprite = numSprite;
+                    numImg.preserveAspect = true;
+                    numImg.raycastTarget = false;
+                }
+                else
+                {
+                    var nt = New("Num", badge);
+                    Fill(nt, 0, 0, 0, 0);
+                    ntx = nt.gameObject.AddComponent<Text>();
+                    ntx.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    ntx.text = digit.ToString();
+                    PvZHudSkin.StyleText(ntx, 56, Cream, TextAnchor.MiddleCenter);
+                }
 
                 // Optional PvZ padlock icon (shown only when locked)
                 if (ui != null && ui.lockIcon != null)

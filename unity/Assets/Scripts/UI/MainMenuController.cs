@@ -229,15 +229,20 @@ namespace PlantTouchZombie.UI
                     var img = levelButtons[i].GetComponent<Image>();
                     if (img != null)
                     {
-                        if (isNightMap && ui != null && ui.challengeWindow != null)
+                        if (ui != null && ui.challengeWindow != null)
                         {
                             img.sprite = ui.challengeWindow;
+                            img.type = Image.Type.Sliced;
+                            Color baseTint = isNightMap
+                                ? new Color(0.82f, 0.88f, 1f, 1f)
+                                : Color.white;
+                            img.color = canPlay ? baseTint : new Color(0.5f, 0.5f, 0.5f);
                         }
                         else
                         {
                             img.sprite = isNightMap ? PvZHudSkin.Stone() : PvZHudSkin.Wood();
+                            img.color = canPlay ? Color.white : new Color(0.5f, 0.5f, 0.5f);
                         }
-                        img.color = canPlay ? Color.white : new Color(0.5f, 0.5f, 0.5f);
                     }
 
                     var labelTr = levelButtons[i].transform.Find("Label");
