@@ -1430,9 +1430,9 @@
       "playerPicksPlants": false,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": false,
@@ -1563,9 +1563,9 @@
       "playerPicksPlants": false,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": false,
@@ -1691,9 +1691,9 @@
       "playerPicksPlants": false,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": false,
@@ -1824,9 +1824,9 @@
       "playerPicksPlants": false,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": false,
@@ -1962,9 +1962,9 @@
       "playerPicksPlants": true,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": false,
@@ -2105,9 +2105,9 @@
       "playerPicksPlants": true,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": false,
@@ -2248,9 +2248,9 @@
       "playerPicksPlants": false,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": false,
@@ -2349,9 +2349,9 @@
       "playerPicksPlants": false,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": false,
@@ -2460,9 +2460,9 @@
       "playerPicksPlants": false,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": false,
@@ -2566,9 +2566,9 @@
       "playerPicksPlants": false,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": true,
@@ -2667,9 +2667,9 @@
       "playerPicksPlants": false,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": false,
@@ -2778,9 +2778,9 @@
       "playerPicksPlants": false,
       "laneTerrain": [
         "Land",
-        "Water",
-        "Water",
         "Land",
+        "Water",
+        "Water",
         "Land"
       ],
       "fogEnabled": true,
