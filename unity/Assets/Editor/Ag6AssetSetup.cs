@@ -17,6 +17,7 @@ namespace PlantTouchZombie.Editor
 
             // Part B UI sprites (configured when present)
             ConfigureSprite("Assets/Art/UI/SeedChooser_Background.png", 1024);
+            ConfigureSprite("Assets/Art/UI/SeedPacket_NoSun.png", 512);
             ConfigureSprite("Assets/Art/UI/SeedChooser_Button2_Glow.png", 512);
             ConfigureSprite("Assets/Art/UI/SelectorScreen_Options1.png", 512);
             ConfigureSprite("Assets/Art/UI/SelectorScreen_Options2.png", 512);
@@ -41,6 +42,7 @@ namespace PlantTouchZombie.Editor
                 AssignIfPresent(ref ui.loadBarDirt, "Assets/Art/UI/Loading/LoadBar_dirt.png");
                 AssignIfPresent(ref ui.loadBarGrass, "Assets/Art/UI/Loading/LoadBar_grass.png");
                 AssignIfPresent(ref ui.seedChooserBackground, "Assets/Art/UI/SeedChooser_Background.png");
+                AssignIfPresent(ref ui.seedPacketNoSun, "Assets/Art/UI/SeedPacket_NoSun.png");
                 AssignIfPresent(ref ui.seedChooserButton2, "Assets/Art/UI/SeedChooser_Button2.png");
                 AssignIfPresent(ref ui.seedChooserButton2Glow, "Assets/Art/UI/SeedChooser_Button2_Glow.png");
                 AssignIfPresent(ref ui.optionsButton, "Assets/Art/UI/SelectorScreen_Options1.png");

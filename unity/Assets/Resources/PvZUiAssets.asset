@@ -34,6 +34,7 @@ MonoBehaviour:
   loadBarDirt: {fileID: 21300000, guid: 982ede65216858c4e8550bc70e070ed7, type: 3}
   loadBarGrass: {fileID: 21300000, guid: cedd2493b7befc04b99d1205a5e67821, type: 3}
   seedChooserBackground: {fileID: 21300000, guid: a8b3e1873dbe4a942a8f63e0cfb98bf5, type: 3}
+  seedPacketNoSun: {fileID: 21300000, guid: c7931fd28104bb046bb1dfbd651c5061, type: 3}
   seedChooserButton2: {fileID: 21300000, guid: 1250022298d21614490cace5b012ba48, type: 3}
   seedChooserButton2Glow: {fileID: 21300000, guid: d0f9d05e8ee4a6f4799792d61c5e382c, type: 3}
   optionsButton: {fileID: 21300000, guid: 52b12ce12f77ca64f9c9d7fadb1d771a, type: 3}
