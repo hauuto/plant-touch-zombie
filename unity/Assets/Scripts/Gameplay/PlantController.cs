@@ -14,6 +14,23 @@ namespace PlantTouchZombie.Gameplay
         public bool IsFrozen => _freezeRemaining > 0f;
         public bool CanShootNow => !IsSliding && !IsFrozen;
         public float heroScale = 1.28f;
+        /// <summary>
+        /// Scale multiplier applied to tall catapult plants (MelonPult, CabbagePult) on Pool maps (Maps 3 & 4)
+        /// where water lane spacing is 0.80 wu, keeping adjacent-lane vertical overlap <= 35% while strictly
+        /// preserving size order: MelonPult > CabbagePult > Repeater > Peashooter.
+        /// </summary>
+        public const float PoolMapLargePlantScaleMultiplier = 0.78f;
+
+        public static bool IsLargePlantType(PlantType type)
+        {
+            return type == PlantType.MelonPult || type == PlantType.CabbagePult;
+        }
+
+        public void SetMapScaleMultiplier(float multiplier)
+        {
+            heroScale = 1.28f * Mathf.Clamp(multiplier, 0.5f, 1.5f);
+            transform.localScale = Vector3.one * heroScale;
+        }
         public Vector3 MuzzlePosition => GetMuzzle(0);
 
         /// <summary>World position of head i's mouth; follows the plant's squash, sway and recoil.</summary>

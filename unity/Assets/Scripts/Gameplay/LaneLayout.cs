@@ -12,23 +12,47 @@ namespace PlantTouchZombie.Gameplay
         /// <summary>
         /// Pool-calibrated 5-lane feet Y for Maps 3 and 4 (6-row PvZ pool image 1400x600 @ 100 PPU):
         /// Water rectangle sits at y_px=285..444 -> world Y in [-1.44, +0.15].
-        /// Lanes 2 and 3 sit cleanly inside the two water rows; Lanes 0, 1, 4 sit cleanly on grass.
+        /// Row 0 grass [1.10..2.05]->1.35, Row 1 grass [0.15..1.10]->0.46 (off stone rim),
+        /// Row 2 water [-0.64..0.15]->-0.42, Row 3 water [-1.44..-0.64]->-1.22 (0.80 spacing),
+        /// Row 4 grass [-2.22..-1.44]->-2.05 (Row 5 [-3.00..-2.22] unmapped in 5-lane mode).
         /// </summary>
-        public static readonly float[] PoolMapLaneFeetY = { 1.35f, 0.40f, -0.38f, -1.15f, -2.20f };
+        public static readonly float[] PoolMapLaneFeetY = { 1.35f, 0.46f, -0.42f, -1.22f, -2.05f };
 
         /// <summary>
-        /// Roof-calibrated 5-lane feet Y for Map 5 (03_Roof_Day.jpg 1400x600 @ 100 PPU):
-        /// At col 0 (x=-4.05), red roof shingles span world Y in [-2.99 .. +1.03];
-        /// uniform 0.80 wu spacing places all 45 (lane 0..4, col 0..8) feet & 60% plant widths strictly on roof shingles.
+        /// Roof-calibrated 5-lane feet Y at col 0 (x=-4.05) for Map 5 (03_Roof_Day.jpg 1400x600 @ 100 PPU).
+        /// Use GetLaneFeetY(lane, worldX) for X-dependent roof slope elevation across the roof surface.
         /// </summary>
         public static readonly float[] RoofMapLaneFeetY = { 0.75f, -0.05f, -0.85f, -1.65f, -2.45f };
 
         public const float PoolWaterWorldMinY = -1.44f;
         public const float PoolWaterWorldMaxY = 0.15f;
 
+        public int ActiveMapIndex { get; private set; } = 1;
+
         [Header("Lawn World Coordinates (1400x600 @ 100 PPU). Measured tiles: 80x100 px, 9 cols from x=255px, 5 rows from y=80px")]
         [Tooltip("Feet Y positions for lanes 0 (top) to 4 (bottom), updated per map via ApplyForMap().")]
         public float[] laneFeetY = new float[LaneCount] { 1.35f, 0.35f, -0.65f, -1.65f, -2.65f };
+
+        /// <summary>
+        /// Smooth elevation offset (world Y) along Map 5's pitched roof surface relative to col 0 (x = -4.05):
+        /// rises +0.90 wu from col 0 (-4.05) to the roof ridge (+0.35..+2.35), then dips gently to +0.65 wu at spawn (+3.95).
+        /// </summary>
+        public static float GetRoofElevationOffset(float worldX)
+        {
+            if (worldX <= -4.05f) return 0f;
+            if (worldX <= 0.35f)
+            {
+                float t = Mathf.InverseLerp(-4.05f, 0.35f, worldX);
+                return Mathf.Lerp(0f, 0.90f, t);
+            }
+            if (worldX <= 2.35f) return 0.90f;
+            if (worldX <= 3.95f)
+            {
+                float t = Mathf.InverseLerp(2.35f, 3.95f, worldX);
+                return Mathf.Lerp(0.90f, 0.65f, t);
+            }
+            return 0.65f;
+        }
 
         public static float[] GetLaneFeetYForMap(int mapIndex)
         {
@@ -37,9 +61,18 @@ namespace PlantTouchZombie.Gameplay
             return StandardLaneFeetY;
         }
 
+        public static float GetLaneFeetYForMap(int mapIndex, int laneIndex, float worldX)
+        {
+            float[] arr = GetLaneFeetYForMap(mapIndex);
+            int clamped = Mathf.Clamp(laneIndex, 0, LaneCount - 1);
+            float baseY = arr[clamped];
+            return mapIndex == 5 ? baseY + GetRoofElevationOffset(worldX) : baseY;
+        }
+
         public void ApplyForMap(int mapIndex)
         {
-            float[] src = GetLaneFeetYForMap(mapIndex);
+            ActiveMapIndex = mapIndex > 0 ? mapIndex : 1;
+            float[] src = GetLaneFeetYForMap(ActiveMapIndex);
             if (laneFeetY == null || laneFeetY.Length != LaneCount) laneFeetY = new float[LaneCount];
             for (int i = 0; i < LaneCount; i++) laneFeetY[i] = src[i];
         }
@@ -83,9 +116,13 @@ namespace PlantTouchZombie.Gameplay
             return true;
         }
 
-        public Vector3 GetCellPosition(int lane, int col) => new Vector3(GetColumnX(col), GetLaneY(lane), 0f);
+        public Vector3 GetCellPosition(int lane, int col)
+        {
+            float x = GetColumnX(col);
+            return new Vector3(x, GetLaneFeetY(lane, x), 0f);
+        }
 
-        public Vector3 PlantPosition => new Vector3(plantX, GetLaneY(plantLaneIndex), 0f);
+        public Vector3 PlantPosition => new Vector3(plantX, GetLaneFeetY(plantLaneIndex, plantX), 0f);
 
         public float GetLaneY(int laneIndex)
         {
@@ -93,9 +130,20 @@ namespace PlantTouchZombie.Gameplay
             return laneFeetY[clamped];
         }
 
+        /// <summary>
+        /// Lane feet Y at a specific world X. On Map 5 (Roof), adds GetRoofElevationOffset(worldX)
+        /// so zombies, plants at any column, and projectiles follow the pitched roof surface.
+        /// Maps 1..4 return the flat lane feet Y unchanged.
+        /// </summary>
+        public float GetLaneFeetY(int laneIndex, float worldX)
+        {
+            float baseY = GetLaneY(laneIndex);
+            return ActiveMapIndex == 5 ? baseY + GetRoofElevationOffset(worldX) : baseY;
+        }
+
         public Vector3 GetSpawnPosition(int laneIndex)
         {
-            return new Vector3(spawnX, GetLaneY(laneIndex), 0f);
+            return new Vector3(spawnX, GetLaneFeetY(laneIndex, spawnX), 0f);
         }
 
         public int GetSortingOrderForLane(int laneIndex, int offset = 0)

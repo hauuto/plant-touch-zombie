@@ -47,6 +47,45 @@ namespace PlantTouchZombie.Gameplay
 
         public const float NewspaperRageSpeed = 1.8f;
         public const float BungeeDropSeconds = 0.5f;
+        public const float PoolWallClimbDuration = 1.2f;
+        public const float PoolWallClimbHeight = 0.95f;
+
+        private LaneLayout _laneLayout;
+        private float _wallClimbTimer;
+        private float _wallClimbDuration = PoolWallClimbDuration;
+
+        public bool IsClimbingWall => _wallClimbTimer > 0f;
+
+        public void AttachLaneLayout(LaneLayout layout)
+        {
+            _laneLayout = layout;
+        }
+
+        public void StartPoolWallClimb(float duration = PoolWallClimbDuration)
+        {
+            _wallClimbDuration = Mathf.Max(0.2f, duration);
+            _wallClimbTimer = _wallClimbDuration;
+            EvaluateWallClimb(0f, _laneY, out float wy, out float tilt);
+            var p = transform.position;
+            p.y = wy;
+            transform.position = p;
+            transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
+        }
+
+        /// <summary>
+        /// Pure trajectory evaluator for Map 3 & 4 right-wall climb entry:
+        /// t=0 starts at baseLaneY + PoolWallClimbHeight tilted forward (-14 deg);
+        /// t=1 lands smoothly at exact baseLaneY with tilt=0 deg and a subtle touchdown bounce.
+        /// </summary>
+        public static void EvaluateWallClimb(float normalizedT, float baseLaneY, out float worldY, out float tiltDeg)
+        {
+            float u = Mathf.Clamp01(normalizedT);
+            float inv = 1f - u;
+            float dropOffset = inv * inv * PoolWallClimbHeight;
+            float bounce = u >= 0.85f ? Mathf.Sin(Mathf.Clamp01((u - 0.85f) / 0.15f) * Mathf.PI) * 0.06f : 0f;
+            worldY = baseLaneY + dropOffset + bounce;
+            tiltDeg = -14f * inv;
+        }
         public const int ZombossPhaseHp = 13;
         public const float ZombossPhaseTransitionStunSeconds = 2.0f;
         public const float ZombossImpDropIntervalSeconds = 8.0f;
@@ -691,7 +730,21 @@ namespace PlantTouchZombie.Gameplay
             else
             {
                 if (Data.hops) speed = _baseWalkSpeed * Data.walkSpeedMultiplier * _slowMultiplier;
-                transform.position += Vector3.left * (speed * Time.deltaTime);
+                var pos = transform.position + Vector3.left * (speed * Time.deltaTime);
+                if (_laneLayout != null && _laneLayout.ActiveMapIndex == 5)
+                {
+                    _laneY = _laneLayout.GetLaneFeetY(LaneIndex, pos.x);
+                    pos.y = _laneY;
+                }
+                if (_wallClimbTimer > 0f)
+                {
+                    _wallClimbTimer = Mathf.Max(0f, _wallClimbTimer - Time.deltaTime);
+                    float u = 1f - (_wallClimbTimer / Mathf.Max(0.01f, _wallClimbDuration));
+                    EvaluateWallClimb(u, _laneY, out float wy, out float tilt);
+                    pos.y = wy;
+                    transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
+                }
+                transform.position = pos;
                 if (_faceView != null) _faceView.SetWalking(true);
             }
             CheckLoseLine();
