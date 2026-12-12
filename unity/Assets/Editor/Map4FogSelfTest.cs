@@ -151,6 +151,24 @@ namespace PlantTouchZombie.Editor
                     bool ok = built && widthRatio >= 0.95f && heightRatio >= 0.90f && matOk && sortOk;
                     Check("C8_FogBoundsAndMaterialInvariant", ok,
                         $"widthCov={widthRatio:P0}, heightCov={heightRatio:P0}, bounds={b}, mat={(mat != null ? mat.shader.name : "null")}, sort={s1}/{s2}");
+
+                    // C9: Across 4 camera aspect ratios (16:9, 20:9, 2200x1000, 4:3), fog covers >= 95% of [visibleMaxX..camRightX]
+                    // and >= 90% of visible camera height
+                    float[] aspects = { 16f / 9f, 20f / 9f, 2.2f, 4f / 3f };
+                    bool allAspectsOk = true;
+                    string detail = "";
+                    for (int a = 0; a < aspects.Length; a++)
+                    {
+                        float ortho = 2.95f;
+                        float camRight = -0.55f + ortho * aspects[a];
+                        bool builtA = sv.TryBuildAndInspectFogOverlay(loseX, spawnX, out Bounds ba, out _, out _, out _, camRight, ortho);
+                        float wNeed = Mathf.Max(0.1f, camRight - visibleMaxX);
+                        float wCov = Mathf.Max(0f, Mathf.Min(ba.max.x, camRight) - Mathf.Max(ba.min.x, visibleMaxX)) / wNeed;
+                        float hCov = Mathf.Max(0f, Mathf.Min(ba.max.y, ortho) - Mathf.Max(ba.min.y, -ortho)) / (ortho * 2f);
+                        if (!builtA || wCov < 0.95f || hCov < 0.90f) allAspectsOk = false;
+                        detail += $"a{aspects[a]:F2}(w={wCov:P0},h={hCov:P0}) ";
+                    }
+                    Check("C9_FogCoversAll4CameraAspects", allAspectsOk, detail.Trim());
                 }
                 finally
                 {

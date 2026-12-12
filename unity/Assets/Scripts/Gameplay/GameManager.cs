@@ -434,6 +434,14 @@ namespace PlantTouchZombie.Gameplay
                 var z = active[i];
                 if (z != null && z.IsTargetable && z.CurrentSymbol != null && z.CurrentSymbol.id == symbolId)
                 {
+                    // L2: Zombies hidden inside persistent zone fog (4-4 / 4-6 right 40%) CANNOT be targeted by drawn symbols.
+                    // Global temporary hide (IsAllHidden: boss/spores) still permits memory-based casting.
+                    bool hiddenByZoneFog = laneLayout != null
+                        && _symbolVisibility.IsHiddenByZoneFogAtX(z.transform.position.x, laneLayout.loseLineX, laneLayout.spawnX);
+                    if (hiddenByZoneFog || (!z.IsSymbolVisible && !_symbolVisibility.IsAllHidden))
+                    {
+                        continue;
+                    }
                     if (z.HasLethalPendingDamage)
                     {
                         matchingWithLethalPending.Add(z);
