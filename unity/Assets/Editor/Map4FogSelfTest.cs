@@ -111,6 +111,23 @@ namespace PlantTouchZombie.Editor
                 Check("C6_FogDriftAdvancesCleanly", ok, $"driftPhase={sv.DriftPhase:F3}");
             }
 
+            // C7: Sorting order layering — decorative mist sits BELOW zombie bodies/symbols (20..106),
+            // gameplay occluder fog and boss overlay sit ABOVE zombie symbols
+            {
+                const int minZombieBodySort = 20;
+                const int maxZombieSymbolSort = 106;
+                var svMist = new SymbolVisibility();
+                svMist.Reset(fogEnabled: false, decorativeFog: true);
+                var svOcc = new SymbolVisibility();
+                svOcc.Reset(fogEnabled: true, decorativeFog: true);
+
+                bool mistBelow = svMist.ActiveFogSortingOrder > 0 && (svMist.ActiveFogSortingOrder + 1) < minZombieBodySort;
+                bool occAbove = svOcc.ActiveFogSortingOrder > maxZombieSymbolSort;
+                bool bossAbove = SymbolVisibility.BossGlobalOverlaySortingOrder > svOcc.ActiveFogSortingOrder;
+                Check("C7_FogSortingOrderLayering", mistBelow && occAbove && bossAbove,
+                    $"mist={svMist.ActiveFogSortingOrder}..{svMist.ActiveFogSortingOrder + 1} (<{minZombieBodySort}), occ={svOcc.ActiveFogSortingOrder} (>{maxZombieSymbolSort}), boss={SymbolVisibility.BossGlobalOverlaySortingOrder}");
+            }
+
             sb.AppendLine($"SUMMARY: {pass}/{total} PASS");
             Debug.Log($"[Map4FogSelfTest] SUMMARY: {pass}/{total} PASS");
 

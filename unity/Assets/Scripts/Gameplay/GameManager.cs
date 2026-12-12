@@ -68,8 +68,10 @@ namespace PlantTouchZombie.Gameplay
         public event Action<int> OnVictory;
         public event Action OnGameOver;
         public event Action<string, bool> OnSymbolCastFeedback;
+        public event Action<string> OnRedundantLethalCastFeedback;
         public event Action<bool> OnHugeWave;            // arg: isFinal
         public event Action<int> OnCountdownStep;        // 0 = Ready, 1 = Set, 2 = Plant
+        public int RedundantLethalCasts { get; private set; }
 
         private readonly List<PlantController> _heroPlants = new List<PlantController>();
         private readonly List<GameObject> _poolLilyPads = new List<GameObject>();
@@ -220,6 +222,7 @@ namespace PlantTouchZombie.Gameplay
             _strokesTotal = 0;
             _strokesCorrect = 0;
             _zombiesKilled = 0;
+            RedundantLethalCasts = 0;
             _symbolStats.Clear();
             _levelStartTime = Time.time;
             bool isMap4 = _currentLevel != null && _currentLevel.mapIndex == 4;
@@ -424,7 +427,7 @@ namespace PlantTouchZombie.Gameplay
             }
 
             var matching = new List<ZombieController>();
-            bool anyMatchingWithLethalPending = false;
+            var matchingWithLethalPending = new List<ZombieController>();
             var active = waveSpawner.ActiveZombies;
             for (int i = 0; i < active.Count; i++)
             {
@@ -433,19 +436,27 @@ namespace PlantTouchZombie.Gameplay
                 {
                     if (z.HasLethalPendingDamage)
                     {
-                        anyMatchingWithLethalPending = true;
+                        matchingWithLethalPending.Add(z);
                         continue;
                     }
                     matching.Add(z);
                 }
             }
 
-            if (matching.Count == 0 && anyMatchingWithLethalPending)
+            if (matching.Count == 0 && matchingWithLethalPending.Count > 0)
             {
-                // A lethal projectile is already in flight to the matching zombie(s); ignore redundant cast without stunning.
+                // A lethal projectile is already in flight to the matching zombie(s):
+                // give neutral "Đã xử lý" feedback + subtle pulse without firing, stunning, or skewing accuracy.
+                RedundantLethalCasts++;
+                for (int i = 0; i < matchingWithLethalPending.Count; i++)
+                {
+                    if (matchingWithLethalPending[i] != null)
+                        matchingWithLethalPending[i].TriggerNeutralPulse();
+                }
+                OnRedundantLethalCastFeedback?.Invoke(symbolId);
                 GameplayTrace.Record(new GameplayTrace.Entry
                 {
-                    kind = "cast_ignored", castId = traceCastId, symbol = symbolId,
+                    kind = "cast_already_handled", castId = traceCastId, symbol = symbolId,
                     detail = "matching_zombie_already_has_lethal_pending_damage"
                 });
                 return;

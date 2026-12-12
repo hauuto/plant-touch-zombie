@@ -365,6 +365,14 @@ namespace PlantTouchZombie.Gameplay
             }
         }
 
+        /// <summary>Subtle neutral pop pulse when player draws a symbol whose target already has lethal pending damage.</summary>
+        public void TriggerNeutralPulse()
+        {
+            _symbolPopTimer = Mathf.Max(_symbolPopTimer, 0.18f);
+        }
+
+        public float SymbolPopTimer => _symbolPopTimer;
+
         /// <summary>Legacy API: replaces the whole chain with one symbol.</summary>
         public void SetSymbol(SymbolEntry symbol)
         {
