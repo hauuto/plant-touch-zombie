@@ -134,7 +134,7 @@ namespace PlantTouchZombie.Editor
             UpsertZombie("DuckyTube", ZombieType.DuckyTube, "Zombie Phao", basic,
                 maxHp: 2, speed: 0.7f, terrain: ZombieMovementTerrain.Water, biteDps: 1f, score: 120, smash: null, throwImps: false);
             UpsertZombie("Snorkel", ZombieType.Snorkel, "Zombie Ống thở", cone,
-                maxHp: 3, speed: 0.7f, terrain: ZombieMovementTerrain.Water, biteDps: 1f, score: 180, smash: null, throwImps: false);
+                maxHp: 3, speed: 0.4f, terrain: ZombieMovementTerrain.Water, biteDps: 1f, score: 180, smash: null, throwImps: false);
             UpsertZombie("Balloon", ZombieType.Balloon, "Zombie Bong bóng", pogo,
                 maxHp: 2, speed: 0.9f, terrain: ZombieMovementTerrain.Flying, biteDps: 1f, score: 160, smash: null, throwImps: false);
             UpsertZombie("ScreenDoor", ZombieType.ScreenDoor, "Zombie Cửa chắn", bucket,

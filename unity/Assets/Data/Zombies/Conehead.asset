@@ -23,6 +23,24 @@ MonoBehaviour:
   throwHpThreshold: 5
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: bde834c6b6fa56f1a5b5ed8786078d1b, type: 3}
+  motionRig: {fileID: 11400000, guid: ab86fd7eddc484cd7407332fd40ff4b2, type: 2}
+  dropMotions: {fileID: 4900000, guid: 5d4426837da97c5d78857afb363c6de7, type: 3}
+  breakParts:
+  - effect: cone
+    profile: hat
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 1
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: c353be0285b1bf28b9f3ef9fb7e6a84f, type: 3}
+  - effect: front_forearm
+    profile: arm
+    pivot: {x: 0.079672, y: 0.542273}
+    lost: 2
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: e4308b3edef7ce00b730b84c31deed07, type: 3}
+  damagedBody: {fileID: 11400000, guid: ab86fd7eddc484cd7407332fd40ff4b2, type: 2}
   animatorController: {fileID: 9100000, guid: d0996c35e6c1ae94dba01d6572abd27e, type: 2}
   defaultSprite: {fileID: 733120500320451902, guid: 442ae481ff457f34fa791bc4dc5eaa4a, type: 3}
   visualScale: 0.8

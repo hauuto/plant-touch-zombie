@@ -67,5 +67,50 @@
     "max_distance_diff": 6.557e-07,
     "opset": 17,
     "resize_nodes": 0
+  },
+  "class_to_level": {
+    "gach": "Lv1",
+    "I": "Lv1",
+    "tron": "Lv1",
+    "gon_song": "Lv1",
+    "V": "Lv2",
+    "L": "Lv2",
+    "tim": "Lv2",
+    "tam_giac": "Lv3",
+    "N": "Lv3",
+    "sam": "Lv3",
+    "M": "Lv4",
+    "vuong": "Lv4",
+    "E": "Lv4",
+    "sao": "Lv5",
+    "hexagon": "Lv6",
+    "2": "So",
+    "3": "So",
+    "4": "So",
+    "5": "So"
+  },
+  "installation": {
+    "source": "User-supplied ONNX and metadata files",
+    "supplied_metadata_sha256": "ecc5e2ac77b1e677b1bc7544640c5591275877d6e52bd3eafbc668ecd1178be6",
+    "supplied_onnx_sha256": "fcaf59706b205088c721247f55c7026632e937e3f7dc5c2040595b967546d9a2",
+    "checksum_corrected": true,
+    "note": "Supplied ONNX checksum refers to previous 15-class model; installed checksum was computed from the supplied 19-class ONNX. Training provenance and reported scores below are supplied claims, not independently verified."
+  },
+  "supplied_export_metadata": {
+    "backbone_revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+    "checkpoint_sha256": "0f1cc5e6b6989e9665f3ef23ebf9887e9868336bb56331340055762bf8d66332",
+    "export_versions": {
+      "torch": "2.15.0+cpu",
+      "torchvision": "0.29.2+cpu",
+      "transformers": "4.57.6",
+      "scikit-learn": "1.9.1",
+      "onnx": "1.23.2",
+      "onnxruntime": "1.32.0"
+    },
+    "lopo_accuracy": [
+      0.9774436090225564,
+      0.010633184679496956
+    ],
+    "export_note": "Official 19-class export (best19_dinov2s, updated 2026-12-11 23:07): ImageNet Normalize, kNN cosine distance (k=5) and 224x224 position embeddings fused in-graph, static batch 1, no Resize. Input image[1,3,224,224] 0..1; outputs probs[1,19], knn_dist[1], feats[1,768] (unused). Matches the previous hand-wrapped build within 5e-6."
   }
 }

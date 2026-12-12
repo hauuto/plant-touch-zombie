@@ -36,6 +36,7 @@ namespace PlantTouchZombie.Gameplay
         /// <summary>World position of head i's mouth; follows the plant's squash, sway and recoil.</summary>
         public Vector3 GetMuzzle(int index)
         {
+            if (_cabbage != null) return _cabbage.PayloadPosition;
             Vector2 local = new Vector2(0.19f, 0.47f);
             if (Data != null && Data.muzzleOffsets != null && Data.muzzleOffsets.Length > 0)
                 local = Data.muzzleOffsets[Mathf.Abs(index) % Data.muzzleOffsets.Length];
@@ -45,6 +46,7 @@ namespace PlantTouchZombie.Gameplay
         }
 
         private SpriteRenderer _sr;
+        private CabbageThrow _cabbage;
         private Animator _animator;
         private float _idlePhase;
         private float _aimAngle;
@@ -188,6 +190,12 @@ namespace PlantTouchZombie.Gameplay
             _sr.color = data.tintColor;
             _sr.sortingOrder = sortingOrder;
 
+            if (data.plantType == PlantType.CabbagePult && data.defaultSprite && data.projectileSprite)
+            {
+                _cabbage = gameObject.AddComponent<CabbageThrow>();
+                _cabbage.Bind(_sr, data);
+            }
+
             if (data.animatorController != null)
             {
                 _animator = GetComponent<Animator>();
@@ -255,6 +263,12 @@ namespace PlantTouchZombie.Gameplay
             int traceCastId = 0)
         {
             if (Data == null || targets == null || targets.Count == 0) return;
+            if (_cabbage != null)
+            {
+                foreach (var target in targets)
+                    if (target != null) _cabbage.Enqueue(target, onProjectileImpact, traceCastId);
+                return;
+            }
 
             if (_animator != null && _animator.runtimeAnimatorController != null)
             {

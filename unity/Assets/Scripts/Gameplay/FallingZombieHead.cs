@@ -1,14 +1,19 @@
 using UnityEngine;
+using PlantTouchZombie.AnimationSample;
 
 namespace PlantTouchZombie.Gameplay
 {
     /// <summary>A detached visual snapshot. It owns no collider, HP, targeting or score.</summary>
     public sealed class FallingZombieHead : MonoBehaviour
     {
-        public const float Lifetime = 0.85f;
+        DropMotion motion;
+        bool cropped;
+        bool water;
+        public bool Resting => motion != null && motion.Resting;
+        void OnDestroy() => motion?.Dispose();
         public string SymbolId { get; private set; }
         public bool Finished { get; private set; }
-        private Vector3 start;
+
         private float age, groundY;
         private readonly System.Collections.Generic.List<SpriteRenderer> renderers = new System.Collections.Generic.List<SpriteRenderer>();
 
@@ -23,7 +28,7 @@ namespace PlantTouchZombie.Gameplay
             root.transform.position = body.transform.TransformPoint(localCenter);
             var piece = root.AddComponent<FallingZombieHead>();
             piece.SymbolId = symbolId;
-            piece.start = root.transform.position;
+            piece.cropped = true;
             piece.groundY = groundY;
             var copy = piece.Copy(body, sortingOrder);
             var block = new MaterialPropertyBlock();
@@ -31,6 +36,19 @@ namespace PlantTouchZombie.Gameplay
             block.SetVector("_HeadRect", headRect);
             block.SetFloat("_HeadMode", 1f);
             copy.SetPropertyBlock(block);
+            return piece;
+        }
+
+        public static FallingZombieHead Snapshot(SpriteRenderer face, SpriteRenderer sign, string id, float floor, int order, bool water = false)
+        {
+            if (!Application.isPlaying || !face.enabled) return null;
+            var piece = new GameObject("FallingHead_" + id).AddComponent<FallingZombieHead>();
+            piece.SymbolId = id;
+            piece.transform.position = face.transform.position;
+            piece.groundY = floor;
+            piece.water = water;
+            piece.Copy(face, order).color = face.color;
+            if (sign.enabled && sign.sprite != null) piece.Copy(sign, order + 1);
             return piece;
         }
 
@@ -57,14 +75,9 @@ namespace PlantTouchZombie.Gameplay
         {
             if (Finished) return;
             age += Mathf.Max(0f, dt);
-            float u = Mathf.Clamp01(age / Lifetime);
-            // A small kick, then gravity takes the head down to its own lane.
-            float y = Mathf.Max(groundY, start.y + 0.7f * age - 5.5f * age * age);
-            transform.position = new Vector3(start.x + 0.55f * age, y, start.z);
-            transform.rotation = Quaternion.Euler(0f, 0f, -210f * age);
-            float alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.65f, 1f, u));
-            foreach (var renderer in renderers) renderer.color = new Color(1f, 1f, 1f, alpha);
-            if (u >= 1f)
+            if (motion == null)
+                motion = new DropMotion(transform,renderers,groundY,"head",water ? .48f : .68f,-126f,cropped,water);
+            if (motion.Sample(age))
             {
                 Finished = true;
                 if (Application.isPlaying) Destroy(gameObject);

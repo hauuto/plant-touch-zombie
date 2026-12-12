@@ -2285,11 +2285,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55b8b2d054f18814089fc865900ee40f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Input.SentisSymbolRecognizer
-  probThreshold: 0.7
-  distThreshold: 0.35
-  minInkPixels: 35
+  probThreshold: 0.922288
+  distThreshold: 0.1437417
+  minInkPixels: 40
   modelMetadata: {fileID: 4900000, guid: 6173dae59c034cd4fba5c57a45cbbb2b, type: 3}
-  useModelRejectionThresholds: 0
+  useModelRejectionThresholds: 1
   preferGpu: 1
   warmUpOnStart: 1
   maxMsPerFrame: 2.5

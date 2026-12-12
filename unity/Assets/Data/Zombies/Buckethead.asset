@@ -23,6 +23,38 @@ MonoBehaviour:
   throwHpThreshold: 5
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: 58ac4b4d709652e6b97d752899120197, type: 3}
+  motionRig: {fileID: 11400000, guid: 0f8bccfaa5fbb39f75850f34a985d03f, type: 2}
+  dropMotions: {fileID: 4900000, guid: 5d4426837da97c5d78857afb363c6de7, type: 3}
+  breakParts:
+  - effect: bucket_dent
+    profile: dent
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 1
+    stateOnly: 1
+    nodes: ''
+    fragment: {fileID: 21300000, guid: d5c47dfd686c935acca79f537cf10562, type: 3}
+  - effect: bucket_handle
+    profile: metal
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 2
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: fe3c6b20afb40cc4dac55bba57098efb, type: 3}
+  - effect: bucket
+    profile: hat
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 3
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 7c7e27af337eb88f02a4118a53719c46, type: 3}
+  - effect: front_forearm
+    profile: arm
+    pivot: {x: 0.079672, y: 0.542273}
+    lost: 4
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 571c8321e62a44ef220d2fd131e60a70, type: 3}
+  damagedBody: {fileID: 11400000, guid: 0f8bccfaa5fbb39f75850f34a985d03f, type: 2}
   animatorController: {fileID: 9100000, guid: e5125c03d2f4dbb43914f5043fc578e4, type: 2}
   defaultSprite: {fileID: -4698940628609097280, guid: 038e45eb40e74bc4689b7b55effffc61, type: 3}
   visualScale: 0.8

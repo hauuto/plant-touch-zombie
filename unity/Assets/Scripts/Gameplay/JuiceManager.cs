@@ -144,6 +144,38 @@ namespace PlantTouchZombie.Gameplay
             // Intentionally no-op: freezing Time.timeScale during rapid touch-casting feels like lag.
         }
 
+        // Use the existing world-space particle pool. Only draw a flame trail for an actual secondary hit.
+        public void SpawnFireBlast(Vector3 center, Vector3 secondary)
+        {
+            if (_burstPs == null) return;
+            var gold = new Color(1f, .82f, .17f);
+            var flame = new Color(1f, .22f, .025f);
+            void Puff(Vector3 at, Vector3 velocity, float size, float life, Color color)
+            {
+                _burstPs.Emit(new ParticleSystem.EmitParams {
+                    position = at, velocity = velocity, startSize = size,
+                    startColor = color, startLifetime = life
+                }, 1);
+            }
+            Puff(center, Vector3.up * .8f, .94f, .21f, flame);
+            Puff(center, Vector3.up * .8f, .59f, .16f, new Color(1f, .96f, .62f));
+            for (int i = 0; i < 10; i++)
+            {
+                float angle = i * Mathf.PI * .2f;
+                var direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle));
+                bool hot = i % 2 == 0;
+                Puff(center, direction * (hot ? 2.6f : 1.8f) + Vector3.up * 1.45f,
+                    hot ? .24f : .42f, hot ? .31f : .26f, hot ? gold : flame);
+            }
+            if (secondary == center) return;
+            for (int i = 1; i <= 8; i++)
+            {
+                float t = i / 8f;
+                Vector3 arc = Vector3.Lerp(center, secondary, t) + Vector3.up * (.11f * Mathf.Sin(t * Mathf.PI));
+                Puff(arc, Vector3.up * (1f + .5f * t), .28f - .1f * t, .15f + .12f * t, Color.Lerp(flame, gold, t));
+            }
+        }
+
         public void SpawnHitBurst(Vector3 worldPos, Color color, int count = 4, Sprite customSprite = null)
         {
             if (_burstPs == null) return;

@@ -1,0 +1,1399 @@
+{
+  "targetUnity": "6000.5.8f1",
+  "pixelsPerUnit": 96,
+  "bodyPivot": [
+    0.5145631067961165,
+    0.01
+  ],
+  "sourceCommit": "8ba94e95cfe7d0de5682f8258d3b932dbdac885c",
+  "faceLocalX": -0.010416666666666666,
+  "faceLocalY": 0.041666666666666664,
+  "symbolWorldSizeBeforeHeadScale": 0.5625,
+  "walkStrideWorld": 1.0374999999999999,
+  "referenceWalkSpeed": 0.2706521739130434,
+  "clips": [
+    {
+      "name": "Walk",
+      "fps": 24,
+      "loop": true,
+      "frames": [
+        {
+          "sourceFrame": 44.0,
+          "headX": -0.29374999999999996,
+          "headY": 2.0625,
+          "headAngle": -0.0,
+          "headScaleX": 0.8,
+          "headScaleY": 0.8
+        },
+        {
+          "sourceFrame": 44.5,
+          "headX": -0.28949599871626575,
+          "headY": 2.075714206237414,
+          "headAngle": -2.0,
+          "headScaleX": 0.7995000000000001,
+          "headScaleY": 0.7995000000000001
+        },
+        {
+          "sourceFrame": 45.0,
+          "headX": -0.28574432754876994,
+          "headY": 2.0894525640707577,
+          "headAngle": -4.0,
+          "headScaleX": 0.799,
+          "headScaleY": 0.799
+        },
+        {
+          "sourceFrame": 45.5,
+          "headX": -0.2811860095841747,
+          "headY": 2.101371139946257,
+          "headAngle": -6.0,
+          "headScaleX": 0.799,
+          "headScaleY": 0.799
+        },
+        {
+          "sourceFrame": 46.0,
+          "headX": -0.27711130063563694,
+          "headY": 2.113829955429869,
+          "headAngle": -8.0,
+          "headScaleX": 0.799,
+          "headScaleY": 0.799
+        },
+        {
+          "sourceFrame": 46.5,
+          "headX": -0.2726878212735933,
+          "headY": 2.1260980285374456,
+          "headAngle": -10.0,
+          "headScaleX": 0.7985,
+          "headScaleY": 0.7985
+        },
+        {
+          "sourceFrame": 47.0,
+          "headX": -0.26868827895466535,
+          "headY": 2.138954346354646,
+          "headAngle": -12.0,
+          "headScaleX": 0.798,
+          "headScaleY": 0.798
+        },
+        {
+          "sourceFrame": 47.5,
+          "headX": -0.2642735785174834,
+          "headY": 2.15077333723702,
+          "headAngle": -14.05,
+          "headScaleX": 0.798,
+          "headScaleY": 0.798
+        },
+        {
+          "sourceFrame": 48.0,
+          "headX": -0.2602819472307603,
+          "headY": 2.163224680545591,
+          "headAngle": -16.1,
+          "headScaleX": 0.798,
+          "headScaleY": 0.798
+        },
+        {
+          "sourceFrame": 48.5,
+          "headX": -0.25342352655992234,
+          "headY": 2.1641703993596946,
+          "headAngle": -16.950000000000003,
+          "headScaleX": 0.7975000000000001,
+          "headScaleY": 0.7975000000000001
+        },
+        {
+          "sourceFrame": 49.0,
+          "headX": -0.24662272820674888,
+          "headY": 2.1652339851490647,
+          "headAngle": -17.8,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 49.5,
+          "headX": -0.24073782287607615,
+          "headY": 2.1660910620366587,
+          "headAngle": -18.65,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 50.0,
+          "headX": -0.23491662480856693,
+          "headY": 2.1670622039154575,
+          "headAngle": -19.5,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 50.5,
+          "headX": -0.22961712212725383,
+          "headY": 2.166867795407056,
+          "headAngle": -20.4,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 51.0,
+          "headX": -0.22438510342221965,
+          "headY": 2.166803387198731,
+          "headAngle": -21.3,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 51.5,
+          "headX": -0.21754847625907633,
+          "headY": 2.1678003874375036,
+          "headAngle": -22.15,
+          "headScaleX": 0.7975000000000001,
+          "headScaleY": 0.7975000000000001
+        },
+        {
+          "sourceFrame": 52.0,
+          "headX": -0.21077846743474615,
+          "headY": 2.168910414010754,
+          "headAngle": -23.0,
+          "headScaleX": 0.798,
+          "headScaleY": 0.798
+        },
+        {
+          "sourceFrame": 52.5,
+          "headX": -0.20532945429585117,
+          "headY": 2.1727281714730373,
+          "headAngle": -23.4,
+          "headScaleX": 0.7975000000000001,
+          "headScaleY": 0.7975000000000001
+        },
+        {
+          "sourceFrame": 53.0,
+          "headX": -0.19988768257929776,
+          "headY": 2.1765744383699563,
+          "headAngle": -23.8,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 53.5,
+          "headX": -0.1943036432855232,
+          "headY": 2.1790663954501213,
+          "headAngle": -24.200000000000003,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 54.0,
+          "headX": -0.18873120319225714,
+          "headY": 2.1815848590252473,
+          "headAngle": -24.6,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 54.5,
+          "headX": -0.182606050308999,
+          "headY": 2.184970747396587,
+          "headAngle": -25.05,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 55.0,
+          "headX": -0.17649507836745496,
+          "headY": 2.188390397100339,
+          "headAngle": -25.5,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 55.5,
+          "headX": -0.16991738619738594,
+          "headY": 2.193078888185943,
+          "headAngle": -25.9,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 56.0,
+          "headX": -0.16335050177440533,
+          "headY": 2.1977942182046557,
+          "headAngle": -26.3,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 56.5,
+          "headX": -0.1704563414864563,
+          "headY": 2.1865960656657215,
+          "headAngle": -26.05,
+          "headScaleX": 0.7965,
+          "headScaleY": 0.7965
+        },
+        {
+          "sourceFrame": 57.0,
+          "headX": -0.17756939080106404,
+          "headY": 2.1754071954369296,
+          "headAngle": -25.8,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 57.5,
+          "headX": -0.18350679812650364,
+          "headY": 2.1649246273733147,
+          "headAngle": -25.55,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 58.0,
+          "headX": -0.18944848582509297,
+          "headY": 2.1544525041873137,
+          "headAngle": -25.3,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 58.5,
+          "headX": -0.1953944994303177,
+          "headY": 2.1429491404362397,
+          "headAngle": -25.05,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 59.0,
+          "headX": -0.20134488439330397,
+          "headY": 2.1314561838122428,
+          "headAngle": -24.8,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 59.5,
+          "headX": -0.20923580397522157,
+          "headY": 2.1206731902778078,
+          "headAngle": -24.55,
+          "headScaleX": 0.7965,
+          "headScaleY": 0.7965
+        },
+        {
+          "sourceFrame": 60.0,
+          "headX": -0.217128203067075,
+          "headY": 2.1099018565332917,
+          "headAngle": -24.3,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 60.5,
+          "headX": -0.23936995679563222,
+          "headY": 2.097235219161633,
+          "headAngle": -21.55,
+          "headScaleX": 0.7965,
+          "headScaleY": 0.7965
+        },
+        {
+          "sourceFrame": 61.0,
+          "headX": -0.2622488406000663,
+          "headY": 2.0857779158241114,
+          "headAngle": -18.8,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 61.5,
+          "headX": -0.2844223266629893,
+          "headY": 2.072553045183381,
+          "headAngle": -16.15,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 62.0,
+          "headX": -0.3072618568798881,
+          "headY": 2.060407261157215,
+          "headAngle": -13.5,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 62.5,
+          "headX": -0.3299905519643534,
+          "headY": 2.0457651997142423,
+          "headAngle": -10.75,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 63.0,
+          "headX": -0.3535426724730501,
+          "headY": 2.032212529648113,
+          "headAngle": -8.0,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 63.5,
+          "headX": -0.3766487231026152,
+          "headY": 2.0179672674835163,
+          "headAngle": -5.35,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 64.0,
+          "headX": -0.40061122108144204,
+          "headY": 2.0046571741136945,
+          "headAngle": -2.7,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 64.5,
+          "headX": -0.4051748544658613,
+          "headY": 2.012165057613337,
+          "headAngle": -2.0,
+          "headScaleX": 0.7955000000000001,
+          "headScaleY": 0.7955000000000001
+        },
+        {
+          "sourceFrame": 65.0,
+          "headX": -0.40980826880547333,
+          "headY": 2.0197280336266323,
+          "headAngle": -1.3,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 65.5,
+          "headX": -0.41425113306949707,
+          "headY": 2.0301222828164303,
+          "headAngle": -0.75,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 66.0,
+          "headX": -0.41873395790462437,
+          "headY": 2.0405536863166485,
+          "headAngle": -0.2,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 66.5,
+          "headX": -0.4239183722342145,
+          "headY": 2.056381492161965,
+          "headAngle": -3.25,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 67.0,
+          "headX": -0.43028037972010713,
+          "headY": 2.0734041118959285,
+          "headAngle": -6.3,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 67.5,
+          "headX": -0.4329516981013035,
+          "headY": 2.089629602304928,
+          "headAngle": -9.3,
+          "headScaleX": 0.7955000000000001,
+          "headScaleY": 0.7955000000000001
+        },
+        {
+          "sourceFrame": 68.0,
+          "headX": -0.43666527400541044,
+          "headY": 2.107101216206341,
+          "headAngle": -12.3,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 68.5,
+          "headX": -0.4179915452173851,
+          "headY": 2.1131995707792357,
+          "headAngle": -12.9,
+          "headScaleX": 0.7955000000000001,
+          "headScaleY": 0.7955000000000001
+        },
+        {
+          "sourceFrame": 69.0,
+          "headX": -0.399348630091513,
+          "headY": 2.119355660745376,
+          "headAngle": -13.5,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 69.5,
+          "headX": -0.3799172786621692,
+          "headY": 2.1239316046675336,
+          "headAngle": -14.15,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 70.0,
+          "headX": -0.36052819420813403,
+          "headY": 2.1285709633357217,
+          "headAngle": -14.8,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 70.5,
+          "headX": -0.34205390502733346,
+          "headY": 2.1348047715627927,
+          "headAngle": -15.55,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 71.0,
+          "headX": -0.3236338086983621,
+          "headY": 2.141124357060932,
+          "headAngle": -16.3,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 71.5,
+          "headX": -0.30522985731881064,
+          "headY": 2.1446155310645394,
+          "headAngle": -16.950000000000003,
+          "headScaleX": 0.7955000000000001,
+          "headScaleY": 0.7955000000000001
+        },
+        {
+          "sourceFrame": 72.0,
+          "headX": -0.2868723009681681,
+          "headY": 2.1481678126457013,
+          "headAngle": -17.6,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 72.5,
+          "headX": -0.26521130899021106,
+          "headY": 2.1542577565567895,
+          "headAngle": -18.3,
+          "headScaleX": 0.7955000000000001,
+          "headScaleY": 0.7955000000000001
+        },
+        {
+          "sourceFrame": 73.0,
+          "headX": -0.24358599574174877,
+          "headY": 2.160429135073727,
+          "headAngle": -19.0,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 73.5,
+          "headX": -0.22344747050798172,
+          "headY": 2.1665977752508327,
+          "headAngle": -19.65,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 74.0,
+          "headX": -0.2033449396266994,
+          "headY": 2.172833589335113,
+          "headAngle": -20.3,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 74.5,
+          "headX": -0.1810748499159359,
+          "headY": 2.1797121162768933,
+          "headAngle": -21.05,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 75.0,
+          "headX": -0.15885048217676742,
+          "headY": 2.1866812197428662,
+          "headAngle": -21.8,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 75.5,
+          "headX": -0.13817965640252763,
+          "headY": 2.1935209864031022,
+          "headAngle": -22.6,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 76.0,
+          "headX": -0.11755804534821539,
+          "headY": 2.2004651782500293,
+          "headAngle": -23.4,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 76.5,
+          "headX": -0.11607583038745044,
+          "headY": 2.2003537551290044,
+          "headAngle": -24.0,
+          "headScaleX": 0.7945,
+          "headScaleY": 0.7945
+        },
+        {
+          "sourceFrame": 77.0,
+          "headX": -0.11461270430947579,
+          "headY": 2.2003048449176656,
+          "headAngle": -24.6,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 77.5,
+          "headX": -0.11094133685680226,
+          "headY": 2.198933200299726,
+          "headAngle": -25.200000000000003,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 78.0,
+          "headX": -0.107294928345115,
+          "headY": 2.1976214152138884,
+          "headAngle": -25.8,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 78.5,
+          "headX": -0.10583736730515832,
+          "headY": 2.196747784510033,
+          "headAngle": -26.3,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 79.0,
+          "headX": -0.1043963376943046,
+          "headY": 2.195916048123541,
+          "headAngle": -26.8,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 79.5,
+          "headX": -0.10220905845613082,
+          "headY": 2.1963193888835484,
+          "headAngle": -27.450000000000003,
+          "headScaleX": 0.7945,
+          "headScaleY": 0.7945
+        },
+        {
+          "sourceFrame": 80.0,
+          "headX": -0.10005622799664844,
+          "headY": 2.196791178933187,
+          "headAngle": -28.1,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 80.5,
+          "headX": -0.1340167621574655,
+          "headY": 2.1830176108251287,
+          "headAngle": -25.450000000000003,
+          "headScaleX": 0.7945,
+          "headScaleY": 0.7945
+        },
+        {
+          "sourceFrame": 81.0,
+          "headX": -0.16849113422620077,
+          "headY": 2.170401256849809,
+          "headAngle": -22.8,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 81.5,
+          "headX": -0.20277439142150536,
+          "headY": 2.1573053656909527,
+          "headAngle": -20.200000000000003,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 82.0,
+          "headX": -0.23762241243977225,
+          "headY": 2.1452882034011975,
+          "headAngle": -17.6,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 82.5,
+          "headX": -0.2726500218371279,
+          "headY": 2.1335613969108573,
+          "headAngle": -14.950000000000001,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 83.0,
+          "headX": -0.3083643981075745,
+          "headY": 2.1228968161656216,
+          "headAngle": -12.3,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 83.5,
+          "headX": -0.34145914805637495,
+          "headY": 2.1094991839187904,
+          "headAngle": -9.75,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 84.0,
+          "headX": -0.3752763472592386,
+          "headY": 2.0970234517567663,
+          "headAngle": -7.2,
+          "headScaleX": 0.794,
+          "headScaleY": 0.794
+        },
+        {
+          "sourceFrame": 84.5,
+          "headX": -0.3693104799053299,
+          "headY": 2.0935094292659833,
+          "headAngle": -6.6,
+          "headScaleX": 0.7945,
+          "headScaleY": 0.7945
+        },
+        {
+          "sourceFrame": 85.0,
+          "headX": -0.3633815218432444,
+          "headY": 2.090049350760043,
+          "headAngle": -6.0,
+          "headScaleX": 0.795,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 85.5,
+          "headX": -0.3564483965118895,
+          "headY": 2.0866428572043483,
+          "headAngle": -5.4,
+          "headScaleX": 0.7955000000000001,
+          "headScaleY": 0.7955000000000001
+        },
+        {
+          "sourceFrame": 86.0,
+          "headX": -0.3495533572085731,
+          "headY": 2.0832895831176166,
+          "headAngle": -4.8,
+          "headScaleX": 0.796,
+          "headScaleY": 0.796
+        },
+        {
+          "sourceFrame": 86.5,
+          "headX": -0.34232243311254473,
+          "headY": 2.0803465770407636,
+          "headAngle": -4.15,
+          "headScaleX": 0.7965,
+          "headScaleY": 0.7965
+        },
+        {
+          "sourceFrame": 87.0,
+          "headX": -0.3351381344615354,
+          "headY": 2.0774646228445954,
+          "headAngle": -3.5,
+          "headScaleX": 0.797,
+          "headScaleY": 0.797
+        },
+        {
+          "sourceFrame": 87.5,
+          "headX": -0.329409659545354,
+          "headY": 2.0742769365864255,
+          "headAngle": -2.9,
+          "headScaleX": 0.7975000000000001,
+          "headScaleY": 0.7975000000000001
+        },
+        {
+          "sourceFrame": 88.0,
+          "headX": -0.3237216711895499,
+          "headY": 2.0711408735017103,
+          "headAngle": -2.3,
+          "headScaleX": 0.798,
+          "headScaleY": 0.798
+        },
+        {
+          "sourceFrame": 88.5,
+          "headX": -0.3170330702407473,
+          "headY": 2.0680560354014617,
+          "headAngle": -1.7,
+          "headScaleX": 0.7985,
+          "headScaleY": 0.7985
+        },
+        {
+          "sourceFrame": 89.0,
+          "headX": -0.31038608697601694,
+          "headY": 2.065022017868865,
+          "headAngle": -1.1,
+          "headScaleX": 0.799,
+          "headScaleY": 0.799
+        },
+        {
+          "sourceFrame": 89.5,
+          "headX": -0.3020503101313549,
+          "headY": 2.06373977026731,
+          "headAngle": -0.55,
+          "headScaleX": 0.7995000000000001,
+          "headScaleY": 0.7995000000000001
+        }
+      ]
+    },
+    {
+      "name": "Attack",
+      "fps": 24,
+      "loop": true,
+      "frames": [
+        {
+          "sourceFrame": 138.0,
+          "headX": -0.29374999999999996,
+          "headY": 2.0625,
+          "headAngle": -0.0,
+          "headScaleX": 0.8,
+          "headScaleY": 0.8
+        },
+        {
+          "sourceFrame": 138.5,
+          "headX": -0.28998437499999996,
+          "headY": 2.0654166666666667,
+          "headAngle": -0.0,
+          "headScaleX": 0.7955000000000001,
+          "headScaleY": 0.8025
+        },
+        {
+          "sourceFrame": 139.0,
+          "headX": -0.28621874999999997,
+          "headY": 2.0683333333333334,
+          "headAngle": -0.0,
+          "headScaleX": 0.791,
+          "headScaleY": 0.805
+        },
+        {
+          "sourceFrame": 139.5,
+          "headX": -0.2806458333333333,
+          "headY": 2.071,
+          "headAngle": -0.0,
+          "headScaleX": 0.786,
+          "headScaleY": 0.808
+        },
+        {
+          "sourceFrame": 140.0,
+          "headX": -0.2750729166666666,
+          "headY": 2.0736666666666665,
+          "headAngle": -0.0,
+          "headScaleX": 0.781,
+          "headScaleY": 0.811
+        },
+        {
+          "sourceFrame": 140.5,
+          "headX": -0.27130729166666673,
+          "headY": 2.0755416666666666,
+          "headAngle": -0.0,
+          "headScaleX": 0.7765,
+          "headScaleY": 0.8135
+        },
+        {
+          "sourceFrame": 141.0,
+          "headX": -0.2675416666666666,
+          "headY": 2.0774166666666667,
+          "headAngle": -0.0,
+          "headScaleX": 0.772,
+          "headScaleY": 0.816
+        },
+        {
+          "sourceFrame": 141.5,
+          "headX": -0.26301041666666664,
+          "headY": 2.080083333333333,
+          "headAngle": -0.0,
+          "headScaleX": 0.767,
+          "headScaleY": 0.819
+        },
+        {
+          "sourceFrame": 142.0,
+          "headX": -0.2584791666666666,
+          "headY": 2.0827500000000003,
+          "headAngle": -0.0,
+          "headScaleX": 0.762,
+          "headScaleY": 0.822
+        },
+        {
+          "sourceFrame": 142.5,
+          "headX": -0.267390625,
+          "headY": 2.0792916666666668,
+          "headAngle": -0.0,
+          "headScaleX": 0.7685,
+          "headScaleY": 0.8185
+        },
+        {
+          "sourceFrame": 143.0,
+          "headX": -0.27630208333333334,
+          "headY": 2.075833333333333,
+          "headAngle": -0.0,
+          "headScaleX": 0.775,
+          "headScaleY": 0.815
+        },
+        {
+          "sourceFrame": 143.5,
+          "headX": -0.2854895833333333,
+          "headY": 2.072625,
+          "headAngle": -0.0,
+          "headScaleX": 0.781,
+          "headScaleY": 0.8109999999999999
+        },
+        {
+          "sourceFrame": 144.0,
+          "headX": -0.29467708333333337,
+          "headY": 2.0694166666666667,
+          "headAngle": -0.0,
+          "headScaleX": 0.787,
+          "headScaleY": 0.807
+        },
+        {
+          "sourceFrame": 144.5,
+          "headX": -0.3035885416666666,
+          "headY": 2.063875,
+          "headAngle": -0.0,
+          "headScaleX": 0.7935000000000001,
+          "headScaleY": 0.8035000000000001
+        },
+        {
+          "sourceFrame": 145.0,
+          "headX": -0.31249999999999994,
+          "headY": 2.058333333333333,
+          "headAngle": -0.0,
+          "headScaleX": 0.8,
+          "headScaleY": 0.8
+        },
+        {
+          "sourceFrame": 145.5,
+          "headX": -0.3173697916666667,
+          "headY": 2.0533333333333332,
+          "headAngle": -0.0,
+          "headScaleX": 0.8025,
+          "headScaleY": 0.7975000000000001
+        },
+        {
+          "sourceFrame": 146.0,
+          "headX": -0.32223958333333336,
+          "headY": 2.0483333333333333,
+          "headAngle": -0.0,
+          "headScaleX": 0.805,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 146.5,
+          "headX": -0.32669443627948497,
+          "headY": 2.0450144024546417,
+          "headAngle": 0.05,
+          "headScaleX": 0.807,
+          "headScaleY": 0.792
+        },
+        {
+          "sourceFrame": 147.0,
+          "headX": -0.33115486828116253,
+          "headY": 2.0416985955575915,
+          "headAngle": 0.1,
+          "headScaleX": 0.809,
+          "headScaleY": 0.789
+        },
+        {
+          "sourceFrame": 147.5,
+          "headX": -0.33602987832209474,
+          "headY": 2.0370919633039115,
+          "headAngle": 0.15000000000000002,
+          "headScaleX": 0.8115,
+          "headScaleY": 0.7865
+        },
+        {
+          "sourceFrame": 148.0,
+          "headX": -0.3409052358517699,
+          "headY": 2.0324877390664335,
+          "headAngle": 0.2,
+          "headScaleX": 0.814,
+          "headScaleY": 0.784
+        },
+        {
+          "sourceFrame": 148.5,
+          "headX": -0.34614251792598455,
+          "headY": 2.027240603354555,
+          "headAngle": 0.30000000000000004,
+          "headScaleX": 0.8165,
+          "headScaleY": 0.7815000000000001
+        },
+        {
+          "sourceFrame": 149.0,
+          "headX": -0.3513855678428079,
+          "headY": 2.021999445650182,
+          "headAngle": 0.4,
+          "headScaleX": 0.819,
+          "headScaleY": 0.779
+        },
+        {
+          "sourceFrame": 149.5,
+          "headX": -0.3575818213259431,
+          "headY": 2.018048790330143,
+          "headAngle": 0.4,
+          "headScaleX": 0.821,
+          "headScaleY": 0.7765
+        },
+        {
+          "sourceFrame": 150.0,
+          "headX": -0.36377807480907826,
+          "headY": 2.0140981350101037,
+          "headAngle": 0.4,
+          "headScaleX": 0.823,
+          "headScaleY": 0.774
+        },
+        {
+          "sourceFrame": 150.5,
+          "headX": -0.3676566619049381,
+          "headY": 2.0092675414240353,
+          "headAngle": 0.55,
+          "headScaleX": 0.8254999999999999,
+          "headScaleY": 0.7715000000000001
+        },
+        {
+          "sourceFrame": 151.0,
+          "headX": -0.37154501190614675,
+          "headY": 2.004446725205702,
+          "headAngle": 0.7,
+          "headScaleX": 0.828,
+          "headScaleY": 0.769
+        },
+        {
+          "sourceFrame": 151.5,
+          "headX": -0.3655733285716048,
+          "headY": 2.0092675414240353,
+          "headAngle": 0.55,
+          "headScaleX": 0.8254999999999999,
+          "headScaleY": 0.7715000000000001
+        },
+        {
+          "sourceFrame": 152.0,
+          "headX": -0.3596114081424116,
+          "headY": 2.0140981350101037,
+          "headAngle": 0.4,
+          "headScaleX": 0.823,
+          "headScaleY": 0.774
+        },
+        {
+          "sourceFrame": 152.5,
+          "headX": -0.3534151546592765,
+          "headY": 2.0190904569968096,
+          "headAngle": 0.4,
+          "headScaleX": 0.821,
+          "headScaleY": 0.7765
+        },
+        {
+          "sourceFrame": 153.0,
+          "headX": -0.34721890117614124,
+          "headY": 2.0240827789835154,
+          "headAngle": 0.4,
+          "headScaleX": 0.819,
+          "headScaleY": 0.779
+        },
+        {
+          "sourceFrame": 153.5,
+          "headX": -0.34093418459265123,
+          "headY": 2.0282822700212217,
+          "headAngle": 0.30000000000000004,
+          "headScaleX": 0.8165,
+          "headScaleY": 0.7815000000000001
+        },
+        {
+          "sourceFrame": 154.0,
+          "headX": -0.33465523585176987,
+          "headY": 2.0324877390664335,
+          "headAngle": 0.2,
+          "headScaleX": 0.814,
+          "headScaleY": 0.784
+        },
+        {
+          "sourceFrame": 154.5,
+          "headX": -0.32769773912879935,
+          "headY": 2.038524595522356,
+          "headAngle": 0.2,
+          "headScaleX": 0.8115,
+          "headScaleY": 0.7865
+        },
+        {
+          "sourceFrame": 155.0,
+          "headX": -0.3207402424058288,
+          "headY": 2.044561451978278,
+          "headAngle": 0.2,
+          "headScaleX": 0.809,
+          "headScaleY": 0.789
+        },
+        {
+          "sourceFrame": 155.5,
+          "headX": -0.31419494521649777,
+          "headY": 2.0485282014708575,
+          "headAngle": 0.1,
+          "headScaleX": 0.807,
+          "headScaleY": 0.792
+        },
+        {
+          "sourceFrame": 156.0,
+          "headX": -0.30765624999999996,
+          "headY": 2.0524999999999998,
+          "headAngle": -0.0,
+          "headScaleX": 0.805,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 156.5,
+          "headX": -0.300703125,
+          "headY": 2.0574999999999997,
+          "headAngle": -0.0,
+          "headScaleX": 0.8025,
+          "headScaleY": 0.7975000000000001
+        },
+        {
+          "sourceFrame": 157.0,
+          "headX": -0.29374999999999996,
+          "headY": 2.0625,
+          "headAngle": -0.0,
+          "headScaleX": 0.8,
+          "headScaleY": 0.8
+        },
+        {
+          "sourceFrame": 157.5,
+          "headX": -0.29075,
+          "headY": 2.064625,
+          "headAngle": -0.0,
+          "headScaleX": 0.796,
+          "headScaleY": 0.802
+        },
+        {
+          "sourceFrame": 158.0,
+          "headX": -0.28775,
+          "headY": 2.0667500000000003,
+          "headAngle": -0.0,
+          "headScaleX": 0.792,
+          "headScaleY": 0.804
+        },
+        {
+          "sourceFrame": 158.5,
+          "headX": -0.28343229166666667,
+          "headY": 2.068625,
+          "headAngle": -0.0,
+          "headScaleX": 0.7885,
+          "headScaleY": 0.8065
+        },
+        {
+          "sourceFrame": 159.0,
+          "headX": -0.2791145833333333,
+          "headY": 2.0705,
+          "headAngle": -0.0,
+          "headScaleX": 0.785,
+          "headScaleY": 0.809
+        },
+        {
+          "sourceFrame": 159.5,
+          "headX": -0.27611458333333333,
+          "headY": 2.072625,
+          "headAngle": -0.0,
+          "headScaleX": 0.781,
+          "headScaleY": 0.8109999999999999
+        },
+        {
+          "sourceFrame": 160.0,
+          "headX": -0.27311458333333327,
+          "headY": 2.07475,
+          "headAngle": -0.0,
+          "headScaleX": 0.777,
+          "headScaleY": 0.813
+        },
+        {
+          "sourceFrame": 160.5,
+          "headX": -0.2687968749999999,
+          "headY": 2.076625,
+          "headAngle": -0.0,
+          "headScaleX": 0.7735000000000001,
+          "headScaleY": 0.8154999999999999
+        },
+        {
+          "sourceFrame": 161.0,
+          "headX": -0.26447916666666665,
+          "headY": 2.0785,
+          "headAngle": -0.0,
+          "headScaleX": 0.77,
+          "headScaleY": 0.818
+        },
+        {
+          "sourceFrame": 161.5,
+          "headX": -0.2614791666666667,
+          "headY": 2.080625,
+          "headAngle": -0.0,
+          "headScaleX": 0.766,
+          "headScaleY": 0.82
+        },
+        {
+          "sourceFrame": 162.0,
+          "headX": -0.2584791666666666,
+          "headY": 2.0827500000000003,
+          "headAngle": -0.0,
+          "headScaleX": 0.762,
+          "headScaleY": 0.822
+        },
+        {
+          "sourceFrame": 162.5,
+          "headX": -0.267390625,
+          "headY": 2.0792916666666668,
+          "headAngle": -0.0,
+          "headScaleX": 0.7685,
+          "headScaleY": 0.8185
+        },
+        {
+          "sourceFrame": 163.0,
+          "headX": -0.27630208333333334,
+          "headY": 2.075833333333333,
+          "headAngle": -0.0,
+          "headScaleX": 0.775,
+          "headScaleY": 0.815
+        },
+        {
+          "sourceFrame": 163.5,
+          "headX": -0.2854895833333333,
+          "headY": 2.072625,
+          "headAngle": -0.0,
+          "headScaleX": 0.781,
+          "headScaleY": 0.8109999999999999
+        },
+        {
+          "sourceFrame": 164.0,
+          "headX": -0.29467708333333337,
+          "headY": 2.0694166666666667,
+          "headAngle": -0.0,
+          "headScaleX": 0.787,
+          "headScaleY": 0.807
+        },
+        {
+          "sourceFrame": 164.5,
+          "headX": -0.3035885416666666,
+          "headY": 2.063875,
+          "headAngle": -0.0,
+          "headScaleX": 0.7935000000000001,
+          "headScaleY": 0.8035000000000001
+        },
+        {
+          "sourceFrame": 165.0,
+          "headX": -0.31249999999999994,
+          "headY": 2.058333333333333,
+          "headAngle": -0.0,
+          "headScaleX": 0.8,
+          "headScaleY": 0.8
+        },
+        {
+          "sourceFrame": 165.5,
+          "headX": -0.3173697916666667,
+          "headY": 2.0533333333333332,
+          "headAngle": -0.0,
+          "headScaleX": 0.8025,
+          "headScaleY": 0.7975000000000001
+        },
+        {
+          "sourceFrame": 166.0,
+          "headX": -0.32223958333333336,
+          "headY": 2.0483333333333333,
+          "headAngle": -0.0,
+          "headScaleX": 0.805,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 166.5,
+          "headX": -0.32669443627948497,
+          "headY": 2.0450144024546417,
+          "headAngle": 0.05,
+          "headScaleX": 0.807,
+          "headScaleY": 0.792
+        },
+        {
+          "sourceFrame": 167.0,
+          "headX": -0.33115486828116253,
+          "headY": 2.0416985955575915,
+          "headAngle": 0.1,
+          "headScaleX": 0.809,
+          "headScaleY": 0.789
+        },
+        {
+          "sourceFrame": 167.5,
+          "headX": -0.33602987832209474,
+          "headY": 2.0370919633039115,
+          "headAngle": 0.15000000000000002,
+          "headScaleX": 0.8115,
+          "headScaleY": 0.7865
+        },
+        {
+          "sourceFrame": 168.0,
+          "headX": -0.3409052358517699,
+          "headY": 2.0324877390664335,
+          "headAngle": 0.2,
+          "headScaleX": 0.814,
+          "headScaleY": 0.784
+        },
+        {
+          "sourceFrame": 168.5,
+          "headX": -0.34614251792598455,
+          "headY": 2.027240603354555,
+          "headAngle": 0.30000000000000004,
+          "headScaleX": 0.8165,
+          "headScaleY": 0.7815000000000001
+        },
+        {
+          "sourceFrame": 169.0,
+          "headX": -0.3513855678428079,
+          "headY": 2.021999445650182,
+          "headAngle": 0.4,
+          "headScaleX": 0.819,
+          "headScaleY": 0.779
+        },
+        {
+          "sourceFrame": 169.5,
+          "headX": -0.3575818213259431,
+          "headY": 2.018048790330143,
+          "headAngle": 0.4,
+          "headScaleX": 0.821,
+          "headScaleY": 0.7765
+        },
+        {
+          "sourceFrame": 170.0,
+          "headX": -0.36377807480907826,
+          "headY": 2.0140981350101037,
+          "headAngle": 0.4,
+          "headScaleX": 0.823,
+          "headScaleY": 0.774
+        },
+        {
+          "sourceFrame": 170.5,
+          "headX": -0.3676566619049381,
+          "headY": 2.0092675414240353,
+          "headAngle": 0.55,
+          "headScaleX": 0.8254999999999999,
+          "headScaleY": 0.7715000000000001
+        },
+        {
+          "sourceFrame": 171.0,
+          "headX": -0.37154501190614675,
+          "headY": 2.004446725205702,
+          "headAngle": 0.7,
+          "headScaleX": 0.828,
+          "headScaleY": 0.769
+        },
+        {
+          "sourceFrame": 171.5,
+          "headX": -0.3655733285716048,
+          "headY": 2.0092675414240353,
+          "headAngle": 0.55,
+          "headScaleX": 0.8254999999999999,
+          "headScaleY": 0.7715000000000001
+        },
+        {
+          "sourceFrame": 172.0,
+          "headX": -0.3596114081424116,
+          "headY": 2.0140981350101037,
+          "headAngle": 0.4,
+          "headScaleX": 0.823,
+          "headScaleY": 0.774
+        },
+        {
+          "sourceFrame": 172.5,
+          "headX": -0.3534151546592765,
+          "headY": 2.0190904569968096,
+          "headAngle": 0.4,
+          "headScaleX": 0.821,
+          "headScaleY": 0.7765
+        },
+        {
+          "sourceFrame": 173.0,
+          "headX": -0.34721890117614124,
+          "headY": 2.0240827789835154,
+          "headAngle": 0.4,
+          "headScaleX": 0.819,
+          "headScaleY": 0.779
+        },
+        {
+          "sourceFrame": 173.5,
+          "headX": -0.34093418459265123,
+          "headY": 2.0282822700212217,
+          "headAngle": 0.30000000000000004,
+          "headScaleX": 0.8165,
+          "headScaleY": 0.7815000000000001
+        },
+        {
+          "sourceFrame": 174.0,
+          "headX": -0.33465523585176987,
+          "headY": 2.0324877390664335,
+          "headAngle": 0.2,
+          "headScaleX": 0.814,
+          "headScaleY": 0.784
+        },
+        {
+          "sourceFrame": 174.5,
+          "headX": -0.32769773912879935,
+          "headY": 2.038524595522356,
+          "headAngle": 0.2,
+          "headScaleX": 0.8115,
+          "headScaleY": 0.7865
+        },
+        {
+          "sourceFrame": 175.0,
+          "headX": -0.3207402424058288,
+          "headY": 2.044561451978278,
+          "headAngle": 0.2,
+          "headScaleX": 0.809,
+          "headScaleY": 0.789
+        },
+        {
+          "sourceFrame": 175.5,
+          "headX": -0.31419494521649777,
+          "headY": 2.0485282014708575,
+          "headAngle": 0.1,
+          "headScaleX": 0.807,
+          "headScaleY": 0.792
+        },
+        {
+          "sourceFrame": 176.0,
+          "headX": -0.30765624999999996,
+          "headY": 2.0524999999999998,
+          "headAngle": -0.0,
+          "headScaleX": 0.805,
+          "headScaleY": 0.795
+        },
+        {
+          "sourceFrame": 176.5,
+          "headX": -0.300703125,
+          "headY": 2.0574999999999997,
+          "headAngle": -0.0,
+          "headScaleX": 0.8025,
+          "headScaleY": 0.7975000000000001
+        }
+      ]
+    }
+  ],
+  "hitDuration": 0.22,
+  "deathHold": 0.3,
+  "deathFade": 0.8,
+  "headDropLifetime": 1.25,
+  "bodyCanvas": [
+    206,
+    200
+  ],
+  "headPixelsPerUnit": 192
+}

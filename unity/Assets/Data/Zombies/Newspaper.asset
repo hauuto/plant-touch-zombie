@@ -32,6 +32,39 @@ MonoBehaviour:
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: bde834c6b6fa56f1a5b5ed8786078d1b, type: 3}
   bakedVisuals: {fileID: 11400000, guid: 617e77963a6fb744eaaaa5c33dfb020c, type: 2}
+  motionRig: {fileID: 11400000, guid: ca222655298e4c056aa01d296cbd1b4c, type: 2}
+  dropMotions: {fileID: 4900000, guid: 5d4426837da97c5d78857afb363c6de7, type: 3}
+  extraDebris: {fileID: 21300000, guid: 252f62d38c8cf83b1d36874d36eb1348, type: 3}
+  breakParts:
+  - effect: paper_torn
+    profile: tear
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 1
+    stateOnly: 1
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 316b564b9f89f92955d8de79c1d67cf4, type: 3}
+  - effect: sleeve
+    profile: cloth
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 2
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: bd3e94ca0390deaaa5510e93bf4ee228, type: 3}
+  - effect: paper_burst
+    profile: paper
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: -1
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 8bd9a147edcfc04e4296b12a8f71d69d, type: 3}
+  - effect: remaining_paper
+    profile: paper
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: -2
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 982f49ec07c5fd434f86e44691cfcaf4, type: 3}
+  damagedBody: {fileID: 11400000, guid: ca222655298e4c056aa01d296cbd1b4c, type: 2}
   animatorController: {fileID: 9100000, guid: d0996c35e6c1ae94dba01d6572abd27e, type: 2}
   defaultSprite: {fileID: 733120500320451902, guid: 442ae481ff457f34fa791bc4dc5eaa4a, type: 3}
   visualScale: 0.8

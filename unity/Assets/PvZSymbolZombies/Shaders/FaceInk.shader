@@ -14,6 +14,7 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
         [PerRendererData] _HeadRect ("Head rectangle UV bounds", Vector) = (0,0,0,0)
         [PerRendererData] _HeadMode ("Head mask: normal, detached, removed", Float) = 0
         [PerRendererData] _BakedSymbol ("Symbols baked into body", Float) = 0
+        [PerRendererData] _TrimCockpit ("Hide static legs below cockpit", Float) = 0
         [PerRendererData] _SymbolsHidden ("Hide baked face symbols", Float) = 0
         [PerRendererData] _FaceTintStrength ("Baked face ink tint strength", Range(0, 1)) = 0
     }
@@ -46,6 +47,7 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
             float _HeadMode;
             float _BakedSymbol;
             float _SymbolsHidden;
+            float _TrimCockpit;
             float _FaceTintStrength;
             float2 GrowFaceUV(float2 uv, float4 face)
             {
@@ -70,6 +72,8 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
             fixed4 frag(v2f i) : SV_Target
             {
                 float2 bodyUV = i.uv;
+                if (_TrimCockpit > 0.5 && abs(bodyUV.x - 0.5) < 0.30 && bodyUV.y < 0.337)
+                    discard;
                 if (_WhiteToAlpha < 0.5 && _FaceEnlarge > 1.0)
                 {
                     bodyUV = GrowFaceUV(bodyUV, _FaceWarp0);
@@ -92,6 +96,16 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
                             c.rgb = lerp(c.rgb, _InkColor.rgb, inkMask * _FaceTintStrength);
                         }
                     }
+                }
+                // Animated face signs already have transparent backgrounds.
+                if (_WhiteToAlpha < 0.5 && _InkExpand > 0.0)
+                {
+                    float2 delta = _MainTex_TexelSize.xy * _InkExpand;
+                    c.a = max(c.a, max(tex2D(_MainTex, i.uv + float2(delta.x,0)).a,
+                                       tex2D(_MainTex, i.uv - float2(delta.x,0)).a));
+                    c.a = max(c.a, max(tex2D(_MainTex, i.uv + float2(0,delta.y)).a,
+                                       tex2D(_MainTex, i.uv - float2(0,delta.y)).a));
+                    c.rgb = 0;
                 }
                 if (_WhiteToAlpha > 0.5)
                 {

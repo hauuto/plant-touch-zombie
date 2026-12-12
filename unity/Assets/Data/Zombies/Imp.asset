@@ -23,6 +23,8 @@ MonoBehaviour:
   throwHpThreshold: 5
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: ebff44101f8557669ab21fa427a62984, type: 3}
+  motionRig: {fileID: 11400000, guid: 54f74c98c539dfb167d15ef782983874, type: 2}
+  breakParts: []
   animatorController: {fileID: 9100000, guid: f15d1b45d2ebd794cbc5288e222dca2b, type: 2}
   defaultSprite: {fileID: 8011537183721030032, guid: 53265d3b13dcd304593527452e663ce7, type: 3}
   visualScale: 0.75

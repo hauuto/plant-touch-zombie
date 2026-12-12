@@ -2,6 +2,12 @@
 
 Log chẩn đoán tự hoạt động trong Unity Editor. Không cần quay video hoặc bật tính năng trong Inspector. Các lệnh ghi log/ảnh được loại khỏi bản player; không đổi máu, sát thương, ngưỡng AI hoặc quy tắc chọn mục tiêu.
 
+## Đọc sát thương lan của Đậu Lửa
+
+Sau `projectile_hit`, mục tiêu chính nhận 2 sát thương (`drawn_symbol`). Nếu có mục tiêu phụ hợp lệ trong bán kính 1,5 ô, con gần nhất nhận thêm một sự kiện `plain_damage` với 1 sát thương trước `projectile_resolved`. Hiệu ứng [nổ và vệt lửa](evidence/zombie-damage/fire-blast.png) chỉ nối đến con trúng lan. Zombie Cửa chắn miễn nhiễm với phần lan.
+
+Khoảng cách tính theo số cột và số làn. Với hai zombie cách nhau một cột và một làn, khoảng cách là √2 ≈ 1,41 ô nên vẫn trúng. Cách hai làn thì luôn ngoài tầm. Điều chỉnh `fireRadiusTiles` trong `FirePeashooter.asset`.
+
 ## Cách tạo lượt kiểm tra
 
 1. Dừng Play Mode, chờ Unity biên dịch các script mới.

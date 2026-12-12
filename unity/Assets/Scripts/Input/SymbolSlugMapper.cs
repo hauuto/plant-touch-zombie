@@ -18,6 +18,25 @@ namespace PlantTouchZombie.Input
             "tam_giac", "tim", "tron", "vuong"
         };
 
+        public static readonly string[] ModelClassSlugs19 = ModelClassSlugs;
+
+        public static readonly string[] LegacyModelClassSlugs = new string[]
+        {
+            "E", "I", "L", "M", "N", "V",
+            "gach", "gon_song", "hexagon", "sam", "sao", "tam_giac", "tim", "tron", "vuong"
+        };
+
+        public static bool IsSupportedClassOrder(IReadOnlyList<string> classes)
+        {
+            if (classes == null) return false;
+            var expected = classes.Count == ModelClassSlugs.Length ? ModelClassSlugs
+                : classes.Count == LegacyModelClassSlugs.Length ? LegacyModelClassSlugs : null;
+            if (expected == null) return false;
+            for (int i = 0; i < expected.Length; i++)
+                if (!string.Equals(classes[i], expected[i], System.StringComparison.Ordinal)) return false;
+            return true;
+        }
+
         private static readonly Dictionary<string, string> SlugToId = new Dictionary<string, string>
         {
             // Lane-command digits (mapped to alphabetic IDs for backend ^[A-Za-z]{1,16}$ compatibility)
@@ -51,8 +70,13 @@ namespace PlantTouchZombie.Input
 
         public static string FromModelClassIndex(int classIndex)
         {
-            if (classIndex < 0 || classIndex >= ModelClassSlugs.Length) return null;
-            return ToCanonicalId(ModelClassSlugs[classIndex]);
+            return FromModelClassIndex(classIndex, ModelClassSlugs);
+        }
+
+        public static string FromModelClassIndex(int classIndex, IReadOnlyList<string> classes)
+        {
+            if (classes == null || classIndex < 0 || classIndex >= classes.Count) return null;
+            return ToCanonicalId(classes[classIndex]);
         }
     }
 }

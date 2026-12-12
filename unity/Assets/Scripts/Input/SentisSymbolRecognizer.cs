@@ -10,7 +10,7 @@ namespace PlantTouchZombie.Input
 {
     /// <summary>
     /// On-device offline recognizer using Unity Inference Engine (Sentis) with the
-    /// exported fused DINOv2-small + StandardScaler + LogisticRegression + kNN OOD ONNX model.
+    /// fused DINOv2-small classifier + kNN OOD ONNX model (15 or 19 metadata classes).
     /// Schedules inference over multiple frames and reads GPU results asynchronously.
     /// </summary>
     public class SentisSymbolRecognizer : MonoBehaviour, ISymbolRecognizer
@@ -31,6 +31,8 @@ namespace PlantTouchZombie.Input
 #endif
         public string InitializationError { get; private set; }
         public string ActiveBackend { get; private set; }
+        private string[] _modelClassSlugs;
+        public int ConfiguredClassCount => _modelClassSlugs != null ? _modelClassSlugs.Length : 0;
 
         [Serializable] private sealed class RejectionSettings { public float prob_thr; public float dist_thr; }
         [Serializable] private sealed class Metadata
@@ -47,12 +49,9 @@ namespace PlantTouchZombie.Input
             Metadata metadata;
             try { metadata = JsonUtility.FromJson<Metadata>(modelMetadata.text); }
             catch (Exception exception) { InitializationError = "Invalid model metadata: " + exception.Message; return false; }
-            int expectedClasses = SymbolSlugMapper.ModelClassSlugs.Length;
-            if (metadata == null || metadata.img_size != 224 || metadata.classes == null || metadata.classes.Length != expectedClasses)
-            { InitializationError = $"Model metadata must describe 224x224 input and {expectedClasses} classes."; return false; }
-            for (int i = 0; i < metadata.classes.Length; i++)
-                if (!string.Equals(metadata.classes[i], SymbolSlugMapper.ModelClassSlugs[i], StringComparison.Ordinal))
-                { InitializationError = "Model class order does not match SymbolSlugMapper at index " + i; return false; }
+            if (metadata == null || metadata.img_size != 224 || !SymbolSlugMapper.IsSupportedClassOrder(metadata.classes))
+            { InitializationError = "Model metadata must describe 224x224 input and a supported 15- or 19-class order."; return false; }
+            _modelClassSlugs = (string[])metadata.classes.Clone();
             if (useModelRejectionThresholds)
             {
                 if (metadata.reject == null || metadata.reject.prob_thr <= 0f || metadata.reject.prob_thr > 1f || metadata.reject.dist_thr <= 0f || metadata.reject.dist_thr > 2f)
@@ -179,6 +178,8 @@ namespace PlantTouchZombie.Input
                 {
                     _worker.Schedule(input);
                     var probs = _worker.PeekOutput("probs") as Tensor<float>;
+                    if (probs == null || probs.count != ConfiguredClassCount)
+                        throw new InvalidOperationException("ONNX probability count does not match model metadata.");
                     probs.ReadbackRequest();
                     while (!probs.IsReadbackRequestDone()) yield return null;
                 }
@@ -289,12 +290,12 @@ namespace PlantTouchZombie.Input
             using (var probsOut = (_worker.PeekOutput("probs") as Tensor<float>).ReadbackAndClone())
             using (var distOut = (_worker.PeekOutput("knn_dist") as Tensor<float>).ReadbackAndClone())
             {
-                if (probsOut.count != SymbolSlugMapper.ModelClassSlugs.Length)
+                if (probsOut.count != ConfiguredClassCount || distOut.count != 1)
                 {
                     onResult?.Invoke(new RecognitionResult
                     {
                         isValid = false,
-                        rejectReason = $"Model output class count mismatch: got {probsOut.count}, expected {SymbolSlugMapper.ModelClassSlugs.Length}"
+                        rejectReason = $"Model output dimensions mismatch: got {probsOut.count} probabilities and {distOut.count} distances, expected {ConfiguredClassCount} and 1"
                     });
                     yield break;
                 }
@@ -318,7 +319,7 @@ namespace PlantTouchZombie.Input
                     OnDiagnosticOutput.Invoke(probabilities, knnDist);
                 }
 #endif
-                string canonicalId = SymbolSlugMapper.FromModelClassIndex(bestIdx);
+                string canonicalId = SymbolSlugMapper.FromModelClassIndex(bestIdx, _modelClassSlugs);
                 if (Debug.isDebugBuild) Debug.Log($"[Sentis] pred={canonicalId} prob={bestProb:F3} dist={knnDist:F3}");
 
                 string reason = float.IsNaN(bestProb) || float.IsInfinity(bestProb) || float.IsNaN(knnDist) || float.IsInfinity(knnDist)

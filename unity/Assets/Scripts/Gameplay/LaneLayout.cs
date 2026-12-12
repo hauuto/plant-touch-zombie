@@ -82,6 +82,17 @@ namespace PlantTouchZombie.Gameplay
         public float spawnX = 3.95f;
         public float loseLineX = -4.75f;
 
+        // Water surface in the day/night backgrounds (pixels 254..958 at 100 PPU).
+        public float poolLeftX = -4.46f;
+        public float poolRightX = 2.58f;
+        // The lily pad pivots at its centre. Split the visible water (rows 294..443)
+        // into two equal lanes instead of anchoring the pad at lawn foot height.
+        public float GetHeroY(int lane, bool water)
+        {
+            if (!water || (lane != 2 && lane != 3)) return GetLaneFeetY(lane, plantX);
+            return Mathf.Lerp(0.06f, -1.43f, lane == 2 ? 0.25f : 0.75f);
+        }
+
         [Header("Baseline Speed (Design: x1.0 pace across 60% playable lawn)")]
         public float baseCrossTimeSeconds = 17.2f;
 

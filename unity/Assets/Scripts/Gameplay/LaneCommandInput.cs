@@ -16,7 +16,7 @@ namespace PlantTouchZombie.Gameplay
     /// <summary>
     /// Maps recognized digit slugs to target lanes (0..4) on mushroom stages and computes
     /// deterministic single-slide or swap plans per Design Section 3.
-    /// Note: on device, digits 2..5 require the future 19-class model; in Editor, keys 1..5 trigger these commands.
+    /// Digits 2..5 come from the 19-class model via SymbolSlugMapper; Editor keys also issue these commands.
     /// </summary>
     public static class LaneCommandInput
     {

@@ -53,6 +53,7 @@ namespace PlantTouchZombie.EditorTools
             public string onnxSha256;
             public float probabilityThreshold, distanceThreshold;
             public int minInkPixels, canonicalCases, correctTop1, acceptedCanonical;
+            public int modelClasses, digitCases, digitCorrectTop1, digitAccepted, laneCommandsVerified;
             public int screenWidth, screenHeight;
             public bool diagnosticInputReadback = true;
             public string targetType = "Buckethead";
@@ -72,6 +73,7 @@ namespace PlantTouchZombie.EditorTools
         [MenuItem("PlantTouchZombie/Check AI Stroke Gameplay")]
         public static void Run()
         {
+            ValidateClassMappings();
             if (!AiRecognitionSetup.ConfigureScene()) return;
             Directory.CreateDirectory(Output);
             Directory.CreateDirectory(Path.Combine(Output, "rasters"));
@@ -90,6 +92,25 @@ namespace PlantTouchZombie.EditorTools
             SessionState.SetBool(Running, true);
             SessionState.SetString(Started, DateTime.UtcNow.ToString("O"));
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+
+        public static void ValidateClassMappings()
+        {
+            string[] expected = { "two", "three", "four", "five", "E", "I", "L", "M", "N", "V",
+                "dash", "wave", "hexagon", "lightning", "star", "triangle", "heart", "circle", "square" };
+            Require(SymbolSlugMapper.IsSupportedClassOrder(SymbolSlugMapper.LegacyModelClassSlugs)
+                && SymbolSlugMapper.IsSupportedClassOrder(SymbolSlugMapper.ModelClassSlugs19), "Legacy/new class orders invalid.");
+            for (int i = 0; i < expected.Length; i++)
+                Require(SymbolSlugMapper.FromModelClassIndex(i, SymbolSlugMapper.ModelClassSlugs19) == expected[i], "Wrong 19-class ID at " + i);
+            for (int i = 0; i < 15; i++)
+                Require(SymbolSlugMapper.FromModelClassIndex(i, SymbolSlugMapper.LegacyModelClassSlugs) == expected[i + 4], "Legacy mapping changed at " + i);
+            var invalid = (string[])SymbolSlugMapper.ModelClassSlugs19.Clone();
+            invalid[0] = "3";
+            Require(!SymbolSlugMapper.IsSupportedClassOrder(invalid)
+                && !SymbolSlugMapper.IsSupportedClassOrder(new string[16]), "Invalid metadata order accepted.");
+            Require(SymbolSlugMapper.FromModelClassIndex(19, SymbolSlugMapper.ModelClassSlugs19) == null
+                && SymbolSlugMapper.FromModelClassIndex(-1, SymbolSlugMapper.ModelClassSlugs19) == null, "Out-of-range class accepted.");
+            Debug.Log("Model class mapping validated: 19 exact IDs, 15 legacy IDs, invalid orders and invalid indices.");
         }
 
         private static void OnState(PlayModeStateChange state)
@@ -158,6 +179,7 @@ namespace PlantTouchZombie.EditorTools
             report.probabilityThreshold = sentis.probThreshold;
             report.distanceThreshold = sentis.distThreshold;
             report.minInkPixels = sentis.minInkPixels;
+            report.modelClasses = sentis.ConfiguredClassCount;
             report.onnxSha256 = JsonUtility.FromJson<ModelHash>(sentis.modelMetadata.text).onnx_sha256;
             report.screenWidth = Screen.width;
             report.screenHeight = Screen.height;
@@ -225,7 +247,7 @@ namespace PlantTouchZombie.EditorTools
                 int plantDmg = activeLv != null && activeLv.PrimaryPlant != null ? activeLv.PrimaryPlant.damage : 1;
                 int expectedDamage = latest.isValid && latest.symbolId == test.targetId ? plantDmg : 0;
                 Require(target.CurrentHp == hp - expectedDamage, "Recognition and projectile damage disagree for " + test.name);
-                Require(target.GetComponent<ZombieFaceView>().CurrentId == target.CurrentSymbol.id, "Face did not follow the symbol changed by the projectile.");
+                Require(target.GetComponent<ZombieVisualView>().CurrentId == target.CurrentSymbol.id, "Face did not follow the symbol changed by the projectile.");
                 int expectedMistakes = latest.isValid && latest.symbolId != test.targetId ? 1 : 0;
                 Require(game.Mistakes - mistakes == expectedMistakes, "Rejected/incorrect recognition affected mistakes incorrectly.");
                 var observation = new Observation
@@ -251,6 +273,68 @@ namespace PlantTouchZombie.EditorTools
                 Debug.Log($"[AI replay] {test.name}: {latest.symbolId}, accepted={latest.isValid}, p={latest.confidence:F4}, distance={latest.oodDistance:F4}, model={latest.inferenceMs:F0}ms");
             }
             Require(report.canonicalCases == 15 && report.tapRejected && report.multiStrokeSingleResponse && report.wrongTargetPunished, "Incomplete AI pipeline coverage.");
+            if (sentis.ConfiguredClassCount == 19) yield return CheckDigits();
+        }
+
+        private static IEnumerator CheckDigits()
+        {
+            game.StartLevel(6); // Map 2-1: one lane-bound mushroom, no symbol-I enemy targets.
+            game.StopAllCoroutines();
+            game.waveSpawner.StopSpawning(); game.waveSpawner.ClearAllZombies();
+            yield return null;
+            Require(game.HasLaneBoundHero, "Digit replay requires a mushroom stage.");
+            var hero = UnityEngine.Object.FindAnyObjectByType<PlantController>();
+            Require(hero != null && hero.Data.laneBound, "Missing mushroom hero.");
+            var digits = JsonUtility.FromJson<Cases>(File.ReadAllText("Assets/Editor/Fixtures/ai-digit-cases.json"));
+            Require(digits.cases.Length == 4, "Missing 2..5 digit fixtures.");
+            foreach (var test in digits.cases)
+            {
+                while (game.IsStunned) yield return null;
+                currentCase = test; latestProbabilities = null;
+                int before = responses, mistakes = game.Mistakes;
+                foreach (var stroke in test.strokes)
+                {
+                    draw.BeginStroke(ScreenPoint(stroke.points[0]));
+                    for (int i = 1; i < stroke.points.Length; i++) draw.AppendStroke(ScreenPoint(stroke.points[i]));
+                    draw.EndStroke(ScreenPoint(stroke.points[stroke.points.Length - 1]));
+                    yield return Wait(0.08f);
+                    Require(responses == before, "Digit submitted before its final stroke.");
+                }
+                float deadline = Time.realtimeSinceStartup + 20f;
+                while (responses == before)
+                {
+                    Require(Time.realtimeSinceStartup < deadline, "No digit inference callback.");
+                    yield return null;
+                }
+                Require(responses == before + 1 && latestProbabilities != null && latestProbabilities.Length == 19, "Digit did not use 19-class inference.");
+                report.digitCases++;
+                if (latest.symbolId == test.expectedId) report.digitCorrectTop1++;
+                if (latest.isValid) report.digitAccepted++;
+                report.cases.Add(new Observation { name = test.name, expectedId = test.expectedId, targetId = "lane-command",
+                    predictedId = latest.symbolId, accepted = latest.isValid, top1Correct = latest.symbolId == test.expectedId,
+                    confidence = latest.confidence, oodDistance = latest.oodDistance, inferenceMs = latest.inferenceMs,
+                    rejectReason = latest.rejectReason, mistakesDelta = game.Mistakes - mistakes, strokeCount = test.strokes.Length,
+                    raster = "rasters/" + test.name + ".png", probabilities = latestProbabilities });
+                if (latest.isValid && LaneCommandInput.TryParseLaneCommand(latest.symbolId, true, out int lane))
+                {
+                    yield return Wait(1.9f);
+                    Require(hero.CurrentLane == lane && game.Mistakes == mistakes, "Recognized digit routed to wrong lane or caused misfire.");
+                }
+                else yield return Wait(0.65f);
+            }
+            // Verify all five command IDs independently of whether a synthetic handwritten digit is accepted.
+            foreach (string id in new[] { "I", "two", "three", "four", "five" })
+            {
+                while (game.IsStunned) yield return null;
+                Require(LaneCommandInput.TryParseLaneCommand(id, true, out int lane)
+                    && !LaneCommandInput.TryParseLaneCommand(id, false, out _), "Command leaked into a non-mushroom stage.");
+                int score = game.Score, combo = game.ComboCount, mistakes = game.Mistakes;
+                game.OnSymbolRecognized(id);
+                yield return Wait(1.9f);
+                Require(hero.CurrentLane == lane && game.Score == score && game.ComboCount == combo && game.Mistakes == mistakes,
+                    "Lane command changed score/combo/mistakes or reached the wrong lane.");
+                report.laneCommandsVerified++;
+            }
         }
 
         private static Vector2 ScreenPoint(Vector2 normalized)

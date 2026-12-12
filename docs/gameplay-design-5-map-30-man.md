@@ -131,7 +131,7 @@ Bốn cây đầu đã có trong repo. Năm cây mới, trong đó Đậu đôi,
 | Bầu dục | 6 | 0.7 | Đất | `biteDps 2`. Đã có |
 | Đọc báo | 3 | 0.7 → 1.8 | Đất | Nét đúng đầu tiên phá báo, sau đó tăng tốc |
 | Phao | 2 | 0.7 | **Nước** | Chỉ sinh ở làn nước |
-| Ống thở | 3 | 0.7 | **Nước** | Lặn 3 s, nổi 3 s. Khi lặn: ẩn ký hiệu và miễn sát thương |
+| Ống thở | 3 | 0.4 | **Nước** | Đi bộ trên bờ. Xuống hồ lặn 3 giây, chỉ lộ ống thở và miễn sát thương. Nổi 2 giây, đổi ký hiệu mỗi lần nổi và tiếp tục tiến về nhà. |
 | Bong bóng | 2 | 0.9 | **Bay** | Chỉ bị đạn thẳng. Nét đúng đầu chọc bóng, rơi xuống thành zombie đi bộ |
 | Cửa chắn | 4 | 0.6 | Đất | Miễn sát thương lan và đa mục tiêu |
 | Nhảy dù | 2 | — | Đất | Rơi vào một cột giữa sân, thả 1 Nhỏ xíu |

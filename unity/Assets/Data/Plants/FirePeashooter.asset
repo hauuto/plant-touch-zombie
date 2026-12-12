@@ -21,6 +21,7 @@ MonoBehaviour:
   slowDuration: 4
   extraSplashTargets: 1
   splashDamage: 1
+  fireRadiusTiles: 1.5
   splashNearHitTarget: 1
   muzzleOffsets:
   - {x: 0.18, y: 0.46}

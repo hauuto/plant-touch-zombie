@@ -15,7 +15,9 @@ namespace PlantTouchZombie.Gameplay
 
         private readonly float _submergeDuration;
         private readonly float _surfaceDuration;
-        private float _timer;
+        // Accumulate frame deltas without rounding the remaining duration every frame.
+        private double _timer;
+        public float TimeLeft => (float)_timer;
 
         public bool IsSubmerged { get; private set; }
 

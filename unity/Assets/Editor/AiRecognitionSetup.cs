@@ -52,7 +52,7 @@ namespace PlantTouchZombie.EditorTools
                 {
                     string actual = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
                     if (!string.Equals(actual, settings.onnx_sha256, StringComparison.Ordinal))
-                        throw new InvalidOperationException("ONNX file does not match its metadata hash. Run prepare_unity_model.ps1 again.");
+                        throw new InvalidOperationException("ONNX file does not match its metadata hash. Install the matching model and metadata package.");
                 }
             }
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Gameplay.unity");

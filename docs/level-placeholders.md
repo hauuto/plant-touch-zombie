@@ -9,7 +9,7 @@ Tất cả 5 cây mới đã có **asset dữ liệu `PlantData` riêng** (đún
 | Asset `PlantData` | Thông số chính | Sprite/Animator tạm dùng từ |
 |---|---|---|
 | `Repeater.asset` (Đậu đôi) | Straight, dmg 2, 1 mục tiêu | Đã gắn `Repeater_placeholder.png` (PPU 200, 1.00× Peashooter, AG-13) |
-| `CabbagePult.asset` (Bắp cải) | Lob, dmg 1, flight 0.7s | Đã gắn `CabbagePult_placeholder.png` (PPU 237, 1.01× Peashooter, AG-13) + `Projectile_Cabbage.png` + `throw`/`splat` |
+| `CabbagePult.asset` (Bắp cải) | 1 HP khi chạm đích, bay 0,7 giây sau khi rời giỏ | `CabbageThrow` dùng ảnh cây 175 × 144 px, PPU 237. Giữ kích thước và pivot nếu thay ảnh hoặc cập nhật các điểm cắt trong `Bind`. [Video màn 3-3](evidence/cabbage/throw.mp4) · [Tốc độ 0,5×](evidence/cabbage/throw-half-speed.mp4) |
 | `MelonPult.asset` (Dưa hấu) | Lob, dmg 2, splash 2 (dmg 1), flight 1.2s | Đã gắn `MelonPult_placeholder.png` (PPU 258, 1.15× Peashooter, AG-13) + `Projectile_Melon.png` + `throw`/`melonimpact` |
 | `StraightShroom.asset` (Nấm thẳng) | Straight, dmg 2, `laneBound=true` | Đã gắn `StraightShroom_placeholder.png` (PPU 270, 1.00× Peashooter, AG-13) + `fume.ogg` |
 | `LobShroom.asset` (Nấm cầu) | Lob, dmg 2, flight 1.2s, `adjacentLaneSplash=1`, `laneBound=true` | Đã gắn `LobShroom_placeholder.png` (PPU 233, 1.00× Peashooter, AG-13) + `puff.ogg`/`splat.ogg` |
@@ -26,7 +26,7 @@ Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng
 |---|---|---|---|
 | `Newspaper.asset` (Đọc báo) | 3 / 0.7 / Land | `Conehead.asset` | Đã cài: phá báo ở nét đầu → tốc độ 1.8 |
 | `DuckyTube.asset` (Phao) | 2 / 0.7 / Water | `Basic.asset` | Đã cài: chỉ sinh ở làn Water |
-| `Snorkel.asset` (Ống thở) | 3 / 0.7 / Water | `Conehead.asset` | Đã cài: `SubmergeCycle` 3s lặn / 3s nổi |
+| `Snorkel.asset` (Ống thở) | 3 / 0.4 / Water | `Conehead.asset` | Đi bộ trên bờ, xuống hồ lặn 3 giây, nổi 3 giây với ký hiệu mới. |
 | `Balloon.asset` (Bong bóng) | 2 / 0.9 / Flying | `Pogo.asset` (`hops=false`) | Đã cài: nét đầu chọc bóng → đi bộ Land hoặc Water |
 | `ScreenDoor.asset` (Cửa chắn) | 4 / 0.6 / Land | `Buckethead.asset` | Đã cài: miễn sát thương lan và mục tiêu phụ đa mục tiêu |
 | `Bungee.asset` (Nhảy dù) | 2 / 0.7 (tạm) / Land | `Imp.asset` | Đã cài: rơi giữa sân 0.5s rồi thả 1 Imp (`M5S2` MidField) |
