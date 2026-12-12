@@ -15,38 +15,38 @@ Khi cơ chế hoặc thiết bị chưa sẵn sàng, ghi `THIẾU` kèm điều 
 
 ## 2. Bảng kiểm thử 30 màn
 
-| Màn | Cơ chế cần kiểm tra | Điều kiện qua | Kết quả | Ghi chú |
-|---|---|---|---|---|
-| 1-1 | Cơ chế vẽ ký hiệu | Nét khớp mặt zombie tạo phát bắn; nét sai không gây sát thương. | | |
-| 1-2 | Zombie nhiều máu | Nón cam sống sau số đòn đủ hạ zombie Thường cùng điều kiện và chết khi hết máu. | | |
-| 1-3 | Hiệu ứng làm chậm; zombie nhảy | Đậu băng làm chậm mục tiêu; Cà tưng thực hiện pha nhảy và tiếp tục di chuyển. | | |
-| 1-4 | Zombie 5 máu | Nón sắt bắt đầu với 5 máu; lượng máu giảm đúng theo đòn và chỉ chết khi hết máu. | | |
-| 1-5 | Bắn nhiều zombie trùng ký hiệu | Một nét đúng làm Đậu 3 tia bắn nhiều mục tiêu hợp lệ có cùng ký hiệu; mục tiêu khác ký hiệu không bị chọn làm đích trực tiếp. | | |
-| 1-6 | Pha đập và quăng Imp | Boss thực hiện pha đập và quăng Imp; Imp xuất hiện và tiếp tục hoạt động sau khi đáp. | | |
-| 2-1 | Luật cùng làn + chuyển làn bằng số, zombie chỉ ở 3 làn giữa | Nấm chỉ bắn cùng làn, lệnh số đổi đúng làn; zombie chỉ sinh ở ba làn giữa. | | |
-| 2-2 | Mở đủ 5 làn | Cả năm làn có thể nhận zombie; nấm chuyển được đến hai làn ngoài. | | |
-| 2-3 | Hai cây, luật cây gần số nhất và luật đổi chỗ | Nấm gần làn đích nhất di chuyển; nếu hòa chọn cây phía trên; đích đã có cây thì hai cây đổi chỗ. | | |
-| 2-4 | Zombie tăng tốc sau khi mất báo | Đọc báo di chuyển nhanh hơn sau khi mất báo; trước đó chưa áp dụng tăng tốc. | | |
-| 2-5 | Mật độ cao trên 5 làn | Đủ các đợt trên năm làn, chuyển làn và bắn vẫn phản hồi trong đợt đông; màn kết thúc đúng. | | |
-| 2-6 | Bào tử ẩn ký hiệu 2.5 s | Ký hiệu bị bào tử che 2,5 giây rồi hiện lại nếu zombie còn sống. | | |
-| 3-1 | Cặp cây, hai loại đạn, làn nước | Cặp cây bắn theo loại mục tiêu; đạn thẳng ưu tiên trên đất, vòng cầu xử lý mục tiêu dưới nước; kiểm tra làn 3 và 4. | | |
-| 3-2 | Zombie lặn | Ống thở chuyển trạng thái lặn/nổi; dùng cùng ký hiệu so sánh kết quả chọn mục tiêu và sát thương ở hai trạng thái theo thiết kế. | | |
-| 3-3 | Bắp cải: vòng cầu nhanh, đơn mục tiêu | Bắp cải có hành trình vòng cầu 0,7 giây; một đòn chỉ làm mất máu mục tiêu được chọn. | | |
-| 3-4 | Zombie bay: chỉ đạn thẳng trúng được | Bong bóng nhận đòn thẳng; đạn vòng cầu không chọn hoặc gây sát thương lên mục tiêu bay. | | |
-| 3-5 | Ba nhóm mục tiêu cùng lúc | Cùng lúc có mục tiêu đất, nước và mục tiêu lặn; engine chọn cây hợp lệ theo trạng thái từng mục tiêu. | | |
-| 3-6 | Boss lặn, sinh Phao | Boss thực hiện lặn/nổi và sinh Phao đúng làn nước; chuyển pha không làm kẹt màn. | | |
-| 4-1 | Kết hợp: theo làn + hai loại đạn + bè vào làn nước | Nấm bắn cùng làn; bè cho phép vào làn nước; nấm thẳng chỉ đánh mục tiêu nước khi cùng làn trên bè. | | |
-| 4-2 | Zombie miễn sát thương lan | Cửa chắn không mất máu do sát thương lan từ mục tiêu bên cạnh; kiểm tra đòn trực tiếp riêng. | | |
-| 4-3 | Nhiều zombie nước: buộc đưa nấm thẳng xuống bè nước | Nấm thẳng chỉ đánh được Phao khi đã vào đúng làn nước trên bè. | | |
-| 4-4 | **Sương mù**: ký hiệu chỉ hiện ở 60% sân bên trái | Ký hiệu nằm ngoài vùng 60% bên trái bị che, hiện lại khi vào vùng đó; kiểm tra hai phía ranh giới. | | |
-| 4-5 | Zombie sinh giữa sân | Zombie Nhỏ xíu xuất hiện giữa sân; vị trí spawn trên video hoặc trace khớp cơ chế. | | |
-| 4-6 | 3 pha đập, mỗi pha phủ sương 3 s | Có đúng ba pha đập; từng pha che ký hiệu 3 giây rồi khôi phục hiển thị theo luật nền. | | |
-| 5-1 | Mái dốc: zombie 2 làn ngoài đi x1.3 | Hai làn ngoài có tốc độ x1,3 so với làn giữa khi so cùng loại zombie và không chịu làm chậm. | | |
-| 5-2 | Zombie nhảy dù | Zombie Nhảy dù thực hiện pha xuất hiện từ trên cao, đáp hợp lệ và tiếp tục nhận tương tác. | | |
-| 5-3 | Xe mìn nổ khi chết | Xe mìn chỉ nổ khi chết; đối chiếu sự kiện và tác động thực tế với thiết kế. | | |
-| 5-4 | Nấm quay lại trên sân có mái dốc | Hai nấm vẫn đổi làn, đổi chỗ và chỉ bắn cùng làn; tốc độ làn ngoài vẫn theo luật mái dốc. | | |
-| 5-5 | Tổng duyệt | Menu cho chọn 1 trong 8; đội hình và đợt cuối hoàn tất đúng luồng, kiểm tra cả thắng và thua. | | |
-| 5-6 | Hai pha, cầu băng, Imp nhảy dù | Boss chuyển đủ hai pha, dùng cầu băng và thả Imp nhảy dù; game kết thúc đúng khi hạ boss. | | |
+| Màn | Cơ chế cần kiểm tra | Điều kiện qua | Kết quả | Ngày | Người test | Ghi chú |
+|---|---|---|---|---|---|---|
+| 1-1 | Cơ chế vẽ ký hiệu | Nét khớp mặt zombie tạo phát bắn; nét sai không gây sát thương. | NOT RUN | | | |
+| 1-2 | Zombie nhiều máu | Nón cam sống sau số đòn đủ hạ zombie Thường cùng điều kiện và chết khi hết máu. | NOT RUN | | | |
+| 1-3 | Hiệu ứng làm chậm; zombie nhảy | Đậu băng làm chậm mục tiêu; Cà tưng thực hiện pha nhảy và tiếp tục di chuyển. | NOT RUN | | | |
+| 1-4 | Zombie 5 máu | Nón sắt bắt đầu với 5 máu; lượng máu giảm đúng theo đòn và chỉ chết khi hết máu. | NOT RUN | | | |
+| 1-5 | Bắn nhiều zombie trùng ký hiệu | Một nét đúng làm Đậu 3 tia bắn nhiều mục tiêu hợp lệ có cùng ký hiệu; mục tiêu khác ký hiệu không bị chọn làm đích trực tiếp. | NOT RUN | | | |
+| 1-6 | Pha đập và quăng Imp | Boss thực hiện pha đập và quăng Imp; Imp xuất hiện và tiếp tục hoạt động sau khi đáp. | NOT RUN | | | |
+| 2-1 | Luật cùng làn + chuyển làn bằng số, zombie chỉ ở 3 làn giữa | Nấm chỉ bắn cùng làn, lệnh số đổi đúng làn; zombie chỉ sinh ở ba làn giữa. | NOT RUN | | | |
+| 2-2 | Mở đủ 5 làn | Cả năm làn có thể nhận zombie; nấm chuyển được đến hai làn ngoài. | NOT RUN | | | |
+| 2-3 | Hai cây, luật cây gần số nhất và luật đổi chỗ | Nấm gần làn đích nhất di chuyển; nếu hòa chọn cây phía trên; đích đã có cây thì hai cây đổi chỗ. | NOT RUN | | | |
+| 2-4 | Zombie tăng tốc sau khi mất báo | Đọc báo di chuyển nhanh hơn sau khi mất báo; trước đó chưa áp dụng tăng tốc. | NOT RUN | | | |
+| 2-5 | Mật độ cao trên 5 làn | Đủ các đợt trên năm làn, chuyển làn và bắn vẫn phản hồi trong đợt đông; màn kết thúc đúng. | NOT RUN | | | |
+| 2-6 | Bào tử ẩn ký hiệu 2.5 s | Ký hiệu bị bào tử che 2,5 giây rồi hiện lại nếu zombie còn sống. | NOT RUN | | | |
+| 3-1 | Cặp cây, hai loại đạn, làn nước | Cặp cây bắn theo loại mục tiêu; đạn thẳng ưu tiên trên đất, vòng cầu xử lý mục tiêu dưới nước; kiểm tra làn 3 và 4. | NOT RUN | | | |
+| 3-2 | Zombie lặn | Ống thở chuyển trạng thái lặn/nổi; dùng cùng ký hiệu so sánh kết quả chọn mục tiêu và sát thương ở hai trạng thái theo thiết kế. | NOT RUN | | | |
+| 3-3 | Bắp cải: vòng cầu nhanh, đơn mục tiêu | Bắp cải có hành trình vòng cầu 0,7 giây; một đòn chỉ làm mất máu mục tiêu được chọn. | NOT RUN | | | |
+| 3-4 | Zombie bay: chỉ đạn thẳng trúng được | Bong bóng nhận đòn thẳng; đạn vòng cầu không chọn hoặc gây sát thương lên mục tiêu bay. | NOT RUN | | | |
+| 3-5 | Ba nhóm mục tiêu cùng lúc | Cùng lúc có mục tiêu đất, nước và mục tiêu lặn; engine chọn cây hợp lệ theo trạng thái từng mục tiêu. | NOT RUN | | | |
+| 3-6 | Boss lặn, sinh Phao | Boss thực hiện lặn/nổi và sinh Phao đúng làn nước; chuyển pha không làm kẹt màn. | NOT RUN | | | |
+| 4-1 | Kết hợp: theo làn + hai loại đạn + bè vào làn nước | Nấm bắn cùng làn; bè cho phép vào làn nước; nấm thẳng chỉ đánh mục tiêu nước khi cùng làn trên bè. | NOT RUN | | | |
+| 4-2 | Zombie miễn sát thương lan | Cửa chắn không mất máu do sát thương lan từ mục tiêu bên cạnh; kiểm tra đòn trực tiếp riêng. | NOT RUN | | | |
+| 4-3 | Nhiều zombie nước: buộc đưa nấm thẳng xuống bè nước | Nấm thẳng chỉ đánh được Phao khi đã vào đúng làn nước trên bè. | NOT RUN | | | |
+| 4-4 | **Sương mù**: ký hiệu chỉ hiện ở 60% sân bên trái | Ký hiệu nằm ngoài vùng 60% bên trái bị che, hiện lại khi vào vùng đó; kiểm tra hai phía ranh giới. | NOT RUN | | | |
+| 4-5 | Zombie sinh giữa sân | Zombie Nhỏ xíu xuất hiện giữa sân; vị trí spawn trên video hoặc trace khớp cơ chế. | NOT RUN | | | |
+| 4-6 | 3 pha đập, mỗi pha phủ sương 3 s | Có đúng ba pha đập; từng pha che ký hiệu 3 giây rồi khôi phục hiển thị theo luật nền. | NOT RUN | | | |
+| 5-1 | Mái dốc: zombie 2 làn ngoài đi x1.3 | Hai làn ngoài có tốc độ x1,3 so với làn giữa khi so cùng loại zombie và không chịu làm chậm. | NOT RUN | | | |
+| 5-2 | Zombie nhảy dù | Zombie Nhảy dù thực hiện pha xuất hiện từ trên cao, đáp hợp lệ và tiếp tục nhận tương tác. | NOT RUN | | | |
+| 5-3 | Xe mìn nổ khi chết | Xe mìn chỉ nổ khi chết; đối chiếu sự kiện và tác động thực tế với thiết kế. | NOT RUN | | | |
+| 5-4 | Nấm quay lại trên sân có mái dốc | Hai nấm vẫn đổi làn, đổi chỗ và chỉ bắn cùng làn; tốc độ làn ngoài vẫn theo luật mái dốc. | NOT RUN | | | |
+| 5-5 | Tổng duyệt | Menu cho chọn 1 trong 8; đội hình và đợt cuối hoàn tất đúng luồng, kiểm tra cả thắng và thua. | NOT RUN | | | |
+| 5-6 | Hai pha, cầu băng, Imp nhảy dù | Boss chuyển đủ hai pha, dùng cầu băng và thả Imp nhảy dù; game kết thúc đúng khi hạ boss. | NOT RUN | | | |
 
 ## 3. Kiểm thử theo cơ chế
 
@@ -96,3 +96,14 @@ Mỗi lượt dùng một thư mục `docs/evidence/test-plan/<ngay-YYYY-MM-DD>/
 | Snapshot backend | THIẾU — `stats-before.json`, `stats-after.json` và `progress.json` trong cùng thư mục |
 | Kết quả | |
 | Ghi chú | |
+
+## 7. Hồi quy sau cập nhật
+
+| Mục tiêu | Các bước | Kết quả mong đợi | Kết quả |
+|---|---|---|---|
+| Sát thương tại va chạm | Vẽ đúng ký hiệu cho một mục tiêu bằng đạn thẳng rồi đạn vòng cầu. Tạm dừng hoặc đối chiếu trace tại phóng và trúng, lặp với đòn kết liễu. | Máu, ký hiệu và hiệu ứng kết liễu giữ nguyên lúc phóng, chỉ cập nhật khi đạn chạm; splash chỉ áp dụng một lần. | NOT RUN |
+| Lá sen và chuyển làn | Vào map 4, đưa nấm xuống làn nước bằng I/two/three/four/five rồi chuyển tiếp. Quan sát cây và lá sen riêng. | Cây đổi đúng làn, lá sen giữ vị trí trên làn nước. Chữ số không xuất hiện trên zombie. | NOT RUN |
+| Sương mù | Ở 4-4 và 4-6, theo dõi ký hiệu ở hai phía ranh giới, sau đó kích hoạt pha sương boss. | Vùng trái 60% cho thấy ký hiệu khi sương nền bật; pha boss che toàn sân trong 3 giây rồi trở về luật nền. | NOT RUN |
+| Thông số chọn cây | Mở 1-6, 3-5 và 5-5. So tên, thông số hiển thị và lựa chọn hợp lệ với PlantData; xác nhận cây xuất hiện trong màn. | Số lựa chọn và thông số khớp dữ liệu, cặp bắt buộc không thể chọn sai kiểu. | NOT RUN |
+| Nhận dạng 19 lớp | Dùng APK thật vẽ 15 ký hiệu và 2–5. Đối chiếu nhận dạng, từ chối và lệnh làn. Kiểm tra scene với ngưỡng prob 0,70 và dist 0,35. | Ký hiệu thường chọn mục tiêu, số 2–5 chỉ chuyển làn; mẫu không đạt ngưỡng bị từ chối. | NOT RUN |
+| FPS và tổng hợp Azure | Chạy tải khoảng 26 zombie đồng thời, xác nhận số thực và ghi frame time trên thiết bị. Chụp `/stats/overview` trước/sau một lượt và gửi lại sau khi offline. | Có số đo cùng cấu hình thiết bị; tổng lượt và wins thay đổi phù hợp dữ liệu gửi trong cửa sổ thử cô lập. Ngưỡng FPS đạt: THIẾU. | NOT RUN |

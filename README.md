@@ -1,34 +1,48 @@
-# plant-touch-zombie
+# Plant Touch Zombie
 
-Game 2D Android gồm 6 level với zombie di chuyển trên 5 làn. Mỗi zombie mang một ký hiệu trên đầu. Người chơi dùng ngón tay vẽ trực tiếp lên màn hình cảm ứng. CNN chạy trên điện thoại để nhận dạng nét vẽ. Backend trên Azure lưu hồ sơ người chơi, điểm và tiến độ màn.
+Game Unity 2D cho Android gồm 5 map, mỗi map 6 màn. Người chơi vẽ ký hiệu trên màn hình để chọn mục tiêu. Unity Sentis chạy bộ nhận dạng trên thiết bị, dùng backbone DINOv2-small và bộ phân loại logistic regression. FastAPI lưu hồ sơ, kết quả lượt và tiến độ map/stage vào SQLite. Docker Compose chạy API và Caddy trên Azure VM theo cấu hình triển khai của repo.
 
-## Cấu trúc
-
-- `shared/` chứa danh sách ký hiệu dùng chung.
-- `unity/` là nơi tạo project game bằng Unity Hub.
-- `backend/` chứa API FastAPI, SQLite và kiểm thử.
-- `ml/` là nơi đặt dataset, script huấn luyện và mô hình ONNX.
-- `infra/` chứa cấu hình triển khai backend và Caddy trên Azure.
-- `docs/` chứa tài liệu đồ án và thông tin giấy phép.
+| Thư mục | Nội dung |
+|---|---|
+| `unity/` | Scene, gameplay, dữ liệu 30 màn và công cụ build Android |
+| `ml/`, `shared/` | Checkpoint, export ONNX và danh mục ký hiệu gameplay |
+| `backend/` | API FastAPI, SQLite, pytest |
+| `infra/` | Compose, Caddy và cấu hình triển khai |
+| `docs/` | Thiết kế, kế hoạch thử và bằng chứng |
 
 ## Chạy backend
 
-Từ thư mục gốc trên PowerShell với Python 3.12:
+Từ thư mục gốc, dùng PowerShell và Python 3.12.
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-$env:API_KEY = 'replace-with-local-api-key'
-Set-Location backend
+Push-Location backend
+..\.venv\Scripts\python.exe -m pytest -q
+# Set API_KEY in this shell for authenticated local requests.
 ..\.venv\Scripts\python.exe -m uvicorn main:app
+Pop-Location
 ```
 
-API mặc định chạy tại `http://127.0.0.1:8000`. Gửi header `X-API-Key` với giá trị `API_KEY` cho các endpoint ngoài `GET /health`. SQLite lưu trong `./data` theo thư mục chạy, có thể đổi bằng `SQLITE_DATA_DIR`. Từ thư mục `backend/`, chạy kiểm thử với `..\.venv\Scripts\python.exe -m pytest`.
+Kiểm tra `http://127.0.0.1:8000/health`. Với Docker, chuẩn bị `infra/.env` từ `infra/.env.example`, đặt tên miền và khóa qua cấu hình riêng, rồi chạy từ `infra/`:
 
-Trên Azure, sao chép `infra/.env.example` thành `infra/.env`, điền API key và tên miền đã trỏ về máy chủ. Từ `infra/`, chạy `docker compose up -d --build`. Giữ `SQLITE_DATA_DIR=/app/data` để dùng thư mục có quyền ghi của user trong container.
+```powershell
+docker compose up -d --build
+docker compose ps
+```
 
-## Phân công
+Xem [triển khai Azure và yêu cầu tên miền](docs/deploy-azure.md), [hợp đồng API](docs/api.md) và [theo dõi người chơi](docs/player-tracking.md).
 
-- Hậu phụ trách hạ tầng và gameplay.
-- Khôi phụ trách dataset và mô hình.
-- Vỹ phụ trách thiết kế màn và asset.
+## Mở Unity và build APK
+
+1. Cài Unity **6000.5.8f1** và Android Build Support (SDK, NDK, OpenJDK). Mở thư mục `unity/` bằng Unity Hub.
+2. Chuẩn bị ONNX và metadata cùng bộ theo [hướng dẫn AI](docs/ai-recognition.md). Mở `Assets/Scenes/MainMenu.unity` để vào game, hoặc `Assets/Scenes/Gameplay.unity` để kiểm tra gameplay trực tiếp.
+3. Tạo cấu hình local `unity/Assets/Resources/api_config.json` từ mẫu `unity/api_config.example.json`. Dùng endpoint HTTPS cho Android.
+4. Chọn **PlantTouchZombie → Build Android APK**. APK phát triển nằm trong `unity/Builds/`. Muốn áp dụng giới hạn texture Android, đặt `PTZ_ANDROID_BUDGET=1` trong môi trường khởi chạy Unity. Trong checkout sạch dành riêng cho build, sau khi lưu APK và kiểm tra diff, khôi phục metadata sinh bởi lượt build bằng `git restore -- unity/Assets/PvZBakedSymbols/`.
+5. Dùng [kế hoạch kiểm thử](docs/test-plan.md) và [bảng bằng chứng rubric](docs/rubric-evidence.md) để ghi kết quả trên thiết bị.
+
+Giữ khóa trong môi trường backend hoặc `infra/.env` riêng và cấu hình Unity local. Không đưa khóa, file cấu hình thật hoặc APK có khóa dùng chung lên GitHub. Khóa nhúng trong APK có thể bị trích xuất, nên dùng khóa thử riêng cho bản demo.
+
+## Nhóm và giấy phép
+
+Hậu phụ trách hạ tầng và gameplay, Khôi phụ trách dataset và mô hình, Vỹ phụ trách thiết kế màn và asset. Xem [nguồn và giấy phép asset](docs/licenses.md) và [giấy phép font](docs/fonts-license.md).
