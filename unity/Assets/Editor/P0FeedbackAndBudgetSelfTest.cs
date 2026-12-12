@@ -181,6 +181,10 @@ namespace PlantTouchZombie.Editor
                     {
                         "Assets/Resources/ArmorDrops/Unarmored_BasicBody.png" => 2048,
                         "Assets/ZombieAnimation/Rigs/Supplement/BossShark/rider_torso.png" => 2048,
+                        // Runtime sprite rectangles use the default import's pixel coordinates.
+                        "Assets/ZombieAnimation/Rigs/HeadArt/Balloon.png" or
+                        "Assets/ZombieAnimation/Rigs/HeadArt/DuckyTube.png" or
+                        "Assets/ZombieAnimation/Rigs/HeadArt/Classic/olive.png" => importer.GetDefaultPlatformTextureSettings().maxTextureSize,
                         "Assets/ZombieAnimation/Special/hidden_no_symbol.png" => 512,
                         // Cắt theo Rect trong ZombieHeadArt; phải giữ cùng kích thước import với nền tảng mặc định (xem docs/asset-conventions.md)
                         "Assets/ZombieAnimation/Rigs/HeadArt/Classic/olive.png" => 512,

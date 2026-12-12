@@ -73,11 +73,9 @@ BossShroomGargantuar,2,7,2,0,circle,-,free_forearm+canopy,free_forearm+canopy,1
 DuckyTube,1,1,2,1,wave,circle,front_arm+patch,front_arm+patch,1
 DuckyTube,1,2,1,0,circle,-,deflated_ring,deflated_ring,1
 DuckyTube,2,1,2,0,wave,-,front_arm+patch+deflated_ring,front_arm+patch+deflated_ring,1
-Snorkel,1,1,3,2,wave,circle,flipper,flipper,1
-Snorkel,1,2,2,1,circle,circle,goggles,goggles,1
-Snorkel,1,3,1,0,circle,-,snorkel,snorkel,1
-Snorkel,2,1,3,1,wave,circle,flipper+goggles,flipper+goggles,1
-Snorkel,2,2,1,0,circle,-,snorkel,snorkel,1
+Snorkel,1,1,2,1,wave,circle,flipper,flipper,1
+Snorkel,1,2,1,0,circle,-,goggles+snorkel,goggles+snorkel,1
+Snorkel,2,1,2,0,wave,-,flipper+goggles+snorkel,flipper+goggles+snorkel,1
 Football,1,1,6,5,wave,circle,,,1
 Football,1,2,5,4,circle,circle,front_shoulder,front_shoulder,1
 Football,1,3,4,3,circle,circle,,,1

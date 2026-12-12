@@ -27,6 +27,71 @@ namespace PlantTouchZombie.EditorTools
             return z;
         }
 
+        static IEnumerator CheckGargantuarThrow(MethodInfo spawn)
+        {
+            var data = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/Gargantuar.asset");
+            var ws = game.waveSpawner;
+            var smash = typeof(ZombieController).GetMethod("Smash", PrivateInstance);
+            int fps = Time.captureFramerate;
+            try
+            {
+                Time.captureFramerate = 30;
+                game.StartLevel(5);
+                game.StopAllCoroutines();
+                ws.StartLevel(game.levels[5], game.laneLayout, game.impZombieData, _ => game.symbolDatabase.GetById("heart"));
+                ws.StopSpawning();
+                yield return null;
+                var hero = SupportPlant.All.First(p => p.Kind == SupportPlantKind.Hero);
+                var boss = (ZombieController)spawn.Invoke(ws, new object[]{data, 2, new Vector3(2,game.laneLayout.GetLaneY(2),0)});
+                var pole = boss.GetComponent<RigZombieView>().Part("zombie_gargantuar_telephonepole");
+                float hp = hero.Hp;
+                boss.TakeDamage(5, null);
+                Require(boss.IsWindingUp, "Expected first smash warning");
+                for (int i=0; i<160 && boss.IsWindingUp; i++) yield return null;
+                Require(!boss.IsWindingUp && boss.transform.position.x > 1.9f, "Unexpected forward jump");
+                for (int i=0; i<27; i++) yield return null;
+                Require(hero.Hp == hp && pole.transform.position.x < 1f, "Early hit or missing pole flight");
+                Time.timeScale = 0;
+                var frozen = pole.transform.position;
+                for (int i=0; i<5; i++) yield return null;
+                Require(hero.Hp == hp && Vector3.Distance(frozen,pole.transform.position)<.01f,"Paused throw");
+                Time.timeScale = 1;
+                var shooter = hero.GetComponent<PlantController>();
+                Require(shooter.CanShootNow, "Stunned before impact");
+                for (int i=0; i<40; i++)
+                {
+                    yield return null;
+                    if (i==16 || i==26) Require(hero.Hp == hp-3 && !shooter.CanShootNow && !game.IsStunned, "Expected local stun after impact");
+                    if (i==33) Require(shooter.CanShootNow, "Plant still stunned after 0.6 seconds");
+                }
+                Require(hero.Hp == hp-3 && pole.enabled && Mathf.Abs(pole.transform.position.x-boss.transform.position.x)<1f,"Impact or return");
+
+                var extra = new GameObject("Throw target").AddComponent<SupportPlant>();
+                extra.transform.position = new Vector3(-3,game.laneLayout.GetLaneY(2),0);
+                extra.Init(SupportPlantKind.WallNut,2,1,50,new PlantContext{game=game,layout=game.laneLayout});
+                var picks = Enumerable.Range(0,64).Select(_=>SupportPlant.PickThrowTarget(boss.gameObject)).Distinct().ToArray();
+                Require(picks.Length == 2 && picks.Contains(hero) && picks.Contains(extra), "Random plant selection");
+                smash.Invoke(boss,null);
+                for (int i=0; i<65; i++) yield return null;
+                Require(hero.Hp + extra.Hp == hp + extra.MaxHp - 6,"Exactly one plant takes three damage");
+                extra.transform.position = boss.transform.position + Vector3.left;
+                smash.Invoke(boss,null);
+                Require(!extra.IsAlive,"Close smash no longer resolves");
+                hp = hero.Hp;
+                smash.Invoke(boss,null);
+                for (int i=0; i<24; i++) yield return null;
+                boss.TakeDamage(999,null);
+                for (int i=0; i<36; i++) yield return null;
+                Require(hero.Hp==hp,"Dead boss caused ranged damage");
+            }
+            finally
+            {
+                Time.timeScale = 1;
+                Time.captureFramerate = fps;
+                ws.ClearAllZombies();
+            }
+        }
+
         static IEnumerator CheckClassic(ZombieData[] types,MethodInfo spawn)
         {
             var art = AssetDatabase.LoadAssetAtPath<ZombieHeadArt>("Assets/ZombieAnimation/Rigs/HeadArt/Classic.asset");
@@ -37,11 +102,11 @@ namespace PlantTouchZombie.EditorTools
             {
                 game.waveSpawner.ClearAllZombies();
                 yield return null;
-                var units = new[]{ZombieType.Basic,ZombieType.Conehead,ZombieType.Buckethead}
+                var units = new[]{ZombieType.Basic,ZombieType.Conehead,ZombieType.Buckethead,ZombieType.Pogo,ZombieType.Imp}
                     .Select(kind=>SpawnOne(types,spawn,kind)).ToArray();
-                for(int i=0;i<3;i++)
+                for(int i=0;i<units.Length;i++)
                 {
-                    units[i].transform.position += Vector3.right*(2*i-2.6f);
+                    units[i].transform.position += Vector3.right*(1.45f*i-3.9f);
                     units[i].enabled=false;
                     units[i].SetSymbol(game.symbolDatabase.GetById("wave"));
                 }
@@ -72,6 +137,10 @@ namespace PlantTouchZombie.EditorTools
                 }
                 art.variant=original;
                 Time.timeScale=speed;
+                var pogo = units[3].GetComponent<RigZombieView>();
+                var patch = pogo.Part("elbow_cloth");
+                Require(patch && (patch.transform.position-pogo.Part("zombie_outerarm_lower").transform.position).sqrMagnitude < .01f,
+                    "Pogo elbow patch lost its animated anchor");
                 var bucket=units[2];
                 var rig=bucket.GetComponent<RigZombieView>();
                 var handle=bucket.transform.Find("Animated layers/BucketHandle").GetComponent<SpriteRenderer>();
@@ -118,12 +187,19 @@ namespace PlantTouchZombie.EditorTools
                             if(i==0 && frameIndex==87) continue;
                             int damage = frameIndex==87 ? (i==1 ? 3 : 1) : (i==2 ? 8 : 1);
                             z.TakeDamage(damage,_=>game.symbolDatabase.GetById("wave"));
+                            if (z.Data.zombieType == ZombieType.Snorkel && frameIndex == 87)
+                            {
+                                var parts = z.GetComponent<ZombieBreakParts>().Emitted;
+                                Require(!z.IsAlive && parts.Contains("goggles") && parts.Contains("snorkel"), "Snorkel final gear");
+                                continue;
+                            }
                             z.SetSymbol(game.symbolDatabase.GetById(frameIndex==40 ? "wave" : "V"));
                         }
                     }
                     yield return null;
                     foreach (var z in units)
                     {
+                        if (frameIndex >= 87 && z == units[Array.IndexOf(names, ZombieType.Snorkel)]) continue;
                         var rig = z.GetComponent<RigZombieView>();
                         if (!rig)
                         {
@@ -137,6 +213,13 @@ namespace PlantTouchZombie.EditorTools
                             Quaternion.Angle(rig.Sign.transform.rotation, Quaternion.identity)<.1f,"Head pose "+z.name);
                         if (z.Data.zombieType==ZombieType.Gargantuar)
                         {
+                            var belt = rig.Part("belt");
+                            Require(belt && belt.transform.parent == rig.Part("zombie_gargantua_body2").transform &&
+                                belt.sortingOrder < rig.Part("zombie_gargantuar_outerarm_upper").sortingOrder &&
+                                belt.enabled == (frameIndex < 40), "Gargantuar belt pose or threshold");
+                            var style = z.Data.motionRig.headArt.faceStyle;
+                            Require(style && root.Find("Face").GetComponent<SpriteRenderer>().sprite == style.Selected.Image,
+                                "Gargantuar face style");
                             Require(Visible("Collar") && Visible("ImpFace")== (frameIndex<87),"Collar or passenger");
                             continue;
                         }

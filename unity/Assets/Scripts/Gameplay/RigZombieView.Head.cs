@@ -18,6 +18,12 @@ namespace PlantTouchZombie.Gameplay
             if (!art) return;
             // DuckyTube already animates its own neck between the collar and jaw.
             if (kind == ZombieType.DuckyTube) return;
+            if (kind == ZombieType.Balloon)
+            {
+                // Keep the original cap above the head and the arms in front.
+                face.sortingOrder = motion.head;
+                return;
+            }
             SpriteRenderer Create(string label, ZombieHeadArt.Layer layer, int depth)
             {
                 var part = Layer(label,depth);
@@ -40,7 +46,7 @@ namespace PlantTouchZombie.Gameplay
                 gearFront = Create("GearFront",art.front,62);
                 if (kind==ZombieType.Snorkel) tube = Create("Tube",art.tube,63);
             }
-            if (kind==ZombieType.Balloon || kind==ZombieType.BombCart) face.sortingOrder=motion.head;
+            if (kind==ZombieType.BombCart) face.sortingOrder=motion.head;
         }
 
         public void DentBucket()
@@ -54,11 +60,15 @@ namespace PlantTouchZombie.Gameplay
             var art = rig.headArt;
             var tr = parts[motion.head].transform;
             var turn = tr.localRotation;
-            Vector3 center = tr.localPosition;
+            Vector3 origin = tr.localPosition;
+            if (kind == ZombieType.Pogo) origin += turn * new Vector3(.015f, -.035f);
+            Vector3 center = origin;
             var scale = new Vector2(tr.localScale.x,tr.localScale.y)*art.units;
+            // Imp has a smaller body and its head track is scaled up in the source poses.
+            if (kind == ZombieType.Imp) scale *= .76f;
             float unit = Mathf.Min(scale.x,scale.y);
-            var hat = parts[parts.Length-1];
-            bool equipped = hat.enabled && !dead;
+            var hat = kind == ZombieType.Conehead || SplitBucket ? parts[parts.Length-1] : null;
+            bool equipped = hat && hat.enabled && !dead;
             if (gearBack) gearBack.enabled = equipped && !missing.Contains("bucket_handle");
             face.enabled = neckSkin.enabled = !dead;
             if (dead) return;
@@ -72,11 +82,22 @@ namespace PlantTouchZombie.Gameplay
             Fit(face,art.Selected);
             face.color = tint * art.SkinTint;
             if (art.UseOlive) center += turn*Vector3.up*(22*scale.y);
-            neckSkin.transform.localPosition = parts[3].transform.localPosition +
-                (Vector3)((art.neck.offset-art.neckBase)*art.rigNeckUnit);
-            neckSkin.transform.localScale = Vector3.one*(art.neck.size.y*art.rigNeckUnit);
-            neckSkin.color=tint;
+            if (kind == ZombieType.Pogo || kind == ZombieType.Imp)
+            {
+                // Track the jaw during the bounce and the walk after vaulting.
+                // Track 3 on this rig is the lower leg, not the collar.
+                Fit(neckSkin, art.neck);
+                neckSkin.color = tint * art.SkinTint;
+            }
+            else
+            {
+                neckSkin.transform.localPosition = parts[3].transform.localPosition +
+                    (Vector3)((art.neck.offset-art.neckBase)*art.rigNeckUnit);
+                neckSkin.transform.localScale = Vector3.one*(art.neck.size.y*art.rigNeckUnit);
+                neckSkin.color=tint;
+            }
             float radius = art.safeRadius;
+            var markCenter = art.MarkCenter;
             if (equipped)
             {
                 hat.sortingOrder = 61;
@@ -89,13 +110,20 @@ namespace PlantTouchZombie.Gameplay
                 else
                 {
                     radius=art.coneRadius;
-                    hat.transform.SetLocalPositionAndRotation(center+turn*(Vector3)Vector2.Scale(art.coneOffset,scale),
+                    // Seat the brim on the olive skull. Keep the ink clear only while the cone is worn.
+                    var coneOffset = art.coneOffset;
+                    if (art.UseOlive)
+                    {
+                        coneOffset.y -= 38f;
+                        markCenter.y -= 24f;
+                    }
+                    hat.transform.SetLocalPositionAndRotation(center+turn*(Vector3)Vector2.Scale(coneOffset,scale),
                         turn*Quaternion.Euler(0,0,art.coneAngle));
                     hat.transform.localScale = Vector3.one*(art.coneHeight*unit/hat.sprite.bounds.size.y);
                 }
             }
             Sign.sortingOrder=62;
-            Sign.transform.localPosition = tr.localPosition + turn*(Vector3)Vector2.Scale(art.MarkCenter,scale);
+            Sign.transform.localPosition = origin + turn*(Vector3)Vector2.Scale(markCenter,scale);
             Sign.transform.rotation = Quaternion.identity;
             Sign.transform.localScale = Vector3.one*(art.Ink(markIndex,radius)*unit);
         }
@@ -130,7 +158,7 @@ namespace PlantTouchZombie.Gameplay
             if (tube) tube.enabled = show && !missing.Contains("snorkel");
             if (!show) return;
             float scale = size/art.skull.size.y;
-            if (kind == ZombieType.DuckyTube)
+            if (kind == ZombieType.DuckyTube || kind == ZombieType.Balloon)
             {
                 scale = art.units;
                 center = anchor.localPosition;
@@ -159,6 +187,21 @@ namespace PlantTouchZombie.Gameplay
             {
                 if (kind!=ZombieType.Conehead && kind!=ZombieType.Buckethead) center += new Vector3(.02f,-.035f);
                 art.Pose(neckSkin,art.neck,center,turn,scale,tint);
+            }
+            var style = art.faceStyle;
+            if (style)
+            {
+                var layer = style.Selected;
+                float height = art.skull.Height * scale;
+                float unit = height / layer.Height;
+                face.sprite = layer.Image;
+                face.color = tint * style.SkinTint;
+                face.transform.SetLocalPositionAndRotation(center, turn);
+                face.transform.localScale = Vector3.one * height;
+                Sign.transform.localPosition = center + turn * (Vector3)((style.MarkCenter - layer.offset) * unit);
+                Sign.transform.rotation = Quaternion.identity;
+                Sign.transform.localScale = Vector3.one * (style.Ink(markIndex, style.safeRadius) * unit);
+                return;
             }
             art.Pose(face,art.skull,center,turn,scale,tint);
             Sign.transform.localPosition = center + turn*(Vector3)(art.sign*scale);

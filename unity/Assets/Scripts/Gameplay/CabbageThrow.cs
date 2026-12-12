@@ -141,7 +141,7 @@ namespace PlantTouchZombie.Gameplay
                 phase = Release;
                 var shot = shots.Dequeue();
                 released = true;
-                if (shot.target && shot.target.IsAlive)
+                if (shot.target && shot.target.IsTargetable)
                 {
                     var ball = payload.gameObject;
                     payload.color = Color.white;

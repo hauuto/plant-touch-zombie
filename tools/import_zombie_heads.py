@@ -54,6 +54,8 @@ for key,name in [('06_football','Football'),('07_gargantuar','Gargantuar'),('10_
   swimOffset: {delta(swim.get('neck_base_body_local_px',[0,0]))}
   swimTilt: {-swim.get('extra_neck_rotation_cw_deg',0)}
 """
+    if name == 'Gargantuar':
+        text+='  faceStyle: {fileID: 11400000, guid: '+guid(out/'Classic.asset')+', type: 2}\n'
     for file in spec['back_to_front']:
         field={'head_blank':'skull','neck':'neck','helmet_front':'front','helmet_back':'back',
                'collar_front':'collar','goggle_strap_back':'back','goggle_frame_front':'front',
@@ -82,11 +84,14 @@ for key,name in [('06_football','Football'),('07_gargantuar','Gargantuar'),('10_
     meta(target,'NativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 11400000')
     link(rigs/(name+'.asset'),target)
 link(rigs/'DuckyTube.asset',out/'DuckyTube.asset')
-for name in ('Imp','Conehead','Buckethead','Pogo','Newspaper','Balloon','BombCart'):
-    link(rigs/(name+'.asset'),out/('Football.asset' if name in ('Imp','Balloon','BombCart') else 'Snorkel.asset'))
+link(rigs/'Balloon.asset',out/'Balloon.asset')
+link(rigs/'Pogo.asset',out/'Classic.asset')
+link(rigs/'Imp.asset',out/'Classic.asset')
+for name in ('Conehead','Buckethead','Newspaper','BombCart'):
+    link(rigs/(name+'.asset'),out/('Football.asset' if name == 'BombCart' else 'Snorkel.asset'))
 for name in ('Bungee','ScreenDoor'):
     link(rigs/'Supplement'/(name+'.asset'),out/'Snorkel.asset')
 link(base/'Prefabs/Basic_Animated_AN04.prefab',out/'Snorkel.asset')
 p=rigs/'Gargantuar.asset'
 raw=re.sub('  passengerArt: .*?\n','',p.read_text())
-p.write_text(raw+'  passengerArt: {fileID: 11400000, guid: '+guid(out/'Football.asset')+', type: 2}\n',newline='\n')
+p.write_text(raw+'  passengerArt: {fileID: 11400000, guid: '+guid(out/'Classic.asset')+', type: 2}\n',newline='\n')

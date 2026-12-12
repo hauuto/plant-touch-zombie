@@ -30,6 +30,8 @@ namespace PlantTouchZombie.Data
         }
 
         public Layer skull, neck, collar, back, front, tube;
+        // Optional shared face, keeping the rig's original neck and collar anchors.
+        public ZombieHeadArt faceStyle;
         // Stage 1 A/B use the same collar track and interchangeable equipment.
         public enum FaceOption { A, B, Olive }
         public FaceOption variant;

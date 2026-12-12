@@ -8,7 +8,7 @@ using UnityEngine;
 namespace PlantTouchZombie.Editor
 {
     /// <summary>
-    /// Batchmode self-test for A2 WaveGate & monotonic defeat-based progress bar.
+    /// Batchmode self-test for wave release conditions.
     /// Run via: -executeMethod PlantTouchZombie.Editor.WaveGateSelfTest.Run -waveGateOut path
     /// </summary>
     public static class WaveGateSelfTest
@@ -81,18 +81,33 @@ namespace PlantTouchZombie.Editor
                 Check("C7_FirstAndBossUngated", firstRel && bossRel, $"first={firstRel}, boss={bossRel}");
             }
 
-            // Case 8: Monotonic progress with dynamically spawned zombies (never drops, never > 1)
-            {
-                float p1 = WaveGate.ComputeMonotonicProgress(6, 10, 0f);        // 0.60
-                float p2 = WaveGate.ComputeMonotonicProgress(6, 13, p1);        // dynamic +3 imps -> stays 0.60
-                float p3 = WaveGate.ComputeMonotonicProgress(13, 13, p2);       // all defeated -> 1.00
-                float p4 = WaveGate.ComputeMonotonicProgress(15, 13, p3);       // overflow safety -> 1.00
-                bool ok = Math.Abs(p1 - 0.6f) < 0.001f
-                    && Math.Abs(p2 - 0.6f) < 0.001f
-                    && Math.Abs(p3 - 1.0f) < 0.001f
-                    && Math.Abs(p4 - 1.0f) < 0.001f;
-                Check("C8_MonotonicProgressDynamicZombies", ok, $"p1={p1:F2}, p2={p2:F2}, p3={p3:F2}, p4={p4:F2}");
-            }
+            var tracker = new WaveProgressTracker();
+            tracker.Reset(8);
+            tracker.Tick(10f);
+            Check("C8_WaitForFirstSpawn", tracker.Progress == 0f, "Intro stays empty");
+            tracker.Begin(0, 24f);
+            tracker.Tick(12f);
+            Check("C9_FirstHalf", Mathf.Approximately(tracker.Progress, .0625f), $"p={tracker.Progress}");
+            tracker.Tick(30f);
+            Check("C10_LateWave", Mathf.Approximately(tracker.Progress, .95f / 8f), $"p={tracker.Progress}");
+            tracker.Begin(1, 12f);
+            tracker.Tick(.4f);
+            Check("C11_CatchUp", tracker.Progress > .125f && tracker.Progress < .14f, $"p={tracker.Progress}");
+            tracker.Warn(4);
+            tracker.Tick(2.5f);
+            Check("C12_HoldFlag", tracker.Progress == .5f, $"p={tracker.Progress}");
+            tracker.Begin(4, 15f);
+            tracker.Tick(0f);
+            Check("C13_Pause", tracker.Progress == .5f, $"p={tracker.Progress}");
+            tracker.Begin(7, 10f);
+            tracker.Tick(30f);
+            Check("C14_ReserveVictory", tracker.Progress == .99f, $"p={tracker.Progress}");
+            tracker.Complete();
+            Check("C15_Victory", tracker.Progress == 1f, $"p={tracker.Progress}");
+            tracker.Reset(6);
+            bool reset = tracker.Progress == 0f;
+            tracker.Warn(2);
+            Check("C16_SixWaves", reset && Mathf.Approximately(tracker.Progress, 2f / 6f), $"p={tracker.Progress}");
 
             sb.AppendLine($"SUMMARY: {pass}/{total} PASS");
             Debug.Log($"[WaveGateSelfTest] SUMMARY: {pass}/{total} PASS");

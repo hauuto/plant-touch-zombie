@@ -65,7 +65,7 @@ namespace PlantTouchZombie.AnimationSample
             if (!water) shadow = Shadow(pieces[0]);
         }
 
-        static SpriteRenderer Shadow(SpriteRenderer first)
+        internal static Sprite SoftOval()
         {
             if (!softOval)
             {
@@ -80,8 +80,13 @@ namespace PlantTouchZombie.AnimationSample
                 softOval = Sprite.Create(tex,new Rect(0,0,n,n),Vector2.one*.5f,n,0,SpriteMeshType.FullRect);
                 softOval.hideFlags=HideFlags.HideAndDontSave;
             }
+            return softOval;
+        }
+
+        static SpriteRenderer Shadow(SpriteRenderer first)
+        {
             var r = new GameObject("Contact shadow").AddComponent<SpriteRenderer>();
-            r.sprite=softOval;
+            r.sprite=SoftOval();
             r.sortingLayerID=first.sortingLayerID;
             var group=first.GetComponentInParent<UnityEngine.Rendering.SortingGroup>();
             r.sortingOrder=(group ? group.sortingOrder : first.sortingOrder)-1;

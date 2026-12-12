@@ -26,7 +26,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 6f1dae74e43b255973c220f45031fa5e, type: 3}
   - {fileID: 21300000, guid: 1d7e48f3d630e5c71aea622211f8b991, type: 3}
   - {fileID: 21300000, guid: 5069ceefe5850a1e26755618d00708b6, type: 3}
-  headArt: {fileID: 11400000, guid: 7f71040de00588943bc426c02e82c9af, type: 2}
+  headArt: {fileID: 11400000, guid: 28fe83c503e12cefa2a2c3a9b2bcbee7, type: 2}
   headSprite: {fileID: 21300000, guid: c39e0da2915067b9055488d777f7e62a, type: 3}
   symbolSprites:
   - {fileID: 21300000, guid: 9700c980a76b6fd9036f74ddd630f87e, type: 3}

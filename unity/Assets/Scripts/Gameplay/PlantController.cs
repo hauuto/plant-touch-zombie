@@ -12,7 +12,7 @@ namespace PlantTouchZombie.Gameplay
         public int CurrentLane { get; private set; }
         public bool IsSliding => _slideRemaining > 0f;
         public bool IsFrozen => _freezeRemaining > 0f;
-        public bool CanShootNow => !IsSliding && !IsFrozen;
+        public bool CanShootNow => !IsSliding && !IsFrozen && !IsDazed;
         public float heroScale = 1.28f;
         /// <summary>
         /// Scale multiplier applied to tall catapult plants (MelonPult, CabbagePult) on Pool maps (Maps 3 & 4)
@@ -53,7 +53,8 @@ namespace PlantTouchZombie.Gameplay
         private float _aimAngle;
         private float _recoilTimer;
         private Vector3 _recoilScale = Vector3.one;
-        private float _dazeTimer;
+        private float _dazeUntil;
+        private bool IsDazed => Time.time < _dazeUntil;
         private float _slideRemaining;
         private float _slideDuration;
         private float _slideStartY;
@@ -178,7 +179,7 @@ namespace PlantTouchZombie.Gameplay
         }
 
         /// <summary>Wrong-stroke feedback: plant shudders and greys out while it can't shoot.</summary>
-        public void Daze(float duration) { _dazeTimer = Mathf.Max(_dazeTimer, duration); }
+        public void Daze(float duration) { _dazeUntil = Mathf.Max(_dazeUntil, Time.time + duration); }
 
         public void Initialize(PlantData data, int sortingOrder)
         {
@@ -255,15 +256,14 @@ namespace PlantTouchZombie.Gameplay
             StepTimersForTest(Time.deltaTime);
 
             float dazeWobble = 0f;
-            if (_dazeTimer > 0f)
+            if (IsDazed)
             {
-                _dazeTimer -= Time.deltaTime;
-                dazeWobble = Mathf.Sin(Time.time * 45f) * 7f * Mathf.Clamp01(_dazeTimer / 0.3f);
+                dazeWobble = Mathf.Sin(Time.time * 45f) * 7f * Mathf.Clamp01((_dazeUntil - Time.time) / 0.3f);
             }
             if (_sr != null && Data != null)
             {
                 if (IsFrozen) _sr.color = Color.Lerp(Data.tintColor, new Color(0.5f, 0.85f, 1f, 1f), 0.65f);
-                else _sr.color = _dazeTimer > 0f ? Color.Lerp(Data.tintColor, new Color(0.55f, 0.55f, 0.55f, 1f), 0.6f) : Data.tintColor;
+                else _sr.color = IsDazed ? Color.Lerp(Data.tintColor, new Color(0.55f, 0.55f, 0.55f, 1f), 0.6f) : Data.tintColor;
             }
 
             transform.localScale = new Vector3(
@@ -279,11 +279,12 @@ namespace PlantTouchZombie.Gameplay
             Action<Projectile, ZombieController, PlantData> onProjectileImpact,
             int traceCastId = 0)
         {
-            if (Data == null || targets == null || targets.Count == 0) return;
+            if (IsDazed || Data == null || targets == null || targets.Count == 0) return;
+            if (!targets.Exists(z => z && z.IsTargetable)) return;
             if (_cabbage != null)
             {
                 foreach (var target in targets)
-                    if (target != null) _cabbage.Enqueue(target, onProjectileImpact, traceCastId);
+                    if (target != null && target.IsTargetable) _cabbage.Enqueue(target, onProjectileImpact, traceCastId);
                 return;
             }
 
@@ -319,7 +320,7 @@ namespace PlantTouchZombie.Gameplay
             for (int i = 0; i < targets.Count; i++)
             {
                 var target = targets[i];
-                if (target == null || !target.IsAlive) continue;
+                if (target == null || !target.IsTargetable) continue;
 
                 var projObj = new GameObject("Projectile_" + Data.plantType);
                 projObj.transform.position = GetMuzzle(i);

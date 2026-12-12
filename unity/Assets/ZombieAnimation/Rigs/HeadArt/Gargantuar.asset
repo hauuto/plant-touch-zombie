@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ca43704a06e38e447b4c4abece0c012, type: 3}
   m_Name: GargantuarHead
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieHeadArt
+  faceStyle: {fileID: 11400000, guid: 28fe83c503e12cefa2a2c3a9b2bcbee7, type: 2}
   bodyIndex: 22
   units: 0.002000
   safeRadius: 72

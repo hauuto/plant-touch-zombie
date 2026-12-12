@@ -3,7 +3,7 @@ using UnityEngine;
 namespace PlantTouchZombie.Gameplay
 {
     /// <summary>
-    /// Pure wave-gating and defeat-progress rules for WaveSpawner.
+    /// Wave release rules for WaveSpawner.
     /// Kept free of scene dependencies so batchmode self-tests can verify all edge cases directly.
     /// </summary>
     public static class WaveGate
@@ -16,6 +16,15 @@ namespace PlantTouchZombie.Gameplay
 
         /// <summary>Maximum extra wait beyond delayBeforeWave for huge/flag waves before forcing release.</summary>
         public const float HugeWaveHardCapBonusSeconds = 12f;
+
+        // Reserve the next boundary for the actual wave event, and 100% for victory.
+        public static float TimedProgress(int index, int count, float elapsed, float duration)
+        {
+            if (count <= 0 || index < 0 || index >= count || duration <= 0f) return 0f;
+            float fraction = Mathf.Clamp01(elapsed / duration);
+            if (index < count - 1) fraction = Mathf.Min(.95f, fraction);
+            return Mathf.Min(.99f, (index + fraction) / count);
+        }
 
         public static float ComputeHardCap(float minDelay, bool isHugeWave)
         {
@@ -71,21 +80,6 @@ namespace PlantTouchZombie.Gameplay
             }
 
             return aliveHp + 1e-6 < previousWaveTotalHp * (double)NormalHpThresholdRatio;
-        }
-
-        /// <summary>
-        /// Monotonic, clamped [0, 1] progress based on ZombiesDefeated / TotalZombiesPlanned.
-        /// Prevents backward jumps when bosses/bungees dynamically increment TotalZombiesPlanned.
-        /// </summary>
-        public static float ComputeMonotonicProgress(int zombiesDefeated, int totalZombiesPlanned, float previousProgress)
-        {
-            if (totalZombiesPlanned <= 0)
-            {
-                return Mathf.Clamp01(previousProgress);
-            }
-
-            float raw = Mathf.Clamp01((float)Mathf.Max(0, zombiesDefeated) / totalZombiesPlanned);
-            return Mathf.Clamp01(Mathf.Max(previousProgress, raw));
         }
     }
 }
