@@ -97,6 +97,8 @@ namespace PlantTouchZombie.Gameplay
             }
         }
 
+        public void ReleaseLevelData() => _levelData = null;
+
         public void ClearAllZombies()
         {
             for (int i = _activeZombies.Count - 1; i >= 0; i--)

@@ -26,7 +26,8 @@ namespace PlantTouchZombie.Editor
             }
 
             var catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>("Assets/Resources/LevelCatalog.asset");
-            bool hasCatalog = catalog != null && catalog.allPlants != null && catalog.allPlants.Count >= 9;
+            var plantCatalog = Resources.Load<LevelCatalog>(LevelCatalog.PlantResourcePath);
+            bool hasCatalog = catalog != null && plantCatalog != null && plantCatalog.allPlants.Count >= 9;
 
             // 1. Candidate lists for 1-6 (3), 3-5/3-6 (6), 5-5/5-6 (8)
             {

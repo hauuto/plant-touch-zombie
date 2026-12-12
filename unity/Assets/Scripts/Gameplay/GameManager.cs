@@ -82,6 +82,8 @@ namespace PlantTouchZombie.Gameplay
         private PlantingController _planting;
         private PlantContext _plantCtx;
         private LevelData _currentLevel;
+        private bool _loadCatalogMaps;
+        private int _loadedMap;
         private List<SymbolEntry> _levelSymbolPool = new List<SymbolEntry>();
         private float _lastMatchTime = -10f;
         private float _stunUntil;
@@ -137,12 +139,23 @@ namespace PlantTouchZombie.Gameplay
                 var p = lv != null ? lv.PrimaryPlant : null;
                 if (p != null && p.plantType == type) return p;
             }
-            return null;
+            var catalog = Resources.Load<LevelCatalog>(LevelCatalog.ResourcePath);
+            return catalog != null ? catalog.FindPlant(type) : null;
         }
 
         private void Start()
         {
-            TryLoadLevelCatalog();
+            _loadCatalogMaps = levels.Count == 0;
+            if (_loadCatalogMaps)
+            {
+                // Keep flat indices stable for progress and the Next button.
+                levels.AddRange(new LevelData[MapProgress.TotalStages]);
+                int index = GameSession.HasExplicitSelection
+                    ? MapProgress.ToFlatStage(GameSession.SelectedMapIndex, GameSession.SelectedStageIndex) - 1
+                    : Mathf.Clamp(startLevelIndex, 0, levels.Count - 1);
+                StartLevel(index);
+                return;
+            }
             if (levels.Count > 0)
             {
                 int idx = startLevelIndex;
@@ -200,19 +213,35 @@ namespace PlantTouchZombie.Gameplay
             }
             return result;
         }
-        private void TryLoadLevelCatalog()
+        private bool LoadMapForLevel(int levelIndex)
         {
-            if (levels.Count >= MapProgress.TotalStages) return;
-            LevelCatalog catalog = Resources.Load<LevelCatalog>(LevelCatalog.ResourcePath);
-            if (catalog != null && catalog.levels != null && catalog.levels.Count > 0)
+            int map = levelIndex / MapProgress.StagesPerMap + 1;
+            var catalog = LevelCatalog.LoadMap(map);
+            if (catalog == null) return false;
+
+            int first = (map - 1) * MapProgress.StagesPerMap;
+            if (catalog.FindLevel(map, levelIndex - first + 1) == null) return false;
+
+            for (int i = 0; i < levels.Count; i++) levels[i] = null;
+            for (int stage = 1; stage <= MapProgress.StagesPerMap; stage++)
             {
-                levels = new List<LevelData>(catalog.levels);
+                levels[first + stage - 1] = catalog.FindLevel(map, stage);
             }
+            _loadedMap = map;
+            return true;
         }
 
         public void StartLevel(int levelIndex)
         {
             if (levelIndex < 0 || levelIndex >= levels.Count) return;
+
+            int previousMap = _loadedMap;
+            if (_loadCatalogMaps && levels[levelIndex] == null && !LoadMapForLevel(levelIndex))
+            {
+                Debug.LogError($"Missing level data for stage index {levelIndex}.");
+                return;
+            }
+            if (levels[levelIndex] == null) return;
 
             CurrentLevelIndex = levelIndex;
             _currentLevel = levels[levelIndex];
@@ -341,7 +370,19 @@ namespace PlantTouchZombie.Gameplay
             // Wait for SentisSymbolRecognizer.IsReady so ReadySetPlantThenStart never runs under the loading overlay.
             waveSpawner.StopSpawning();
             waveSpawner.ClearAllZombies();
+            if (previousMap != 0 && previousMap != _loadedMap)
+            {
+                waveSpawner.ReleaseLevelData();
+                StartCoroutine(UnloadPreviousMap());
+            }
             _countdown = StartCoroutine(WaitForRecognizerThenStartIntro());
+        }
+
+        private IEnumerator UnloadPreviousMap()
+        {
+            // Let deferred destruction of the old plants and zombies finish first.
+            yield return null;
+            yield return Resources.UnloadUnusedAssets();
         }
 
         private IEnumerator WaitForRecognizerThenStartIntro()

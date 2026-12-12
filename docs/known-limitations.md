@@ -14,3 +14,7 @@
 | FPS Android | THIẾU phép đo trên thiết bị thật với khoảng 26 zombie đồng thời. CX-6: NOT RUN. [Test plan](test-plan.md). |
 
 Ước tính VRAM cho toàn bộ 272 texture baked được tham chiếu là khoảng 52 MB (272 × khoảng 0,19 MB mỗi texture), tính từ kích thước sau giới hạn 512 px và định dạng ETC2_RGBA8. Chưa đo bằng Memory Profiler trên thiết bị.
+
+Catalog tải dữ liệu từng map khi vào màn chọn hoặc gameplay. Năm map vẫn được đóng gói vì nằm trong `Resources`. Giảm dung lượng APK bằng cách phân phối map riêng cần Addressables và chưa triển khai.
+
+Hệ mặt trời và trồng cây phụ đang tắt theo mục 1 của tài liệu thiết kế. Mã, sprite và clip vẫn có trong repo. Đã gỡ `Sun_Idle`, `SunFlower_Idle`, `WallNut_Stage0` và `CherryBomb_Explode` khỏi `PvZUiAssets` cùng các tham chiếu art trồng cây tắt trong scene Gameplay. `PvZ_Tombstone` vẫn dùng cho nút chọn màn.
