@@ -54,7 +54,7 @@ namespace PlantTouchZombie.Gameplay
                 ? data.symbolOffset
                 : new Vector2(0f, height + 0.2f);
             QueueScale = 0.25f;
-            phase = Random.value * Mathf.PI * 2f;
+            phase = Random.value * Mathf.PI * 2f + (controller != null ? controller.LaneIndex * 0.7f : 0f);
         }
 
         public static string SelectState(ZombieController zombie)
@@ -179,8 +179,10 @@ namespace PlantTouchZombie.Gameplay
             if (walking)
                 phase += Time.deltaTime * 9f * (controller != null ? controller.WalkAnimationRate : 1f);
             float sway = walking ? Mathf.Sin(phase) : 0f;
-            visual.localPosition = Vector3.up * Mathf.Abs(sway) * 0.025f;
-            visual.localRotation = Quaternion.Euler(0f, 0f, sway * 1.5f);
+            float shift = walking ? Mathf.Cos(phase) * 0.02f : 0f;
+            float lift = walking ? Mathf.Abs(sway) * 0.025f + Mathf.Sin(2f * phase) * 0.004f : 0f;
+            visual.localPosition = new Vector3(shift, lift, 0f);
+            visual.localRotation = Quaternion.Euler(0f, 0f, sway * 3.5f);
         }
     }
 }

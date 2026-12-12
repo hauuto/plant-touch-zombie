@@ -767,7 +767,9 @@ namespace PlantTouchZombie.Gameplay
                 return;
             }
 
-            // eating plants in the way (pending-death zombies no longer bite)
+            // Support planting is disabled in the shipped scene. If enabled, blockers
+            // can be bitten, but animator-based zombies keep walking in place without an Eat state.
+            // Pending-death zombies no longer bite.
             var blocker = IsPendingDeath ? null : SupportPlant.FindBlocking(LaneIndex, transform.position.x);
             if (blocker != null)
             {
