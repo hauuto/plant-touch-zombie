@@ -137,6 +137,14 @@ Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point v�
 | `WaveGateSelfTest` | Điều kiện mở đợt zombie | `PlantTouchZombie.Editor.WaveGateSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
 | `ZombieFaceGameplayCheck` | Hiển thị ký hiệu mặt zombie trong gameplay | `PlantTouchZombie.EditorTools.ZombieFaceGameplayCheck.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
 
+### Kiểm tra cũ phụ thuộc bộ ảnh baked
+
+Ba entry point dưới đây vẫn tìm ảnh trong `Assets/PvZBakedSymbols`, thư mục đã bị xoá khỏi project Unity. Chạy chúng trên checkout hiện tại sẽ báo lỗi hoặc đánh dấu kiểm tra thất bại.
+
+- `BakedZombieIntegrationCheck` gọi `BakedZombieAssetBuilder.Build()`. Builder vẫn đọc đường dẫn sprite cũ từ manifest và sẽ báo thiếu sprite.
+- `PvZBakedZombieImportCheck` xác minh các ảnh theo đường dẫn cũ trong manifest và sẽ báo thiếu asset.
+- `P0FeedbackAndBudgetSelfTest` vẫn quét `Assets/PvZBakedSymbols` trong phần Android texture ở dòng 149. Điều kiện `C5_BakedTextureAndroidOverrides` yêu cầu tìm thấy ít nhất một texture, nên mục này sẽ thất bại.
+
 ## B5 · Chu kỳ bước của Basic_Walk
 
 `python tools/check_basic_walk.py` giải thứ tự 46 sprite từ clip, cắt theo rect trong metadata (tọa độ trên ảnh là `H - y - height`) và tìm các cụm màu nâu sẫm ở 24% dưới cùng mỗi frame. Biểu đồ ghi tâm ngang theo cụm thấp nhất và các cụm cao hơn. Khi hai giày chồng nhau, phép đo có thể gộp chúng thành một cụm.
