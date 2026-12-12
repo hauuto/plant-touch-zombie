@@ -128,6 +128,36 @@ namespace PlantTouchZombie.Editor
                     $"mist={svMist.ActiveFogSortingOrder}..{svMist.ActiveFogSortingOrder + 1} (<{minZombieBodySort}), occ={svOcc.ActiveFogSortingOrder} (>{maxZombieSymbolSort}), boss={SymbolVisibility.BossGlobalOverlaySortingOrder}");
             }
 
+            // C8: Non-GPU renderer invariant — fog bounds cover >= 95% width [visibleMaxX..spawnX] and >= 90% height of 5 lanes,
+            // material is non-null with supported shader, and sortingOrder matches gameplay/decorative rules.
+            {
+                var sv = new SymbolVisibility();
+                try
+                {
+                    sv.Reset(fogEnabled: true, decorativeFog: true);
+                    bool built = sv.TryBuildAndInspectFogOverlay(loseX, spawnX, out Bounds b, out Material mat, out int s1, out int s2);
+                    float reqWidth = spawnX - visibleMaxX;
+                    float covX = Mathf.Max(0f, Mathf.Min(b.max.x, spawnX) - Mathf.Max(b.min.x, visibleMaxX));
+                    float widthRatio = reqWidth > 0f ? covX / reqWidth : 0f;
+
+                    float laneMinY = LaneLayout.PoolMapLaneFeetY[4]; // -2.20
+                    float laneMaxY = LaneLayout.PoolMapLaneFeetY[0]; // +1.35
+                    float reqHeight = laneMaxY - laneMinY;
+                    float covY = Mathf.Max(0f, Mathf.Min(b.max.y, laneMaxY) - Mathf.Max(b.min.y, laneMinY));
+                    float heightRatio = reqHeight > 0f ? covY / reqHeight : 0f;
+
+                    bool matOk = mat != null && mat.shader != null && mat.shader.isSupported;
+                    bool sortOk = s1 == SymbolVisibility.GameplayFogSortingOrder && s2 == SymbolVisibility.GameplayFogSortingOrder + 1;
+                    bool ok = built && widthRatio >= 0.95f && heightRatio >= 0.90f && matOk && sortOk;
+                    Check("C8_FogBoundsAndMaterialInvariant", ok,
+                        $"widthCov={widthRatio:P0}, heightCov={heightRatio:P0}, bounds={b}, mat={(mat != null ? mat.shader.name : "null")}, sort={s1}/{s2}");
+                }
+                finally
+                {
+                    sv.Cleanup();
+                }
+            }
+
             sb.AppendLine($"SUMMARY: {pass}/{total} PASS");
             Debug.Log($"[Map4FogSelfTest] SUMMARY: {pass}/{total} PASS");
 
