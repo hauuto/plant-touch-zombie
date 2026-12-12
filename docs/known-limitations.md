@@ -4,7 +4,6 @@
 |---|---|
 | Hình cây mới | Năm cây dùng hình tạm theo [manifest](assets-import-manifest.md). Đậu đôi và Nấm cầu vẫn cần tạo hình cuối. |
 | Hình ảnh zombie | Snorkel còn đọc một ảnh lặn qua `BakedZombieVisuals` trong `unity/Assets/ZombieAnimation/Special/`. `RigZombieView.StateName` phụ thuộc `BakedZombieView.SelectState`. Cần tách hàm chọn trạng thái và cập nhật các chỗ gọi trước khi xoá `BakedZombieView`. |
-| Vị trí hàng ký hiệu | `symbolOffset` của BossZomboss `(0, 2.05)`, Snorkel `(0, 1.48)`, Balloon `(0, 1.38)` và Bungee `(0, 1.05)` được đặt cho sprite baked cũ. Các giá trị này có thể lệch với chiều cao rig mới và cần chỉnh bằng mắt trong Unity. |
 | Lệnh làn | Khi có cây laneBound, I và chữ số 2–5 là lệnh đổi làn và bị loại khỏi bể ký hiệu zombie. I vẫn là ký hiệu nhận dạng dùng ngoài ngữ cảnh đổi làn. Nhận dạng 2–5 bằng nét vẽ thật trên điện thoại chưa được kiểm chứng. [Tài liệu AI](ai-recognition.md), [test plan](test-plan.md). |
 | Nền hồ | Nền Map 3–4 đã chỉnh vùng nước theo tọa độ chân năm làn của AG-18 (1,35 / 0,46 / −0,42 / −1,22 / −2,05). Chờ kiểm tra trong Unity. [Map 3](evidence/map3-pool-lanes.jpg) · [Map 4](evidence/map4-pool-lanes.jpg). |
 | Sương map 4 | Gameplay fog áp dụng ở 4-4 và 4-6. Các màn map 4 còn lại chỉ có lớp sương trang trí; lớp đó không đổi điều kiện hiển thị ký hiệu. [Test plan](test-plan.md). |
