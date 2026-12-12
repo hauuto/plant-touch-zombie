@@ -160,6 +160,7 @@ namespace PlantTouchZombie.Gameplay
         private Func<ZombieController, SymbolEntry> _symbolProvider;
 
         private float _baseWalkSpeed;
+        public float WalkAnimationRate { get; private set; } = 1f;
         private float _loseLineX;
         private float _slowMultiplier = 1f;
         private float _slowTimer = 0f;
@@ -607,7 +608,11 @@ namespace PlantTouchZombie.Gameplay
             transform.localRotation = Quaternion.identity;
             if (_badgeRoot != null) _badgeRoot.gameObject.SetActive(false);
             if (_countdownText != null) _countdownText.gameObject.SetActive(false);
-            if (_animator != null) _animator.SetTrigger("Die");
+            if (_animator != null)
+            {
+                _animator.speed = 1f;
+                _animator.SetTrigger("Die");
+            }
             if (_faceView != null) _faceView.PlayDeath();
             if (Data != null && Data.zombieType == ZombieType.BombCart)
             {
@@ -744,6 +749,9 @@ namespace PlantTouchZombie.Gameplay
 
             float speed = _baseWalkSpeed * EffectiveSpeedMultiplier * _slowMultiplier;
             bool hopping = Data.hops && !_lostPogo;
+            if (Data.hops && !hopping) speed = _baseWalkSpeed * Data.walkSpeedMultiplier * _slowMultiplier;
+            WalkAnimationRate = speed / Mathf.Max(0.01f, _baseWalkSpeed);
+            if (_animator != null) _animator.speed = WalkAnimationRate;
 
             // pogo vault in progress
             if (_vaultTimer > 0f)
@@ -782,7 +790,6 @@ namespace PlantTouchZombie.Gameplay
             if (hopping) UpdateHop(speed);
             else
             {
-                if (Data.hops) speed = _baseWalkSpeed * Data.walkSpeedMultiplier * _slowMultiplier;
                 var pos = transform.position + Vector3.left * (speed * Time.deltaTime);
                 if (_laneLayout != null && _laneLayout.ActiveMapIndex == 5)
                 {

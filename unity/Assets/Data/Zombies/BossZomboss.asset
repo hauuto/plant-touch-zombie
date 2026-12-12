@@ -33,9 +33,10 @@ MonoBehaviour:
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: 97ad45e566bc5bbb97f38c11186e14fb, type: 3}
   bakedVisuals: {fileID: 11400000, guid: dfd8dcaabb349b44fb13776af737e922, type: 2}
-  animatorController: {fileID: 9100000, guid: c04000c0c54e5e3408000e852ab87611, type: 2}
+  animatorController: {fileID: 0}
   defaultSprite: {fileID: 7229946936006681999, guid: f9fbfde4f9a450d4f83b090a999215b6, type: 3}
   visualScale: 0.78
+  visualHeight: 2.80
   symbolOffset: {x: 0, y: 2.05}
   spawnSfx: {fileID: 8300000, guid: 13f29b64d425d3645a522d3b72d7862f, type: 3}
   deathSfx: {fileID: 8300000, guid: 911502d6e232bae40afcdbec215e341f, type: 3}
