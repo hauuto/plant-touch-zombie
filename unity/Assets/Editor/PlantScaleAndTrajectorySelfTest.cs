@@ -32,7 +32,8 @@ namespace PlantTouchZombie.Editor
                 else Debug.LogError(line);
             }
 
-            // C1: All 5 plant placeholder sprites match calibrated world height (1.0x Peashooter = 0.60 wu; MelonPult = 1.15x = 0.69 wu)
+            // C1: All 5 plant placeholder sprites match tiered world height (Peashooter = 0.60 wu):
+            //     StraightShroom/LobShroom ~1.00x (0.60), Repeater ~1.10x (0.66), CabbagePult ~1.45x (0.87), MelonPult ~1.60x (0.96).
             {
                 const float peaVisH = 0.60f;
                 var rep = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Plants/Repeater/PvZPlaceholder/Repeater_placeholder.png");
@@ -47,13 +48,14 @@ namespace PlantTouchZombie.Editor
                 float strH = str != null ? str.bounds.size.y : 0f;
                 float lobH = lob != null ? lob.bounds.size.y : 0f;
 
-                bool ok = Mathf.Abs(repH - peaVisH) < 0.02f
-                    && Mathf.Abs(cabH - peaVisH) < 0.02f
-                    && Mathf.Abs(strH - peaVisH) < 0.02f
+                bool ok = Mathf.Abs(strH - peaVisH) < 0.02f
                     && Mathf.Abs(lobH - peaVisH) < 0.02f
-                    && Mathf.Abs(melH - peaVisH * 1.15f) < 0.02f;
+                    && Mathf.Abs(repH - peaVisH * 1.10f) < 0.02f
+                    && Mathf.Abs(cabH - peaVisH * 1.45f) < 0.03f
+                    && Mathf.Abs(melH - peaVisH * 1.60f) < 0.03f
+                    && (melH * 1.28f) <= 1.25f;
                 Check("C1_CalibratedPlantWorldHeights", ok,
-                    $"rep={repH:F3}, cab={cabH:F3}, str={strH:F3}, lob={lobH:F3} (exp ~0.60), mel={melH:F3} (exp ~0.69)");
+                    $"str={strH:F3}, lob={lobH:F3} (1.0x), rep={repH:F3} (1.1x), cab={cabH:F3} (1.45x), mel={melH:F3} (1.6x, scaled={melH * 1.28f:F3})");
             }
 
             // C2: PvZWaterAssets loaded with LilyPad, PlantShadow, 6 splash frames, and 3 water SFX

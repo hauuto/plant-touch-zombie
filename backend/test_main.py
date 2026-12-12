@@ -4,7 +4,7 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from main import app
+from main import MAX_INT32, MAX_RUN_DURATION_S, app
 
 
 @pytest.fixture
@@ -69,7 +69,7 @@ def test_save_score(client, player_id):
 def test_progress_returns_best_score_per_level(client, player_id):
     path = f"/players/{player_id}"
     assert client.get(f"{path}/progress").json() == {"levels": []}
-    for level, score, stars in [(6, 20, 1), (1, 10, 3), (1, 30, 2), (1, 30, 3), (1, 25, 4)]:
+    for level, score, stars in [(6, 20, 1), (1, 10, 3), (1, 30, 2), (1, 30, 3), (1, 25, 3)]:
         response = client.post(f"{path}/scores", json={
             "level": level, "score": score, "stars": stars,
         })
@@ -348,3 +348,162 @@ def test_explicit_map_and_stage(client, player_id, endpoint, status):
     ]
     assert client.get(f"/players/{player_id}/progress").json()["levels"] == expected
     assert client.get(f"/players/{player_id}/stats").json()["best"] == expected
+
+
+@pytest.fixture
+def run_payload():
+    return {
+        "map": 1, "stage": 1, "won": True, "score": 20, "stars": 1,
+        "duration_s": 5.0, "strokes_total": 2, "strokes_correct": 1,
+        "mistakes": 1, "zombies_killed": 1,
+    }
+
+
+@pytest.mark.parametrize("headers", [{}, {"X-API-Key": "wrong"}], ids=["absent", "wrong"])
+def test_auth_required_before_write_or_stats(client, player_id, run_payload, headers):
+    prefix = f"/players/{player_id}"
+    requests = [
+        ("POST", "/players", {}),
+        ("POST", f"{prefix}/scores", {"level": 1, "score": 0, "stars": 0}),
+        ("POST", f"{prefix}/runs", run_payload),
+        ("GET", f"{prefix}/stats", None),
+        ("GET", "/stats/overview", None),
+    ]
+    for method, path, payload in requests:
+        request = client.build_request(method, path, json=payload)
+        request.headers.pop("X-API-Key", None)
+        request.headers.update(headers)
+        assert client.send(request).status_code == 401, path
+
+
+def test_health_without_server_or_client_key(client, monkeypatch):
+    monkeypatch.delenv("API_KEY")
+    request = client.build_request("GET", "/health")
+    request.headers.pop("X-API-Key")
+    response = client.send(request)
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("won", "true"), ("score", "20"), ("duration_s", "5"),
+    ("score", -1), ("stars", -1), ("stars", 4), ("duration_s", -0.1),
+    ("strokes_total", -1), ("strokes_correct", -1),
+    ("mistakes", -1), ("zombies_killed", -1),
+])
+def test_reject_invalid_run_fields(client, player_id, run_payload, field, value):
+    assert client.post(f"/players/{player_id}/runs", json={
+        **run_payload, field: value,
+    }).status_code == 422
+
+
+def test_missing_required_fields(client, player_id, run_payload):
+    prefix = f"/players/{player_id}"
+    del run_payload["duration_s"]
+    assert client.post(f"{prefix}/runs", json=run_payload).status_code == 422
+    assert client.post(f"{prefix}/scores", json={"level": 1, "score": 0}).status_code == 422
+    assert client.post("/players", json={"nickname": 42}).status_code == 422
+
+
+def test_run_zero_and_large_sqlite_integer_boundaries(client, player_id, run_payload):
+    prefix = f"/players/{player_id}"
+    zero = dict.fromkeys(("score", "stars", "duration_s", "strokes_total",
+                          "strokes_correct", "mistakes", "zombies_killed"), 0)
+    assert client.post(f"{prefix}/runs", json={**run_payload, **zero}).status_code == 201
+    large = MAX_INT32
+    assert client.post(f"{prefix}/runs", json={
+        **run_payload, "score": large, "stars": 3,
+    }).status_code == 201
+    assert client.get(f"{prefix}/progress").json()["levels"][0]["score"] == large
+    assert client.post(f"{prefix}/runs", json={**run_payload, "score": large + 1}).status_code == 422
+
+
+def test_scores_should_reject_negative_score(client, player_id):
+    assert client.post(f"/players/{player_id}/scores", json={
+        "level": 1, "score": -1, "stars": 0,
+    }).status_code == 422
+
+
+@pytest.mark.parametrize("score", [MAX_INT32 + 1, 1 << 63])
+def test_runs_should_reject_scores_above_sqlite_limit(client, player_id, run_payload, score):
+    assert client.post(f"/players/{player_id}/runs", json={
+        **run_payload, "score": score,
+    }).status_code == 422
+
+
+@pytest.mark.parametrize("stars", [-1, 4])
+def test_scores_reject_invalid_stars(client, player_id, stars):
+    assert client.post(f"/players/{player_id}/scores", json={
+        "level": 1, "score": 0, "stars": stars,
+    }).status_code == 422
+
+
+def test_scores_accept_maximum_score(client, player_id):
+    path = f"/players/{player_id}"
+    payload = {"level": 1, "score": MAX_INT32, "stars": 3}
+    assert client.post(f"{path}/scores", json=payload).status_code == 200
+    assert client.get(f"{path}/progress").json()["levels"][0]["score"] == MAX_INT32
+    assert client.post(f"{path}/scores", json={**payload, "score": MAX_INT32 + 1}).status_code == 422
+
+
+def test_run_duration_boundary(client, player_id, run_payload):
+    path = f"/players/{player_id}/runs"
+    assert client.post(path, json={**run_payload, "duration_s": MAX_RUN_DURATION_S}).status_code == 201
+    assert client.post(path, json={**run_payload, "duration_s": MAX_RUN_DURATION_S + 0.001}).status_code == 422
+
+
+@pytest.mark.parametrize("field", ["strokes_total", "strokes_correct", "mistakes", "zombies_killed"])
+def test_run_counters_reject_values_above_maximum(client, player_id, run_payload, field):
+    payload = {**run_payload, "strokes_total": MAX_INT32, field: MAX_INT32 + 1}
+    response = client.post(f"/players/{player_id}/runs", json=payload)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", field]
+
+
+@pytest.mark.parametrize("field", ["correct", "wrong"])
+def test_symbol_counters_reject_values_above_maximum(client, player_id, run_payload, field):
+    payload = {**run_payload, "symbols": {"circle": {"correct": 0, "wrong": 0, field: MAX_INT32 + 1}}}
+    assert client.post(f"/players/{player_id}/runs", json=payload).status_code == 422
+
+
+def test_stats_aggregate_beyond_int32(client, player_id, run_payload):
+    path = f"/players/{player_id}"
+    payload = {
+        **run_payload,
+        "strokes_total": MAX_INT32,
+        "strokes_correct": MAX_INT32,
+        "mistakes": MAX_INT32,
+        "zombies_killed": MAX_INT32,
+        "symbols": {"circle": {"correct": MAX_INT32, "wrong": MAX_INT32}},
+    }
+    for _ in range(2):
+        assert client.post(f"{path}/runs", json=payload).status_code == 201
+    stats = client.get(f"{path}/stats").json()
+    assert stats["strokes_total"] == stats["strokes_correct"] == stats["zombies_killed"] == 2 * MAX_INT32
+    overview = client.get("/stats/overview").json()
+    assert overview["accuracy"] == 1.0
+    for body in (stats, overview):
+        assert body["symbols"] == [
+            {"symbol_id": "circle", "correct": 2 * MAX_INT32, "wrong": 2 * MAX_INT32, "accuracy": 0.5},
+        ]
+
+
+def test_duplicate_run_requests_are_counted_separately(client, player_id, run_payload):
+    prefix = f"/players/{player_id}"
+    run_payload["symbols"] = {"circle": {"correct": 1, "wrong": 0}}
+    first = client.post(f"{prefix}/runs", json=run_payload)
+    second = client.post(f"{prefix}/runs", json=run_payload)
+    assert (first.status_code, second.status_code) == (201, 201)
+    assert second.json()["run_id"] > first.json()["run_id"]
+    stats = client.get(f"{prefix}/stats").json()
+    assert stats["total_runs"] == stats["wins"] == 2
+    assert len(stats["best"]) == 1
+    assert stats["symbols"][0]["correct"] == 2
+
+
+def test_empty_database_overview(client):
+    response = client.get("/stats/overview")
+    assert response.status_code == 200
+    assert response.json() == {
+        "players": 0, "runs": 0, "wins": 0, "accuracy": None, "symbols": [],
+    }

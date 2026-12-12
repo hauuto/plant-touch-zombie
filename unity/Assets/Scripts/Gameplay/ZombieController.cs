@@ -15,6 +15,37 @@ namespace PlantTouchZombie.Gameplay
         public SymbolEntry CurrentSymbol => _chain.Count > 0 ? _chain[0] : null;
         public bool IsAlive { get; private set; }
         public bool IsPendingDeath { get; private set; }
+        public bool ArmorDropped { get; private set; }
+        public event Action<ZombieController> OnArmorDropped;
+
+        public static bool HasArmor(ZombieType type)
+        {
+            return type == ZombieType.Conehead
+                || type == ZombieType.Buckethead
+                || type == ZombieType.Football
+                || type == ZombieType.ScreenDoor
+                || type == ZombieType.Newspaper;
+        }
+
+        public static int GetArmorBreakHp(ZombieData data)
+        {
+            if (data == null || !HasArmor(data.zombieType)) return 0;
+            // Base unarmored body has 2 HP; armor breaks once remaining HP drops to <= 2.
+            return Mathf.Min(2, Mathf.Max(1, data.maxHp - 1));
+        }
+
+        public static string GetArmorResourcePath(ZombieType type)
+        {
+            switch (type)
+            {
+                case ZombieType.Conehead: return "ArmorDrops/Armor_Cone";
+                case ZombieType.Buckethead: return "ArmorDrops/Armor_Bucket";
+                case ZombieType.Football: return "ArmorDrops/Armor_Helmet";
+                case ZombieType.ScreenDoor: return "ArmorDrops/Armor_ScreenDoor";
+                case ZombieType.Newspaper: return "ArmorDrops/Armor_Newspaper";
+                default: return null;
+            }
+        }
         public int PendingIncomingDamage { get; private set; }
         public bool HasLethalPendingDamage => IsAlive && PendingIncomingDamage >= CurrentHp;
         public void AddPendingDamage(int amount) { if (amount > 0) PendingIncomingDamage += amount; }
@@ -51,6 +82,45 @@ namespace PlantTouchZombie.Gameplay
 
         public const float NewspaperRageSpeed = 1.8f;
         public const float BungeeDropSeconds = 0.5f;
+        public const float PoolWallClimbDuration = 1.2f;
+        public const float PoolWallClimbHeight = 0.95f;
+
+        private LaneLayout _laneLayout;
+        private float _wallClimbTimer;
+        private float _wallClimbDuration = PoolWallClimbDuration;
+
+        public bool IsClimbingWall => _wallClimbTimer > 0f;
+
+        public void AttachLaneLayout(LaneLayout layout)
+        {
+            _laneLayout = layout;
+        }
+
+        public void StartPoolWallClimb(float duration = PoolWallClimbDuration)
+        {
+            _wallClimbDuration = Mathf.Max(0.2f, duration);
+            _wallClimbTimer = _wallClimbDuration;
+            EvaluateWallClimb(0f, _laneY, out float wy, out float tilt);
+            var p = transform.position;
+            p.y = wy;
+            transform.position = p;
+            transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
+        }
+
+        /// <summary>
+        /// Pure trajectory evaluator for Map 3 & 4 right-wall climb entry:
+        /// t=0 starts at baseLaneY + PoolWallClimbHeight tilted forward (-14 deg);
+        /// t=1 lands smoothly at exact baseLaneY with tilt=0 deg and a subtle touchdown bounce.
+        /// </summary>
+        public static void EvaluateWallClimb(float normalizedT, float baseLaneY, out float worldY, out float tiltDeg)
+        {
+            float u = Mathf.Clamp01(normalizedT);
+            float inv = 1f - u;
+            float dropOffset = inv * inv * PoolWallClimbHeight;
+            float bounce = u >= 0.85f ? Mathf.Sin(Mathf.Clamp01((u - 0.85f) / 0.15f) * Mathf.PI) * 0.06f : 0f;
+            worldY = baseLaneY + dropOffset + bounce;
+            tiltDeg = -14f * inv;
+        }
         public const int ZombossPhaseHp = 13;
         public const float ZombossPhaseTransitionStunSeconds = 2.0f;
         public const float ZombossImpDropIntervalSeconds = 8.0f;
@@ -136,14 +206,13 @@ namespace PlantTouchZombie.Gameplay
             _smashWindupOverride = seconds;
         }
 
-        private LaneLayout laneLayout;
-        public bool IsInPool => _laneTerrain == LaneTerrain.Water && laneLayout != null &&
-            transform.position.x >= laneLayout.poolLeftX && transform.position.x <= laneLayout.poolRightX;
+        public bool IsInPool => _laneTerrain == LaneTerrain.Water && _laneLayout != null &&
+            transform.position.x >= _laneLayout.poolLeftX && transform.position.x <= _laneLayout.poolRightX;
 
         public void SetLaneTerrain(LaneTerrain terrain, LaneLayout layout = null)
         {
             _laneTerrain = terrain;
-            laneLayout = layout;
+            if (layout != null) AttachLaneLayout(layout);
             SyncSnorkelWater();
         }
 
@@ -280,6 +349,7 @@ namespace PlantTouchZombie.Gameplay
             _symbolProvider = symbolProvider;
             IsAlive = true;
             IsPendingDeath = false;
+            ArmorDropped = false;
             _newspaperBroken = false;
             _balloonPopped = false;
             _bungeeDroppedImp = false;
@@ -418,6 +488,14 @@ namespace PlantTouchZombie.Gameplay
             }
         }
 
+        /// <summary>Subtle neutral pop pulse when player draws a symbol whose target already has lethal pending damage.</summary>
+        public void TriggerNeutralPulse()
+        {
+            _symbolPopTimer = Mathf.Max(_symbolPopTimer, 0.18f);
+        }
+
+        public float SymbolPopTimer => _symbolPopTimer;
+
         /// <summary>Legacy API: replaces the whole chain with one symbol.</summary>
         public void SetSymbol(SymbolEntry symbol)
         {
@@ -530,6 +608,31 @@ namespace PlantTouchZombie.Gameplay
 
             CurrentHp -= amount;
             _hitFlashTimer = 0.14f;
+
+            // L3: Armor drop when armor HP reaches 0 (CurrentHp <= GetArmorBreakHp).
+            // Drops at most once, swaps Conehead/Buckethead/Football body to unarmored sprite while preserving symbol/speed/HP.
+            if (!ArmorDropped && Data != null && HasArmor(Data.zombieType) && CurrentHp <= GetArmorBreakHp(Data))
+            {
+                ArmorDropped = true;
+                // Articulated zombies already detach their own equipment at the damage thresholds.
+                if (!(_faceView is RigZombieView))
+                {
+                    string resPath = GetArmorResourcePath(Data.zombieType);
+                    Sprite armorSprite = !string.IsNullOrEmpty(resPath) ? Resources.Load<Sprite>(resPath) : null;
+                    int baseSort = (_faceView != null && _faceView.Body != null) ? _faceView.Body.sortingOrder : ((LaneIndex + 1) * 20 + 2);
+                    int armorSort = baseSort + 14;
+                    if (armorSprite != null)
+                    {
+                        FallingArmorPiece.Spawn(armorSprite, transform.position + Vector3.up * 1.15f, armorSort);
+                    }
+                    if (CurrentHp > 0 && _faceView != null
+                        && (Data.zombieType == ZombieType.Conehead || Data.zombieType == ZombieType.Buckethead || Data.zombieType == ZombieType.Football))
+                    {
+                        _faceView.SwapToUnarmoredBody();
+                    }
+                }
+                OnArmorDropped?.Invoke(this);
+            }
 
             if (CurrentHp <= 0)
             {
@@ -770,7 +873,21 @@ namespace PlantTouchZombie.Gameplay
             else
             {
                 if (Data.hops) speed = _baseWalkSpeed * Data.walkSpeedMultiplier * _slowMultiplier;
-                transform.position += Vector3.left * (speed * Time.deltaTime);
+                var pos = transform.position + Vector3.left * (speed * Time.deltaTime);
+                if (_laneLayout != null && _laneLayout.ActiveMapIndex == 5)
+                {
+                    _laneY = _laneLayout.GetLaneFeetY(LaneIndex, pos.x);
+                    pos.y = _laneY;
+                }
+                if (_wallClimbTimer > 0f)
+                {
+                    _wallClimbTimer = Mathf.Max(0f, _wallClimbTimer - Time.deltaTime);
+                    float u = 1f - (_wallClimbTimer / Mathf.Max(0.01f, _wallClimbDuration));
+                    EvaluateWallClimb(u, _laneY, out float wy, out float tilt);
+                    pos.y = wy;
+                    transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
+                }
+                transform.position = pos;
                 SyncSnorkelWater();
                 if (_faceView != null) _faceView.SetWalking(true);
             }

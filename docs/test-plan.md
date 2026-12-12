@@ -107,3 +107,32 @@ Mỗi lượt dùng một thư mục `docs/evidence/test-plan/<ngay-YYYY-MM-DD>/
 | Thông số chọn cây | Mở 1-6, 3-5 và 5-5. So tên, thông số hiển thị và lựa chọn hợp lệ với PlantData; xác nhận cây xuất hiện trong màn. | Số lựa chọn và thông số khớp dữ liệu, cặp bắt buộc không thể chọn sai kiểu. | NOT RUN |
 | Nhận dạng 19 lớp | Dùng APK thật vẽ 15 ký hiệu và 2–5. Đối chiếu nhận dạng, từ chối và lệnh làn. Kiểm tra scene với ngưỡng prob 0,70 và dist 0,35. | Ký hiệu thường chọn mục tiêu, số 2–5 chỉ chuyển làn; mẫu không đạt ngưỡng bị từ chối. | NOT RUN |
 | FPS và tổng hợp Azure | Chạy tải khoảng 26 zombie đồng thời, xác nhận số thực và ghi frame time trên thiết bị. Chụp `/stats/overview` trước/sau một lượt và gửi lại sau khi offline. | Có số đo cùng cấu hình thiết bị; tổng lượt và wins thay đổi phù hợp dữ liệu gửi trong cửa sổ thử cô lập. Ngưỡng FPS đạt: THIẾU. | NOT RUN |
+
+## 8. Kiểm thử tự động trong Unity (batchmode)
+
+Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point với `-batchmode -projectPath <unity> -executeMethod <entry-point> -logFile <log>`. Kiểm tra điều kiện riêng trong mã trước khi chạy: `RunJsonSelfTest` cần backend thử, nhóm AI cần ONNX và metadata. Các runner gameplay có thể tự vào Play Mode, vì vậy để runner điều khiển thoát nếu cần. CX-6 chưa chạy Unity. Cột cuối ghi tình trạng log mới nhất của vòng AG-15/AG-16; các bằng chứng lịch sử ở docs/evidence vẫn giữ nguyên.
+
+| Nhóm | Mục đích | Giá trị -executeMethod | Kết quả lần chạy gần nhất |
+|---|---|---|---|
+| `AiStrokeGameplayCheck` | Replay nét vẽ và luồng nhận dạng | `PlantTouchZombie.EditorTools.AiStrokeGameplayCheck.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `AudioSelectionSelfTest` | Chọn nhạc và âm thanh môi trường | `PlantTouchZombie.Editor.AudioSelectionSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `BakedZombieIntegrationCheck` | Kiểm tra 30 màn với zombie baked và rơi đầu | `PlantTouchZombie.EditorTools.BakedZombieIntegrationCheck.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `DeferredHitSelfTest` | Sát thương khi đạn chạm | `PlantTouchZombie.Editor.DeferredHitSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `HeroFiringRulesSelfTest` | Chọn cây và mục tiêu hợp lệ | `PlantTouchZombie.Editor.HeroFiringRulesSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `LaneAlignmentSelfTest` | Căn làn nước và lá sen cố định | `PlantTouchZombie.Editor.LaneAlignmentSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `LobProjectileSelfTest` | Quỹ đạo và xử lý đạn vòng cầu | `PlantTouchZombie.Editor.LobProjectileSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `Map4FogSelfTest` | Hiển thị ký hiệu và lớp sương map 4 | `PlantTouchZombie.Editor.Map4FogSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `NoIOnLaneBoundSelfTest` | Loại I và chữ số khỏi bể ký hiệu ở màn laneBound | `PlantTouchZombie.Editor.NoIOnLaneBoundSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `P0FeedbackAndBudgetSelfTest` | Phản hồi, tín hiệu hình ảnh và giới hạn texture Android | `PlantTouchZombie.Editor.P0FeedbackAndBudgetSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `PartALaneSelfTest` | Đổi làn và quy tắc nấm | `PlantTouchZombie.Editor.PartALaneSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `PartAPlantPickerSelfTest` | Quy tắc chọn cây | `PlantTouchZombie.Editor.PartAPlantPickerSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `PartBZombiesSelfTest` | Hành vi zombie đặc biệt | `PlantTouchZombie.Editor.PartBZombiesSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `PartCBossFogSelfTest` | Pha boss và sương | `PlantTouchZombie.Editor.PartCBossFogSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `PlantPickerLayoutSelfTest` | Bố cục màn chọn cây | `PlantTouchZombie.Editor.PlantPickerLayoutSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `PlantScaleAndTrajectorySelfTest` | Kích thước cây và quỹ đạo đạn | `PlantTouchZombie.Editor.PlantScaleAndTrajectorySelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `PlantStatsTextSelfTest` | Nội dung thông số cây | `PlantTouchZombie.Editor.PlantStatsTextSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `PvZBakedZombieImportCheck` | Kiểm tra asset zombie baked | `PlantTouchZombie.EditorTools.PvZBakedZombieImportCheck.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `RunJsonSelfTest` | Payload lượt chơi và backend thử | `PlantTouchZombie.Editor.RunJsonSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `SymbolSlugMapperSelfTest` | Ánh xạ lớp nhận dạng | `PlantTouchZombie.Editor.SymbolSlugMapperSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `WaveGateSelfTest` | Điều kiện mở đợt zombie | `PlantTouchZombie.Editor.WaveGateSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `ZombieFaceGameplayCheck` | Hiển thị ký hiệu mặt zombie trong gameplay | `PlantTouchZombie.EditorTools.ZombieFaceGameplayCheck.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |

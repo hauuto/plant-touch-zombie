@@ -519,21 +519,35 @@ namespace PlantTouchZombie.Editor
                     sb.AppendLine($"Level_{lv:00} (symbolLevel={oldAsset.symbolLevel}, levelNumber={oldAsset.levelNumber}): {(same ? "IDENTICAL" : "MISMATCH")} [{string.Join(",", newIds)}]");
                 }
 
-                sb.AppendLine("=== AUDIT EXCLUDED SYMBOLS (M1S1, M2S1, M4S1) ===");
-                foreach (var (m, s, expectHasI) in new[] { (1, 1, true), (2, 1, false), (4, 1, false) })
+                sb.AppendLine("=== AUDIT EXCLUDED SYMBOLS (ALL 30 STAGES: NO DIGITS; NO 'I' ON LANE-BOUND) ===");
+                for (int m = 1; m <= 5; m++)
                 {
-                    var lvAsset = AssetDatabase.LoadAssetAtPath<LevelData>($"{LevelsRoot}/Map{m}/M{m}S{s}.asset");
-                    if (lvAsset == null)
+                    for (int s = 1; s <= 6; s++)
                     {
-                        sb.AppendLine($"M{m}S{s}: MISSING");
-                        failures++;
-                        continue;
+                        var lvAsset = AssetDatabase.LoadAssetAtPath<LevelData>($"{LevelsRoot}/Map{m}/M{m}S{s}.asset");
+                        if (lvAsset == null)
+                        {
+                            sb.AppendLine($"M{m}S{s}: MISSING");
+                            failures++;
+                            continue;
+                        }
+                        var ids = db.GetPoolForLevel(lvAsset).Select(sym => sym.id).ToList();
+                        bool hasDigit = ids.Any(SymbolDatabase.IsLaneCommandDigit);
+                        bool hasI = ids.Any(SymbolDatabase.IsLaneCommandI);
+                        bool expectNoI = lvAsset.IsMushroomStage;
+                        bool okDigits = !hasDigit;
+                        bool okI = !expectNoI || !hasI;
+                        bool okM1S1 = !(m == 1 && s == 1) || hasI;
+                        if (!okDigits || !okI || !okM1S1)
+                        {
+                            failures++;
+                            sb.AppendLine($"M{m}S{s}: FAIL (isMushroom={lvAsset.IsMushroomStage}, hasI={hasI}, hasDigit={hasDigit}) [{string.Join(",", ids)}]");
+                        }
+                        else if (lvAsset.IsMushroomStage || (m == 1 && s == 1))
+                        {
+                            sb.AppendLine($"M{m}S{s} (symbolLevel={lvAsset.symbolLevel}, isMushroom={lvAsset.IsMushroomStage}, count={ids.Count}, hasI={hasI}, hasDigit={hasDigit}): OK");
+                        }
                     }
-                    var ids = db.GetPoolForLevel(lvAsset).Select(sym => sym.id).ToList();
-                    bool hasI = ids.Contains("I");
-                    bool okI = (hasI == expectHasI);
-                    if (!okI) failures++;
-                    sb.AppendLine($"M{m}S{s} (symbolLevel={lvAsset.symbolLevel}, isMushroom={lvAsset.IsMushroomStage}, hasI={hasI}, expectedHasI={expectHasI}): {(okI ? "OK" : "FAIL")} [{string.Join(",", ids)}]");
                 }
             }
 

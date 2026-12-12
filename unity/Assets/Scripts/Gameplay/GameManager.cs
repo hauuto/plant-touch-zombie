@@ -68,10 +68,14 @@ namespace PlantTouchZombie.Gameplay
         public event Action<int> OnVictory;
         public event Action OnGameOver;
         public event Action<string, bool> OnSymbolCastFeedback;
+        public event Action<string> OnRedundantLethalCastFeedback;
         public event Action<bool> OnHugeWave;            // arg: isFinal
         public event Action<int> OnCountdownStep;        // 0 = Ready, 1 = Set, 2 = Plant
+        public int RedundantLethalCasts { get; private set; }
 
         private readonly List<PlantController> _heroPlants = new List<PlantController>();
+        private readonly List<GameObject> _poolLilyPads = new List<GameObject>();
+        public IReadOnlyList<GameObject> PoolLilyPads => _poolLilyPads;
         private PlantController PrimaryActivePlant => _heroPlants.Count > 0 ? _heroPlants[0] : null;
         private readonly SymbolVisibility _symbolVisibility = new SymbolVisibility();
         private SunManager _sun;
@@ -97,6 +101,33 @@ namespace PlantTouchZombie.Gameplay
             if (_sun == null) _sun = gameObject.AddComponent<SunManager>();
             _planting = GetComponent<PlantingController>();
             if (_planting == null) _planting = gameObject.AddComponent<PlantingController>();
+        }
+
+        private void RebuildFixedPoolLilyPads()
+        {
+            for (int i = 0; i < _poolLilyPads.Count; i++)
+            {
+                if (_poolLilyPads[i] != null) Destroy(_poolLilyPads[i]);
+            }
+            _poolLilyPads.Clear();
+
+            if (_currentLevel == null || laneLayout == null) return;
+            if (_currentLevel.mapIndex != 3 && _currentLevel.mapIndex != 4) return;
+
+            var waterAssets = PvZWaterAssets.Instance;
+            Sprite padSprite = waterAssets != null ? waterAssets.lilyPad : null;
+
+            for (int l = 0; l < LaneLayout.LaneCount; l++)
+            {
+                if (GetLaneTerrain(l) != LaneTerrain.Water) continue;
+                var pad = new GameObject($"PoolLilyPad_Lane{l}");
+                pad.transform.position = new Vector3(laneLayout.plantX + 0.08f, laneLayout.GetHeroY(l, true) - 0.02f, 0f);
+                pad.transform.localScale = new Vector3(0.78f, 0.78f, 1f);
+                var sr = pad.AddComponent<SpriteRenderer>();
+                sr.sprite = padSprite;
+                sr.sortingOrder = laneLayout.GetSortingOrderForLane(l, 1);
+                _poolLilyPads.Add(pad);
+            }
         }
 
         private PlantData FindPlantData(PlantType type)
@@ -191,10 +222,18 @@ namespace PlantTouchZombie.Gameplay
             _strokesTotal = 0;
             _strokesCorrect = 0;
             _zombiesKilled = 0;
+            RedundantLethalCasts = 0;
             _symbolStats.Clear();
             _levelStartTime = Time.time;
             bool isMap4 = _currentLevel != null && _currentLevel.mapIndex == 4;
             _symbolVisibility.Reset(_currentLevel.fogEnabled, decorativeFog: isMap4);
+
+            // Apply per-map lane Y coordinates (Maps 3 & 4 align water lanes 2 & 3 inside the pool rectangle)
+            if (laneLayout != null)
+            {
+                laneLayout.ApplyForMap(_currentLevel != null ? _currentLevel.mapIndex : 1);
+            }
+            RebuildFixedPoolLilyPads();
             _stunUntil = 0f;
             _lastMatchTime = -10f;
             IsPlaying = true;
@@ -215,9 +254,6 @@ namespace PlantTouchZombie.Gameplay
                 else
                     backgroundRenderer.sprite = _currentLevel.isNight ? nightBackground : dayBackground;
             }
-
-            // Build level symbol pool
-            _levelSymbolPool = symbolDatabase.GetPoolForLevel(_currentLevel);
 
             // Reset lawn plants & economy
             SupportPlant.DestroyAll();
@@ -252,12 +288,20 @@ namespace PlantTouchZombie.Gameplay
                 plantObj.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetHeroY(lane, water), 0f);
                 var pc = plantObj.AddComponent<PlantController>();
                 pc.Initialize(pd, laneLayout.GetSortingOrderForLane(lane, 5));
+                if ((_currentLevel.mapIndex == 3 || _currentLevel.mapIndex == 4) && PlantController.IsLargePlantType(pd.plantType))
+                {
+                    pc.SetMapScaleMultiplier(PlantController.PoolMapLargePlantScaleMultiplier);
+                }
                 pc.SetLane(lane, water);
                 var heroSlot = plantObj.AddComponent<SupportPlant>();
                 heroSlot.Init(SupportPlantKind.Hero, lane, 0, 0, _plantCtx);
                 heroSlot.OnDied += _ => HandleGameOver(null);
                 _heroPlants.Add(pc);
             }
+
+            // Build level symbol pool AFTER spawning hero plants so player-picked laneBound plants
+            // (e.g. StraightShroom on 5-5/5-6) also exclude lane-command "I" from zombie symbols.
+            _levelSymbolPool = symbolDatabase.GetPoolForLevel(_currentLevel, HasLaneBoundHero);
 
             // Wire spawner events
             waveSpawner.OnProgressChanged -= HandleProgressChanged;
@@ -388,28 +432,44 @@ namespace PlantTouchZombie.Gameplay
             }
 
             var matching = new List<ZombieController>();
-            bool anyMatchingWithLethalPending = false;
+            var matchingWithLethalPending = new List<ZombieController>();
             var active = waveSpawner.ActiveZombies;
             for (int i = 0; i < active.Count; i++)
             {
                 var z = active[i];
                 if (z != null && z.IsTargetable && z.CurrentSymbol != null && z.CurrentSymbol.id == symbolId)
                 {
+                    // L2: Zombies hidden inside persistent zone fog (4-4 / 4-6 right 40%) CANNOT be targeted by drawn symbols.
+                    // Global temporary hide (IsAllHidden: boss/spores) still permits memory-based casting.
+                    bool hiddenByZoneFog = laneLayout != null
+                        && _symbolVisibility.IsHiddenByZoneFogAtX(z.transform.position.x, laneLayout.loseLineX, laneLayout.spawnX);
+                    if (hiddenByZoneFog || (!z.IsSymbolVisible && !_symbolVisibility.IsAllHidden))
+                    {
+                        continue;
+                    }
                     if (z.HasLethalPendingDamage)
                     {
-                        anyMatchingWithLethalPending = true;
+                        matchingWithLethalPending.Add(z);
                         continue;
                     }
                     matching.Add(z);
                 }
             }
 
-            if (matching.Count == 0 && anyMatchingWithLethalPending)
+            if (matching.Count == 0 && matchingWithLethalPending.Count > 0)
             {
-                // A lethal projectile is already in flight to the matching zombie(s); ignore redundant cast without stunning.
+                // A lethal projectile is already in flight to the matching zombie(s):
+                // give neutral "Đã xử lý" feedback + subtle pulse without firing, stunning, or skewing accuracy.
+                RedundantLethalCasts++;
+                for (int i = 0; i < matchingWithLethalPending.Count; i++)
+                {
+                    if (matchingWithLethalPending[i] != null)
+                        matchingWithLethalPending[i].TriggerNeutralPulse();
+                }
+                OnRedundantLethalCastFeedback?.Invoke(symbolId);
                 GameplayTrace.Record(new GameplayTrace.Entry
                 {
-                    kind = "cast_ignored", castId = traceCastId, symbol = symbolId,
+                    kind = "cast_already_handled", castId = traceCastId, symbol = symbolId,
                     detail = "matching_zombie_already_has_lethal_pending_damage"
                 });
                 return;
@@ -788,7 +848,9 @@ namespace PlantTouchZombie.Gameplay
                 {
                     var active = waveSpawner.ActiveZombies;
                     var sample = active[UnityEngine.Random.Range(0, active.Count)];
-                    if (sample != null && sample.IsAlive && sample.CurrentSymbol != null)
+                    if (sample != null && sample.IsAlive && sample.CurrentSymbol != null
+                        && !SymbolDatabase.IsLaneCommandDigit(sample.CurrentSymbol.id)
+                        && (!HasLaneBoundHero || !SymbolDatabase.IsLaneCommandI(sample.CurrentSymbol.id)))
                     {
                         return sample.CurrentSymbol;
                     }

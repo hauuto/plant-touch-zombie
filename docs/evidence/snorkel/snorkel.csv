@@ -1,7 +1,7 @@
 frame,x,phase,symbol
-0,2.970,walk,wave
+0,2.970,walk,heart
 39,2.575,dive,-
-99,1.968,surface,circle
+99,1.968,surface,triangle
 159,1.361,dive,-
-219,0.754,surface,wave
+219,0.754,surface,E
 279,0.147,dive,-

@@ -87,7 +87,7 @@ namespace PlantTouchZombie.EditorTools
             yield return null;
             var cabbage = UnityEngine.Object.FindObjectsByType<PlantController>()
                 .Single(p => p.Data.plantType == PlantType.CabbagePult);
-            var raft = cabbage.transform.Find("WaterRaft");
+            var raft = game.PoolLilyPads.Single(p => p.name == "PoolLilyPad_Lane3").transform;
             var victim = Target(cone,1,2);
             var loaded = cabbage.transform.Find("Basket/Loaded cabbage");
             Require(loaded && loaded.GetComponent<SpriteRenderer>().enabled,"Missing loaded cabbage");
@@ -304,14 +304,15 @@ namespace PlantTouchZombie.EditorTools
                     yield return null;
                     var hero = UnityEngine.Object.FindObjectsByType<PlantController>().Single(p => p.CurrentLane == row);
                     while (hero.IsSliding) yield return null;
-                    var pad = hero.transform.Find("WaterRaft");
+                    Require(game.PoolLilyPads.Count == 2 && !hero.transform.Find("WaterRaft"), "Fixed pads only");
+                    var pad = game.PoolLilyPads.SingleOrDefault(p => p.name == $"PoolLilyPad_Lane{row}");
                     if (row == 4)
                         Require((!pad || !pad.gameObject.activeInHierarchy) &&
                             Mathf.Abs(hero.transform.position.y - game.laneLayout.GetLaneY(row)) < .01f, "Return to grass");
                     else
                     {
-                        Require(pad && pad.gameObject.activeInHierarchy &&
-                            Mathf.Abs(pad.position.y - (row == 2 ? -.31f : -1.06f)) < .08f, "Pool placement " + index + "/" + row);
+                        Require(pad && pad.activeInHierarchy && Mathf.Abs(hero.transform.position.y - pad.transform.position.y) < .05f &&
+                            Mathf.Abs(pad.transform.position.y - (row == 2 ? -.31f : -1.06f)) < .08f, "Pool placement " + index + "/" + row);
                         Capture($"lily-{index}-{row}.png");
                     }
                 }

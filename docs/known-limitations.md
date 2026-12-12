@@ -2,10 +2,13 @@
 
 | Hạng mục | Giới hạn và căn cứ |
 |---|---|
-| Hình cây mới | Năm cây dùng hình tạm từ nguồn PvZ_Assets theo [manifest](assets-import-manifest.md) và [placeholder](level-placeholders.md). Đậu đôi và Nấm cầu là phương án tạo hình tạm, chưa phải thiết kế riêng cuối cùng. |
-| Chuyển động zombie | [Tài liệu import](pvz-symbols-import.md) mô tả ảnh toàn thân tĩnh và chuyển động tiến/nhún/lắc. Game đã có các hình theo trạng thái cho zombie mới, nhưng chưa có chu kỳ bước đi đầy đủ cho bộ hình tĩnh. [Tích hợp zombie](zombie-gameplay-integration.md). |
-| Chữ số 2–5 | Model 19 lớp và ánh xạ lệnh làn đã có. Đánh giá tập dữ liệu và fixture không thay cho kiểm chứng độc lập bằng nét vẽ thật trên điện thoại. [Tài liệu AI](ai-recognition.md), [test plan](test-plan.md). |
-| Nhạc nền | [Nguồn asset](licenses.md) liệt kê hai bản nền, một cho menu và một cho gameplay. Các hiệu ứng mưa, sấm và tiếng zombie là âm thanh môi trường. |
-| Nền hồ | Map 3–4 dùng nền gốc thiết kế sáu hàng cho sân năm làn. Tài liệu ghi một làn nước lệch viền hồ khoảng 0,21 đơn vị thế giới. [Ghi chú placeholder](level-placeholders.md). |
-| Phạm vi asset PvZ | Theo [ghi chú giấy phép](licenses.md), asset gốc được dùng trong đồ án học phần phi thương mại với sự cho phép của giảng viên. |
-| FPS Android | Chưa có kết quả đo xác nhận trên thiết bị thật theo ca khoảng 26 zombie đồng thời trong [test plan](test-plan.md). CX-5: `NOT RUN`. |
+| Hình cây mới | Năm cây dùng hình tạm theo [manifest](assets-import-manifest.md). Đậu đôi và Nấm cầu vẫn cần tạo hình cuối. |
+| Zombie baked | Hình toàn thân baked là ảnh tĩnh theo trạng thái. Chuyển động hiện có không tạo chu kỳ bước đi đầy đủ. Tách và tái xuất ảnh thân với ký hiệu riêng là hướng chưa triển khai. [Tài liệu import](pvz-symbols-import.md) và [tích hợp zombie](zombie-gameplay-integration.md). |
+| Lệnh làn | Khi có cây laneBound, I và chữ số 2–5 là lệnh đổi làn và bị loại khỏi bể ký hiệu zombie. I vẫn là ký hiệu nhận dạng dùng ngoài ngữ cảnh đổi làn. Nhận dạng 2–5 bằng nét vẽ thật trên điện thoại chưa được kiểm chứng. [Tài liệu AI](ai-recognition.md), [test plan](test-plan.md). |
+| Nền hồ | Map 3–4 dùng ảnh nền sáu hàng cho sân năm làn. Sau AG-15, LaneLayout.PoolMapLaneFeetY là 1.35, 0.40, -0.38, -1.15, -2.20. Khoảng cách không đều để căn theo số đo nền; mốc lệch 0,21 cũ không còn mô tả cấu hình này. THIẾU xác nhận bằng mắt cho tọa độ mới. |
+| Sương map 4 | Gameplay fog áp dụng ở 4-4 và 4-6. Các màn map 4 còn lại chỉ có lớp sương trang trí; lớp đó không đổi điều kiện hiển thị ký hiệu. [Test plan](test-plan.md). |
+| APK release có ký | THIẾU quy trình APK production đã ký. [Checklist release](release-checklist.md). |
+| Font | Lilita One và Bangers đã có tệp OFL trong repo. Chưa tìm thấy tham chiếu tên font trong script hoặc scene. [Giấy phép font](fonts-license.md). |
+| Nhạc nền | Hai bản nền menu và gameplay được xuất từ cùng nguồn mainmusic.mo3 của PvZ_Assets. Chưa có biến thể nguồn được ghi nhận. OST chính thức có bản quyền và không đưa vào Git. [Nguồn asset](licenses.md). |
+| Phạm vi asset PvZ | Repo công khai có art/audio PvZ dùng trong phạm vi đồ án phi thương mại theo cho phép của giảng viên. Cần thay art/audio trước khi phát hành công khai hoặc thương mại ngoài phạm vi đó. [Giấy phép](licenses.md). |
+| FPS Android | THIẾU phép đo trên thiết bị thật với khoảng 26 zombie đồng thời. CX-6: NOT RUN. [Test plan](test-plan.md). |

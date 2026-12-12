@@ -48,17 +48,47 @@ namespace PlantTouchZombie.Data
             return pool;
         }
 
+        public static bool IsLaneCommandI(string id)
+        {
+            return !string.IsNullOrEmpty(id) && string.Equals(id, "I", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool IsLaneCommandDigit(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            if (id.Length == 1 && id[0] >= '0' && id[0] <= '9') return true;
+            return string.Equals(id, "two", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "three", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "four", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "five", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static List<SymbolEntry> FilterPoolForStage(List<SymbolEntry> pool, bool excludeLaneCommandI)
+        {
+            if (pool == null) return new List<SymbolEntry>();
+            pool.RemoveAll(s => s == null
+                || IsLaneCommandDigit(s.id)
+                || (excludeLaneCommandI && IsLaneCommandI(s.id)));
+            return pool;
+        }
+
         public List<SymbolEntry> GetPoolForLevel(LevelData levelData)
+        {
+            return GetPoolForLevel(levelData, hasLaneBoundHero: false);
+        }
+
+        public List<SymbolEntry> GetPoolForLevel(LevelData levelData, bool hasLaneBoundHero)
         {
             if (levelData == null) return new List<SymbolEntry>();
             int effectiveLevel = levelData.symbolLevel > 0 ? levelData.symbolLevel : levelData.levelNumber;
             var pool = GetPoolForLevel(effectiveLevel, levelData.cumulativeSymbols);
             if (levelData.excludedSymbols != null && levelData.excludedSymbols.Count > 0)
             {
-                var excluded = new HashSet<string>(levelData.excludedSymbols);
+                var excluded = new HashSet<string>(levelData.excludedSymbols, StringComparer.OrdinalIgnoreCase);
                 pool.RemoveAll(s => s != null && excluded.Contains(s.id));
             }
-            return pool;
+            bool excludeI = hasLaneBoundHero || levelData.IsMushroomStage;
+            return FilterPoolForStage(pool, excludeI);
         }
     }
 }
