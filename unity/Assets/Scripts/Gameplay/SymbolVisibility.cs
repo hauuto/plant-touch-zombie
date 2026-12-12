@@ -16,8 +16,8 @@ namespace PlantTouchZombie.Gameplay
         public const float ShroomBossSporeSeconds = 2.5f;
         public const float FogBossFullFogSeconds = 3.0f;
 
-        public const float DecorativeFogAlpha = 0.115f;
-        public const float DecorativeFogLayer2Alpha = 0.065f;
+        public const float DecorativeFogAlpha = 0.21f;
+        public const float DecorativeFogLayer2Alpha = 0.11f;
         public const float GameplayFogAlpha = 0.48f;
         public const float GameplayFogLayer2Alpha = 0.24f;
         public const float FogDriftSpeed = 0.35f;
