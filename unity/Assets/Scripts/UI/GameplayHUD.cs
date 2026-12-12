@@ -67,6 +67,7 @@ namespace PlantTouchZombie.UI
             gameManager.OnVictory += ShowVictory;
             gameManager.OnGameOver += ShowGameOver;
             gameManager.OnSymbolCastFeedback += ShowCastFeedback;
+            gameManager.OnRedundantLethalCastFeedback += ShowAlreadyHandledFeedback;
             gameManager.OnHugeWave += ShowHugeWave;
             gameManager.OnCountdownStep += ShowCountdown;
         }
@@ -80,6 +81,7 @@ namespace PlantTouchZombie.UI
             gameManager.OnVictory -= ShowVictory;
             gameManager.OnGameOver -= ShowGameOver;
             gameManager.OnSymbolCastFeedback -= ShowCastFeedback;
+            gameManager.OnRedundantLethalCastFeedback -= ShowAlreadyHandledFeedback;
             gameManager.OnHugeWave -= ShowHugeWave;
             gameManager.OnCountdownStep -= ShowCountdown;
         }
@@ -186,6 +188,26 @@ namespace PlantTouchZombie.UI
             }
             if (!matched && JuiceManager.Instance != null) JuiceManager.Instance.Shake(0.05f);
             return;
+        }
+
+        private void ShowAlreadyHandledFeedback(string symbolId)
+        {
+            if (castFeedbackText == null) return;
+            if (_feedbackRoutine != null) StopCoroutine(_feedbackRoutine);
+            castFeedbackText.text = "Đã xử lý";
+            castFeedbackText.color = new Color(0.86f, 0.94f, 1.0f, 1f);
+            _feedbackRoutine = StartCoroutine(AlreadyHandledFeedbackRoutine());
+        }
+
+        private IEnumerator AlreadyHandledFeedbackRoutine()
+        {
+            castFeedbackText.gameObject.SetActive(true);
+            yield return Ease.Tween(0.14f, u =>
+            {
+                castFeedbackText.transform.localScale = Vector3.one * Mathf.LerpUnclamped(0.82f, 1f, u);
+            }, Ease.OutBack, unscaled: true);
+            yield return new WaitForSecondsRealtime(0.55f);
+            castFeedbackText.gameObject.SetActive(false);
         }
 
         private IEnumerator ShakeIcon()
