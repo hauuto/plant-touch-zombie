@@ -16,8 +16,8 @@ namespace PlantTouchZombie.Gameplay
         public const float ShroomBossSporeSeconds = 2.5f;
         public const float FogBossFullFogSeconds = 3.0f;
 
-        public const float DecorativeFogAlpha = 0.08f;
-        public const float DecorativeFogLayer2Alpha = 0.04f;
+        public const float DecorativeFogAlpha = 0.115f;
+        public const float DecorativeFogLayer2Alpha = 0.065f;
         public const float GameplayFogAlpha = 0.48f;
         public const float GameplayFogLayer2Alpha = 0.24f;
         public const float FogDriftSpeed = 0.35f;
@@ -93,6 +93,16 @@ namespace PlantTouchZombie.Gameplay
         public bool ShouldHideSymbolAtX(float zombieX, float loseLineX, float spawnX)
         {
             if (IsAllHidden) return true;
+            return IsHiddenByZoneFogAtX(zombieX, loseLineX, spawnX);
+        }
+
+        /// <summary>
+        /// True ONLY when persistent right-40% gameplay fog (4-4 / 4-6) hides the zombie's symbol.
+        /// Distinct from IsAllHidden (boss/spore global blind) so zone fog blocks targeting while
+        /// global temporary hide still permits memory-based casting.
+        /// </summary>
+        public bool IsHiddenByZoneFogAtX(float zombieX, float loseLineX, float spawnX)
+        {
             if (!FogEnabled) return false;
             float visibleMaxX = Mathf.Lerp(loseLineX, spawnX, FogVisibleLeftFraction);
             return zombieX > visibleMaxX;
@@ -101,12 +111,13 @@ namespace PlantTouchZombie.Gameplay
         private void UpdateOverlays(float loseLineX, float spawnX)
         {
             if (!Application.isPlaying) return;
-            ApplyOverlayLayout(loseLineX, spawnX);
+            ApplyOverlayLayout(loseLineX, spawnX, float.NaN, float.NaN);
         }
 
         /// <summary>
         /// Updates fog overlay transforms/colors/sorting even in EditMode batchmode tests so
-        /// renderer bounds, material, and sortingOrder invariants can be verified without Play Mode.
+        /// renderer bounds, material, and sortingOrder invariants can be verified without Play Mode
+        /// across arbitrary simulated camera aspect ratios.
         /// </summary>
         public bool TryBuildAndInspectFogOverlay(
             float loseLineX,
@@ -114,9 +125,11 @@ namespace PlantTouchZombie.Gameplay
             out Bounds rendererBounds,
             out Material material,
             out int sortOrder1,
-            out int sortOrder2)
+            out int sortOrder2,
+            float cameraRightX = float.NaN,
+            float cameraHalfHeight = float.NaN)
         {
-            ApplyOverlayLayout(loseLineX, spawnX);
+            ApplyOverlayLayout(loseLineX, spawnX, cameraRightX, cameraHalfHeight);
             if (_fogSr != null)
             {
                 rendererBounds = _fogSr.bounds;
@@ -132,8 +145,20 @@ namespace PlantTouchZombie.Gameplay
             return false;
         }
 
-        private void ApplyOverlayLayout(float loseLineX, float spawnX)
+        private void ApplyOverlayLayout(float loseLineX, float spawnX, float overrideCameraRightX, float overrideCameraHalfH)
         {
+            float camRightX = overrideCameraRightX;
+            float camHalfH = overrideCameraHalfH;
+            if (float.IsNaN(camRightX) || float.IsNaN(camHalfH))
+            {
+                var cam = Camera.main;
+                if (cam != null && cam.orthographic)
+                {
+                    if (float.IsNaN(camHalfH)) camHalfH = cam.orthographicSize;
+                    if (float.IsNaN(camRightX)) camRightX = cam.transform.position.x + cam.orthographicSize * cam.aspect;
+                }
+            }
+
             if (IsAllHidden)
             {
                 EnsureGlobalOverlay();
@@ -151,16 +176,21 @@ namespace PlantTouchZombie.Gameplay
             {
                 EnsureFogOverlay();
                 float visibleMaxX = Mathf.Lerp(loseLineX, spawnX, FogVisibleLeftFraction);
-                // Soft wavy feather begins 0.55 wu left of visibleMaxX and reaches full opacity just past visibleMaxX.
-                float featherMargin = 0.55f;
+                // Soft wavy feather begins 0.50 wu left of visibleMaxX and reaches full opacity just past visibleMaxX.
+                float featherMargin = 0.50f;
                 float leftEdge = visibleMaxX - featherMargin;
-                float fogWidth = (spawnX + 1.8f) - leftEdge;
-                float driftX = Mathf.Sin(DriftPhase) * 0.18f;
+                // Extend right edge past BOTH spawnX+1.8 and the visible camera right edge (+0.6 margin for drift)
+                // so ultra-wide viewports (20:9, 2.2:1 Free Aspect) never expose an unfogged right strip.
+                float minRight = spawnX + 1.8f;
+                float rightEdge = float.IsNaN(camRightX) ? minRight : Mathf.Max(minRight, camRightX + 0.6f);
+                float fogWidth = rightEdge - leftEdge;
+                float fogHeight = float.IsNaN(camHalfH) ? 6.4f : Mathf.Max(6.4f, camHalfH * 2.25f);
+                float driftX = Mathf.Sin(DriftPhase) * 0.16f;
                 float driftY = Mathf.Cos(DriftPhase * 0.7f) * 0.08f;
 
-                // _softFogSprite is 1.0 x 1.0 world units (128x128 @ 128 PPU), so scale.y = 6.4 covers Y in [-3.2, +3.2] (full yard height).
+                // _softFogSprite is 1.0 x 1.0 world units (128x128 @ 128 PPU)
                 _fogOverlay.transform.position = new Vector3(leftEdge + fogWidth * 0.5f + driftX, driftY, 0f);
-                _fogOverlay.transform.localScale = new Vector3(fogWidth, 6.4f, 1f);
+                _fogOverlay.transform.localScale = new Vector3(fogWidth, fogHeight, 1f);
                 _fogSr.color = new Color(0.78f, 0.84f, 0.90f, ActiveFogAlpha);
                 int fogSort = ActiveFogSortingOrder;
                 _fogSr.sortingOrder = fogSort;
@@ -169,10 +199,10 @@ namespace PlantTouchZombie.Gameplay
                 // Secondary counter-drifting mist layer for billowing depth
                 if (_fogOverlayLayer2 != null)
                 {
-                    float driftX2 = Mathf.Cos(DriftPhase * 0.85f) * 0.24f;
+                    float driftX2 = Mathf.Cos(DriftPhase * 0.85f) * 0.22f;
                     float driftY2 = Mathf.Sin(DriftPhase * 0.6f) * 0.10f;
                     _fogOverlayLayer2.transform.position = new Vector3(leftEdge + fogWidth * 0.52f + driftX2, 0.05f + driftY2, 0f);
-                    _fogOverlayLayer2.transform.localScale = new Vector3(fogWidth * 0.96f, 6.1f, 1f);
+                    _fogOverlayLayer2.transform.localScale = new Vector3(fogWidth * 0.98f, fogHeight * 0.96f, 1f);
                     float layer2Alpha = FogEnabled ? GameplayFogLayer2Alpha : DecorativeFogLayer2Alpha;
                     _fogSr2.color = new Color(0.86f, 0.91f, 0.96f, layer2Alpha);
                     _fogSr2.sortingOrder = fogSort + 1;
