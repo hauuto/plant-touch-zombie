@@ -11,6 +11,7 @@ namespace PlantTouchZombie.Editor
     public static class Ag11PlaceholderWiring
     {
         private const string RepeaterSpritePath = "Assets/Art/Plants/Repeater/PvZPlaceholder/Repeater_placeholder.png";
+        private const string CabbageSpritePath = "Assets/Art/Plants/CabbagePult/PvZPlaceholder/CabbagePult_placeholder.png";
         private const string MelonSpritePath = "Assets/Art/Plants/MelonPult/PvZPlaceholder/MelonPult_placeholder.png";
         private const string StraightShroomSpritePath = "Assets/Art/Plants/StraightShroom/PvZPlaceholder/StraightShroom_placeholder.png";
         private const string LobShroomSpritePath = "Assets/Art/Plants/LobShroom/PvZPlaceholder/LobShroom_placeholder.png";
@@ -20,15 +21,18 @@ namespace PlantTouchZombie.Editor
         [MenuItem("PlantTouchZombie/Wire AG-11 Placeholder Art & SFX")]
         public static void Run()
         {
-            // 1. Configure plant sprites: Sprite 2D Single, PPU 100, feet pivot (0.5, 0.1) matching Peashooter_Idle, MaxSize 512, non-readable
-            ConfigureSprite(RepeaterSpritePath, new Vector2(0.5f, 0.1f));
-            ConfigureSprite(MelonSpritePath, new Vector2(0.5f, 0.1f));
-            ConfigureSprite(StraightShroomSpritePath, new Vector2(0.5f, 0.1f));
-            ConfigureSprite(LobShroomSpritePath, new Vector2(0.5f, 0.1f));
+            // 1. Configure all 5 plant sprites calibrated to Peashooter_Idle visible height (0.60 wu; 0.768 wu at 1.28 scale)
+            //    Repeater (120px)->PPU 200, CabbagePult (142px)->PPU 237, StraightShroom (162px)->PPU 270,
+            //    LobShroom (140px)->PPU 233 (all ~1.00x Peashooter); MelonPult (178px)->PPU 258 (~1.15x Peashooter).
+            ConfigureSprite(RepeaterSpritePath, new Vector2(0.5f, 0.08f), 200f);
+            ConfigureSprite(CabbageSpritePath, new Vector2(0.5f, 0.08f), 237f);
+            ConfigureSprite(MelonSpritePath, new Vector2(0.5f, 0.08f), 258f);
+            ConfigureSprite(StraightShroomSpritePath, new Vector2(0.5f, 0.08f), 270f);
+            ConfigureSprite(LobShroomSpritePath, new Vector2(0.5f, 0.08f), 233f);
 
             // 2. Configure projectile sprites: Sprite 2D Single, PPU 100, center pivot (0.5, 0.5), MaxSize 512, non-readable
-            ConfigureSprite(CabbageProjPath, new Vector2(0.5f, 0.5f));
-            ConfigureSprite(MelonProjPath, new Vector2(0.5f, 0.5f));
+            ConfigureSprite(CabbageProjPath, new Vector2(0.5f, 0.5f), 100f);
+            ConfigureSprite(MelonProjPath, new Vector2(0.5f, 0.5f), 100f);
 
             // 3. Configure new short SFX audio clips: DecompressOnLoad
             ConfigureSfx("Assets/Audio/SFX/plant.ogg");
@@ -40,6 +44,7 @@ namespace PlantTouchZombie.Editor
 
             // 4. Load sprites & SFX
             var repeaterSprite = AssetDatabase.LoadAssetAtPath<Sprite>(RepeaterSpritePath);
+            var cabbageSprite = AssetDatabase.LoadAssetAtPath<Sprite>(CabbageSpritePath);
             var melonSprite = AssetDatabase.LoadAssetAtPath<Sprite>(MelonSpritePath);
             var straightShroomSprite = AssetDatabase.LoadAssetAtPath<Sprite>(StraightShroomSpritePath);
             var lobShroomSprite = AssetDatabase.LoadAssetAtPath<Sprite>(LobShroomSpritePath);
@@ -56,8 +61,8 @@ namespace PlantTouchZombie.Editor
             WirePlant("Assets/Data/Plants/Repeater.asset", repeaterSprite, clearPlantAnimator: true,
                 projectileSprite: null, clearProjAnimator: false, shootSfx: null, impactSfx: null);
 
-            // CabbagePult: plant sprite is MISSING -> keep existing placeholder plant sprite/animator; wire projectile + SFX
-            WirePlant("Assets/Data/Plants/CabbagePult.asset", null, clearPlantAnimator: false,
+            // CabbagePult: wire supplied CabbagePult_placeholder.png + projectile + SFX
+            WirePlant("Assets/Data/Plants/CabbagePult.asset", cabbageSprite, clearPlantAnimator: true,
                 projectileSprite: cabbageProj, clearProjAnimator: true, shootSfx: throwSfx, impactSfx: splatSfx);
 
             WirePlant("Assets/Data/Plants/MelonPult.asset", melonSprite, clearPlantAnimator: true,
@@ -73,7 +78,7 @@ namespace PlantTouchZombie.Editor
             Debug.Log("[Ag11PlaceholderWiring] Completed import configuration and PlantData wiring.");
         }
 
-        private static void ConfigureSprite(string path, Vector2 pivot)
+        private static void ConfigureSprite(string path, Vector2 pivot, float pixelsPerUnit)
         {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null)
@@ -84,7 +89,7 @@ namespace PlantTouchZombie.Editor
 
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsToUnits = 100f;
+            importer.spritePixelsToUnits = pixelsPerUnit;
             importer.maxTextureSize = 512;
             importer.isReadable = false;
             importer.mipmapEnabled = false;

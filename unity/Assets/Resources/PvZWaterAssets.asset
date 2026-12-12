@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b90aa3930c69d54eb45ce819c6153e5, type: 3}
+  m_Name: PvZWaterAssets
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Gameplay.PvZWaterAssets
+  lilyPad: {fileID: 21300000, guid: b6bd22d53547bf545a2899d633e86c73, type: 3}
+  plantShadow: {fileID: 21300000, guid: 0e66ca5ef839b364b80b054e439cff56, type: 3}
+  whitewater: {fileID: 21300000, guid: f9ab22c8de9d43248a78345c49bd5fcb, type: 3}
+  whitewaterShadow: {fileID: 21300000, guid: 67a4bc50ab3aff545b947b8c02284543, type: 3}
+  splashFrames:
+  - {fileID: 21300000, guid: 566eba0b46e03574b9a2eaa3f8e2638e, type: 3}
+  - {fileID: 21300000, guid: 23e7f265a664b8646880b8732302e670, type: 3}
+  - {fileID: 21300000, guid: da744beb31d8f7b4db45b2298a3193de, type: 3}
+  - {fileID: 21300000, guid: dfdbba13eead2504b875c6b95585f18e, type: 3}
+  - {fileID: 21300000, guid: fd3c54a8e5ef69048a63a95061cd3797, type: 3}
+  - {fileID: 21300000, guid: 375f6b06789d1c345b2d529a8b5bd521, type: 3}
+  plantWaterSfx: {fileID: 8300000, guid: cffc7b930ad511e47a205b1fd99f5017, type: 3}
+  zombieEnteringWaterSfx: {fileID: 8300000, guid: 8c94b5bb821c97d48aad1698aa0d87e1, type: 3}
+  zombieSplashSfx: {fileID: 8300000, guid: 65533b7194d4be34f8128cf7f2699a42, type: 3}
