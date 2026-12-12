@@ -91,7 +91,7 @@ Cập nhật điểm tốt nhất của một màn (giữ nguyên cho tương th
     "stars": 3
   }
   ```
-  Ràng buộc: `level` nguyên `1..6`, `score` nguyên, `stars` nguyên.
+  Ràng buộc: dùng cặp `map`/`stage` hoặc `level` cũ theo quy ước chung; `score`: int `0..2147483647`; `stars`: int `0..3`.
 - **Response `200 OK`**:
   ```json
   {"status": "ok"}
@@ -163,14 +163,14 @@ Gửi kết quả chi tiết **sau mỗi lần kết thúc màn chơi** (cả th
   - **Ràng buộc**:
     - `map` v? `stage`, ho?c `level` cho client c?, theo quy ??c chung
     - `won`: bool (`true` / `false`)
-    - `score`: int `>= 0`
+    - `score`: int `0..2147483647`
     - `stars`: int `0..3`
-    - `duration_s`: float `>= 0`
-    - `strokes_total`: int `>= 0`
-    - `strokes_correct`: int `>= 0` và `strokes_correct <= strokes_total`
-    - `mistakes`: int `>= 0`
-    - `zombies_killed`: int `>= 0`
-    - `symbols`: object tuỳ chọn, tối đa `32` khoá; mỗi khoá `symbol_id` chỉ gồm chữ cái ASCII (`A-Z`, `a-z`), dài `1..16` ký tự; mỗi giá trị gồm `correct >= 0` và `wrong >= 0`.
+    - `duration_s`: float hữu hạn `0..86400` giây
+    - `strokes_total`: int `0..2147483647`
+    - `strokes_correct`: int `0..2147483647` và `strokes_correct <= strokes_total`
+    - `mistakes`: int `0..2147483647`
+    - `zombies_killed`: int `0..2147483647`
+    - `symbols`: object tuỳ chọn, tối đa `32` khoá; mỗi khoá `symbol_id` chỉ gồm chữ cái ASCII (`A-Z`, `a-z`), dài `1..16` ký tự; mỗi giá trị gồm `correct` và `wrong` là số nguyên trong `0..2147483647`.
 - **Response `201 Created`**:
   ```json
   {"run_id": 1}
