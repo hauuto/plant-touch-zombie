@@ -20,3 +20,5 @@ __pycache__/
 *_BurstDebugInformation_DoNotShip/
 unity/Assets/Resources/api_config.json
 unity/Assets/Resources/api_config.json.meta
+PerformanceTestRun*.json
+PerformanceTestRun*.json.meta
