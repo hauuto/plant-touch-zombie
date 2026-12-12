@@ -2565,6 +2565,8 @@ MonoBehaviour:
   victorySfx: {fileID: 8300000, guid: 042b1310c37c88c40a1e7595975e7e33, type: 3}
   gameOverSfx: {fileID: 8300000, guid: 0cbb70ee4a3ea904b9a587dde7c301b3, type: 3}
   screamSfx: {fileID: 8300000, guid: d6e186bab8b30f54191b765d3e976600, type: 3}
+  misfireSfx: {fileID: 8300000, guid: a40b598fbfd54e94d9bbff0312bc9aa5, type: 3}
+  laneCommandSfx: {fileID: 8300000, guid: 70baf1729dd57b749843c6c8820f918f, type: 3}
   hugeWaveSfx: {fileID: 0}
   bgmVolume: 0.18
   sfxVolume: 0.55

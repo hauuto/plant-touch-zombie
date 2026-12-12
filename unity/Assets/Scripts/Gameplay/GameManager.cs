@@ -532,6 +532,7 @@ namespace PlantTouchZombie.Gameplay
                 {
                     if (_heroPlants[i] != null) _heroPlants[i].Daze(misfireStunSeconds);
                 }
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayMisfireSfx();
                 OnSymbolCastFeedback?.Invoke(symbolId, false);
                 return;
             }
@@ -665,7 +666,12 @@ namespace PlantTouchZombie.Gameplay
                 lanes.Add(_heroPlants[i] != null ? _heroPlants[i].CurrentLane : 0);
             }
             LaneMovePlan plan = LaneCommandInput.PlanLaneMove(lanes, targetLane);
-            if (plan.isNoOp || plan.movedPlantIndex < 0) return;
+            if (plan.isNoOp || plan.movedPlantIndex < 0 || _heroPlants[plan.movedPlantIndex] == null
+                || (plan.swappedPlantIndex >= 0 && _heroPlants[plan.swappedPlantIndex] == null))
+            {
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayMisfireSfx();
+                return;
+            }
 
             var mover = _heroPlants[plan.movedPlantIndex];
             if (plan.swappedPlantIndex >= 0)
@@ -680,6 +686,7 @@ namespace PlantTouchZombie.Gameplay
             {
                 mover.SlideToLane(plan.targetLane, laneLayout.GetLaneY(plan.targetLane), plan.slideDuration, laneLayout.GetSortingOrderForLane(plan.targetLane, 5), GetLaneTerrain(plan.targetLane) == LaneTerrain.Water);
             }
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayLaneCommandSfx();
         }
 
         private void HandleLobVisualImpact(Projectile proj, ZombieController primaryTarget, PlantData plantData)
