@@ -325,14 +325,14 @@ namespace PlantTouchZombie.UI
             var dim = _plantPickerPanel.GetComponent<Image>();
             dim.color = new Color(0.02f, 0.05f, 0.02f, 0.78f);
 
-            // Centered SeedChooser board (aspect ~1.09, close to SeedChooser_Background 465x513 = 0.91 -> no distortion)
+            // Centered SeedChooser board (aspect ~1.11, close to SeedChooser_Background 465x513 = 0.91 -> no distortion)
             var boardGo = new GameObject("SeedChooserBoard", typeof(RectTransform), typeof(Image));
             boardGo.transform.SetParent(panelRt, false);
             var boardRt = (RectTransform)boardGo.transform;
             boardRt.anchorMin = new Vector2(0.5f, 0.5f);
             boardRt.anchorMax = new Vector2(0.5f, 0.5f);
             boardRt.pivot = new Vector2(0.5f, 0.5f);
-            boardRt.sizeDelta = new Vector2(1020f, 920f);
+            boardRt.sizeDelta = new Vector2(PlantPickerLayout.BoardWidth, PlantPickerLayout.BoardHeight);
             var boardImg = boardGo.GetComponent<Image>();
             if (ui != null && ui.seedChooserBackground != null)
             {
@@ -363,8 +363,8 @@ namespace PlantTouchZombie.UI
             var contentGo = new GameObject("PickerContent", typeof(RectTransform));
             contentGo.transform.SetParent(boardRt, false);
             var contentRt = (RectTransform)contentGo.transform;
-            contentRt.anchorMin = new Vector2(0.05f, 0.14f);
-            contentRt.anchorMax = new Vector2(0.95f, 0.87f);
+            contentRt.anchorMin = new Vector2(PlantPickerLayout.ContentAnchorMinX, PlantPickerLayout.ContentAnchorMinY);
+            contentRt.anchorMax = new Vector2(PlantPickerLayout.ContentAnchorMaxX, PlantPickerLayout.ContentAnchorMaxY);
             contentRt.offsetMin = Vector2.zero;
             contentRt.offsetMax = Vector2.zero;
             _pickerGridRoot = contentRt;
@@ -443,17 +443,17 @@ namespace PlantTouchZombie.UI
 
             if (rule.requireStraightAndLobPair)
             {
-                // Two labeled rows: "Đạn thẳng" and "Vòng cầu"
+                // Two clearly separated labeled rows: "Đạn thẳng" and "Vòng cầu"
                 var vGo = new GameObject("PairRows", typeof(RectTransform), typeof(VerticalLayoutGroup));
                 vGo.transform.SetParent(_pickerGridRoot, false);
                 var vRt = (RectTransform)vGo.transform;
                 vRt.anchorMin = Vector2.zero; vRt.anchorMax = Vector2.one;
                 vRt.offsetMin = Vector2.zero; vRt.offsetMax = Vector2.zero;
                 var vlg = vGo.GetComponent<VerticalLayoutGroup>();
-                vlg.spacing = 12f;
+                vlg.spacing = PlantPickerLayout.PairHeaderToRowSpacing;
                 vlg.childAlignment = TextAnchor.MiddleCenter;
                 vlg.childControlWidth = true;
-                vlg.childControlHeight = false;
+                vlg.childControlHeight = true;
                 vlg.childForceExpandWidth = true;
                 vlg.childForceExpandHeight = false;
 
@@ -468,6 +468,15 @@ namespace PlantTouchZombie.UI
                 }
 
                 BuildPickerRow(vRt, "Đạn thẳng (chọn 1)", straightList, font);
+
+                // Dedicated spacer between Row 1 and Row 2 so headers & cards never touch
+                var spacerGo = new GameObject("RowGroupSpacer", typeof(RectTransform), typeof(LayoutElement));
+                spacerGo.transform.SetParent(vRt, false);
+                var spacerLe = spacerGo.GetComponent<LayoutElement>();
+                float spacerH = Mathf.Max(0f, PlantPickerLayout.PairInterGroupGap - PlantPickerLayout.PairHeaderToRowSpacing);
+                spacerLe.minHeight = spacerH;
+                spacerLe.preferredHeight = spacerH;
+
                 BuildPickerRow(vRt, "Vòng cầu (chọn 1)", lobList, font);
             }
             else
@@ -479,15 +488,15 @@ namespace PlantTouchZombie.UI
                 gRt.anchorMin = Vector2.zero; gRt.anchorMax = Vector2.one;
                 gRt.offsetMin = Vector2.zero; gRt.offsetMax = Vector2.zero;
                 var grid = gGo.GetComponent<GridLayoutGroup>();
-                grid.cellSize = new Vector2(184f, 248f);
-                grid.spacing = new Vector2(28f, 24f);
+                grid.cellSize = new Vector2(PlantPickerLayout.GridCardWidth, PlantPickerLayout.GridCardHeight);
+                grid.spacing = new Vector2(PlantPickerLayout.GridSpacingX, PlantPickerLayout.GridSpacingY);
                 grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
                 grid.constraintCount = rule.candidates.Length <= 3 ? 3 : 4;
                 grid.childAlignment = TextAnchor.MiddleCenter;
 
                 for (int i = 0; i < rule.candidates.Length; i++)
                 {
-                    CreateSeedPacketCard(gRt, rule.candidates[i], font, new Vector2(184f, 248f));
+                    CreateSeedPacketCard(gRt, rule.candidates[i], font, new Vector2(PlantPickerLayout.GridCardWidth, PlantPickerLayout.GridCardHeight));
                 }
             }
 
@@ -500,7 +509,9 @@ namespace PlantTouchZombie.UI
         {
             var hdrGo = new GameObject("RowHeader_" + headerText, typeof(RectTransform), typeof(Text), typeof(LayoutElement));
             hdrGo.transform.SetParent(parent, false);
-            hdrGo.GetComponent<LayoutElement>().preferredHeight = 40f;
+            var hdrLe = hdrGo.GetComponent<LayoutElement>();
+            hdrLe.minHeight = PlantPickerLayout.PairHeaderHeight;
+            hdrLe.preferredHeight = PlantPickerLayout.PairHeaderHeight;
             var hdrTxt = hdrGo.GetComponent<Text>();
             hdrTxt.font = font;
             hdrTxt.text = headerText;
@@ -508,9 +519,11 @@ namespace PlantTouchZombie.UI
 
             var rowGo = new GameObject("RowCards_" + headerText, typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
             rowGo.transform.SetParent(parent, false);
-            rowGo.GetComponent<LayoutElement>().preferredHeight = 236f;
+            var rowLe = rowGo.GetComponent<LayoutElement>();
+            rowLe.minHeight = PlantPickerLayout.PairRowHeight;
+            rowLe.preferredHeight = PlantPickerLayout.PairRowHeight;
             var hlg = rowGo.GetComponent<HorizontalLayoutGroup>();
-            hlg.spacing = 24f;
+            hlg.spacing = PlantPickerLayout.PairCardSpacingX;
             hlg.childAlignment = TextAnchor.MiddleCenter;
             hlg.childControlWidth = false;
             hlg.childControlHeight = false;
@@ -519,7 +532,7 @@ namespace PlantTouchZombie.UI
 
             for (int i = 0; i < plants.Count; i++)
             {
-                CreateSeedPacketCard((RectTransform)rowGo.transform, plants[i], font, new Vector2(172f, 232f));
+                CreateSeedPacketCard((RectTransform)rowGo.transform, plants[i], font, new Vector2(PlantPickerLayout.PairCardWidth, PlantPickerLayout.PairCardHeight));
             }
         }
 
@@ -533,11 +546,13 @@ namespace PlantTouchZombie.UI
             cardGo.transform.SetParent(parent, false);
             var cardRt = (RectTransform)cardGo.transform;
             cardRt.sizeDelta = cardSize;
+            cardRt.localScale = Vector3.one;
 
             var cardImg = cardGo.GetComponent<Image>();
-            if (ui != null && ui.seedPacket != null)
+            Sprite packetSprite = ui != null && ui.seedPacketNoSun != null ? ui.seedPacketNoSun : (ui != null ? ui.seedPacket : null);
+            if (packetSprite != null)
             {
-                cardImg.sprite = ui.seedPacket;
+                cardImg.sprite = packetSprite;
                 cardImg.type = Image.Type.Simple;
                 cardImg.color = Color.white;
             }
@@ -548,24 +563,24 @@ namespace PlantTouchZombie.UI
             }
 
             var btn = cardGo.GetComponent<Button>();
-            btn.gameObject.AddComponent<PressSquish>();
+            // No PressSquish on seed cards: selected cards stay strictly at scale 1.0 and never overlap neighbors.
 
-            // Glow border overlay (visible when selected)
+            // Inner glow highlight strictly inside the card rect (zero protrusion)
             var glowGo = new GameObject("SelectionGlow", typeof(RectTransform), typeof(Image));
             glowGo.transform.SetParent(cardRt, false);
             var glowRt = (RectTransform)glowGo.transform;
             glowRt.anchorMin = Vector2.zero; glowRt.anchorMax = Vector2.one;
-            glowRt.offsetMin = new Vector2(-8f, -8f); glowRt.offsetMax = new Vector2(8f, 8f);
+            glowRt.offsetMin = Vector2.zero; glowRt.offsetMax = Vector2.zero;
             var glowImg = glowGo.GetComponent<Image>();
             if (ui != null && ui.seedChooserButton2Glow != null)
             {
                 glowImg.sprite = ui.seedChooserButton2Glow;
                 glowImg.type = Image.Type.Simple;
-                glowImg.color = new Color(1f, 0.96f, 0.55f, 0.78f);
+                glowImg.color = new Color(1f, 0.96f, 0.55f, 0.65f);
             }
             else
             {
-                glowImg.color = new Color(1f, 0.9f, 0.25f, 0.35f);
+                glowImg.color = new Color(1f, 0.9f, 0.25f, 0.30f);
             }
             glowImg.raycastTarget = false;
             glowGo.SetActive(false);
@@ -574,8 +589,8 @@ namespace PlantTouchZombie.UI
             var iconGo = new GameObject("PlantSprite", typeof(RectTransform), typeof(Image));
             iconGo.transform.SetParent(cardRt, false);
             var iconRt = (RectTransform)iconGo.transform;
-            iconRt.anchorMin = new Vector2(0.12f, 0.28f);
-            iconRt.anchorMax = new Vector2(0.88f, 0.84f);
+            iconRt.anchorMin = new Vector2(0.12f, 0.26f);
+            iconRt.anchorMax = new Vector2(0.88f, 0.82f);
             iconRt.offsetMin = Vector2.zero; iconRt.offsetMax = Vector2.zero;
             var iconImg = iconGo.GetComponent<Image>();
             if (pd != null && pd.defaultSprite != null)
@@ -590,19 +605,23 @@ namespace PlantTouchZombie.UI
             }
             iconImg.raycastTarget = false;
 
-            // Vietnamese plant name at bottom (no sun cost)
+            // Crisp Vietnamese plant name on the clean bottom cream strip (no sun icon, no muddy outline)
             var lblGo = new GameObject("PlantName", typeof(RectTransform), typeof(Text));
             lblGo.transform.SetParent(cardRt, false);
             var lrt = (RectTransform)lblGo.transform;
-            lrt.anchorMin = new Vector2(0.06f, 0.04f);
-            lrt.anchorMax = new Vector2(0.94f, 0.27f);
+            lrt.anchorMin = new Vector2(0.05f, 0.04f);
+            lrt.anchorMax = new Vector2(0.95f, 0.23f);
             lrt.offsetMin = Vector2.zero; lrt.offsetMax = Vector2.zero;
             var txt = lblGo.GetComponent<Text>();
             txt.font = font;
+            txt.fontStyle = FontStyle.Bold;
+            txt.fontSize = 23;
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.color = new Color32(34, 20, 8, 255);
+            txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            txt.raycastTarget = false;
             txt.text = pName;
-            PvZHudSkin.StyleText(txt, 22, new Color32(36, 22, 10, 255), TextAnchor.MiddleCenter);
-            var nameOutline = txt.GetComponent<Outline>();
-            if (nameOutline != null) nameOutline.effectColor = new Color32(255, 248, 220, 220);
 
             // "Đã chọn" pill badge at top (visible when selected)
             var badgeGo = new GameObject("SelectedBadge", typeof(RectTransform), typeof(Image));

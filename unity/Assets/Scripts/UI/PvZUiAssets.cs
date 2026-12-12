@@ -54,6 +54,7 @@ namespace PlantTouchZombie.UI
 
         [Header("Plant Picker & Menu Art (AG-6)")]
         public Sprite seedChooserBackground;
+        public Sprite seedPacketNoSun;
         public Sprite seedChooserButton2;
         public Sprite seedChooserButton2Glow;
         public Sprite optionsButton;

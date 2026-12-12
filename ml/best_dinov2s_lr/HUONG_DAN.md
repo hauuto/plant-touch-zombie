@@ -1,7 +1,14 @@
 # Checkpoint nhẹ: DINOv2-small (đóng băng) + Logistic Regression
 
-- LOPO 4 người: **98,8% ± 1,2%**; temperature scaling T≈0,93; khi bật từ chối: nhận 95,7% ảnh, đúng 99,75%; có ngưỡng từ chối (chi tiết: `lopo_summary.json`).
-- `final_dinov2s_lr.joblib` chứa: Logistic Regression (+StandardScaler), temperature, ngưỡng từ chối, đặc trưng train (cho kNN/OOD), danh sách lớp + level.
+- **Model mặc định hiện tại (19 lớp = 15 ký hiệu + 4 chữ số lệnh làn `2, 3, 4, 5`)**: `final19_dinov2s_lr.joblib` (thứ tự lớp ASCII: `2, 3, 4, 5, E, I, L, M, N, V, gach, gon_song, hexagon, sam, sao, tam_giac, tim, tron, vuong`).
+  - Kết quả LOPO 4 người (theo báo cáo của Khôi, chi tiết trong `lopo_summary_19.json`, chưa kiểm chứng độc lập trong repo): **97,7% ± 1,1%**; temperature scaling `T = 0.9815`, `knn = 5`; bật từ chối (`prob_thr = 0.9223`, `dist_thr = 0.1437`): nhận 94,5% ảnh và đúng 100% (chặn 12/12 dự đoán sai, từ chối nhầm 17 ảnh đúng).
+- **Model cũ (15 lớp, giữ lại để quay lại khi cần)**: `final_dinov2s_lr.joblib` (LOPO 4 người: 98,8% ± 1,2%, chi tiết `lopo_summary.json`).
+- Xuất ONNX cho Unity Sentis (mặc định dùng `final19_dinov2s_lr.joblib`):
+  ```powershell
+  .\ml\best_dinov2s_lr\prepare_unity_model.ps1
+  # Hoặc chỉ định checkpoint khác:
+  .\ml\best_dinov2s_lr\prepare_unity_model.ps1 -Model final_dinov2s_lr.joblib
+  ```
 - Trọng số DINOv2-small (facebook/dinov2-small) tự tải từ Hugging Face lần đầu (~88 MB, cần `transformers`) — không nằm trong file.
 
 ## Chạy web

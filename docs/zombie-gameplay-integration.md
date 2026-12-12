@@ -34,7 +34,7 @@ Theo xác nhận của người dùng, **mỗi đòn gây sát thương đều r
 - Nếu còn sống, thân tiếp tục di chuyển với đầu/ký hiệu hiện tại. Nét vẽ đúng vẫn đổi ký hiệu theo cơ chế chuỗi có sẵn; sát thương thường/splash vẫn giữ ký hiệu theo luật cũ.
 - Khi chết, đầu cuối cùng rơi, phần đầu trên thân bị ẩn và thân đứng thẳng rồi mờ đi. Bỏ động tác nghiêng/ngã 75 độ của bộ face prefab.
 - Không rơi đầu khi sát thương bằng 0/âm, zombie đã chết, đang chờ kết liễu hoặc đang lặn. Giữ cơ chế từ chối nét vẽ/vẽ sai hiện có.
-- Đạn vòng cầu giữ luật của `main`: trừ HP/đổi ký hiệu ngay lúc bắn, nên đầu rơi ở thời điểm xử lý sát thương đó. Với đòn kết liễu, thân chờ đạn tới mới hoàn tất chết; không rơi thêm đầu lần thứ hai.
+- **Cập nhật AG-13 (sát thương khi đạn chạm cho cả đạn thẳng lẫn đạn vòng cầu)**: Khi bắn, game chỉ ghi nhận `PendingIncomingDamage` (ưu tiên không chọn thêm đạn vào zombie đã có sát thương đang bay đủ giết nó); **chỉ khi đạn chạm zombie** (`HandleProjectileImpact`) mới trừ HP thật, phát hiệu ứng đầu rơi, đổi sprite hư hại, đổi ký hiệu mới và tính hiệu ứng phụ (`slowNearestOnKill`, `extraSplashTargets`, `adjacentLaneSplash` theo vị trí lúc chạm). Nếu zombie chết, rời sân hoặc lặn (`IsSubmerged`) trước khi đạn tới, đạn rơi hụt và không trừ máu; `WaveGate` và thanh tiến độ luôn tính theo HP/số chết thật.
 
 `GameplayTrace.faceSymbol` đọc chung từ `ZombieVisualView`, nên log tiếp tục đối chiếu được ký hiệu trên mặt cho cả bộ cũ và bộ mới.
 

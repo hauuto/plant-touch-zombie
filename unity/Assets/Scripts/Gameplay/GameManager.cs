@@ -193,7 +193,8 @@ namespace PlantTouchZombie.Gameplay
             _zombiesKilled = 0;
             _symbolStats.Clear();
             _levelStartTime = Time.time;
-            _symbolVisibility.Reset(_currentLevel.fogEnabled);
+            bool isMap4 = _currentLevel != null && _currentLevel.mapIndex == 4;
+            _symbolVisibility.Reset(_currentLevel.fogEnabled, decorativeFog: isMap4);
             _stunUntil = 0f;
             _lastMatchTime = -10f;
             IsPlaying = true;
@@ -386,14 +387,31 @@ namespace PlantTouchZombie.Gameplay
             }
 
             var matching = new List<ZombieController>();
+            bool anyMatchingWithLethalPending = false;
             var active = waveSpawner.ActiveZombies;
             for (int i = 0; i < active.Count; i++)
             {
                 var z = active[i];
                 if (z != null && z.IsTargetable && z.CurrentSymbol != null && z.CurrentSymbol.id == symbolId)
                 {
+                    if (z.HasLethalPendingDamage)
+                    {
+                        anyMatchingWithLethalPending = true;
+                        continue;
+                    }
                     matching.Add(z);
                 }
+            }
+
+            if (matching.Count == 0 && anyMatchingWithLethalPending)
+            {
+                // A lethal projectile is already in flight to the matching zombie(s); ignore redundant cast without stunning.
+                GameplayTrace.Record(new GameplayTrace.Entry
+                {
+                    kind = "cast_ignored", castId = traceCastId, symbol = symbolId,
+                    detail = "matching_zombie_already_has_lethal_pending_damage"
+                });
+                return;
             }
 
             if (matching.Count == 0)
@@ -489,19 +507,14 @@ namespace PlantTouchZombie.Gameplay
                 damage = shooter.Data.damage, targets = GameplayTrace.Snapshots(chosenTargets)
             });
 
-            if (shooter.Data.projectileStyle == ProjectileStyle.Lob)
+            // Unified damage-on-impact rule (AG-13 B1) for both Straight and Lob projectiles:
+            // record pending incoming damage at fire time, then deduct HP, swap symbol, drop head,
+            // and evaluate splash/slow effects ONLY when the projectile lands in HandleProjectileImpact.
+            for (int i = 0; i < chosenTargets.Count; i++)
             {
-                // Locked rule: lob shots deduct HP, pop symbols, and apply splash immediately at fire time.
-                for (int i = 0; i < chosenTargets.Count; i++)
-                {
-                    ResolveLobImmediateHit(chosenTargets[i], shooter.Data);
-                }
-                shooter.FireAtTargets(chosenTargets, HandleLobVisualImpact, traceCastId);
+                chosenTargets[i].AddPendingDamage(shooter.Data.damage);
             }
-            else
-            {
-                shooter.FireAtTargets(chosenTargets, HandleProjectileImpact, traceCastId);
-            }
+            shooter.FireAtTargets(chosenTargets, HandleProjectileImpact, traceCastId);
         }
 
         private void ResolveLobImmediateHit(ZombieController primaryTarget, PlantData plantData)
@@ -594,6 +607,11 @@ namespace PlantTouchZombie.Gameplay
 
         private void HandleProjectileImpact(Projectile proj, ZombieController primaryTarget, PlantData plantData)
         {
+            if (primaryTarget != null && plantData != null)
+            {
+                primaryTarget.ClearPendingDamage(plantData.damage);
+            }
+
             if (!IsPlaying || plantData == null)
             {
                 GameplayTrace.Record(new GameplayTrace.Entry
@@ -604,18 +622,26 @@ namespace PlantTouchZombie.Gameplay
                 return;
             }
 
+            // Edge case: if target died, left the field, or submerged (Snorkel/BossShark) before arrival,
+            // the shot misses cleanly without deducting HP, changing symbols, or affecting wave progress.
+            if (primaryTarget == null || !primaryTarget.IsTargetable)
+            {
+                GameplayTrace.Record(new GameplayTrace.Entry
+                {
+                    kind = "impact_missed", castId = proj.TraceCastId, projectileId = proj.TraceId,
+                    detail = "target_dead_or_untargetable_on_arrival", before = GameplayTrace.Snapshot(primaryTarget)
+                });
+                return;
+            }
+
             if (plantData.impactSfx != null && AudioManager.Instance != null)
             {
                 AudioManager.Instance.PlaySfx(plantData.impactSfx);
             }
 
-            Vector3 impactPos = primaryTarget != null ? primaryTarget.HitPoint : proj.transform.position;
-            bool killedPrimary = false;
-
-            if (primaryTarget != null && primaryTarget.IsAlive)
-            {
-                killedPrimary = primaryTarget.TakeDamage(plantData.damage, PickSymbolForZombie);
-            }
+            Vector3 impactPos = primaryTarget.HitPoint;
+            int impactLane = primaryTarget.LaneIndex;
+            bool killedPrimary = primaryTarget.TakeDamage(plantData.damage, PickSymbolForZombie);
 
             // Impact Juice: particle burst, micro-shake, brief hit-stop on kill
             if (JuiceManager.Instance != null)
@@ -672,6 +698,12 @@ namespace PlantTouchZombie.Gameplay
                         AudioManager.Instance.PlaySfx(plantData.specialSfx);
                     }
                 }
+            }
+
+            // LobShroom rule: adjacent-lane splash evaluated at impact time
+            if (plantData.adjacentLaneSplash > 0)
+            {
+                ApplyAdjacentLaneSplash(impactLane, plantData.adjacentLaneSplash, primaryTarget);
             }
         }
 

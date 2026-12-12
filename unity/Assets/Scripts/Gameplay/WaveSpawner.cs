@@ -370,6 +370,17 @@ namespace PlantTouchZombie.Gameplay
                 AudioManager.Instance.PlaySfx(data.spawnSfx);
             }
 
+            if (lt == LaneTerrain.Water && data.movementTerrain == ZombieMovementTerrain.Water)
+            {
+                WaterSplashEffect.Spawn(worldPos, sortOrder + 3);
+                var waterAssets = PvZWaterAssets.Instance;
+                if (waterAssets != null && AudioManager.Instance != null)
+                {
+                    var clip = waterAssets.zombieEnteringWaterSfx != null ? waterAssets.zombieEnteringWaterSfx : waterAssets.zombieSplashSfx;
+                    if (clip != null) AudioManager.Instance.PlaySfx(clip, 0.55f);
+                }
+            }
+
             return zombie;
         }
 

@@ -28,12 +28,12 @@ MonoBehaviour:
   splashNearHitTarget: 1
   muzzleOffsets:
   - {x: 0.18, y: 0.46}
-  animatorController: {fileID: 9100000, guid: 4c804cad03ccc0d48ac50fc988b930cb, type: 2}
-  defaultSprite: {fileID: -4859143113184887446, guid: 5813614d448517d4d8e958ab0e80c682, type: 3}
+  animatorController: {fileID: 0}
+  defaultSprite: {fileID: 21300000, guid: ca7f94f77f86109439cd6a89f8e72934, type: 3}
   projectileSprite: {fileID: 21300000, guid: 8650afb360b9e774199cc02206a4a8c6, type: 3}
   projectileAnimator: {fileID: 9100000, guid: 9910cdd990486b44f99e8f6de392c153, type: 2}
   impactSprite: {fileID: -548236076042432519, guid: 86412c0380fbf804d88e3fba824aa2f3, type: 3}
   tintColor: {r: 0.75, g: 0.55, b: 1, a: 1}
-  shootSfx: {fileID: 8300000, guid: 87cbdf391e014304b9438c161a8e61eb, type: 3}
+  shootSfx: {fileID: 8300000, guid: e16e1147aaac32744906177de211e1d4, type: 3}
   impactSfx: {fileID: 8300000, guid: d8934d40ac93aa24082419c1818f59c1, type: 3}
   specialSfx: {fileID: 8300000, guid: ab5de8fed93e11841bdccf0ca7d3a61a, type: 3}
