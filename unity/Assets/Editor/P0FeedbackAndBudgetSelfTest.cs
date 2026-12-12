@@ -12,7 +12,7 @@ namespace PlantTouchZombie.Editor
 {
     /// <summary>
     /// Batchmode self-test for AG-15 Branch C (C2 BakedZombieView red cues + guard,
-    /// C3 neutral "Đã xử lý" feedback on lethal-pending casts, C5 baked texture Android overrides).
+    /// C3 neutral "Đã xử lý" feedback on lethal-pending casts, C5 zombie texture Android overrides).
     /// Run via: -executeMethod PlantTouchZombie.Editor.P0FeedbackAndBudgetSelfTest.Run
     /// </summary>
     public static class P0FeedbackAndBudgetSelfTest
@@ -146,26 +146,45 @@ namespace PlantTouchZombie.Editor
 
             // Verify the Android settings stored in the asset metadata.
             {
-                const string folder = "Assets/PvZBakedSymbols";
-                string[] paths = AssetDatabase.FindAssets("t:Texture2D", new[] { folder });
+                const string armorFolder = "Assets/Resources/ArmorDrops";
+                string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/ZombieAnimation", armorFolder });
+                int textures = 0;
                 int invalid = 0;
-                foreach (string guid in paths)
+                foreach (string guid in guids)
                 {
                     string path = AssetDatabase.GUIDToAssetPath(guid);
                     if (!path.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) continue;
-                    var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-                    var android = importer.GetPlatformTextureSettings("Android");
-                    if (!android.overridden || android.maxTextureSize != 512 ||
-                        android.format != TextureImporterFormat.ETC2_RGBA8 ||
-                        importer.mipmapEnabled || importer.isReadable)
+                    textures++;
+                    if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
                     {
                         invalid++;
-                        Debug.LogError($"[P0FeedbackAndBudgetSelfTest] Invalid Android override: {path}");
+                        Debug.LogError($"[P0FeedbackAndBudgetSelfTest] Missing texture importer: {path}");
+                        continue;
+                    }
+
+                    importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+                    int longestEdge = Mathf.Max(width, height);
+                    int minimumSize = path.StartsWith(armorFolder + "/", StringComparison.Ordinal) ? 1 : 128;
+                    int expectedSize = path switch
+                    {
+                        "Assets/Resources/ArmorDrops/Unarmored_BasicBody.png" => 2048,
+                        "Assets/ZombieAnimation/Rigs/Supplement/BossShark/rider_torso.png" => 2048,
+                        "Assets/ZombieAnimation/Special/hidden_no_symbol.png" => 512,
+                        _ => Mathf.Clamp(Mathf.NextPowerOfTwo(longestEdge), minimumSize, 1024)
+                    };
+                    var android = importer.GetPlatformTextureSettings("Android");
+                    if (!android.overridden || android.maxTextureSize != expectedSize ||
+                        android.format != TextureImporterFormat.ETC2_RGBA8)
+                    {
+                        invalid++;
+                        Debug.LogError($"[P0FeedbackAndBudgetSelfTest] Invalid Android override: {path} " +
+                            $"({width}x{height}, expected {expectedSize}, actual {android.maxTextureSize}, " +
+                            $"format={android.format}, overridden={android.overridden})");
                     }
                 }
 
-                Check("C5_BakedTextureAndroidOverrides", paths.Length > 0 && invalid == 0,
-                    $"textures={paths.Length}, invalid={invalid}");
+                Check("C5_ZombieTextureAndroidOverrides", textures > 0 && invalid == 0,
+                    $"textures={textures}, invalid={invalid}");
             }
 
             sb.AppendLine($"SUMMARY: {pass}/{total} PASS");

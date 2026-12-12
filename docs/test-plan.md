@@ -139,11 +139,12 @@ Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point v�
 
 ### Kiểm tra cũ phụ thuộc bộ ảnh baked
 
-Ba entry point dưới đây vẫn tìm ảnh trong `Assets/PvZBakedSymbols`, thư mục đã bị xoá khỏi project Unity. Chạy chúng trên checkout hiện tại sẽ báo lỗi hoặc đánh dấu kiểm tra thất bại.
+Hai entry point dưới đây vẫn tìm ảnh trong `Assets/PvZBakedSymbols`, thư mục đã bị xoá khỏi project Unity. Chạy chúng trên checkout hiện tại sẽ báo lỗi hoặc đánh dấu kiểm tra thất bại.
 
 - `BakedZombieIntegrationCheck` gọi `BakedZombieAssetBuilder.Build()`. Builder vẫn đọc đường dẫn sprite cũ từ manifest và sẽ báo thiếu sprite.
 - `PvZBakedZombieImportCheck` xác minh các ảnh theo đường dẫn cũ trong manifest và sẽ báo thiếu asset.
-- `P0FeedbackAndBudgetSelfTest` vẫn quét `Assets/PvZBakedSymbols` trong phần Android texture ở dòng 149. Điều kiện `C5_BakedTextureAndroidOverrides` yêu cầu tìm thấy ít nhất một texture, nên mục này sẽ thất bại.
+
+`P0FeedbackAndBudgetSelfTest` đã chuyển phần kiểm tra Android texture sang `Assets/ZombieAnimation` và `Assets/Resources/ArmorDrops`. Kiểm tra C5 đối chiếu ETC2_RGBA8, trạng thái override và giới hạn theo kích thước nguồn, gồm ba ngoại lệ là thân Basic, torso BossShark và ảnh lặn Snorkel. Các kiểm tra C1/C2 của cùng runner vẫn cần `BossZomboss.bakedVisuals` và sẽ thất bại vì dữ liệu baked này đã bị gỡ. Chưa biên dịch hoặc chạy runner trong Unity.
 
 ## B5 · Chu kỳ bước của Basic_Walk
 
