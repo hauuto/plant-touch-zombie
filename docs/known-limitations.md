@@ -5,7 +5,7 @@
 | Hình cây mới | Năm cây dùng hình tạm theo [manifest](assets-import-manifest.md). Đậu đôi và Nấm cầu vẫn cần tạo hình cuối. |
 | Zombie baked | Hình toàn thân baked là ảnh tĩnh theo trạng thái. Chuyển động thủ tục tạm thời dùng nhún dọc, dịch ngang, xoay và nhịp theo tốc độ chạy. Clip bước đầy đủ cần ảnh thân sạch, vùng mặt và các lớp thân, đầu, tay để chuyển sang kiến trúc decal. Tách và tái xuất ảnh thân với ký hiệu riêng là hướng chưa triển khai. [Tài liệu import](pvz-symbols-import.md) và [tích hợp zombie](zombie-gameplay-integration.md). |
 | Lệnh làn | Khi có cây laneBound, I và chữ số 2–5 là lệnh đổi làn và bị loại khỏi bể ký hiệu zombie. I vẫn là ký hiệu nhận dạng dùng ngoài ngữ cảnh đổi làn. Nhận dạng 2–5 bằng nét vẽ thật trên điện thoại chưa được kiểm chứng. [Tài liệu AI](ai-recognition.md), [test plan](test-plan.md). |
-| Nền hồ | Map 3–4 dùng ảnh nền sáu hàng cho sân năm làn. Sau AG-15, LaneLayout.PoolMapLaneFeetY là 1.35, 0.40, -0.38, -1.15, -2.20. Khoảng cách không đều để căn theo số đo nền; mốc lệch 0,21 cũ không còn mô tả cấu hình này. THIẾU xác nhận bằng mắt cho tọa độ mới. |
+| Nền hồ | Nền Map 3–4 đã chỉnh vùng nước theo tọa độ chân năm làn của AG-18 (1,35 / 0,46 / −0,42 / −1,22 / −2,05). Chờ kiểm tra trong Unity. [Map 3](evidence/map3-pool-lanes.jpg) · [Map 4](evidence/map4-pool-lanes.jpg). |
 | Sương map 4 | Gameplay fog áp dụng ở 4-4 và 4-6. Các màn map 4 còn lại chỉ có lớp sương trang trí; lớp đó không đổi điều kiện hiển thị ký hiệu. [Test plan](test-plan.md). |
 | APK release có ký | THIẾU quy trình APK production đã ký. [Checklist release](release-checklist.md). |
 | Font | Lilita One và Bangers đã có tệp OFL trong repo. Chưa tìm thấy tham chiếu tên font trong script hoặc scene. [Giấy phép font](fonts-license.md). |

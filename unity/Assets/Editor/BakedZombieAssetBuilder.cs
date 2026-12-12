@@ -24,7 +24,7 @@ namespace PlantTouchZombie.EditorTools
         {
             Directory.CreateDirectory(Root);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            var rows = JsonUtility.FromJson<Manifest>("{\"entries\":" + File.ReadAllText("Assets/PvZBakedSymbols/Docs/Manifest.json") + "}").entries;
+            var rows = JsonUtility.FromJson<Manifest>("{\"entries\":" + File.ReadAllText(PvZBakedZombieImportCheck.ManifestPath) + "}").entries;
             var regions = JsonUtility.FromJson<Regions>(File.ReadAllText("Assets/Data/BakedZombieFaceRegions.json")).entries;
             string materialPath = Root + "/BakedZombie.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);

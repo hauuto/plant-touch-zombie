@@ -43,6 +43,8 @@ Xem [triển khai Azure và yêu cầu tên miền](docs/deploy-azure.md), [hợ
 
 Giữ khóa trong môi trường backend hoặc `infra/.env` riêng và cấu hình Unity local. Không đưa khóa, file cấu hình thật hoặc APK có khóa dùng chung lên GitHub. Khóa nhúng trong APK có thể bị trích xuất, nên dùng khóa thử riêng cho bản demo.
 
+Ảnh baked cũ và hồ sơ gói nguồn nằm tại `art-source/PvZBakedSymbols/`. Xem [hướng dẫn bộ ảnh](docs/baked-zombie-assets.md).
+
 ## Nhóm và giấy phép
 
 Hậu phụ trách hạ tầng và gameplay, Khôi phụ trách dataset và mô hình, Vỹ phụ trách thiết kế màn và asset. Xem [nguồn và giấy phép asset](docs/licenses.md) và [giấy phép font](docs/fonts-license.md).
