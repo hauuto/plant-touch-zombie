@@ -64,7 +64,9 @@ namespace PlantTouchZombie.Gameplay
             root.gameObject.AddComponent<SortingGroup>().sortingOrder = order;
             // Combat writes hit, windup and frost colours to this shared tint channel.
             Body = root.gameObject.AddComponent<SpriteRenderer>();
-            QueueOffset = new Vector2(0, 1.95f);
+            QueueOffset = data.symbolOffset != ZombieData.DefaultSymbolOffset
+                ? data.symbolOffset
+                : new Vector2(0, 1.95f);
             QueueScale = .24f;
             parts = new SpriteRenderer[motion.names.Length];
             for (int i = 0; i < parts.Length; i++) parts[i] = Layer(motion.names[i], i);

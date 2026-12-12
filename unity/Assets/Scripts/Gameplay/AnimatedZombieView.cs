@@ -38,7 +38,9 @@ namespace PlantTouchZombie.Gameplay
             Animation.transform.localScale *= height * Mathf.Abs(transform.lossyScale.y) / Mathf.Max(.01f, bounds.size.y);
             Animation.RandomizePhase();
             Body = Animation.BodyRenderer;
-            QueueOffset = new Vector2(0, 1.9f);
+            QueueOffset = data.symbolOffset != ZombieData.DefaultSymbolOffset
+                ? data.symbolOffset
+                : new Vector2(0, 1.9f);
             QueueScale = .24f;
         }
 
