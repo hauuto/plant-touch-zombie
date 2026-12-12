@@ -248,10 +248,11 @@ namespace PlantTouchZombie.Gameplay
                 PlantData pd = spawnList[i];
                 int lane = heroLanes[i];
                 var plantObj = new GameObject($"PlayerPlant_{i}_{pd.plantType}");
-                plantObj.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetLaneY(lane), 0f);
+                bool water = GetLaneTerrain(lane) == LaneTerrain.Water;
+                plantObj.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetHeroY(lane, water), 0f);
                 var pc = plantObj.AddComponent<PlantController>();
                 pc.Initialize(pd, laneLayout.GetSortingOrderForLane(lane, 5));
-                pc.SetLane(lane, GetLaneTerrain(lane) == LaneTerrain.Water);
+                pc.SetLane(lane, water);
                 var heroSlot = plantObj.AddComponent<SupportPlant>();
                 heroSlot.Init(SupportPlantKind.Hero, lane, 0, 0, _plantCtx);
                 heroSlot.OnDied += _ => HandleGameOver(null);
@@ -526,9 +527,7 @@ namespace PlantTouchZombie.Gameplay
 
             if (plantData.extraSplashTargets > 0)
             {
-                Vector3 fallbackPos = PrimaryActivePlant != null ? PrimaryActivePlant.transform.position : impactPos;
-                Vector3 origin = plantData.splashNearHitTarget ? impactPos : fallbackPos;
-                var extraTargets = FindNearestLivingZombies(origin, plantData.extraSplashTargets, primaryTarget);
+                var extraTargets = SplashTargets(plantData, primaryTarget, impactPos);
                 for (int i = 0; i < extraTargets.Count; i++)
                 {
                     extraTargets[i].TakeDamage(Mathf.Max(0, plantData.splashDamage), null);
@@ -572,12 +571,19 @@ namespace PlantTouchZombie.Gameplay
                 var other = _heroPlants[plan.swappedPlantIndex];
                 int moverOldLane = mover.CurrentLane;
                 int otherOldLane = other.CurrentLane;
-                mover.SlideToLane(otherOldLane, laneLayout.GetLaneY(otherOldLane), plan.slideDuration, laneLayout.GetSortingOrderForLane(otherOldLane, 5), GetLaneTerrain(otherOldLane) == LaneTerrain.Water);
-                other.SlideToLane(moverOldLane, laneLayout.GetLaneY(moverOldLane), plan.slideDuration, laneLayout.GetSortingOrderForLane(moverOldLane, 5), GetLaneTerrain(moverOldLane) == LaneTerrain.Water);
+                Slide(mover, otherOldLane);
+                Slide(other, moverOldLane);
             }
             else
             {
-                mover.SlideToLane(plan.targetLane, laneLayout.GetLaneY(plan.targetLane), plan.slideDuration, laneLayout.GetSortingOrderForLane(plan.targetLane, 5), GetLaneTerrain(plan.targetLane) == LaneTerrain.Water);
+                Slide(mover, plan.targetLane);
+            }
+
+            void Slide(PlantController plant, int lane)
+            {
+                bool water = GetLaneTerrain(lane) == LaneTerrain.Water;
+                plant.SlideToLane(lane, laneLayout.GetHeroY(lane, water), plan.slideDuration,
+                    laneLayout.GetSortingOrderForLane(lane, 5), water);
             }
         }
 
@@ -678,12 +684,12 @@ namespace PlantTouchZombie.Gameplay
                 }
             }
 
-            // Fire Peashooter rule: splash damage to N nearest living zombies
+            // Evaluate range only once the projectile actually hits.
             if (plantData.extraSplashTargets > 0)
             {
-                Vector3 fallbackPos = PrimaryActivePlant != null ? PrimaryActivePlant.transform.position : impactPos;
-                Vector3 origin = plantData.splashNearHitTarget ? impactPos : fallbackPos;
-                var extraTargets = FindNearestLivingZombies(origin, plantData.extraSplashTargets, primaryTarget);
+                var extraTargets = SplashTargets(plantData, primaryTarget, impactPos);
+                if (plantData.plantType == PlantType.FirePeashooter && JuiceManager.Instance != null)
+                    JuiceManager.Instance.SpawnFireBlast(impactPos, extraTargets.Count > 0 ? extraTargets[0].HitPoint : impactPos);
                 for (int i = 0; i < extraTargets.Count; i++)
                 {
                     extraTargets[i].TakeDamage(Mathf.Max(0, plantData.splashDamage), null);
@@ -705,6 +711,34 @@ namespace PlantTouchZombie.Gameplay
             {
                 ApplyAdjacentLaneSplash(impactLane, plantData.adjacentLaneSplash, primaryTarget);
             }
+        }
+
+        private List<ZombieController> SplashTargets(PlantData plant, ZombieController primary, Vector3 impact)
+        {
+            if (plant.plantType != PlantType.FirePeashooter)
+            {
+                var origin = plant.splashNearHitTarget || PrimaryActivePlant == null
+                    ? impact : PrimaryActivePlant.transform.position;
+                return FindNearestLivingZombies(origin, plant.extraSplashTargets, primary);
+            }
+
+            // Lane indices and column widths measure tiles independently of sprite height and hop animation.
+            var hits = new List<ZombieController>(1);
+            if (plant.fireRadiusTiles <= 0f || laneLayout == null || laneLayout.columnWidth <= 0f) return hits;
+            float best = plant.fireRadiusTiles * plant.fireRadiusTiles;
+            ZombieController nearest = null;
+            foreach (var z in waveSpawner.ActiveZombies)
+            {
+                if (z == null || z == primary || !z.IsTargetable || z.IsImmuneToSplashAndMultiTarget) continue;
+                float dx = (z.transform.position.x - impact.x) / laneLayout.columnWidth;
+                int dy = z.LaneIndex - primary.LaneIndex;
+                float distance = dx * dx + dy * dy;
+                if (distance > best || (nearest != null && distance == best)) continue;
+                best = distance;
+                nearest = z;
+            }
+            if (nearest != null) hits.Add(nearest);
+            return hits;
         }
 
         private List<ZombieController> FindNearestLivingZombies(Vector3 origin, int count, ZombieController exclude)
@@ -733,6 +767,19 @@ namespace PlantTouchZombie.Gameplay
         private SymbolEntry PickSymbolForZombie(ZombieController zombie)
         {
             if (_levelSymbolPool == null || _levelSymbolPool.Count == 0) return null;
+            if (zombie != null && zombie.Data.zombieType == ZombieType.Snorkel)
+            {
+                int start = UnityEngine.Random.Range(0, _levelSymbolPool.Count);
+                SymbolEntry alternative = null;
+                for (int i=0; i<_levelSymbolPool.Count; i++)
+                {
+                    var entry = _levelSymbolPool[(start+i)%_levelSymbolPool.Count];
+                    if (entry == null || entry.id == zombie.CurrentSymbol?.id) continue;
+                    if (entry.id != zombie.LastBreathSymbol) return entry;
+                    alternative = entry;
+                }
+                return alternative ?? _levelSymbolPool[start];
+            }
 
             // Optional bias to duplicate an existing active zombie's symbol (e.g. Level 3 Threepeater)
             if (_currentLevel != null && _currentLevel.duplicateSymbolBias > 0f && waveSpawner.ActiveZombies.Count > 0)

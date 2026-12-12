@@ -33,6 +33,45 @@ MonoBehaviour:
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: 97ad45e566bc5bbb97f38c11186e14fb, type: 3}
   bakedVisuals: {fileID: 11400000, guid: eff7f3a5702d28f48badcdf97af8c157, type: 2}
+  motionRig: {fileID: 11400000, guid: 495801d5084b44f82bdcc8947086f2e1, type: 2}
+  dropMotions: {fileID: 4900000, guid: 5d4426837da97c5d78857afb363c6de7, type: 3}
+  breakParts:
+  - effect: dorsal_fin
+    profile: sink
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 5
+    stateOnly: 0
+    nodes: 'dorsal_fin'
+    fragment: {fileID: 21300000, guid: 401ec7be4dc8c837143bb7a1797ad9f8, type: 3}
+  - effect: side_fin
+    profile: sink
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 10
+    stateOnly: 0
+    nodes: 'fin_near'
+    fragment: {fileID: 21300000, guid: 5e437f3fc57f6522b366a6e5765fe9fa, type: 3}
+  - effect: tail_tip
+    profile: sink
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 15
+    stateOnly: 0
+    nodes: 'tail_tip'
+    fragment: {fileID: 21300000, guid: 798867575e93e6dcc1141bdbf79ca1e9, type: 3}
+  - effect: tooth
+    profile: sink
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 18
+    stateOnly: 0
+    nodes: 'tooth'
+    fragment: {fileID: 21300000, guid: 143a42b19310690bb819237099f69a80, type: 3}
+  - effect: bubbles
+    profile: bubbles
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: -2
+    stateOnly: 0
+    nodes: 'bubbles'
+    fragment: {fileID: 21300000, guid: 4dacc85d95bc52e5e0021f33f96b7711, type: 3}
+  damagedBody: {fileID: 11400000, guid: 495801d5084b44f82bdcc8947086f2e1, type: 2}
   animatorController: {fileID: 9100000, guid: c04000c0c54e5e3408000e852ab87611, type: 2}
   defaultSprite: {fileID: 7229946936006681999, guid: f9fbfde4f9a450d4f83b090a999215b6, type: 3}
   visualScale: 0.78

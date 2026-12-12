@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a8b840bf73eaa61d174c5f64fa87c99, type: 3}
+  m_Name: BossFogGargantuar
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieMotionRig
+  motion: {fileID: 4900000, guid: 4c254634f61578cb1a0d318e7653ed2d, type: 3}
+  parts:
+  - {fileID: 21300000, guid: 72c78d76486c907411d3c173c4d229f2, type: 3}
+  - {fileID: 21300000, guid: 3a8b10b457d593025394c823866e12fc, type: 3}
+  - {fileID: 21300000, guid: fd810bce022fd3860b8303efa3aa12af, type: 3}
+  - {fileID: 21300000, guid: d4bf4227a33c4011fdde2bf2f0146743, type: 3}
+  - {fileID: 21300000, guid: 2dfe1f67132db26338740b0b1965370b, type: 3}
+  - {fileID: 21300000, guid: 4bd4caa164d59358369cfde59d9bc524, type: 3}
+  - {fileID: 21300000, guid: 9d689d3b3bcc0de29ac192d472feb32f, type: 3}
+  - {fileID: 21300000, guid: f8b1c23dbaeffa0b82a48129fe8aa979, type: 3}
+  - {fileID: 21300000, guid: 582836712250a00087a298f1ff345ccb, type: 3}
+  - {fileID: 21300000, guid: f3e3a3e280e5ef367f94984b810b8358, type: 3}
+  - {fileID: 21300000, guid: e96b79cf7330d7718f2dfbee45a3f5a2, type: 3}
+  - {fileID: 21300000, guid: 628503f406e50bf28d4c75a40016d527, type: 3}
+  - {fileID: 21300000, guid: 1d7e48f3d630e5c71aea622211f8b991, type: 3}
+  - {fileID: 21300000, guid: 36958dd7d7fbc8576168779fc5c5dd75, type: 3}
+  - {fileID: 21300000, guid: 506755f73786cbb229fd2a249eb8b575, type: 3}
+  - {fileID: 21300000, guid: dffd08dd4620217f4aa0d76c04dccc6a, type: 3}
+  - {fileID: 21300000, guid: 1c578bf08003b2e8c40e9c44fb2f5299, type: 3}
+  - {fileID: 21300000, guid: 52c07ad86bbddb188860c44eef420131, type: 3}
+  - {fileID: 21300000, guid: 36e1d580a2e37da410aa1b616a672c3a, type: 3}
+  - {fileID: 21300000, guid: 2b96213eddb3ce397278f07de03f4b1c, type: 3}
+  - {fileID: 21300000, guid: 266a0eabae92786b69d23d65e4b64abc, type: 3}
+  - {fileID: 21300000, guid: 8ede033bfcbd60dd5eabf4d829dcfb25, type: 3}
+  - {fileID: 21300000, guid: 5660f818ca53747106526f3bf2044232, type: 3}
+  - {fileID: 21300000, guid: a474a48c8dcf55ddb7e4398bcbbbe47c, type: 3}
+  - {fileID: 21300000, guid: 3f62af3f04c454d17bc802218bb0b42d, type: 3}
+  - {fileID: 21300000, guid: 362d2bcd3d32fb444d52dddb81dbfa9b, type: 3}
+  - {fileID: 21300000, guid: 2e74bf405131399495d5b719df80bbbf, type: 3}
+  - {fileID: 21300000, guid: 25d19ee14f1dfd01edd9511adb77939d, type: 3}
+  - {fileID: 21300000, guid: 9de322be2b6a12fe071d5b4091205226, type: 3}
+  - {fileID: 21300000, guid: 6f1dae74e43b255973c220f45031fa5e, type: 3}
+  - {fileID: 21300000, guid: 63fde2eeed6807b79c70633c6948a19e, type: 3}
+  headSprite: {fileID: 21300000, guid: c39e0da2915067b9055488d777f7e62a, type: 3}
+  symbolSprites:
+  - {fileID: 21300000, guid: 9700c980a76b6fd9036f74ddd630f87e, type: 3}
+  - {fileID: 21300000, guid: 5e50690675833912323481e3b4e69591, type: 3}
+  - {fileID: 21300000, guid: 6e9f19f0a896e24a757ab5251c483163, type: 3}
+  - {fileID: 21300000, guid: 6459f8b24bc91db3136809a5df832789, type: 3}
+  - {fileID: 21300000, guid: 55c87760602f0e2f63a695869155c304, type: 3}
+  - {fileID: 21300000, guid: 00d7b099ec5dfe14faa4a332d39b8513, type: 3}
+  - {fileID: 21300000, guid: 69350a3c9ed19d1b97b4ae96ea04c5ed, type: 3}
+  - {fileID: 21300000, guid: 06a8581017e0de07508332deeb6c566c, type: 3}
+  - {fileID: 21300000, guid: 2ea4b7f029e28de2b6ee4f65c7dac688, type: 3}
+  - {fileID: 21300000, guid: 1f4a559114813220eded7edc2a76fdf6, type: 3}
+  - {fileID: 21300000, guid: 64607bb66977e117b059ded249386bbe, type: 3}
+  - {fileID: 21300000, guid: 9e5e199dd3c28361e0e590018dfff60b, type: 3}
+  - {fileID: 21300000, guid: 88d68170fe653bda48351756e310eda1, type: 3}
+  - {fileID: 21300000, guid: da11a4398feeaf9a486243de0c2c79a6, type: 3}
+  - {fileID: 21300000, guid: dafb0f14ac454b85a1240c3bab97a17b, type: 3}
+  inkMaterial: {fileID: 2100000, guid: ced89aec35d15857808b7b3c2a821416, type: 2}

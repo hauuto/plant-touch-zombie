@@ -411,7 +411,7 @@ namespace PlantTouchZombie.Input
 #if UNITY_EDITOR
             if (gameManager != null && gameManager.HasLaneBoundHero)
             {
-                // On mushroom stages, keys 1..5 issue lane-move commands (digits 2..5 require 19-class model on device).
+                // Editor shortcut for the same lane commands emitted by the 19-class model on device.
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha1)) gameManager.OnSymbolRecognized("I");
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha2)) gameManager.OnSymbolRecognized("two");
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha3)) gameManager.OnSymbolRecognized("three");

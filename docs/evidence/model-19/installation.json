@@ -1,0 +1,108 @@
+{
+  "status": "installed_and_integration_verified",
+  "scope": "Model replacement, label mapping and inference/gameplay integration; synthetic strokes only. Recognition quality is reported separately, not certified.",
+  "model_sha256": "7c1ddf3cc85a7fad034fa3c25b6fdd425c23165823ec973fb1fd37e5660d1675",
+  "model_bytes": 96492175,
+  "model_metadata_classes": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "E",
+    "I",
+    "L",
+    "M",
+    "N",
+    "V",
+    "gach",
+    "gon_song",
+    "hexagon",
+    "sam",
+    "sao",
+    "tam_giac",
+    "tim",
+    "tron",
+    "vuong"
+  ],
+  "supplied_metadata_hash_mismatch": true,
+  "supplied_metadata_onnx_sha256": "fcaf59706b205088c721247f55c7026632e937e3f7dc5c2040595b967546d9a2",
+  "unity_binding": {
+    "modelGuid": "aa52848f7bf4db94c8d8fe884483e55b",
+    "modelFileId": 5022602860645237092,
+    "metadataGuid": "6173dae59c034cd4fba5c57a45cbbb2b",
+    "metadataFileId": 4900000
+  },
+  "unity_meta_guids_preserved": true,
+  "thresholds": {
+    "prob_thr": 0.9222879808603249,
+    "dist_thr": 0.14374169734108366
+  },
+  "unity_gpu_replay_passed": true,
+  "unity_onnxruntime_parity": {
+    "input_pixels_exact": true,
+    "all_top1_match": true,
+    "max_probability_diff": 8.165836334228516e-06,
+    "max_distance_diff": 3.129243850708008e-07,
+    "probability_atol": 0.0001,
+    "distance_atol": 0.0001,
+    "passed": true
+  },
+  "label_contract_check_passed": true,
+  "legacy_15_class_mapping_preserved": true,
+  "lane_command_ids_verified": 5,
+  "synthetic_quality": {
+    "symbol_top1_correct": 13,
+    "symbol_cases": 15,
+    "symbol_cases_accepted": 7,
+    "digit_top1_correct": 0,
+    "digit_cases": 4,
+    "digit_cases_accepted": 1
+  },
+  "human_handwriting_tested": false,
+  "android_tested": false,
+  "committed": false,
+  "pushed": false,
+  "scene_copy_difference": "Unity reserialized audio field order and added default null bossBgm; model/metadata references and recognizer thresholds match the real scene.",
+  "source_files": [
+    {
+      "path": "unity/Assets/Scripts/Input/SentisSymbolRecognizer.cs",
+      "sha256": "e2b3f01a8510bfecf07bca1b02cf9a9ad0b034ff8a759d7ad9cb4548da62a1c0",
+      "matches_tested_copy": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/SymbolSlugMapper.cs",
+      "sha256": "bc453b0fb7bdbfe69f4c62b6b1372b6f05930dcb15697c123aa97347d1bd28ac",
+      "matches_tested_copy": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Input/TouchDrawCanvas.cs",
+      "sha256": "13816e4c83e590773cced2e0ef6fc848f5b83c83552c70f514b3967633f5b15d",
+      "matches_tested_copy": true
+    },
+    {
+      "path": "unity/Assets/Scripts/Gameplay/LaneCommandInput.cs",
+      "sha256": "8a01ec0737c1964d4797cba2f8e72c821ab1ab1e3004374f40dd848b659531b9",
+      "matches_tested_copy": true
+    },
+    {
+      "path": "unity/Assets/Editor/AiRecognitionSetup.cs",
+      "sha256": "66816407d20e39c73f425ec1147c500cdac519e8ca7522b25408e1f2cf91392b",
+      "matches_tested_copy": true
+    },
+    {
+      "path": "unity/Assets/Editor/AiStrokeGameplayCheck.cs",
+      "sha256": "f7dedf6ae390dad864eccef45c0660fd72b168c08c10e895db9828e82845d036",
+      "matches_tested_copy": true
+    },
+    {
+      "path": "unity/Assets/Models/symbol_dinov2s.meta.json",
+      "sha256": "c06e1bf1752991c8e333debf12f55e494f68266a0b04ff2a26b50348ad7e4336",
+      "matches_tested_copy": true
+    },
+    {
+      "path": "unity/Assets/Editor/Fixtures/ai-digit-cases.json",
+      "sha256": "84311f060335e96ae2778c18168a2981f619069172099363fd69b64692c27b01",
+      "matches_tested_copy": true
+    }
+  ]
+}

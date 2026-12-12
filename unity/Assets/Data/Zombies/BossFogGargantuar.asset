@@ -35,6 +35,45 @@ MonoBehaviour:
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: 97ad45e566bc5bbb97f38c11186e14fb, type: 3}
   bakedVisuals: {fileID: 11400000, guid: 16784cd19d4e1824da5cd4612621b3ec, type: 2}
+  motionRig: {fileID: 11400000, guid: 2bd7dee8a4647f6c2516e7776ad18141, type: 2}
+  dropMotions: {fileID: 4900000, guid: 5d4426837da97c5d78857afb363c6de7, type: 3}
+  breakParts:
+  - effect: shoulder_cloth
+    profile: cloth
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 4
+    stateOnly: 0
+    nodes: 'shoulder_cloth'
+    fragment: {fileID: 21300000, guid: c8f43511e63e138fdf81b756123e066f, type: 3}
+  - effect: belt
+    profile: cloth
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 8
+    stateOnly: 0
+    nodes: 'belt'
+    fragment: {fileID: 21300000, guid: c9868a26462fdc0007259681831a8b9b, type: 3}
+  - effect: free_forearm
+    profile: arm
+    pivot: {x: 0.209160, y: 0.973847}
+    lost: 12
+    stateOnly: 0
+    nodes: 'forearm_far,hand_far'
+    fragment: {fileID: 21300000, guid: 45f7962a9f3bc7ae2346cd188a659c67, type: 3}
+  - effect: back_coat
+    profile: cloth
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 15
+    stateOnly: 0
+    nodes: 'back_coat'
+    fragment: {fileID: 21300000, guid: 7b7346eeb0ca3834b69846ce3e698cc1, type: 3}
+  - effect: held_object
+    profile: heavy
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: -2
+    stateOnly: 0
+    nodes: 'weapon'
+    fragment: {fileID: 21300000, guid: 82af61a93bd1bd780852b52e31ab26f6, type: 3}
+  damagedBody: {fileID: 11400000, guid: 2bd7dee8a4647f6c2516e7776ad18141, type: 2}
   animatorController: {fileID: 9100000, guid: c04000c0c54e5e3408000e852ab87611, type: 2}
   defaultSprite: {fileID: 7229946936006681999, guid: f9fbfde4f9a450d4f83b090a999215b6, type: 3}
   visualScale: 0.78

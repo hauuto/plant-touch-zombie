@@ -41,6 +41,7 @@ def main():
     shared = json.loads((root / "shared/symbols.json").read_text(encoding="utf-8"))["symbols"]
     slugs = ["gach", "I", "tron", "gon_song", "V", "L", "tim", "tam_giac", "N", "sam", "M", "vuong", "E", "sao", "hexagon"]
     canonical = dict(zip(slugs, (entry["id"] for entry in shared)))
+    canonical.update({"2": "two", "3": "three", "4": "four", "5": "five"})
     rows = []
     for case in report["cases"]:
         tensor_path = args.run_dir / "rasters" / (case["name"] + ".f32")
@@ -51,7 +52,7 @@ def main():
         tensor = np.fromfile(tensor_path, dtype="<f4").reshape(1, 3, 224, 224)
         image = Image.open(args.run_dir / case["raster"]).convert("RGB")
         expected = np.asarray(image, dtype=np.float32).transpose(2, 0, 1)[None] / 255.0
-        probabilities, distance = session.run(None, {"image": tensor})
+        probabilities, distance = session.run(["probs", "knn_dist"], {"image": tensor})
         unity_probabilities = np.asarray(case["probabilities"], dtype=np.float32)
         baseline_id = canonical[metadata["classes"][int(probabilities.argmax())]]
         rows.append({

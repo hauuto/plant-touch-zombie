@@ -20,6 +20,7 @@ namespace PlantTouchZombie.Gameplay
         private bool _isLob;
         private float _flightTime;
         private float _elapsed;
+        private float _launchAngle;
 
         public int TraceCastId { get; private set; }
         public int TraceId { get; private set; }
@@ -38,6 +39,7 @@ namespace PlantTouchZombie.Gameplay
             _target = target;
             _onImpact = onImpact;
             _startPos = transform.position;
+            _launchAngle = transform.eulerAngles.z;
             _lastTargetPos = target != null ? target.HitPoint : transform.position + Vector3.right * 5f;
             _isLob = plantData != null && plantData.projectileStyle == ProjectileStyle.Lob;
             _flightTime = _isLob ? Mathf.Max(0.15f, plantData.projectileFlightTime) : 0f;
@@ -84,9 +86,14 @@ namespace PlantTouchZombie.Gameplay
                 _elapsed += Mathf.Max(0f, deltaTime);
                 float u = Mathf.Clamp01(_elapsed / _flightTime);
                 Vector3 pos = Vector3.Lerp(_startPos, _lastTargetPos, u);
-                pos.y += Mathf.Sin(u * Mathf.PI) * lobArcHeight;
+                if (_plantData.plantType == PlantType.CabbagePult)
+                {
+                    float height = Mathf.Clamp(Vector2.Distance(_startPos,_lastTargetPos) * .34f, 1.25f, lobArcHeight);
+                    pos.y += 4f * height * u * (1f-u);
+                }
+                else pos.y += Mathf.Sin(u * Mathf.PI) * lobArcHeight;
                 transform.position = pos;
-                transform.rotation = Quaternion.Euler(0f, 0f, -u * 360f);
+                transform.rotation = Quaternion.Euler(0f, 0f, _launchAngle - u * 360f);
 
                 if (u >= 1f)
                 {

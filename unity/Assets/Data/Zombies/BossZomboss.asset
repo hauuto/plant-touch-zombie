@@ -33,6 +33,59 @@ MonoBehaviour:
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: 97ad45e566bc5bbb97f38c11186e14fb, type: 3}
   bakedVisuals: {fileID: 11400000, guid: dfd8dcaabb349b44fb13776af737e922, type: 2}
+  motionRig: {fileID: 11400000, guid: 78a04b3ed60aa9ae9739332b0dae7ccd, type: 2}
+  dropMotions: {fileID: 4900000, guid: 5d4426837da97c5d78857afb363c6de7, type: 3}
+  breakParts:
+  - effect: shoulder_bolt
+    profile: metal
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 5
+    stateOnly: 0
+    nodes: 'shoulder_bolt'
+    fragment: {fileID: 21300000, guid: 5a24b54af2807fa8fec0e7e325902baa, type: 3}
+  - effect: arm_plate
+    profile: metal
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 10
+    stateOnly: 0
+    nodes: 'arm_plate'
+    fragment: {fileID: 21300000, guid: d0bda7ffe5a808c7c9af05820010a3ab, type: 3}
+  - effect: chest_shell
+    profile: heavy
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 13
+    stateOnly: 0
+    nodes: 'armor_plate'
+    fragment: {fileID: 21300000, guid: 32e1542ceba67a14ffb0855debdfa0b2, type: 3}
+  - effect: joint_cover
+    profile: metal
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 16
+    stateOnly: 0
+    nodes: 'joint_cover'
+    fragment: {fileID: 21300000, guid: 33f04a160bfa35a5e0a6c15b9cbd3c2e, type: 3}
+  - effect: cockpit_shield
+    profile: metal
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 20
+    stateOnly: 0
+    nodes: 'cockpit_shield'
+    fragment: {fileID: 21300000, guid: 5ed107b8765f42d88ecf7250ced46c0b, type: 3}
+  - effect: leg_armor
+    profile: metal
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 24
+    stateOnly: 0
+    nodes: 'leg_armor'
+    fragment: {fileID: 21300000, guid: e4956ed31214abac870376f1c00c7a0f, type: 3}
+  - effect: remaining_shell
+    profile: heavy
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: -2
+    stateOnly: 0
+    nodes: 'upperbody'
+    fragment: {fileID: 21300000, guid: 6c844917fb9ea068cf29ec8492b0ad33, type: 3}
+  damagedBody: {fileID: 11400000, guid: 78a04b3ed60aa9ae9739332b0dae7ccd, type: 2}
   animatorController: {fileID: 9100000, guid: c04000c0c54e5e3408000e852ab87611, type: 2}
   defaultSprite: {fileID: 7229946936006681999, guid: f9fbfde4f9a450d4f83b090a999215b6, type: 3}
   visualScale: 0.78

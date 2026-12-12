@@ -132,6 +132,8 @@ namespace PlantTouchZombie.Editor
                 // C3: Target submerges (Snorkel) before projectile arrives -> miss, HP unchanged, pending cleared
                 {
                     var z = MakeZombie(snorkelData, 2f, lane: 2);
+                    z.SetLaneTerrain(LaneTerrain.Water,z.gameObject.AddComponent<LaneLayout>());
+                    z.StepSpecialTimersForTest(3.05f);
                     bool hitApplied = false;
                     var p = LaunchDeferred(melon, new Vector3(-4f, -2f, 0f), z, (_, t, d) =>
                     {
@@ -143,7 +145,7 @@ namespace PlantTouchZombie.Editor
                     });
 
                     p.Step(0.4f);
-                    z.StepSpecialTimersForTest(3.1f); // Snorkel submerges mid-flight
+                    z.StepSpecialTimersForTest(SubmergeCycle.SnorkelSurfaceSeconds); // Snorkel submerges mid-flight
                     bool submerged = z.IsSubmerged && !z.IsTargetable;
                     p.Step(0.9f); // arrives while submerged
                     bool ok = submerged && p.HasHit && !hitApplied && z.CurrentHp == 3 && z.PendingIncomingDamage == 0;

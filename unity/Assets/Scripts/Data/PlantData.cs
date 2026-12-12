@@ -49,7 +49,9 @@ namespace PlantTouchZombie.Data
         public int extraSplashTargets = 0;
         [Tooltip("Damage dealt to each splash target (kept lower than the main hit so splash never replaces drawing).")]
         public int splashDamage = 1;
-        [Tooltip("True = 2 nearest zombies to the hit target; False = 2 nearest zombies to the plant.")]
+        [Min(0f), Tooltip("Fire Peashooter blast radius in lawn tiles around the hit zombie.")]
+        public float fireRadiusTiles = 1.5f;
+        [Tooltip("Origin for other splash attacks. Fire always spreads from the impact.")]
         public bool splashNearHitTarget = true;
 
         [Header("Muzzle")]

@@ -51,7 +51,7 @@ namespace PlantTouchZombie.EditorTools
             };
         }
 
-        [MenuItem("Tools/PvZ Symbols/7. Check 30 Stages And Falling Heads")]
+        [MenuItem("Tools/PvZ Symbols/7. Check Legacy Art And Falling Heads")]
         public static void Run()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode first");
@@ -96,18 +96,26 @@ namespace PlantTouchZombie.EditorTools
 
         private static ZombieController Spawn(ZombieData data, int lane = 2, float x = 0f)
         {
-            var z = (ZombieController)SpawnMethod.Invoke(game.waveSpawner, new object[] { data, lane, new Vector3(x, game.laneLayout.GetLaneY(lane), 0f) });
+            // This suite exercises the original baked and face-prefab fallback paths.
+            var fallback = UnityEngine.Object.Instantiate(data);
+            fallback.motionRig = null;
+            fallback.animatedVisualPrefab = null;
+            fixtures.Add(fallback);
+            var z = (ZombieController)SpawnMethod.Invoke(game.waveSpawner, new object[] { fallback, lane, new Vector3(x, game.laneLayout.GetLaneY(lane), 0f) });
             z.SetSymbol(game.symbolDatabase.GetById("dash"));
             z.enabled = false;
             return z;
         }
 
+        private static readonly List<ZombieData> fixtures = new();
         private static int HeadCount => UnityEngine.Object.FindObjectsByType<FallingZombieHead>(FindObjectsSortMode.None).Length;
         private static SymbolEntry Next(ZombieController _) => game.symbolDatabase.GetById("circle");
         private static void Clear()
         {
             game.waveSpawner.StopSpawning();
             game.waveSpawner.ClearAllZombies();
+            foreach (var fixture in fixtures) UnityEngine.Object.Destroy(fixture);
+            fixtures.Clear();
             foreach (var head in UnityEngine.Object.FindObjectsByType<FallingZombieHead>(FindObjectsSortMode.None)) UnityEngine.Object.DestroyImmediate(head.gameObject);
         }
 
@@ -202,7 +210,7 @@ namespace PlantTouchZombie.EditorTools
             Clear(); yield return null;
 
             var snorkel = Spawn(all.Single(d => d.zombieType == ZombieType.Snorkel));
-            snorkel.StepSpecialTimersForTest(3.1f); yield return null;
+            snorkel.SetLaneTerrain(LaneTerrain.Water,game.laneLayout); yield return null;
             Require(snorkel.GetComponent<BakedZombieView>().StateName == "submerged", "Snorkel hidden sprite");
             heads = HeadCount; int initialHp = snorkel.CurrentHp;
             snorkel.TakeDamage(1, Next);

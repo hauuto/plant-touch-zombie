@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a8b840bf73eaa61d174c5f64fa87c99, type: 3}
+  m_Name: Pogo
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieMotionRig
+  motion: {fileID: 4900000, guid: 2cce8327b1e957fba5ad0dd8e1ebf4bf, type: 3}
+  parts:
+  - {fileID: 21300000, guid: d3ef09a44262c8985d17a4471a81e5e9, type: 3}
+  - {fileID: 21300000, guid: ca8ac663c992bb41ed3498cc9d4e91a0, type: 3}
+  - {fileID: 21300000, guid: 787899a943c6b1333ff1aaec75991999, type: 3}
+  - {fileID: 21300000, guid: 6be342566e1739e76c5f619ae8a361ec, type: 3}
+  - {fileID: 21300000, guid: fec8dcdf446183dfbb4984a118692c2d, type: 3}
+  - {fileID: 21300000, guid: ed5df6aba24ee3c96e7f466c55fa253e, type: 3}
+  - {fileID: 21300000, guid: 2933a8609638e3df0dace0e1f902d90b, type: 3}
+  - {fileID: 21300000, guid: fb9c99cd402f3c4e05e7ada7511ce3c6, type: 3}
+  - {fileID: 21300000, guid: 19a85bc093eba2ccfc2348dbd3b78b49, type: 3}
+  - {fileID: 21300000, guid: 839c976bca6a4952d123d261e17df08f, type: 3}
+  - {fileID: 21300000, guid: 4aa600e8553cc9748b20487fb1cf3126, type: 3}
+  - {fileID: 21300000, guid: afe5dfb07af9e16cb3b4c85019c432f9, type: 3}
+  - {fileID: 21300000, guid: 5bd193696ac45055092c0745294fb248, type: 3}
+  - {fileID: 21300000, guid: a1984e3dd9379a21c3da9637c045161c, type: 3}
+  - {fileID: 21300000, guid: 53083b384593d1503826c88824c0259f, type: 3}
+  - {fileID: 21300000, guid: 0e10bd3b80e6fb880b8ab648fbeb2187, type: 3}
+  - {fileID: 21300000, guid: 6a89fbaad3af5e4203900b07cb48f08a, type: 3}
+  - {fileID: 21300000, guid: 9a0f65b343c21a3190b9f60c36c2ab05, type: 3}
+  - {fileID: 21300000, guid: a59710bbb7b38de73a19ab323ab08e38, type: 3}
+  headArt: {fileID: 11400000, guid: f9897ec98b3471e2ef1ef07645158956, type: 2}
+  headSprite: {fileID: 21300000, guid: c39e0da2915067b9055488d777f7e62a, type: 3}
+  symbolSprites:
+  - {fileID: 21300000, guid: 9700c980a76b6fd9036f74ddd630f87e, type: 3}
+  - {fileID: 21300000, guid: 5e50690675833912323481e3b4e69591, type: 3}
+  - {fileID: 21300000, guid: 6e9f19f0a896e24a757ab5251c483163, type: 3}
+  - {fileID: 21300000, guid: 6459f8b24bc91db3136809a5df832789, type: 3}
+  - {fileID: 21300000, guid: 55c87760602f0e2f63a695869155c304, type: 3}
+  - {fileID: 21300000, guid: 00d7b099ec5dfe14faa4a332d39b8513, type: 3}
+  - {fileID: 21300000, guid: 69350a3c9ed19d1b97b4ae96ea04c5ed, type: 3}
+  - {fileID: 21300000, guid: 06a8581017e0de07508332deeb6c566c, type: 3}
+  - {fileID: 21300000, guid: 2ea4b7f029e28de2b6ee4f65c7dac688, type: 3}
+  - {fileID: 21300000, guid: 1f4a559114813220eded7edc2a76fdf6, type: 3}
+  - {fileID: 21300000, guid: 64607bb66977e117b059ded249386bbe, type: 3}
+  - {fileID: 21300000, guid: 9e5e199dd3c28361e0e590018dfff60b, type: 3}
+  - {fileID: 21300000, guid: 88d68170fe653bda48351756e310eda1, type: 3}
+  - {fileID: 21300000, guid: da11a4398feeaf9a486243de0c2c79a6, type: 3}
+  - {fileID: 21300000, guid: dafb0f14ac454b85a1240c3bab97a17b, type: 3}
+  inkMaterial: {fileID: 2100000, guid: ced89aec35d15857808b7b3c2a821416, type: 2}

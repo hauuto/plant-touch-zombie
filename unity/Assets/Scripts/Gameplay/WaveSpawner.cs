@@ -99,6 +99,12 @@ namespace PlantTouchZombie.Gameplay
 
         public void ClearAllZombies()
         {
+            // Clear detached visuals too, including those whose controller already died.
+            ZombieFragment.ClearScene(gameObject.scene);
+            foreach (var head in FindObjectsByType<FallingZombieHead>())
+                if (head.gameObject.scene == gameObject.scene) Destroy(head.gameObject);
+            foreach (var head in FindObjectsByType<PlantTouchZombie.AnimationSample.DetachedHeadVisual>())
+                if (head.gameObject.scene == gameObject.scene) Destroy(head.gameObject);
             for (int i = _activeZombies.Count - 1; i >= 0; i--)
             {
                 if (_activeZombies[i] != null)
@@ -323,7 +329,7 @@ namespace PlantTouchZombie.Gameplay
 
         private ZombieController SpawnZombie(ZombieData data, int laneIndex, Vector3 worldPos)
         {
-            var go = data.bakedVisuals == null && data.faceVisualPrefab != null
+            var go = data.motionRig == null && data.animatedVisualPrefab == null && data.bakedVisuals == null && data.faceVisualPrefab != null
                 ? Instantiate(data.faceVisualPrefab, worldPos, Quaternion.identity)
                 : new GameObject();
             go.name = "Zombie_" + data.zombieType;
@@ -335,6 +341,10 @@ namespace PlantTouchZombie.Gameplay
             int sortOrder = _laneLayout.GetSortingOrderForLane(laneIndex, 2);
 
             float speedScale = _isMushroomStage ? 0.8f : 1f;
+            LaneTerrain lt = (_levelData != null && _levelData.laneTerrain != null && laneIndex >= 0 && laneIndex < _levelData.laneTerrain.Length)
+                ? _levelData.laneTerrain[laneIndex]
+                : LaneTerrain.Land;
+            zombie.SetLaneTerrain(lt, _laneLayout);
             zombie.Initialize(
                 data,
                 laneIndex,
@@ -344,10 +354,6 @@ namespace PlantTouchZombie.Gameplay
                 symbol,
                 _symbolPicker
             );
-            LaneTerrain lt = (_levelData != null && _levelData.laneTerrain != null && laneIndex >= 0 && laneIndex < _levelData.laneTerrain.Length)
-                ? _levelData.laneTerrain[laneIndex]
-                : LaneTerrain.Land;
-            zombie.SetLaneTerrain(lt);
             if (data.smashPhases != null && data.smashPhases.Length > 0)
             {
                 zombie.SetSmashWindupOverride(_bossSmashWindup);
@@ -370,16 +376,10 @@ namespace PlantTouchZombie.Gameplay
                 AudioManager.Instance.PlaySfx(data.spawnSfx);
             }
 
-            if (lt == LaneTerrain.Water && data.movementTerrain == ZombieMovementTerrain.Water)
-            {
-                WaterSplashEffect.Spawn(worldPos, sortOrder + 3);
-                var waterAssets = PvZWaterAssets.Instance;
-                if (waterAssets != null && AudioManager.Instance != null)
-                {
-                    var clip = waterAssets.zombieEnteringWaterSfx != null ? waterAssets.zombieEnteringWaterSfx : waterAssets.zombieSplashSfx;
-                    if (clip != null) AudioManager.Instance.PlaySfx(clip, 0.55f);
-                }
-            }
+            // Swimming rigs time their splash to the actual shoreline crossing.
+            if (lt == LaneTerrain.Water && data.movementTerrain == ZombieMovementTerrain.Water &&
+                data.zombieType != ZombieType.DuckyTube && data.zombieType != ZombieType.Snorkel)
+                WaterSplashEffect.PlayEntry(worldPos, sortOrder + 3);
 
             return zombie;
         }
@@ -458,7 +458,9 @@ namespace PlantTouchZombie.Gameplay
                 int lane = (boss.LaneIndex + i) % LaneLayout.LaneCount;
                 float throwX = Mathf.Max(_laneLayout.loseLineX + 1.8f, boss.transform.position.x - 1.2f - i * 0.45f);
                 Vector3 pos = new Vector3(throwX, _laneLayout.GetLaneY(lane), 0f);
-                SpawnZombie(_impData, lane, pos);
+                var imp = SpawnZombie(_impData, lane, pos);
+                if (imp != null && imp.TryGetComponent<RigZombieView>(out var view))
+                    view.LaunchFrom(boss.transform.position + Vector3.up * 1.4f);
             }
         }
 

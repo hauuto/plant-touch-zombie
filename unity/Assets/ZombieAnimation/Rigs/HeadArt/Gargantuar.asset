@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ca43704a06e38e447b4c4abece0c012, type: 3}
+  m_Name: GargantuarHead
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieHeadArt
+  bodyIndex: 22
+  units: 0.002000
+  safeRadius: 72
+  sign: {x: -45, y: -32}
+  neckBase: {x: 158, y: -151}
+  bodyOffset: {x: -80, y: -30}
+  swimOffset: {x: 0, y: 0}
+  swimTilt: 0
+  neck:
+    source: {fileID: 21300000, guid: 236e6bb0991cc4da1918c01e32025ee0, type: 3}
+    origin: {x: 232, y: 90}
+    size: {x: 277, y: 193}
+    offset: {x: 125.5, y: -78.5}
+  collar:
+    source: {fileID: 21300000, guid: 9c5068e70c067903e8ec20557a16be86, type: 3}
+    origin: {x: 285, y: 76}
+    size: {x: 199, y: 98}
+    offset: {x: 139.5, y: -140}
+  skull:
+    source: {fileID: 21300000, guid: 32fa84da67ebb8d980b492f15286a846, type: 3}
+    origin: {x: 69, y: 78}
+    size: {x: 353, y: 374}
+    offset: {x: 0.5, y: 0}

@@ -15,7 +15,7 @@ MonoBehaviour:
   zombieType: 9
   displayNameVi: "Zombie \u1ED0ng th\u1EDF"
   maxHp: 3
-  speedMultiplier: 0.7
+  speedMultiplier: 0.4
   scoreValue: 180
   symbolChainLength: 2
   biteDps: 1
@@ -23,7 +23,7 @@ MonoBehaviour:
   smashWindupSeconds: 4.5
   movementTerrain: 1
   hops: 0
-  walkSpeedMultiplier: 0.7
+  walkSpeedMultiplier: 0.4
   hopHeight: 0.55
   hopAirTime: 0.55
   hopGroundTime: 0.16
@@ -32,6 +32,31 @@ MonoBehaviour:
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: bde834c6b6fa56f1a5b5ed8786078d1b, type: 3}
   bakedVisuals: {fileID: 11400000, guid: da7b55d053a32ff4aa6be4943304f0ed, type: 2}
+  motionRig: {fileID: 11400000, guid: d72bc89775a564aa991ff999aec01e84, type: 2}
+  dropMotions: {fileID: 4900000, guid: 5d4426837da97c5d78857afb363c6de7, type: 3}
+  breakParts:
+  - effect: flipper
+    profile: sink
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 1
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 831c8bb06668403a162ad74fbb78c330, type: 3}
+  - effect: goggles
+    profile: sink
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 2
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 566bde54d229364d40676c03be09a9d8, type: 3}
+  - effect: snorkel
+    profile: sink
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: -2
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: be301b6b64a35592482cb5d874ffd230, type: 3}
+  damagedBody: {fileID: 11400000, guid: d72bc89775a564aa991ff999aec01e84, type: 2}
   animatorController: {fileID: 9100000, guid: d0996c35e6c1ae94dba01d6572abd27e, type: 2}
   defaultSprite: {fileID: 733120500320451902, guid: 442ae481ff457f34fa791bc4dc5eaa4a, type: 3}
   visualScale: 0.8

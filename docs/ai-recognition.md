@@ -1,5 +1,7 @@
 # Nhận dạng nét vẽ trong Gameplay
 
+**Model hiện tại đã đổi sang bản 19 lớp người dùng bàn giao** (15 ký hiệu + số 2–5). Xem [hướng dẫn model mới](model-19-update.md) cho hash, metadata, ngưỡng và kết quả kiểm tra. Các mục xuất model và số liệu 15 lớp phía dưới là mốc cũ, không mô tả model mới đang cài. Không chạy lại lệnh xuất từ checkpoint cũ để cài bản 19 lớp.
+
 Để kiểm tra lỗi trong chính lượt chơi bằng chuột, xem [ghi và đọc luồng xử lý trong Editor](gameplay-tracing.md): log nối nét vẽ, kết quả AI, mục tiêu, đạn và máu/ký hiệu trước/sau.
 
 ## Mô hình 19 lớp hiện tại (tích hợp AG-8)
@@ -25,7 +27,7 @@
 
 Nét được model chấp nhận và khớp zombie: cây bắn, đường vẽ chuyển xanh; ký hiệu trên mặt cập nhật khi đạn chạm. Ký hiệu được chấp nhận nhưng không có mục tiêu khớp sẽ gây choáng theo luật cũ. Mẫu bị bộ nhận dạng từ chối chuyển đỏ và không được đưa vào xử lý chiến đấu.
 
-Kết quả bị từ chối không làm cây choáng và không tăng số lần sai. Nếu cây đang choáng, kết quả nhận dạng đến trong khoảng đó bị bỏ qua. Hiện chưa có thông báo chữ riêng cho nét bị từ chối; đường vẽ đỏ mờ đi trong khoảng 0,28 giây. Ví dụ độ tin cậy 54% sẽ bị từ chối theo ngưỡng gameplay 70%, dù lớp có xác suất cao nhất là hình tròn.
+Kết quả bị từ chối không làm cây choáng và không tăng số lần sai. Nếu cây đang choáng, kết quả nhận dạng đến trong khoảng đó bị bỏ qua. Hiện chưa có thông báo chữ riêng cho nét bị từ chối; đường vẽ đỏ mờ đi trong khoảng 0,28 giây. Model 19 lớp dùng ngưỡng metadata mới, xem tài liệu ở trên; ngưỡng gameplay 70% được nhắc trong các kết quả cũ không còn là cấu hình đang bật.
 
 Nếu cần gán lại asset, chọn **PlantTouchZombie → Prepare AI Recognition** khi đang dừng Play Mode. Menu kiểm tra SHA-256 model với metadata, gán model/metadata vào Gameplay và lưu các trường cấu hình liên quan.
 

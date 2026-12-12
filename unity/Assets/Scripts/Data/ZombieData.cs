@@ -71,6 +71,23 @@ namespace PlantTouchZombie.Data
         [Header("Visuals & Audio")]
         [Tooltip("Optional face-symbol prefab. Gameplay movement and combat remain owned by ZombieController.")]
         public GameObject faceVisualPrefab;
+        [Tooltip("Optional frame animation with a detachable head. Takes precedence over static visuals.")]
+        public GameObject animatedVisualPrefab;
+        public ZombieMotionRig motionRig;
+
+        [System.Serializable]
+        public class BreakPart
+        {
+            public string effect, nodes, profile;
+            public Vector2 pivot;
+            public int lost; // Positive HP lost, -1 first direct hit, -2 death.
+            public bool stateOnly;
+            public Sprite fragment;
+        }
+        public BreakPart[] breakParts;
+        public TextAsset dropMotions;
+        public Sprite extraDebris;
+        public ZombieMotionRig damagedBody;
         [Tooltip("Baked full-body symbol sprites and special-state art; takes precedence over the legacy prefab.")]
         public BakedZombieVisuals bakedVisuals;
         public RuntimeAnimatorController animatorController;

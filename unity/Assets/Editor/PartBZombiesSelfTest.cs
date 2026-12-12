@@ -48,7 +48,7 @@ namespace PlantTouchZombie.Editor
                 cleanup.Add(go);
                 var zc = go.AddComponent<ZombieController>();
                 zc.Initialize(d, lane, 0.5f, -4.75f, 10, symA, _ => symB);
-                zc.SetLaneTerrain(lt);
+                zc.SetLaneTerrain(lt,go.AddComponent<LaneLayout>());
                 return zc;
             }
 
@@ -73,12 +73,13 @@ namespace PlantTouchZombie.Editor
                 Record("2. ScreenDoor flagged splash/multi-target immune & takes direct hit", $"immune={immuneFlag}, hpAfterDirect={z.CurrentHp}", pass);
             }
 
-            // 3. Snorkel: submerges after 3s surface -> IsSubmerged=true, IsTargetable=false, immune to damage
+            // 3. Walking on shore does not consume any of the first dive.
             {
                 var d = MakeData(ZombieType.Snorkel, 3, 0.7f, ZombieMovementTerrain.Water);
-                var z = MakeZombie(d, 2, 2f, LaneTerrain.Water);
+                var z = MakeZombie(d, 2, 3f, LaneTerrain.Water);
                 bool initialUp = !z.IsSubmerged && z.IsTargetable;
-                z.StepSpecialTimersForTest(3.1f); // transitions to submerged
+                z.transform.position = Vector3.zero;
+                z.StepSpecialTimersForTest(2.99f);
                 bool subState = z.IsSubmerged && !z.IsTargetable && !z.IsSymbolVisible;
                 bool dmgBlocked = !z.TakeDamage(2, _ => symB) && z.CurrentHp == 3;
                 Record("3. Snorkel submerged -> not targetable, hidden symbol, immune to damage",
@@ -89,7 +90,7 @@ namespace PlantTouchZombie.Editor
             {
                 var d = MakeData(ZombieType.Snorkel, 3, 0.7f, ZombieMovementTerrain.Water);
                 var z = MakeZombie(d, 2, 2f, LaneTerrain.Water);
-                z.StepSpecialTimersForTest(3.1f); // submerged
+                z.StepSpecialTimersForTest(.1f); // submerged
                 bool surfacedEvent = false;
                 z.OnSurfaced += _ => surfacedEvent = true;
                 z.StepSpecialTimersForTest(3.1f); // surfaced

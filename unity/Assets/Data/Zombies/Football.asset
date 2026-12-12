@@ -23,6 +23,38 @@ MonoBehaviour:
   throwHpThreshold: 5
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: 621eeccf6ead5e8b9a76b29777aaf9ac, type: 3}
+  motionRig: {fileID: 11400000, guid: a600ea79b12e76895cee183ed0f7833c, type: 2}
+  dropMotions: {fileID: 4900000, guid: 5d4426837da97c5d78857afb363c6de7, type: 3}
+  breakParts:
+  - effect: front_shoulder
+    profile: metal
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 2
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 57833718b4d47082771a57d8a9aa786f, type: 3}
+  - effect: helmet
+    profile: hat
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: 4
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 975223e097f2dc4894a68148740e3d0c, type: 3}
+  - effect: glove
+    profile: arm
+    pivot: {x: 0.500000, y: 0.750000}
+    lost: 5
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 43f5b5fd42935a5a8c112e1c3178d0c8, type: 3}
+  - effect: rear_shoulder
+    profile: metal
+    pivot: {x: 0.500000, y: 0.500000}
+    lost: -2
+    stateOnly: 0
+    nodes: ''
+    fragment: {fileID: 21300000, guid: 9e243df28d3a644eca53ebd3d89eb740, type: 3}
+  damagedBody: {fileID: 11400000, guid: a600ea79b12e76895cee183ed0f7833c, type: 2}
   animatorController: {fileID: 9100000, guid: 33b5471263b0bbd42a8bbd580f3a6aac, type: 2}
   defaultSprite: {fileID: 1874363565744773800, guid: b18c6ce022f1d014c8ebf48c043e474f, type: 3}
   visualScale: 0.76

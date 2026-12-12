@@ -44,7 +44,16 @@ namespace PlantTouchZombie.Gameplay
         private Sprite[] _frames;
         private float _frameDuration;
 
-        public static void Spawn(Vector3 position, int sortingOrder)
+        public static void PlayEntry(Vector3 position, int sortingOrder)
+        {
+            Spawn(position, sortingOrder);
+            var assets = PvZWaterAssets.Instance;
+            if (assets == null || AudioManager.Instance == null) return;
+            var clip = assets.zombieEnteringWaterSfx != null ? assets.zombieEnteringWaterSfx : assets.zombieSplashSfx;
+            if (clip != null) AudioManager.Instance.PlaySfx(clip, 0.55f);
+        }
+
+        public static void Spawn(Vector3 position, int sortingOrder, float size = .65f)
         {
             if (!Application.isPlaying) return;
             var assets = PvZWaterAssets.Instance;
@@ -52,7 +61,7 @@ namespace PlantTouchZombie.Gameplay
 
             var go = new GameObject("WaterSplashVFX");
             go.transform.position = position;
-            go.transform.localScale = new Vector3(0.65f, 0.65f, 1f);
+            go.transform.localScale = new Vector3(size, size, 1f);
             var fx = go.AddComponent<WaterSplashEffect>();
             fx._sr = go.AddComponent<SpriteRenderer>();
             fx._sr.sortingOrder = sortingOrder;

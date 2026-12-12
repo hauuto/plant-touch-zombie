@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ca43704a06e38e447b4c4abece0c012, type: 3}
+  m_Name: SnorkelHead
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.ZombieHeadArt
+  bodyIndex: 10
+  units: 0.001900
+  safeRadius: 64
+  sign: {x: -27, y: -31}
+  neckBase: {x: 122, y: -134}
+  bodyOffset: {x: -52.632, y: 68.421}
+  swimOffset: {x: 0, y: 57.895}
+  swimTilt: -42.972
+  neck:
+    source: {fileID: 21300000, guid: 97efd110b039d9047eb60fd1fd83f795, type: 3}
+    origin: {x: 260, y: 95}
+    size: {x: 158, y: 155}
+    offset: {x: 96, y: -87.5}
+  back:
+    source: {fileID: 21300000, guid: bc07de01325602445a154ff92b318ad2, type: 3}
+    origin: {x: 298, y: 201}
+    size: {x: 115, y: 118}
+    offset: {x: 112.5, y: 0}
+  skull:
+    source: {fileID: 21300000, guid: c91621d6431a72741b271053e94a7bdd, type: 3}
+    origin: {x: 98, y: 93}
+    size: {x: 292, y: 327}
+    offset: {x: 1, y: -3.5}
+  front:
+    source: {fileID: 21300000, guid: 09b86e31e21b3e040630d6742ed47657, type: 3}
+    origin: {x: 76, y: 107}
+    size: {x: 331, y: 253}
+    offset: {x: -1.5, y: -26.5}
+  tube:
+    source: {fileID: 21300000, guid: e1df5b15ef6224ffab9f7d547d68f62e, type: 3}
+    origin: {x: 0, y: 4}
+    size: {x: 26, y: 59}
+    offset: {x: -138.893, y: 55.5079}
+  tubeScale: 6.2539683

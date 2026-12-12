@@ -22,9 +22,13 @@ namespace PlantTouchZombie.Gameplay
         public bool IsSubmerged => _submergeCycle != null && _submergeCycle.IsSubmerged;
         public bool IsTargetable => IsAlive && !IsPendingDeath && !IsSubmerged;
         public bool IsSlowed => _slowTimer > 0f;
+        public bool IsEating { get; private set; }
+        public float VisualWalkSpeed => _baseWalkSpeed * EffectiveSpeedMultiplier * _slowMultiplier;
         public bool IsWindingUp => _windupTimer > 0f;
         public bool IsNewspaperBroken => _newspaperBroken;
         public bool IsBalloonPopped => _balloonPopped;
+        public bool IsOnPogo => Data.hops && !_lostPogo;
+        public float HopPhase => Mathf.Repeat(_hopClock / Mathf.Max(.1f, Data.hopAirTime), 1f);
         public bool IsBungeeDropping => _dropTimer > 0f;
         public ZombieMovementTerrain RuntimeMovementTerrain => _runtimeTerrain;
         public bool IsImmuneToSplashAndMultiTarget => Data != null && Data.zombieType == ZombieType.ScreenDoor;
@@ -111,6 +115,8 @@ namespace PlantTouchZombie.Gameplay
         private ZombieMovementTerrain _runtimeTerrain;
         private LaneTerrain _laneTerrain = LaneTerrain.Land;
         private SubmergeCycle _submergeCycle;
+        internal string LastBreathSymbol { get; private set; }
+        public float BreathTimeLeft => _submergeCycle?.TimeLeft ?? 0;
         private float _dropTimer;
         private float _dropStartY;
         private bool _bungeeDroppedImp;
@@ -130,9 +136,44 @@ namespace PlantTouchZombie.Gameplay
             _smashWindupOverride = seconds;
         }
 
-        public void SetLaneTerrain(LaneTerrain terrain)
+        private LaneLayout laneLayout;
+        public bool IsInPool => _laneTerrain == LaneTerrain.Water && laneLayout != null &&
+            transform.position.x >= laneLayout.poolLeftX && transform.position.x <= laneLayout.poolRightX;
+
+        public void SetLaneTerrain(LaneTerrain terrain, LaneLayout layout = null)
         {
             _laneTerrain = terrain;
+            laneLayout = layout;
+            SyncSnorkelWater();
+        }
+
+        private void SyncSnorkelWater()
+        {
+            if (Data == null || Data.zombieType != ZombieType.Snorkel ||
+                IsInPool == (_submergeCycle != null)) return;
+            _submergeCycle = IsInPool ? new SubmergeCycle(SubmergeCycle.SnorkelSubmergeSeconds,
+                SubmergeCycle.SnorkelSurfaceSeconds, startSubmerged:true) : null;
+            UpdateSymbolVisibility();
+        }
+
+        private void ChangeBreathSymbol()
+        {
+            // Replace the visible slot without counting a hit or consuming the queued symbols.
+            if (_symbolProvider == null) return;
+            SymbolEntry next = null;
+            for (int i=0;i<16;i++)
+            {
+                var candidate = _symbolProvider(this);
+                if (candidate == null) break;
+                if (candidate.id == CurrentSymbol?.id) continue;
+                next = candidate;
+                if (candidate.id != LastBreathSymbol) break;
+            }
+            if (next == null) return;
+            LastBreathSymbol = next.id;
+            if (_chain.Count == 0) _chain.Add(next);
+            else _chain[0] = next;
+            RefreshBadges();
         }
 
         public void SetExternalSymbolHidden(bool hidden)
@@ -156,6 +197,7 @@ namespace PlantTouchZombie.Gameplay
         public void StepSpecialTimersForTest(float dt)
         {
             if (!IsAlive) return;
+            SyncSnorkelWater();
             if (_submergeCycle != null)
             {
                 bool prevSub = _submergeCycle.IsSubmerged;
@@ -166,6 +208,7 @@ namespace PlantTouchZombie.Gameplay
                 }
                 if (justSurfaced)
                 {
+                    if (Data.zombieType == ZombieType.Snorkel) ChangeBreathSymbol();
                     OnSurfaced?.Invoke(this);
                 }
             }
@@ -248,11 +291,9 @@ namespace PlantTouchZombie.Gameplay
             _zombossIceballTimer = ZombossIceballIntervalSeconds;
             _runtimeTerrain = data != null ? data.movementTerrain : ZombieMovementTerrain.Land;
             _submergeCycle = null;
-            if (data != null && data.zombieType == ZombieType.Snorkel)
-            {
-                _submergeCycle = new SubmergeCycle(SubmergeCycle.SnorkelSubmergeSeconds, SubmergeCycle.SnorkelSurfaceSeconds, startSubmerged: false);
-            }
-            else if (data != null && data.zombieType == ZombieType.BossShark)
+            LastBreathSymbol = null;
+            SyncSnorkelWater();
+            if (data != null && data.zombieType == ZombieType.BossShark)
             {
                 _submergeCycle = new SubmergeCycle(SubmergeCycle.SharkSubmergeSeconds, SubmergeCycle.SharkSurfaceSeconds, startSubmerged: false);
             }
@@ -261,7 +302,19 @@ namespace PlantTouchZombie.Gameplay
 
             transform.localScale = Vector3.one * data.visualScale;
 
-            if (data.bakedVisuals != null)
+            if (data.motionRig != null)
+            {
+                _faceView = gameObject.AddComponent<RigZombieView>();
+                _faceView.Initialize(data, sortingOrder);
+                _bodyRenderer = _faceView.Body;
+            }
+            else if (data.animatedVisualPrefab != null)
+            {
+                _faceView = gameObject.AddComponent<AnimatedZombieView>();
+                _faceView.Initialize(data, sortingOrder);
+                _bodyRenderer = _faceView.Body;
+            }
+            else if (data.bakedVisuals != null)
             {
                 _faceView = gameObject.AddComponent<BakedZombieView>();
                 _faceView.Initialize(data, sortingOrder);
@@ -384,7 +437,8 @@ namespace PlantTouchZombie.Gameplay
 
             if (deferDeathUntilVisualHit && CurrentHp - amount <= 0)
             {
-                if (_faceView != null) { _faceView.DropHead(); _faceView.BeginPendingDeath(); }
+                ShowImpact(amount, nextSymbolProvider != null);
+                if (_faceView != null) _faceView.BeginPendingDeath();
                 CurrentHp = 0;
                 IsPendingDeath = true;
                 _hitFlashTimer = 0.14f;
@@ -420,13 +474,43 @@ namespace PlantTouchZombie.Gameplay
             return killed;
         }
 
+        private void ShowImpact(int amount, bool direct)
+        {
+            if (_faceView == null) return;
+            _faceView.DropHead();
+            // Legacy sprites bake the equipment into every pose. Keep the old head snapshot
+            // but switch to the corresponding clean layers before detaching equipment.
+            if (Data.damagedBody && (_faceView is BakedZombieView || _faceView is ZombieFaceView))
+            {
+                var oldBody = _faceView.Body;
+                var group = oldBody.GetComponentInParent<UnityEngine.Rendering.SortingGroup>();
+                int order = group ? group.sortingOrder : oldBody.sortingOrder;
+                foreach (var layer in oldBody.GetComponentsInChildren<SpriteRenderer>(true))
+                    layer.forceRenderingOff = true;
+                if (_faceView is ZombieFaceView original)
+                    foreach (var face in original.FaceSymbols.faces)
+                        if (face.renderer) face.renderer.forceRenderingOff = true;
+                _faceView = gameObject.AddComponent<RigZombieView>();
+                _faceView.Initialize(Data,order);
+                _bodyRenderer = _faceView.Body;
+                _bodyRenderer.color = oldBody.color;
+                _faceView.SetSymbol(CurrentSymbol?.id);
+                _faceView.SetSymbolVisibility(IsSymbolVisible);
+                _faceView.SetWalking(!IsEating);
+            }
+            if (Data.breakParts == null || Data.breakParts.Length == 0) return;
+            if (!TryGetComponent<ZombieBreakParts>(out var effects))
+                effects = gameObject.AddComponent<ZombieBreakParts>();
+            effects.Apply(this, _faceView, amount, direct);
+        }
+
         private bool ApplyDamage(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider)
         {
             if (!IsAlive || IsPendingDeath || IsSubmerged || amount <= 0) return false;
 
             // Snapshot the OLD face before HP, state or symbol changes. Plain splash
             // also drops one head; rejected/zero damage and pending deaths never do.
-            if (_faceView != null) _faceView.DropHead();
+            ShowImpact(amount, nextSymbolProvider != null);
 
             // Special first-hit transitions (direct drawn strokes)
             if (nextSymbolProvider != null && Data != null)
@@ -609,6 +693,7 @@ namespace PlantTouchZombie.Gameplay
         private void Update()
         {
             if (!IsAlive) return;
+            IsEating = false;
             if (_faceView != null) _faceView.SetWalking(false);
 
             if (_slowTimer > 0f)
@@ -672,9 +757,11 @@ namespace PlantTouchZombie.Gameplay
                     return;
                 }
                 blocker.TakeBite(Data.biteDps * Time.deltaTime);
+                IsEating = true;
                 _chompTimer -= Time.deltaTime;
                 if (_chompTimer <= 0f) { _chompTimer = 0.55f; blocker.PlayChomp(); }
-                transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 14f) * 4f);
+                transform.localRotation = _faceView is AnimatedZombieView || _faceView is RigZombieView ? Quaternion.identity
+                    : Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 14f) * 4f);
                 return;
             }
             transform.localRotation = Quaternion.identity;
@@ -684,6 +771,7 @@ namespace PlantTouchZombie.Gameplay
             {
                 if (Data.hops) speed = _baseWalkSpeed * Data.walkSpeedMultiplier * _slowMultiplier;
                 transform.position += Vector3.left * (speed * Time.deltaTime);
+                SyncSnorkelWater();
                 if (_faceView != null) _faceView.SetWalking(true);
             }
             CheckLoseLine();
