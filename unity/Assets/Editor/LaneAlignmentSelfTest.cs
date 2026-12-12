@@ -143,6 +143,54 @@ namespace PlantTouchZombie.Editor
                     $"proj={lob?.projectileSprite?.name}, animNull={lob?.projectileAnimator == null}, style={lob?.projectileStyle}, adjSplash={lob?.adjacentLaneSplash}");
             }
 
+            // C7: Map 5 RoofMapLaneFeetY puts all 45 (lane 0..4, col 0..8) feet on roof shingle pixels,
+            // keeps uniform spacing >= 0.80 wu, and leaves Maps 1..4 unchanged.
+            {
+                float[] roofY = LaneLayout.GetLaneFeetYForMap(5);
+                float minSpacing = float.MaxValue;
+                for (int i = 0; i < roofY.Length - 1; i++)
+                {
+                    float sp = roofY[i] - roofY[i + 1];
+                    if (sp < minSpacing) minSpacing = sp;
+                }
+
+                bool maps1To4Unchanged =
+                    LaneLayout.GetLaneFeetYForMap(1) == LaneLayout.StandardLaneFeetY &&
+                    LaneLayout.GetLaneFeetYForMap(2) == LaneLayout.StandardLaneFeetY &&
+                    LaneLayout.GetLaneFeetYForMap(3) == LaneLayout.PoolMapLaneFeetY &&
+                    LaneLayout.GetLaneFeetYForMap(4) == LaneLayout.PoolMapLaneFeetY;
+
+                int onRoof = 0;
+                int totalCells = 45;
+                string roofPath = Path.GetFullPath(Path.Combine(Application.dataPath, "PvZSymbolZombies/Art/Maps/03_Roof_Day.jpg"));
+                if (File.Exists(roofPath))
+                {
+                    var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    tex.LoadImage(File.ReadAllBytes(roofPath));
+                    int W = tex.width;
+                    int H = tex.height;
+                    const float ppu = 100f;
+                    for (int l = 0; l < LaneLayout.LaneCount; l++)
+                    {
+                        for (int col = 0; col < 9; col++)
+                        {
+                            float wx = -4.05f + col * 0.80f;
+                            int px = Mathf.Clamp(Mathf.RoundToInt((wx + W / (2f * ppu)) * ppu), 0, W - 1);
+                            // Unity Texture2D.GetPixel uses bottom-left Y=0
+                            int py = Mathf.Clamp(Mathf.RoundToInt((roofY[l] + H / (2f * ppu)) * ppu), 0, H - 1);
+                            Color32 c = tex.GetPixel(px, py);
+                            bool isRoof = c.r >= 75 && (c.r - c.b) >= 25 && c.g <= c.r + 5;
+                            if (isRoof) onRoof++;
+                        }
+                    }
+                    UnityEngine.Object.DestroyImmediate(tex);
+                }
+
+                bool ok = onRoof == totalCells && minSpacing >= 0.799f && maps1To4Unchanged;
+                Check("C7_Map5RoofLanesOnRoofPixelsAndMaps1To4Unchanged", ok,
+                    $"onRoof={onRoof}/{totalCells}, minSpacing={minSpacing:F2}, maps1To4Unchanged={maps1To4Unchanged}, roofY=[{roofY[0]:F2},{roofY[1]:F2},{roofY[2]:F2},{roofY[3]:F2},{roofY[4]:F2}]");
+            }
+
             sb.AppendLine($"SUMMARY: {pass}/{total} PASS");
             Debug.Log($"[LaneAlignmentSelfTest] SUMMARY: {pass}/{total} PASS");
 
