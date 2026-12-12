@@ -17,7 +17,7 @@
 
 ## Chạy trên máy hiện tại
 
-1. Checkout nhánh `vyx`, mở thư mục `unity` trong repository bằng Unity **6000.5.8f1**.
+1. Mở thư mục `unity` trong repository bằng Unity **6000.5.8f1**.
 2. Dừng Play Mode đang mở và chờ Unity biên dịch/import model xong.
 3. Mở `Assets/Scenes/Gameplay.unity` rồi bấm Play. Scene đã gán `symbol_dinov2s.onnx` và metadata, chế độ `SentisOnDevice`.
 4. Chờ zombie đầu đợt, giữ chuột trái để vẽ ký hiệu đang nằm trên mặt rồi thả chuột. Trên Android dùng một ngón tay; thiết bị thật chưa được kiểm tra ở bước này.
@@ -29,11 +29,15 @@ Kết quả bị từ chối không làm cây choáng và không tăng số lầ
 
 Nếu cần gán lại asset, chọn **PlantTouchZombie → Prepare AI Recognition** khi đang dừng Play Mode. Menu kiểm tra SHA-256 model với metadata, gán model/metadata vào Gameplay và lưu các trường cấu hình liên quan.
 
+## Bản ONNX cấp riêng và bản xuất lại
+
+Bản cấp riêng dùng opset 17 với SHA-256 nêu trên và ba đầu ra `probs`, `knn_dist`, `feats`. Chạy `prepare_unity_model.ps1` để xuất lại ONNX opset 15. Tệp xuất lại có SHA khác; dùng metadata được tạo cùng bản export. AG-8 ghi nhận sai khác xác suất tối đa khoảng 3,1e-6 trong kiểm tra parity đã báo cáo. CX-4 chưa lặp phép đo. Dùng `Get-FileHash` để xác nhận đúng artifact trước khi quay bằng chứng.
+
 ## Máy khác hoặc clone mới
 
 ONNX được `.gitignore` bỏ qua. File trên máy này đã xuất và kiểm tra; Git chỉ mang mã nguồn, checkpoint LR, metadata và hướng dẫn tái tạo.
 
-Đây là ONNX xuất lại từ `final_dinov2s_lr.joblib` có sẵn trong repository, kết hợp backbone đóng băng `facebook/dinov2-small` mà code gốc yêu cầu. Không tải một model ONNX nhận dạng 15 ký hiệu có sẵn từ bên ngoài và không huấn luyện lại classifier trong thay đổi này. Chưa đối chiếu từng byte với một bản ONNX do tác giả checkpoint trực tiếp xuất.
+Đây là ONNX xuất lại từ `final19_dinov2s_lr.joblib` có sẵn trong repository, kết hợp backbone đóng băng `facebook/dinov2-small` mà code gốc yêu cầu. Không tải một model ONNX nhận dạng 15 ký hiệu có sẵn từ bên ngoài và không huấn luyện lại classifier trong thay đổi này. Chưa đối chiếu từng byte với một bản ONNX do tác giả checkpoint trực tiếp xuất.
 
 Tại gốc repository, với Python 3.12 x64 và kết nối mạng cho lần đầu:
 
@@ -43,11 +47,11 @@ Tại gốc repository, với Python 3.12 x64 và kết nối mạng cho lần �
 
 Script tạo `.venv` riêng, cài phiên bản từ `requirements-unity-export.lock.txt`, tải backbone công khai tại revision cố định, xuất/kiểm chứng vào `.utmp/ai/model/`, rồi đưa model hoàn chỉnh vào `unity/Assets/Models/`. Cache tải model và pip nằm trong `.utmp/`, không cần cache cá nhân. Môi trường Python toàn hệ thống không bị cài thêm thư viện bởi script.
 
-Đầu vào: `ml/best_dinov2s_lr/final_dinov2s_lr.joblib` và backbone `facebook/dinov2-small`, revision `ed25f3a31f01632728cabb09d1542f84ab7b0056`. Đầu ra: `unity/Assets/Models/symbol_dinov2s.onnx` và `symbol_dinov2s.meta.json`. Sau đó mở Unity, chạy menu Prepare ở trên. Script đã được chạy lại thành công trên môi trường của tác vụ; kết quả này không phải một lần cài mới trên máy thứ hai.
+Đầu vào: `ml/best_dinov2s_lr/final19_dinov2s_lr.joblib` và backbone `facebook/dinov2-small`, revision `ed25f3a31f01632728cabb09d1542f84ab7b0056`. Đầu ra: `unity/Assets/Models/symbol_dinov2s.onnx` và `symbol_dinov2s.meta.json`. Sau đó mở Unity, chạy menu Prepare ở trên. Script đã được chạy lại thành công trên môi trường của tác vụ; kết quả này không phải một lần cài mới trên máy thứ hai.
 
 ## Phần đã sửa và xác minh
 
-- Kiểm tra đúng ảnh đầu vào 224×224, thứ tự 15 lớp và ánh xạ slug sang ID của game.
+- Kiểm tra đúng ảnh đầu vào 224×224, 19 lớp và ánh xạ slug sang ID của game.
 - Khắc phục ONNX DINOv2 có `Resize(mode=cubic)` cho positional embeddings: Inference Engine 2.6.1 cảnh báo và thay phép này bằng nearest. Exporter hiện tính sẵn positional embeddings cho kích thước cố định 224 trước khi export; graph cuối không còn Resize.
 - Kiểm chứng việc tính sẵn giữ nguyên đầu ra PyTorch trên ba tensor trắng/đen/ngẫu nhiên cố định, rồi kiểm chứng PyTorch so với ONNX Runtime. Không huấn luyện lại hoặc sửa trọng số classifier/backbone.
 - Chuyển khoảng ghép nét từ 0,03 sang 0,35 giây; giữ đường hiển thị của từng nét, xếp hàng từng hình riêng và gắn hiệu ứng màu với đúng hình đã nhận dạng. Đổi màn/retry dọn dữ liệu nhập đang chờ.
@@ -55,7 +59,7 @@ Script tạo `.venv` riêng, cài phiên bản từ `requirements-unity-export.l
 
 ## Ngưỡng và phạm vi chất lượng
 
-Cấu hình gameplay gốc được giữ: `probThreshold=0.7`, `distThreshold=0.35`, `minInkPixels=35`. Tùy chọn Inspector **Use Model Rejection Thresholds** dùng ngưỡng checkpoint (`prob≈0.94307`, `dist≈0.14941`, `minInkPixels=40`). Ngưỡng checkpoint chặt hơn và từ chối một số nét mô phỏng đúng tên hình; preset này chưa được xác nhận phù hợp với nét vẽ trong game trên điện thoại.
+Cấu hình gameplay gốc được giữ: `probThreshold=0.7`, `distThreshold=0.35`, `minInkPixels=35`. Tùy chọn Inspector **Use Model Rejection Thresholds** dùng ngưỡng checkpoint (`prob≈0.9223`, `dist≈0.1437`, `minInkPixels=40`). Ngưỡng checkpoint chặt hơn và từ chối một số nét mô phỏng đúng tên hình; preset này chưa được xác nhận phù hợp với nét vẽ trong game trên điện thoại.
 
 Metadata giữ kết quả LOPO của checkpoint. Các số dưới là kết quả riêng trên bộ nét mô phỏng của tác vụ, chưa phải đánh giá nét viết tay của người dùng.
 
