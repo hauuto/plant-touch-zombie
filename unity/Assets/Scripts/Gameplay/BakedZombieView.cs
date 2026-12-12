@@ -6,11 +6,23 @@ namespace PlantTouchZombie.Gameplay
     /// <summary>Selects authored type/state/symbol PNGs. Never overlays the legacy face-symbol layer.</summary>
     public sealed class BakedZombieView : ZombieVisualView
     {
+        private static readonly int FaceEnlargeId = Shader.PropertyToID("_FaceEnlarge");
+        private static readonly int InkColorId = Shader.PropertyToID("_InkColor");
+        private static readonly int FaceTintStrengthId = Shader.PropertyToID("_FaceTintStrength");
+        private static readonly Color WindupRedInk = new Color(0.85f, 0.03f, 0.02f, 1f);
+        private static readonly Color DangerDarkRedInk = new Color(0.55f, 0.02f, 0.02f, 1f);
+
         public override SpriteRenderer Body { get; protected set; }
         public override Vector2 QueueOffset { get; protected set; }
         public override float QueueScale { get; protected set; }
         public override string CurrentId { get; protected set; }
         public string StateName { get; private set; }
+        public bool LastWindingUp { get; private set; }
+        public bool LastInDanger { get; private set; }
+        public Color LastFeedbackInkColor { get; private set; } = Color.black;
+        public float LastFeedbackTintStrength { get; private set; }
+        public int FeedbackBlockApplyCount { get; private set; }
+
         private ZombieController controller;
         private BakedZombieVisuals visuals;
         private BakedZombieVisuals.State state;
@@ -19,6 +31,8 @@ namespace PlantTouchZombie.Gameplay
         private bool walking, dying, visible = true, headRemoved;
         private float deathTime, phase;
         private int headSortOrder;
+        private float lastFaceEnlarge = -1f;
+        private bool feedbackInitialized;
 
         public override void Initialize(ZombieData data, int sortingOrder)
         {
@@ -91,9 +105,30 @@ namespace PlantTouchZombie.Gameplay
 
         public override void SetFeedback(bool windingUp, bool inDanger, float pop)
         {
-            // The PNG already contains the glyph. Enlarge the face and glyph together.
-            block.SetFloat("_FaceEnlarge", 1.15f * (1f + pop * 0.08f));
-            Body.SetPropertyBlock(block);
+            float enlarge = 1.15f * (1f + pop * 0.08f);
+            if (feedbackInitialized
+                && Mathf.Abs(enlarge - lastFaceEnlarge) <= 0.001f
+                && windingUp == LastWindingUp
+                && inDanger == LastInDanger)
+            {
+                return;
+            }
+
+            feedbackInitialized = true;
+            lastFaceEnlarge = enlarge;
+            LastWindingUp = windingUp;
+            LastInDanger = inDanger;
+            LastFeedbackInkColor = windingUp ? WindupRedInk : (inDanger ? DangerDarkRedInk : Color.black);
+            LastFeedbackTintStrength = (windingUp || inDanger) ? 1f : 0f;
+
+            block.SetFloat(FaceEnlargeId, enlarge);
+            block.SetColor(InkColorId, LastFeedbackInkColor);
+            block.SetFloat(FaceTintStrengthId, LastFeedbackTintStrength);
+            if (Body != null)
+            {
+                Body.SetPropertyBlock(block);
+            }
+            FeedbackBlockApplyCount++;
         }
 
         public override void SetWalking(bool value) => walking = value;

@@ -15,6 +15,7 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
         [PerRendererData] _HeadMode ("Head mask: normal, detached, removed", Float) = 0
         [PerRendererData] _BakedSymbol ("Symbols baked into body", Float) = 0
         [PerRendererData] _SymbolsHidden ("Hide baked face symbols", Float) = 0
+        [PerRendererData] _FaceTintStrength ("Baked face ink tint strength", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -45,6 +46,7 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
             float _HeadMode;
             float _BakedSymbol;
             float _SymbolsHidden;
+            float _FaceTintStrength;
             float2 GrowFaceUV(float2 uv, float4 face)
             {
                 if (face.z <= 0.0 || face.w <= 0.0) return uv;
@@ -74,11 +76,22 @@ Shader "PvZ Symbols/Unlit Sprite Ink"
                     bodyUV = GrowFaceUV(bodyUV, _FaceWarp1);
                 }
                 fixed4 c = tex2D(_MainTex, bodyUV);
-                if (_BakedSymbol > 0.5 && _SymbolsHidden > 0.5)
+                if (_BakedSymbol > 0.5)
                 {
                     float mainFace = length((bodyUV - _FaceWarp0.xy) / max(_FaceWarp0.zw, float2(0.0001, 0.0001)));
                     float otherFace = length((bodyUV - _FaceWarp1.xy) / max(_FaceWarp1.zw, float2(0.0001, 0.0001)));
-                    if (min(mainFace, otherFace) < 0.88) c.rgb = fixed3(0.57, 0.57, 0.57);
+                    if (min(mainFace, otherFace) < 0.88)
+                    {
+                        if (_SymbolsHidden > 0.5)
+                        {
+                            c.rgb = fixed3(0.57, 0.57, 0.57);
+                        }
+                        else if (_FaceTintStrength > 0.001)
+                        {
+                            fixed inkMask = smoothstep(0.18, 0.55, 1.0 - dot(c.rgb, fixed3(0.299, 0.587, 0.114)));
+                            c.rgb = lerp(c.rgb, _InkColor.rgb, inkMask * _FaceTintStrength);
+                        }
+                    }
                 }
                 if (_WhiteToAlpha > 0.5)
                 {
