@@ -6,13 +6,13 @@
 | Hình ảnh zombie | Snorkel còn đọc một ảnh lặn qua `BakedZombieVisuals` trong `unity/Assets/ZombieAnimation/Special/`. `RigZombieView.StateName` phụ thuộc `BakedZombieView.SelectState`. Cần tách hàm chọn trạng thái và cập nhật các chỗ gọi trước khi xoá `BakedZombieView`. |
 | Vị trí hàng ký hiệu | QueueOffset của 17 rig được đặt cứng (0, 1.95) trong RigZombieView, của Basic (0, 1.9) trong AnimatedZombieView. ZombieData.symbolOffset không áp dụng cho chúng. symbolOffset cũ của Zomboss (0,2.05), Snorkel (0,1.48), Balloon (0,1.38), Bungee (0,1.05) được đặt cho sprite baked cũ nên không dùng lại khi chưa đo bằng mắt trong Unity. |
 | Lệnh làn | Khi có cây laneBound, I và chữ số 2–5 là lệnh đổi làn và bị loại khỏi bể ký hiệu zombie. I vẫn là ký hiệu nhận dạng dùng ngoài ngữ cảnh đổi làn. Nhận dạng 2–5 bằng nét vẽ thật trên điện thoại chưa được kiểm chứng. [Tài liệu AI](ai-recognition.md), [test plan](test-plan.md). |
-| Nền hồ | Nền Map 3–4 đã chỉnh vùng nước theo tọa độ chân năm làn của AG-18 (1,35 / 0,46 / −0,42 / −1,22 / −2,05). Chờ kiểm tra trong Unity. [Map 3](evidence/map3-pool-lanes.jpg) · [Map 4](evidence/map4-pool-lanes.jpg). |
-| Sương map 4 | Gameplay fog áp dụng ở 4-4 và 4-6. Các màn map 4 còn lại chỉ có lớp sương trang trí; lớp đó không đổi điều kiện hiển thị ký hiệu. [Test plan](test-plan.md). |
+| Nền hồ | Nền Map 3–4 đã kiểm chứng bằng mắt trong Unity 6000.5.8f1 với tọa độ chân năm làn AG-18 (`1,35 / 0,46 / −0,42 / −1,22 / −2,05`) và 2 lá sen cố định trong hồ. [AG-19 evidence](evidence/ag19/README.md). |
+| Sương map 4 | Gameplay fog áp dụng ở 4-4 và 4-6 (`+80.2` chênh sáng vùng phải); các màn map 4 còn lại dùng sương trang trí (`+38.5`, nằm dưới zombie/ký hiệu). [AG-19 evidence](evidence/ag19/README.md). |
 | APK release có ký | THIẾU quy trình APK production đã ký. [Checklist release](release-checklist.md). |
 | Font | Lilita One và Bangers đã có tệp OFL trong repo. Chưa tìm thấy tham chiếu tên font trong script hoặc scene. [Giấy phép font](fonts-license.md). |
 | Nhạc nền | Hai bản nền menu và gameplay được xuất từ cùng nguồn mainmusic.mo3 của PvZ_Assets. Chưa có biến thể nguồn được ghi nhận. OST chính thức có bản quyền và không đưa vào Git. [Nguồn asset](licenses.md). |
 | Phạm vi asset PvZ | Repo công khai có art/audio PvZ dùng trong phạm vi đồ án phi thương mại theo cho phép của giảng viên. Cần thay art/audio trước khi phát hành công khai hoặc thương mại ngoài phạm vi đó. [Giấy phép](licenses.md). |
-| FPS Android | THIẾU phép đo trên thiết bị thật với khoảng 26 zombie đồng thời. CX-6: NOT RUN. [Test plan](test-plan.md). |
+| FPS Android | THIẾU phép đo trên thiết bị Android thật với ~26 zombie đồng thời (xem [phone-test-checklist.md](phone-test-checklist.md)). Đo **thay thế trong Unity Editor** (Intel Iris Xe / D3D12, không phải FPS điện thoại): màn 3-3 (27 zombie) `avg 16.92 ms / p99 16.91 ms`, màn 3-5 (28 zombie) `avg 16.70 ms / p99 16.93 ms`, bộ nhớ texture `283.3 MB`. |
 
 Catalog tải dữ liệu từng map khi vào màn chọn hoặc gameplay. Năm map vẫn được đóng gói vì nằm trong `Resources`. Giảm dung lượng APK bằng cách phân phối map riêng cần Addressables và chưa triển khai.
 

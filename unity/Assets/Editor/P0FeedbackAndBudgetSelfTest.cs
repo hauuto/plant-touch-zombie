@@ -35,14 +35,22 @@ namespace PlantTouchZombie.Editor
             }
 
             // C1 & C2: BakedZombieView red cue for windingUp & inDanger + 0.001f SetPropertyBlock guard
+            // (Uses an in-memory BakedZombieVisuals fixture since PR #44/#47 migrated BossZomboss to RigZombieView.)
             {
-                var zData = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/BossZomboss.asset");
-                if (zData == null || zData.bakedVisuals == null)
+                var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/ZombieAnimation/Special/BakedZombie.mat");
+                var tex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+                var sp = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+                var bv = ScriptableObject.CreateInstance<BakedZombieVisuals>();
+                bv.material = mat;
+                bv.states = new[]
                 {
-                    Check("C1_BakedRedCueWindingUpAndDanger", false, "BossZomboss.asset or bakedVisuals missing");
-                    Check("C2_BakedSetFeedbackGuard", false, "BossZomboss.asset missing");
-                }
-                else
+                    new BakedZombieVisuals.State { name = "default", hiddenSprite = sp, symbols = new[] { sp } }
+                };
+                var zData = ScriptableObject.CreateInstance<ZombieData>();
+                zData.zombieType = ZombieType.Basic;
+                zData.maxHp = 2;
+                zData.bakedVisuals = bv;
+                zData.defaultSprite = sp;
                 {
                     var go = new GameObject("TestBakedCueZombie");
                     var zc = go.AddComponent<ZombieController>();
@@ -78,6 +86,10 @@ namespace PlantTouchZombie.Editor
                         $"base={countBase}, afterNoOp={countAfterNoOp}, final={view.FeedbackBlockApplyCount}");
 
                     UnityEngine.Object.DestroyImmediate(go);
+                    UnityEngine.Object.DestroyImmediate(zData);
+                    UnityEngine.Object.DestroyImmediate(bv);
+                    UnityEngine.Object.DestroyImmediate(sp);
+                    UnityEngine.Object.DestroyImmediate(tex);
                 }
             }
 
