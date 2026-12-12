@@ -348,6 +348,14 @@ namespace PlantTouchZombie.Gameplay
                 ? _levelData.laneTerrain[laneIndex]
                 : LaneTerrain.Land;
             zombie.SetLaneTerrain(lt);
+            zombie.AttachLaneLayout(_laneLayout);
+            if (_levelData != null
+                && (_levelData.mapIndex == 3 || _levelData.mapIndex == 4)
+                && Mathf.Abs(worldPos.x - _laneLayout.spawnX) < 0.6f
+                && data.movementTerrain != ZombieMovementTerrain.Flying)
+            {
+                zombie.StartPoolWallClimb();
+            }
             if (data.smashPhases != null && data.smashPhases.Length > 0)
             {
                 zombie.SetSmashWindupOverride(_bossSmashWindup);
