@@ -6,7 +6,7 @@ namespace PlantTouchZombie.Gameplay
     {
         public const int LaneCount = 5;
 
-        /// <summary>Default 5-row lawn/roof lane feet Y (Maps 1, 2, 5: 5 rows in y_px=80..580).</summary>
+        /// <summary>Default 5-row lawn lane feet Y (Maps 1, 2: 5 rows in y_px=80..580).</summary>
         public static readonly float[] StandardLaneFeetY = { 1.35f, 0.35f, -0.65f, -1.65f, -2.65f };
 
         /// <summary>
@@ -15,6 +15,13 @@ namespace PlantTouchZombie.Gameplay
         /// Lanes 2 and 3 sit cleanly inside the two water rows; Lanes 0, 1, 4 sit cleanly on grass.
         /// </summary>
         public static readonly float[] PoolMapLaneFeetY = { 1.35f, 0.40f, -0.38f, -1.15f, -2.20f };
+
+        /// <summary>
+        /// Roof-calibrated 5-lane feet Y for Map 5 (03_Roof_Day.jpg 1400x600 @ 100 PPU):
+        /// At col 0 (x=-4.05), red roof shingles span world Y in [-2.99 .. +1.03];
+        /// uniform 0.80 wu spacing places all 45 (lane 0..4, col 0..8) feet & 60% plant widths strictly on roof shingles.
+        /// </summary>
+        public static readonly float[] RoofMapLaneFeetY = { 0.75f, -0.05f, -0.85f, -1.65f, -2.45f };
 
         public const float PoolWaterWorldMinY = -1.44f;
         public const float PoolWaterWorldMaxY = 0.15f;
@@ -25,7 +32,9 @@ namespace PlantTouchZombie.Gameplay
 
         public static float[] GetLaneFeetYForMap(int mapIndex)
         {
-            return (mapIndex == 3 || mapIndex == 4) ? PoolMapLaneFeetY : StandardLaneFeetY;
+            if (mapIndex == 5) return RoofMapLaneFeetY;
+            if (mapIndex == 3 || mapIndex == 4) return PoolMapLaneFeetY;
+            return StandardLaneFeetY;
         }
 
         public void ApplyForMap(int mapIndex)
