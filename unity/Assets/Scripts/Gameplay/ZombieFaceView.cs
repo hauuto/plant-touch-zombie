@@ -215,6 +215,20 @@ namespace PlantTouchZombie.Gameplay
             deathTime = Time.time;
         }
 
+        public override bool SwapToUnarmoredBody()
+        {
+            if (Body == null) return false;
+            Sprite unarmored = Resources.Load<Sprite>("ArmorDrops/Unarmored_BasicBody");
+            if (unarmored == null) return false;
+            float prevHeight = Body.sprite != null ? Body.sprite.bounds.size.y * visual.localScale.y : 1.6f;
+            Body.sprite = unarmored;
+            if (unarmored.bounds.size.y > 0.001f)
+            {
+                visual.localScale = Vector3.one * (prevHeight / unarmored.bounds.size.y);
+            }
+            return true;
+        }
+
         private void LateUpdate()
         {
             if (visual == null) return;

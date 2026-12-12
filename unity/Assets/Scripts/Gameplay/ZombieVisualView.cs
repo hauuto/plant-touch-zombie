@@ -18,5 +18,6 @@ namespace PlantTouchZombie.Gameplay
         public abstract void DropHead();
         public abstract void BeginPendingDeath();
         public abstract void PlayDeath();
+        public virtual bool SwapToUnarmoredBody() => false;
     }
 }

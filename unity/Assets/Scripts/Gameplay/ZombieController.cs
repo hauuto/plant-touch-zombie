@@ -15,6 +15,37 @@ namespace PlantTouchZombie.Gameplay
         public SymbolEntry CurrentSymbol => _chain.Count > 0 ? _chain[0] : null;
         public bool IsAlive { get; private set; }
         public bool IsPendingDeath { get; private set; }
+        public bool ArmorDropped { get; private set; }
+        public event Action<ZombieController> OnArmorDropped;
+
+        public static bool HasArmor(ZombieType type)
+        {
+            return type == ZombieType.Conehead
+                || type == ZombieType.Buckethead
+                || type == ZombieType.Football
+                || type == ZombieType.ScreenDoor
+                || type == ZombieType.Newspaper;
+        }
+
+        public static int GetArmorBreakHp(ZombieData data)
+        {
+            if (data == null || !HasArmor(data.zombieType)) return 0;
+            // Base unarmored body has 2 HP; armor breaks once remaining HP drops to <= 2.
+            return Mathf.Min(2, Mathf.Max(1, data.maxHp - 1));
+        }
+
+        public static string GetArmorResourcePath(ZombieType type)
+        {
+            switch (type)
+            {
+                case ZombieType.Conehead: return "ArmorDrops/Armor_Cone";
+                case ZombieType.Buckethead: return "ArmorDrops/Armor_Bucket";
+                case ZombieType.Football: return "ArmorDrops/Armor_Helmet";
+                case ZombieType.ScreenDoor: return "ArmorDrops/Armor_ScreenDoor";
+                case ZombieType.Newspaper: return "ArmorDrops/Armor_Newspaper";
+                default: return null;
+            }
+        }
         public int PendingIncomingDamage { get; private set; }
         public bool HasLethalPendingDamage => IsAlive && PendingIncomingDamage >= CurrentHp;
         public void AddPendingDamage(int amount) { if (amount > 0) PendingIncomingDamage += amount; }
@@ -276,6 +307,7 @@ namespace PlantTouchZombie.Gameplay
             _symbolProvider = symbolProvider;
             IsAlive = true;
             IsPendingDeath = false;
+            ArmorDropped = false;
             _newspaperBroken = false;
             _balloonPopped = false;
             _bungeeDroppedImp = false;
@@ -493,6 +525,27 @@ namespace PlantTouchZombie.Gameplay
 
             CurrentHp -= amount;
             _hitFlashTimer = 0.14f;
+
+            // L3: Armor drop when armor HP reaches 0 (CurrentHp <= GetArmorBreakHp).
+            // Drops at most once, swaps Conehead/Buckethead/Football body to unarmored sprite while preserving symbol/speed/HP.
+            if (!ArmorDropped && Data != null && HasArmor(Data.zombieType) && CurrentHp <= GetArmorBreakHp(Data))
+            {
+                ArmorDropped = true;
+                string resPath = GetArmorResourcePath(Data.zombieType);
+                Sprite armorSprite = !string.IsNullOrEmpty(resPath) ? Resources.Load<Sprite>(resPath) : null;
+                int baseSort = (_faceView != null && _faceView.Body != null) ? _faceView.Body.sortingOrder : ((LaneIndex + 1) * 20 + 2);
+                int armorSort = baseSort + 14;
+                if (armorSprite != null)
+                {
+                    FallingArmorPiece.Spawn(armorSprite, transform.position + Vector3.up * 1.15f, armorSort);
+                }
+                if (CurrentHp > 0 && _faceView != null
+                    && (Data.zombieType == ZombieType.Conehead || Data.zombieType == ZombieType.Buckethead || Data.zombieType == ZombieType.Football))
+                {
+                    _faceView.SwapToUnarmoredBody();
+                }
+                OnArmorDropped?.Invoke(this);
+            }
 
             if (CurrentHp <= 0)
             {
