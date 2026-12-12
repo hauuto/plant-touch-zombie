@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 574d0c9a962c5411a40fd5ac0ce23bb3, type: 3}
+  m_Name: Snorkel
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.BakedZombieVisuals
+  material: {fileID: 2100000, guid: a63d2867a9bc01742a5002c1b8e31182, type: 2}
+  states:
+  - name: surface
+    symbols:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    hiddenSprite: {fileID: 0}
+    headRect: {x: 0.11768953, y: 0.50901407, z: 0.59711194, w: 0.9311268}
+    face0: {x: 0.35694945, y: 0.64190143, z: 0.14382671, w: 0.10952113}
+    face1: {x: 0, y: 0, z: 0, w: 0}
+  - name: submerged
+    symbols: []
+    hiddenSprite: {fileID: 21300000, guid: b64fd09b492a56619adc493c8de8a85f, type: 3}
+    headRect: {x: 0, y: 0, z: 0, w: 0}
+    face0: {x: 0, y: 0, z: 0, w: 0}
+    face1: {x: 0, y: 0, z: 0, w: 0}

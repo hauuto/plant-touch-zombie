@@ -136,11 +136,8 @@ namespace PlantTouchZombie.EditorTools
             gm.enabled = true;
             yield return null;
             yield return null;
-            var catalog = Resources.Load<LevelCatalog>(LevelCatalog.ResourcePath);
-            if (catalog != null && catalog.levels != null && catalog.levels.Count > 0)
-            {
-                gm.levels = new List<LevelData>(catalog.levels);
-            }
+            var allLevels = LevelCatalog.LoadAllLevels();
+            if (allLevels.Count > 0) gm.levels = allLevels;
 
             var extraObjects = new List<GameObject>();
             yield return StartAndWaitStage(gm, 4, 4, extraObjects, null);
@@ -304,10 +301,8 @@ namespace PlantTouchZombie.EditorTools
             yield return null;
             yield return null;
             var catalog = Resources.Load<LevelCatalog>(LevelCatalog.ResourcePath);
-            if (catalog != null && catalog.levels != null && catalog.levels.Count > 0)
-            {
-                gm.levels = new List<LevelData>(catalog.levels);
-            }
+            var allLevels = LevelCatalog.LoadAllLevels();
+            if (allLevels.Count > 0) gm.levels = allLevels;
 
             var extraObjects = new List<GameObject>();
             var basicZ = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/Basic.asset");

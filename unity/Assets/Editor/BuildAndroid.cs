@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -31,9 +30,6 @@ namespace PlantTouchZombie.Editor
             string pkgId = PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android);
             Debug.Log($"[BuildAndroid] PackageId={pkgId}, Scenes={string.Join(", ", scenes)}");
 
-            bool wasAlreadyBudgeted = AndroidBakedTextureBudget.IsBudgetEnabled;
-            EnsureAndroidTextureBudgetEnabled(forceReimportIfNewlyEnabled: !wasAlreadyBudgeted);
-
             string buildsDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds"));
             Directory.CreateDirectory(buildsDir);
             string dateTag = DateTime.Now.ToString("yyyy-MM-dd");
@@ -59,28 +55,5 @@ namespace PlantTouchZombie.Editor
             }
         }
 
-        /// <summary>
-        /// Guarantees PTZ_ANDROID_BUDGET=1 is active inside the Android build process so baked zombie textures
-        /// never ship at full 1035x1519 resolution on Android. Editor sessions outside BuildAndroid remain untouched.
-        /// After building, run: git restore unity/Assets/PvZBakedSymbols/
-        /// </summary>
-        public static bool EnsureAndroidTextureBudgetEnabled(bool forceReimportIfNewlyEnabled)
-        {
-            Environment.SetEnvironmentVariable(AndroidBakedTextureBudget.EnvVarName, "1", EnvironmentVariableTarget.Process);
-            bool enabled = AndroidBakedTextureBudget.IsBudgetEnabled;
-            Debug.Log($"[BuildAndroid] Android texture budget: {(enabled ? "ON" : "OFF")} ({AndroidBakedTextureBudget.EnvVarName}=1; run 'git restore unity/Assets/PvZBakedSymbols/' after build).");
-
-            if (enabled && forceReimportIfNewlyEnabled)
-            {
-                string targetDir = AndroidBakedTextureBudget.TargetPrefix.TrimEnd('/');
-                if (AssetDatabase.IsValidFolder(targetDir))
-                {
-                    Debug.Log($"[BuildAndroid] Reimporting {targetDir} with Android texture budget ({AndroidBakedTextureBudget.BakedTextureMaxSize}px ETC2_RGBA8)...");
-                    AssetDatabase.ImportAsset(targetDir, ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
-                }
-            }
-
-            return enabled;
-        }
     }
 }

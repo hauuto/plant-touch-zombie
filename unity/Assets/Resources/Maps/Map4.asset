@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8981a5e9a88c15045986308e35051c36, type: 3}
+  m_Name: Map4
+  m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.LevelCatalog
+  levels:
+  - {fileID: 11400000, guid: f5c80b838d9dab1459c992169d0b8961, type: 2}
+  - {fileID: 11400000, guid: 83a14d95a295b4842a084b695eb1d82b, type: 2}
+  - {fileID: 11400000, guid: 5e710a0390f4fdc4dab345cdc7bb56f4, type: 2}
+  - {fileID: 11400000, guid: dad7af702f24c304d944744909f5a2bc, type: 2}
+  - {fileID: 11400000, guid: eaddf54454b71134a91e6cf2749e9784, type: 2}
+  - {fileID: 11400000, guid: d11450b9fa6c61d42b880a50b621857c, type: 2}
+  allPlants: []
+  maps: []

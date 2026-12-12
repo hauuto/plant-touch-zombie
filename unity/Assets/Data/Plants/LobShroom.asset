@@ -28,7 +28,8 @@ MonoBehaviour:
   splashNearHitTarget: 1
   muzzleOffsets:
   - {x: 0.18, y: 0.46}
-  animatorController: {fileID: 0}
+  animatorController: {fileID: 9100000, guid: 1ccee9e6d7c8473383f8f4fede45b797, type: 2}
+  animateVisualTransform: 1
   defaultSprite: {fileID: 21300000, guid: ca7f94f77f86109439cd6a89f8e72934, type: 3}
   projectileSprite: {fileID: 21300000, guid: 424d5e56cb1459f44b1d8e1d6c468dfa, type: 3}
   projectileAnimator: {fileID: 0}

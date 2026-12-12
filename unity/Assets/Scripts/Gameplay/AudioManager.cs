@@ -24,6 +24,8 @@ namespace PlantTouchZombie.Gameplay
         public AudioClip victorySfx;
         public AudioClip gameOverSfx;
         public AudioClip screamSfx;
+        public AudioClip misfireSfx;     // nét vẽ không khớp zombie nào
+        public AudioClip laneCommandSfx; // lệnh chuyển làn nấm được nhận
         [Range(0f, 1f)] public float sfxVolume = 0.85f;
 
         private AudioSource _bgmSource;
@@ -156,6 +158,8 @@ namespace PlantTouchZombie.Gameplay
         }
 
         public void PlayButtonClick() => PlaySfx(buttonClickSfx);
+        public void PlayMisfireSfx() => PlaySfx(misfireSfx);
+        public void PlayLaneCommandSfx() => PlaySfx(laneCommandSfx);
         public void PlayFinalWaveSfx() => PlaySfx(finalWaveSfx);
         public void PlayHugeWaveSfx() => PlaySfx(hugeWaveSfx != null ? hugeWaveSfx : finalWaveSfx, 0.8f);
 

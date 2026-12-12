@@ -46,7 +46,7 @@ Theo xác nhận của người dùng, **mỗi đòn gây sát thương đều r
 
 Menu **Tools → PvZ Symbols → 6. Bind New Zombies To Gameplay** tái tạo 11 bộ tham chiếu và gán vào dữ liệu zombie; không sửa các đợt hay scene. Menu **7. Check 30 Stages And Falling Heads** chạy kiểm tra tích hợp, mở Gameplay và vào Play Mode; nên chạy trên bản sao project vì menu này đổi scene đang mở.
 
-Sau cập nhật UX #18 từ `main`, map 3/4 dùng `map3_pool_day.jpg` và `map4_pool_night.jpg`. Ảnh hồ gốc chia 6 hàng nên một làn nước còn lệch mép hồ khoảng 0.21 đơn vị; chi tiết nằm trong [ghi chú asset](level-placeholders.md). Gói zombie không bổ sung nền sông riêng. Một số cây mới vẫn dùng ảnh thay thế, ví dụ Dưa hấu dùng hình/đạn Đậu lửa.
+Sau cập nhật UX #18 từ `main`, map 3/4 dùng `map3_pool_day.jpg` và `map4_pool_night.jpg`. Vùng nước trên hai nền đã được chỉnh theo lưới năm làn. [Ghi chú asset](level-placeholders.md). Gói zombie không bổ sung nền sông riêng. Một số cây mới vẫn dùng ảnh thay thế, ví dụ Dưa hấu dùng hình/đạn Đậu lửa.
 
 ## Kết quả kiểm tra
 

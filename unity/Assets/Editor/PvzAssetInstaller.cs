@@ -273,10 +273,10 @@ namespace PlantTouchZombie.EditorTools
             ui.tombstone       = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/PvZ_Tombstone.png");
             ui.challengeWindow = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Challenge_Window.png");
             ui.lockIcon        = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lock.png");
-            ui.sun             = LoadFirstSprite("Assets/Art/Plants/Sun/Sun_Idle.png");
-            ui.sunflower       = LoadFirstSprite("Assets/Art/Plants/SunFlower/SunFlower_Idle.png");
-            ui.wallNut         = LoadFirstSprite("Assets/Art/Plants/WallNut/WallNut_Stage0.png");
-            ui.cherryBomb      = LoadFirstSprite("Assets/Art/Plants/CherryBomb/CherryBomb_Explode.png");
+            ui.sun = null;
+            ui.sunflower = null;
+            ui.wallNut = null;
+            ui.cherryBomb = null;
             ui.explosionPowie  = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Projectiles/Particles/ExplosionPowie.png");
 
             EditorUtility.SetDirty(ui);
@@ -292,18 +292,21 @@ namespace PlantTouchZombie.EditorTools
             var gm = UnityEngine.Object.FindFirstObjectByType<GameManager>();
             if (gm != null)
             {
-                gm.sunSprite = ui.sun;
-                gm.sunflowerSprite = ui.sunflower;
-                gm.wallNutSprites = new[]
+                if (gm.enablePlanting)
                 {
-                    LoadFirstSprite("Assets/Art/Plants/WallNut/WallNut_Stage0.png"),
-                    LoadFirstSprite("Assets/Art/Plants/WallNut/WallNut_Stage1.png"),
-                    LoadFirstSprite("Assets/Art/Plants/WallNut/WallNut_Stage2.png"),
-                };
-                gm.cherryBombSprite = ui.cherryBomb;
-                if (ctrls.TryGetValue("SunFlower", out var sfC)) gm.sunflowerAnimator = sfC;
-                if (ctrls.TryGetValue("WallNut", out var wnC)) gm.wallNutAnimator = wnC;
-                if (ctrls.TryGetValue("CherryBomb", out var cbC)) gm.cherryBombAnimator = cbC;
+                    gm.sunSprite = LoadFirstSprite("Assets/Art/Plants/Sun/Sun_Idle.png");
+                    gm.sunflowerSprite = LoadFirstSprite("Assets/Art/Plants/SunFlower/SunFlower_Idle.png");
+                    gm.wallNutSprites = new[]
+                    {
+                        LoadFirstSprite("Assets/Art/Plants/WallNut/WallNut_Stage0.png"),
+                        LoadFirstSprite("Assets/Art/Plants/WallNut/WallNut_Stage1.png"),
+                        LoadFirstSprite("Assets/Art/Plants/WallNut/WallNut_Stage2.png"),
+                    };
+                    gm.cherryBombSprite = LoadFirstSprite("Assets/Art/Plants/CherryBomb/CherryBomb_Explode.png");
+                    if (ctrls.TryGetValue("SunFlower", out var sfC)) gm.sunflowerAnimator = sfC;
+                    if (ctrls.TryGetValue("WallNut", out var wnC)) gm.wallNutAnimator = wnC;
+                    if (ctrls.TryGetValue("CherryBomb", out var cbC)) gm.cherryBombAnimator = cbC;
+                }
 
                 gm.chompSfx   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/chomp.ogg");
                 gm.explodeSfx = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/cherrybomb.ogg");

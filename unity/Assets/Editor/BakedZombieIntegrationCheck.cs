@@ -126,12 +126,12 @@ namespace PlantTouchZombie.EditorTools
             Require(game != null, "Missing Gameplay manager");
             game.StopAllCoroutines();
             Clear();
-            var catalog = Resources.Load<LevelCatalog>(LevelCatalog.ResourcePath);
-            Require(catalog != null && catalog.levels.Count == 30 && game.levels.Count == 30, "30-stage catalog is not active");
+            var levels = LevelCatalog.LoadAllLevels();
+            Require(levels.Count == 30 && game.levels.Count == 30, "30-stage catalog is not active");
             var newTypes = new HashSet<ZombieType>();
-            for (int i = 0; i < catalog.levels.Count; i++)
+            for (int i = 0; i < levels.Count; i++)
             {
-                var level = catalog.levels[i];
+                var level = levels[i];
                 game.StartLevel(i);
                 game.StopAllCoroutines();
                 game.waveSpawner.StartLevel(level, game.laneLayout, game.impZombieData, Next);
@@ -244,10 +244,10 @@ namespace PlantTouchZombie.EditorTools
             // Five representative type lineups, on their actual map backgrounds.
             for (int map = 1; map <= 5; map++)
             {
-                var level = catalog.FindLevel(map, 6);
-                game.StartLevel(catalog.levels.IndexOf(level)); game.StopAllCoroutines();
+                var level = levels.Single(l => l.mapIndex == map && l.stageIndex == 6);
+                game.StartLevel(levels.IndexOf(level)); game.StopAllCoroutines();
                 game.waveSpawner.StartLevel(level, game.laneLayout, game.impZombieData, Next); game.waveSpawner.StopSpawning();
-                var types = catalog.levels.Where(l => l.mapIndex == map).SelectMany(l => l.waves).SelectMany(w => w.entries).Select(e => e.zombie).Distinct().ToArray();
+                var types = levels.Where(l => l.mapIndex == map).SelectMany(l => l.waves).SelectMany(w => w.entries).Select(e => e.zombie).Distinct().ToArray();
                 for (int i = 0; i < types.Length; i++) Spawn(types[i], 2 + i / 5, -2.4f + i % 5 * 1.3f);
                 yield return null;
                 Capture("map-" + map + "-zombies.png");
@@ -255,7 +255,7 @@ namespace PlantTouchZombie.EditorTools
             }
 
             game.StartLevel(0); game.StopAllCoroutines();
-            game.waveSpawner.StartLevel(catalog.levels[0], game.laneLayout, game.impZombieData, Next); game.waveSpawner.StopSpawning();
+            game.waveSpawner.StartLevel(levels[0], game.laneLayout, game.impZombieData, Next); game.waveSpawner.StopSpawning();
             var demoTypes = new[] { ZombieType.Basic, ZombieType.Newspaper, ZombieType.Balloon, ZombieType.ScreenDoor };
             var demos = demoTypes.Select((t, i) => Spawn(all.Single(d => d.zombieType == t), 2, -2.5f + i * 1.7f)).ToArray();
             yield return null;

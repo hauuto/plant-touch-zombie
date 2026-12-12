@@ -12,7 +12,7 @@ namespace PlantTouchZombie.Editor
 {
     /// <summary>
     /// Batchmode self-test for AG-15 Branch C (C2 BakedZombieView red cues + guard,
-    /// C3 neutral "Đã xử lý" feedback on lethal-pending casts, C4 BuildAndroid auto texture budget).
+    /// C3 neutral "Đã xử lý" feedback on lethal-pending casts, C5 zombie texture Android overrides).
     /// Run via: -executeMethod PlantTouchZombie.Editor.P0FeedbackAndBudgetSelfTest.Run
     /// </summary>
     public static class P0FeedbackAndBudgetSelfTest
@@ -35,14 +35,22 @@ namespace PlantTouchZombie.Editor
             }
 
             // C1 & C2: BakedZombieView red cue for windingUp & inDanger + 0.001f SetPropertyBlock guard
+            // (Uses an in-memory BakedZombieVisuals fixture since PR #44/#47 migrated BossZomboss to RigZombieView.)
             {
-                var zData = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/BossZomboss.asset");
-                if (zData == null || zData.bakedVisuals == null)
+                var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/ZombieAnimation/Special/BakedZombie.mat");
+                var tex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+                var sp = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+                var bv = ScriptableObject.CreateInstance<BakedZombieVisuals>();
+                bv.material = mat;
+                bv.states = new[]
                 {
-                    Check("C1_BakedRedCueWindingUpAndDanger", false, "BossZomboss.asset or bakedVisuals missing");
-                    Check("C2_BakedSetFeedbackGuard", false, "BossZomboss.asset missing");
-                }
-                else
+                    new BakedZombieVisuals.State { name = "default", hiddenSprite = sp, symbols = new[] { sp } }
+                };
+                var zData = ScriptableObject.CreateInstance<ZombieData>();
+                zData.zombieType = ZombieType.Basic;
+                zData.maxHp = 2;
+                zData.bakedVisuals = bv;
+                zData.defaultSprite = sp;
                 {
                     var go = new GameObject("TestBakedCueZombie");
                     var zc = go.AddComponent<ZombieController>();
@@ -78,6 +86,10 @@ namespace PlantTouchZombie.Editor
                         $"base={countBase}, afterNoOp={countAfterNoOp}, final={view.FeedbackBlockApplyCount}");
 
                     UnityEngine.Object.DestroyImmediate(go);
+                    UnityEngine.Object.DestroyImmediate(zData);
+                    UnityEngine.Object.DestroyImmediate(bv);
+                    UnityEngine.Object.DestroyImmediate(sp);
+                    UnityEngine.Object.DestroyImmediate(tex);
                 }
             }
 
@@ -144,22 +156,51 @@ namespace PlantTouchZombie.Editor
                 UnityEngine.Object.DestroyImmediate(gmGo);
             }
 
-            // C5: BuildAndroid.EnsureAndroidTextureBudgetEnabled sets PTZ_ANDROID_BUDGET=1 in process
+            // Verify the Android settings stored in the asset metadata.
             {
-                string prev = Environment.GetEnvironmentVariable(AndroidBakedTextureBudget.EnvVarName);
-                try
+                const string armorFolder = "Assets/Resources/ArmorDrops";
+                string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/ZombieAnimation", armorFolder });
+                int textures = 0;
+                int invalid = 0;
+                foreach (string guid in guids)
                 {
-                    Environment.SetEnvironmentVariable(AndroidBakedTextureBudget.EnvVarName, null, EnvironmentVariableTarget.Process);
-                    bool before = AndroidBakedTextureBudget.IsBudgetEnabled;
-                    bool result = BuildAndroid.EnsureAndroidTextureBudgetEnabled(forceReimportIfNewlyEnabled: false);
-                    bool after = AndroidBakedTextureBudget.IsBudgetEnabled;
-                    Check("C5_BuildAndroidAutoEnablesTextureBudget", !before && result && after,
-                        $"before={before}, result={result}, after={after}");
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (!path.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) continue;
+                    textures++;
+                    if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
+                    {
+                        invalid++;
+                        Debug.LogError($"[P0FeedbackAndBudgetSelfTest] Missing texture importer: {path}");
+                        continue;
+                    }
+
+                    importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+                    int longestEdge = Mathf.Max(width, height);
+                    int minimumSize = path.StartsWith(armorFolder + "/", StringComparison.Ordinal) ? 1 : 128;
+                    int expectedSize = path switch
+                    {
+                        "Assets/Resources/ArmorDrops/Unarmored_BasicBody.png" => 2048,
+                        "Assets/ZombieAnimation/Rigs/Supplement/BossShark/rider_torso.png" => 2048,
+                        // Runtime sprite rectangles use the default import's pixel coordinates.
+                        "Assets/ZombieAnimation/Rigs/HeadArt/Balloon.png" or
+                        "Assets/ZombieAnimation/Rigs/HeadArt/DuckyTube.png" or
+                        "Assets/ZombieAnimation/Rigs/HeadArt/Classic/olive.png" => importer.GetDefaultPlatformTextureSettings().maxTextureSize,
+                        "Assets/ZombieAnimation/Special/hidden_no_symbol.png" => 512,
+                        _ => Mathf.Clamp(Mathf.NextPowerOfTwo(longestEdge), minimumSize, 1024)
+                    };
+                    var android = importer.GetPlatformTextureSettings("Android");
+                    if (!android.overridden || android.maxTextureSize != expectedSize ||
+                        android.format != TextureImporterFormat.ETC2_RGBA8)
+                    {
+                        invalid++;
+                        Debug.LogError($"[P0FeedbackAndBudgetSelfTest] Invalid Android override: {path} " +
+                            $"({width}x{height}, expected {expectedSize}, actual {android.maxTextureSize}, " +
+                            $"format={android.format}, overridden={android.overridden})");
+                    }
                 }
-                finally
-                {
-                    Environment.SetEnvironmentVariable(AndroidBakedTextureBudget.EnvVarName, prev, EnvironmentVariableTarget.Process);
-                }
+
+                Check("C5_ZombieTextureAndroidOverrides", textures > 0 && invalid == 0,
+                    $"textures={textures}, invalid={invalid}");
             }
 
             sb.AppendLine($"SUMMARY: {pass}/{total} PASS");

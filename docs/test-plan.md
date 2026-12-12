@@ -114,25 +114,43 @@ Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point v�
 
 | Nhóm | Mục đích | Giá trị -executeMethod | Kết quả lần chạy gần nhất |
 |---|---|---|---|
-| `AiStrokeGameplayCheck` | Replay nét vẽ và luồng nhận dạng | `PlantTouchZombie.EditorTools.AiStrokeGameplayCheck.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `AudioSelectionSelfTest` | Chọn nhạc và âm thanh môi trường | `PlantTouchZombie.Editor.AudioSelectionSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `BakedZombieIntegrationCheck` | Kiểm tra 30 màn với zombie baked và rơi đầu | `PlantTouchZombie.EditorTools.BakedZombieIntegrationCheck.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `DeferredHitSelfTest` | Sát thương khi đạn chạm | `PlantTouchZombie.Editor.DeferredHitSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `HeroFiringRulesSelfTest` | Chọn cây và mục tiêu hợp lệ | `PlantTouchZombie.Editor.HeroFiringRulesSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `LaneAlignmentSelfTest` | Căn làn nước và lá sen cố định | `PlantTouchZombie.Editor.LaneAlignmentSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `LobProjectileSelfTest` | Quỹ đạo và xử lý đạn vòng cầu | `PlantTouchZombie.Editor.LobProjectileSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `Map4FogSelfTest` | Hiển thị ký hiệu và lớp sương map 4 | `PlantTouchZombie.Editor.Map4FogSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `NoIOnLaneBoundSelfTest` | Loại I và chữ số khỏi bể ký hiệu ở màn laneBound | `PlantTouchZombie.Editor.NoIOnLaneBoundSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `P0FeedbackAndBudgetSelfTest` | Phản hồi, tín hiệu hình ảnh và giới hạn texture Android | `PlantTouchZombie.Editor.P0FeedbackAndBudgetSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `PartALaneSelfTest` | Đổi làn và quy tắc nấm | `PlantTouchZombie.Editor.PartALaneSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `PartAPlantPickerSelfTest` | Quy tắc chọn cây | `PlantTouchZombie.Editor.PartAPlantPickerSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `PartBZombiesSelfTest` | Hành vi zombie đặc biệt | `PlantTouchZombie.Editor.PartBZombiesSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `PartCBossFogSelfTest` | Pha boss và sương | `PlantTouchZombie.Editor.PartCBossFogSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `PlantPickerLayoutSelfTest` | Bố cục màn chọn cây | `PlantTouchZombie.Editor.PlantPickerLayoutSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `PlantScaleAndTrajectorySelfTest` | Kích thước cây và quỹ đạo đạn | `PlantTouchZombie.Editor.PlantScaleAndTrajectorySelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `PlantStatsTextSelfTest` | Nội dung thông số cây | `PlantTouchZombie.Editor.PlantStatsTextSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `PvZBakedZombieImportCheck` | Kiểm tra asset zombie baked | `PlantTouchZombie.EditorTools.PvZBakedZombieImportCheck.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `RunJsonSelfTest` | Payload lượt chơi và backend thử | `PlantTouchZombie.Editor.RunJsonSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `SymbolSlugMapperSelfTest` | Ánh xạ lớp nhận dạng | `PlantTouchZombie.Editor.SymbolSlugMapperSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `WaveGateSelfTest` | Điều kiện mở đợt zombie | `PlantTouchZombie.Editor.WaveGateSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
-| `ZombieFaceGameplayCheck` | Hiển thị ký hiệu mặt zombie trong gameplay | `PlantTouchZombie.EditorTools.ZombieFaceGameplayCheck.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+| `AiStrokeGameplayCheck` | Replay nét vẽ và luồng nhận dạng | `PlantTouchZombie.EditorTools.AiStrokeGameplayCheck.Run` | **PASS** (AG-19, `0835326`, GPU D3D12, ONNX `7c1ddf...1675`, 13/15 chuẩn, `tapRej=True`) |
+| `ArmorDropSelfTest` | Rớt giáp và giữ ký hiệu cho 5 loại giáp + Basic | `PlantTouchZombie.Editor.ArmorDropSelfTest.Run` | **5/5 PASS** (AG-19) |
+| `AudioSelectionSelfTest` | Chọn nhạc và âm thanh môi trường | `PlantTouchZombie.Editor.AudioSelectionSelfTest.Run` | **6/6 PASS** (AG-19) |
+| `BakedZombieIntegrationCheck` | Kiểm tra 30 màn với zombie baked và rơi đầu | `PlantTouchZombie.EditorTools.BakedZombieIntegrationCheck.Run` | **NGỪNG DÙNG** (thư mục `Assets/PvZBakedSymbols` đã gỡ ở PR #44/#47) |
+| `DeferredHitSelfTest` | Sát thương khi đạn chạm | `PlantTouchZombie.Editor.DeferredHitSelfTest.Run` | **5/5 PASS** (AG-19) |
+| `FogTargetingSelfTest` | Chặn bắn zombie ẩn ký hiệu trong sương vùng | `PlantTouchZombie.Editor.FogTargetingSelfTest.Run` | **4/4 PASS** (AG-19) |
+| `HeroFiringRulesSelfTest` | Chọn cây và mục tiêu hợp lệ | `PlantTouchZombie.Editor.HeroFiringRulesSelfTest.Run` | **8/8 PASS** (AG-19) |
+| `LaneAlignmentSelfTest` | Căn làn nước, mái nhà và lá sen cố định | `PlantTouchZombie.Editor.LaneAlignmentSelfTest.Run` | **7/7 PASS** (AG-19) |
+| `LobProjectileSelfTest` | Quỹ đạo và xử lý đạn vòng cầu | `PlantTouchZombie.Editor.LobProjectileSelfTest.Run` | **6/6 PASS** (AG-19) |
+| `Map4FogSelfTest` | Hiển thị ký hiệu và lớp sương map 4 | `PlantTouchZombie.Editor.Map4FogSelfTest.Run` | **9/9 PASS** (AG-19) |
+| `NoIOnLaneBoundSelfTest` | Loại I và chữ số khỏi bể ký hiệu ở màn laneBound | `PlantTouchZombie.Editor.NoIOnLaneBoundSelfTest.Run` | **5/5 PASS** (AG-19) |
+| `P0FeedbackAndBudgetSelfTest` | Phản hồi, cue đỏ baked, 693 texture Android ETC2 | `PlantTouchZombie.Editor.P0FeedbackAndBudgetSelfTest.Run` | **5/5 PASS** (AG-19 sau sửa fixture C1/C2; C5 `693/693` hợp lệ) |
+| `PartALaneSelfTest` | Đổi làn và quy tắc nấm | `PlantTouchZombie.Editor.PartALaneSelfTest.Run` | **10/10 PASS** (AG-19) |
+| `PartAPlantPickerSelfTest` | Quy tắc chọn cây | `PlantTouchZombie.Editor.PartAPlantPickerSelfTest.Run` | **6/6 PASS** (AG-19) |
+| `PartBZombiesSelfTest` | Hành vi zombie đặc biệt | `PlantTouchZombie.Editor.PartBZombiesSelfTest.Run` | **10/10 PASS** (AG-19) |
+| `PartCBossFogSelfTest` | Pha boss và sương | `PlantTouchZombie.Editor.PartCBossFogSelfTest.Run` | **8/8 PASS** (AG-19) |
+| `PlantPickerLayoutSelfTest` | Bố cục màn chọn cây (16:9 & 20:9) | `PlantTouchZombie.Editor.PlantPickerLayoutSelfTest.Run` | **9/9 PASS** (AG-19) |
+| `PlantScaleAndTrajectorySelfTest` | Kích thước cây và quỹ đạo đạn | `PlantTouchZombie.Editor.PlantScaleAndTrajectorySelfTest.Run` | **3/3 PASS** (AG-19) |
+| `PlantStatsTextSelfTest` | Nội dung thông số cây | `PlantTouchZombie.Editor.PlantStatsTextSelfTest.Run` | **9/9 PASS** (AG-19) |
+| `PvZBakedZombieImportCheck` | Kiểm tra asset zombie baked | `PlantTouchZombie.EditorTools.PvZBakedZombieImportCheck.Run` | **NGỪNG DÙNG** (`Assets/PvZBakedSymbols` đã gỡ) |
+| `RoofWallAndGridSelfTest` | Bám mái Map 5, leo tường Map 3/4, lưới & scale hồ | `PlantTouchZombie.Editor.RoofWallAndGridSelfTest.Run` | **4/4 PASS** (AG-19) |
+| `RunJsonSelfTest` | Payload lượt chơi và backend thử | `PlantTouchZombie.Editor.RunJsonSelfTest.Run` | NOT RUN ở AG-19 (cần backend cục bộ) |
+| `SymbolSlugMapperSelfTest` | Ánh xạ lớp nhận dạng | `PlantTouchZombie.Editor.SymbolSlugMapperSelfTest.Run` | **6/6 PASS** (AG-19) |
+| `WaveGateSelfTest` | Điều kiện mở đợt zombie | `PlantTouchZombie.Editor.WaveGateSelfTest.Run` | **8/8 PASS** (AG-19) |
+| `ZombieFaceGameplayCheck` | Hiển thị ký hiệu mặt zombie trong gameplay | `PlantTouchZombie.EditorTools.ZombieFaceGameplayCheck.Run` | NOT RUN riêng (đã kiểm 18 zombie rig trong [AG-19](evidence/unity-verify/all_18_zombies_lineup.jpg)) |
+
+### Kiểm tra cũ phụ thuộc bộ ảnh baked
+
+Hai entry point dưới đây vẫn tìm ảnh trong `Assets/PvZBakedSymbols`, thư mục đã bị xoá khỏi project Unity. Chạy chúng trên checkout hiện tại sẽ báo lỗi hoặc đánh dấu kiểm tra thất bại.
+
+- `BakedZombieIntegrationCheck` gọi `BakedZombieAssetBuilder.Build()`. Builder vẫn đọc đường dẫn sprite cũ từ manifest và sẽ báo thiếu sprite.
+- `PvZBakedZombieImportCheck` xác minh các ảnh theo đường dẫn cũ trong manifest và sẽ báo thiếu asset.
+
+`P0FeedbackAndBudgetSelfTest` đã chuyển phần kiểm tra Android texture sang `Assets/ZombieAnimation` và `Assets/Resources/ArmorDrops`. Kiểm tra C5 đối chiếu ETC2_RGBA8, trạng thái override và giới hạn theo kích thước nguồn, gồm ba ngoại lệ là thân Basic, torso BossShark và ảnh lặn Snorkel. Các kiểm tra C1/C2 của cùng runner vẫn cần `BossZomboss.bakedVisuals` và sẽ thất bại vì dữ liệu baked này đã bị gỡ. Chưa biên dịch hoặc chạy runner trong Unity.
+
+## B5 · Chu kỳ bước của Basic_Walk
+
+`python tools/check_basic_walk.py` giải thứ tự 46 sprite từ clip, cắt theo rect trong metadata (tọa độ trên ảnh là `H - y - height`) và tìm các cụm màu nâu sẫm ở 24% dưới cùng mỗi frame. Biểu đồ ghi tâm ngang theo cụm thấp nhất và các cụm cao hơn. Khi hai giày chồng nhau, phép đo có thể gộp chúng thành một cụm.
+
+Ảnh theo thứ tự phát và biểu đồ cho thấy hai lần đổi chân trước–sau, trong khoảng frame 3–10 và 28–36 (đánh số từ 1). Đây là chu kỳ hai bước. Giữ nguyên 24 mẫu/giây, khóa cuối ở 1,875 giây và mốc kết thúc clip ở 1,9166666 giây để giữ đủ frame cuối. [Ảnh 46 frame](evidence/basic-walk-contact-sheet.png) · [Biểu đồ tâm giày](evidence/basic-walk-shoe-centroids.png).

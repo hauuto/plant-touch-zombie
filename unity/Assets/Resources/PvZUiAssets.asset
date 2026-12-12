@@ -26,10 +26,10 @@ MonoBehaviour:
   tombstone: {fileID: 21300000, guid: 864d0ab5a6dc22a45821d9c06eb99829, type: 3}
   challengeWindow: {fileID: 21300000, guid: e21929baafcbd6e4db72e0a6c55b3e5a, type: 3}
   lockIcon: {fileID: 21300000, guid: 632155ba42a2d7644a5a2f1efed520ed, type: 3}
-  sun: {fileID: 7405556849536555527, guid: 2ddc51bdfde6f3f4ebe305b20192fddd, type: 3}
-  sunflower: {fileID: -8996317388724918584, guid: c6571a441ef8993498e4a507cffd1539, type: 3}
-  wallNut: {fileID: -6403153222909970867, guid: 91b346b4bd77c134f880cb85989e0f2e, type: 3}
-  cherryBomb: {fileID: 6289727191267139675, guid: a8d1bc52642a992459347dfd56cc6c47, type: 3}
+  sun: {fileID: 0}
+  sunflower: {fileID: 0}
+  wallNut: {fileID: 0}
+  cherryBomb: {fileID: 0}
   explosionPowie: {fileID: 21300000, guid: 78f9484686f15fe4ead98d185c724ead, type: 3}
   loadBarDirt: {fileID: 21300000, guid: 982ede65216858c4e8550bc70e070ed7, type: 3}
   loadBarGrass: {fileID: 21300000, guid: cedd2493b7befc04b99d1205a5e67821, type: 3}
