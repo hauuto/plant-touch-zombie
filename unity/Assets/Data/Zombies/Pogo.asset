@@ -46,6 +46,7 @@ MonoBehaviour:
     nodes: ''
     fragment: {fileID: 21300000, guid: 6d0fd2d9d292dcb2ada3fab2c409d883, type: 3}
   damagedBody: {fileID: 11400000, guid: 3496edd6916bcd5c3787faf58870f194, type: 2}
+  bakedVisuals: {fileID: 0}
   animatorController: {fileID: 0}
   defaultSprite: {fileID: -2953883541109640605, guid: 9592bf44f03dc7d48b197221f9c3a0cc, type: 3}
   visualScale: 0.78

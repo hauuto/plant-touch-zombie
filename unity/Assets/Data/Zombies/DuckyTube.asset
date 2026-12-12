@@ -31,7 +31,7 @@ MonoBehaviour:
   throwHpThreshold: 5
   throwImpCount: 3
   faceVisualPrefab: {fileID: 1000, guid: f864b19a43de5bf6a99064a5b766ad65, type: 3}
-  bakedVisuals: {fileID: 11400000, guid: c354587c9972f4d439a137d39d452e62, type: 2}
+  bakedVisuals: {fileID: 0}
   motionRig: {fileID: 11400000, guid: 7d1b5af0d6459a65a63a8f42ce3b7ecd, type: 2}
   dropMotions: {fileID: 4900000, guid: 5d4426837da97c5d78857afb363c6de7, type: 3}
   extraDebris: {fileID: 21300000, guid: da9032fabf419de92dda29a73cbd61b3, type: 3}
