@@ -11,6 +11,10 @@ Trong `Assets/Art/`, dùng 100 PPU theo mặc định để khớp lưới 80×1
 
 Rà soát pivot thấy các sheet gameplay có pivot riêng theo frame. Bốn sprite đơn pivot giữa trong `PvZSymbolZombies/Art/Plants/` không có tham chiếu GUID trong gameplay. Các thân zombie của gói đã có pivot tùy chỉnh theo điểm chân và vị trí vùng mặt.
 
+## Texture được cắt theo tọa độ pixel lúc chạy
+
+Texture được cắt bằng `Sprite.Create(texture, Rect, …)` phải có cùng chiều rộng và chiều cao sau import trên mọi nền tảng. Quy tắc này áp dụng cho `ZombieHeadArt`, `ZombieBreakParts`, `ZombieFragment`, `RigZombieView.Slice` và `CabbageThrow`. Override Android chỉ được đổi định dạng nén. Giữ `maxTextureSize` và các thiết lập ảnh hưởng kích thước theo cấu hình mặc định để `Rect` tiếp tục cắt đúng vùng pixel.
+
 ## Tạo ba Sprite Atlas V2 trong Unity 6000.5.8f1
 
 1. Mở **Edit → Project Settings → Editor**. Trong **Sprite Atlas → Mode**, chọn **Sprite Atlas V2 – Enabled**.
