@@ -13,28 +13,38 @@ namespace PlantTouchZombie.UI
         public const float BoardWidth = 1020f;
         public const float BoardHeight = 920f;
 
-        // Content area inside board (anchorMin=(0.04, 0.13), anchorMax=(0.96, 0.88))
+        // Content area inside board (leaves dedicated StatsBar between buttons and cards)
         public const float ContentAnchorMinX = 0.04f;
         public const float ContentAnchorMaxX = 0.96f;
-        public const float ContentAnchorMinY = 0.13f;
-        public const float ContentAnchorMaxY = 0.88f;
+        public const float ContentAnchorMinY = 0.265f;
+        public const float ContentAnchorMaxY = 0.89f;
+
+        // Stats detail strip inside board (between bottom action buttons and PickerContent)
+        public const float StatsAnchorMinX = 0.04f;
+        public const float StatsAnchorMaxX = 0.96f;
+        public const float StatsAnchorMinY = 0.125f;
+        public const float StatsAnchorMaxY = 0.255f;
+
+        // Bottom action buttons band inside board (y = 22..100)
+        public const float BottomButtonsY = 22f;
+        public const float BottomButtonsHeight = 78f;
 
         public const float SelectedCardScale = 1.0f;
 
         // Pair mode (3-5, 3-6): 2 labeled rows
-        public const float PairHeaderHeight = 42f;
-        public const float PairHeaderToRowSpacing = 10f;
-        public const float PairCardWidth = 172f;
-        public const float PairCardHeight = 232f;
-        public const float PairRowHeight = 240f;
-        public const float PairCardSpacingX = 28f;
-        public const float PairInterGroupGap = 28f;
+        public const float PairHeaderHeight = 36f;
+        public const float PairHeaderToRowSpacing = 8f;
+        public const float PairCardWidth = 160f;
+        public const float PairCardHeight = 198f;
+        public const float PairRowHeight = 204f;
+        public const float PairCardSpacingX = 24f;
+        public const float PairInterGroupGap = 22f;
 
         // Single-pick grid mode (1-6, 5-5, 5-6)
-        public const float GridCardWidth = 180f;
-        public const float GridCardHeight = 244f;
-        public const float GridSpacingX = 28f;
-        public const float GridSpacingY = 28f;
+        public const float GridCardWidth = 176f;
+        public const float GridCardHeight = 224f;
+        public const float GridSpacingX = 24f;
+        public const float GridSpacingY = 22f;
 
         public struct NamedRect
         {
@@ -58,6 +68,22 @@ namespace PlantTouchZombie.UI
             float y = boardRect.y + boardRect.height * ContentAnchorMinY;
             float h = boardRect.height * (ContentAnchorMaxY - ContentAnchorMinY);
             return new Rect(x, y, w, h);
+        }
+
+        public static Rect GetStatsPanelRect(Rect boardRect)
+        {
+            float x = boardRect.x + boardRect.width * StatsAnchorMinX;
+            float w = boardRect.width * (StatsAnchorMaxX - StatsAnchorMinX);
+            float y = boardRect.y + boardRect.height * StatsAnchorMinY;
+            float h = boardRect.height * (StatsAnchorMaxY - StatsAnchorMinY);
+            return new Rect(x, y, w, h);
+        }
+
+        public static Rect GetBottomButtonsBandRect(Rect boardRect)
+        {
+            float x = boardRect.x + boardRect.width * StatsAnchorMinX;
+            float w = boardRect.width * (StatsAnchorMaxX - StatsAnchorMinX);
+            return new Rect(x, boardRect.y + BottomButtonsY, w, BottomButtonsHeight);
         }
 
         /// <summary>

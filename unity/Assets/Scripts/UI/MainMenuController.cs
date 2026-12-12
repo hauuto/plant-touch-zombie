@@ -38,10 +38,12 @@ namespace PlantTouchZombie.UI
         private LevelCatalog _catalog;
         private GameObject _plantPickerPanel;
         private Text _pickerTitleText;
+        private Text _pickerStatsText;
         private Button _pickerStartButton;
         private Transform _pickerGridRoot;
         private int _pickerMap;
         private int _pickerStage;
+        private PlantType _focusedPickerPlant;
         private readonly List<PlantType> _pickerSelected = new List<PlantType>();
         private readonly Dictionary<PlantType, Button> _pickerButtons = new Dictionary<PlantType, Button>();
         private readonly Dictionary<PlantType, GameObject> _pickerGlows = new Dictionary<PlantType, GameObject>();
@@ -369,8 +371,39 @@ namespace PlantTouchZombie.UI
             contentRt.offsetMax = Vector2.zero;
             _pickerGridRoot = contentRt;
 
-            _pickerStartButton = CreatePickerActionButton(boardRt, "StartPickedButton", "BẮT ĐẦU", new Vector2(180f, 26f), font, ConfirmPlantPicker, true);
-            CreatePickerActionButton(boardRt, "BackFromPickerButton", "QUAY LẠI", new Vector2(-180f, 26f), font, ClosePlantPicker, false);
+            // Plant Picker detail stats strip (between action buttons and card grid)
+            var statsGo = new GameObject("PlantStatsPanel", typeof(RectTransform), typeof(Image));
+            statsGo.transform.SetParent(boardRt, false);
+            var statsRt = (RectTransform)statsGo.transform;
+            statsRt.anchorMin = new Vector2(PlantPickerLayout.StatsAnchorMinX, PlantPickerLayout.StatsAnchorMinY);
+            statsRt.anchorMax = new Vector2(PlantPickerLayout.StatsAnchorMaxX, PlantPickerLayout.StatsAnchorMaxY);
+            statsRt.offsetMin = Vector2.zero;
+            statsRt.offsetMax = Vector2.zero;
+            var statsBg = statsGo.GetComponent<Image>();
+            statsBg.color = new Color(0.11f, 0.07f, 0.04f, 0.86f);
+            statsBg.raycastTarget = false;
+
+            var statsTxtGo = new GameObject("StatsText", typeof(RectTransform), typeof(Text));
+            statsTxtGo.transform.SetParent(statsRt, false);
+            var stRt = (RectTransform)statsTxtGo.transform;
+            stRt.anchorMin = Vector2.zero;
+            stRt.anchorMax = Vector2.one;
+            stRt.offsetMin = new Vector2(18f, 8f);
+            stRt.offsetMax = new Vector2(-18f, -8f);
+            _pickerStatsText = statsTxtGo.GetComponent<Text>();
+            _pickerStatsText.font = font;
+            _pickerStatsText.fontSize = 21;
+            _pickerStatsText.resizeTextForBestFit = true;
+            _pickerStatsText.resizeTextMinSize = 15;
+            _pickerStatsText.resizeTextMaxSize = 22;
+            _pickerStatsText.alignment = TextAnchor.MiddleLeft;
+            _pickerStatsText.color = new Color32(255, 246, 214, 255);
+            _pickerStatsText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _pickerStatsText.verticalOverflow = VerticalWrapMode.Truncate;
+            _pickerStatsText.raycastTarget = false;
+
+            _pickerStartButton = CreatePickerActionButton(boardRt, "StartPickedButton", "BẮT ĐẦU", new Vector2(180f, PlantPickerLayout.BottomButtonsY), font, ConfirmPlantPicker, true);
+            CreatePickerActionButton(boardRt, "BackFromPickerButton", "QUAY LẠI", new Vector2(-180f, PlantPickerLayout.BottomButtonsY), font, ClosePlantPicker, false);
 
             _plantPickerPanel.SetActive(false);
         }
@@ -501,6 +534,7 @@ namespace PlantTouchZombie.UI
             }
 
             if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
+            _focusedPickerPlant = _pickerSelected.Count > 0 ? _pickerSelected[0] : rule.candidates[0];
             _plantPickerPanel.SetActive(true);
             RefreshPickerVisuals();
         }
@@ -675,6 +709,7 @@ namespace PlantTouchZombie.UI
                 _pickerSelected.Clear();
                 _pickerSelected.Add(type);
             }
+            _focusedPickerPlant = type;
             RefreshPickerVisuals();
         }
 
@@ -697,6 +732,15 @@ namespace PlantTouchZombie.UI
                 {
                     badge.SetActive(isSel);
                 }
+            }
+            if (_pickerStatsText != null && _catalog != null)
+            {
+                PlantData focusedData = _catalog.FindPlant(_focusedPickerPlant);
+                if (focusedData == null && _pickerSelected.Count > 0)
+                {
+                    focusedData = _catalog.FindPlant(_pickerSelected[0]);
+                }
+                _pickerStatsText.text = PlantStatsFormatter.FormatFullPanelText(focusedData);
             }
             if (_pickerStartButton != null)
             {
