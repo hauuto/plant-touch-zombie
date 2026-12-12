@@ -12,3 +12,5 @@
 | Nhạc nền | Hai bản nền menu và gameplay được xuất từ cùng nguồn mainmusic.mo3 của PvZ_Assets. Chưa có biến thể nguồn được ghi nhận. OST chính thức có bản quyền và không đưa vào Git. [Nguồn asset](licenses.md). |
 | Phạm vi asset PvZ | Repo công khai có art/audio PvZ dùng trong phạm vi đồ án phi thương mại theo cho phép của giảng viên. Cần thay art/audio trước khi phát hành công khai hoặc thương mại ngoài phạm vi đó. [Giấy phép](licenses.md). |
 | FPS Android | THIẾU phép đo trên thiết bị thật với khoảng 26 zombie đồng thời. CX-6: NOT RUN. [Test plan](test-plan.md). |
+
+Ước tính VRAM cho toàn bộ 272 texture baked được tham chiếu là khoảng 52 MB (272 × khoảng 0,19 MB mỗi texture), tính từ kích thước sau giới hạn 512 px và định dạng ETC2_RGBA8. Chưa đo bằng Memory Profiler trên thiết bị.

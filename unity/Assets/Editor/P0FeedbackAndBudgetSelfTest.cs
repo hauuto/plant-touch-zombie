@@ -12,7 +12,7 @@ namespace PlantTouchZombie.Editor
 {
     /// <summary>
     /// Batchmode self-test for AG-15 Branch C (C2 BakedZombieView red cues + guard,
-    /// C3 neutral "Đã xử lý" feedback on lethal-pending casts, C4 BuildAndroid auto texture budget).
+    /// C3 neutral "Đã xử lý" feedback on lethal-pending casts, C5 baked texture Android overrides).
     /// Run via: -executeMethod PlantTouchZombie.Editor.P0FeedbackAndBudgetSelfTest.Run
     /// </summary>
     public static class P0FeedbackAndBudgetSelfTest
@@ -144,22 +144,28 @@ namespace PlantTouchZombie.Editor
                 UnityEngine.Object.DestroyImmediate(gmGo);
             }
 
-            // C5: BuildAndroid.EnsureAndroidTextureBudgetEnabled sets PTZ_ANDROID_BUDGET=1 in process
+            // Verify the Android settings stored in the asset metadata.
             {
-                string prev = Environment.GetEnvironmentVariable(AndroidBakedTextureBudget.EnvVarName);
-                try
+                const string folder = "Assets/PvZBakedSymbols";
+                string[] paths = AssetDatabase.FindAssets("t:Texture2D", new[] { folder });
+                int invalid = 0;
+                foreach (string guid in paths)
                 {
-                    Environment.SetEnvironmentVariable(AndroidBakedTextureBudget.EnvVarName, null, EnvironmentVariableTarget.Process);
-                    bool before = AndroidBakedTextureBudget.IsBudgetEnabled;
-                    bool result = BuildAndroid.EnsureAndroidTextureBudgetEnabled(forceReimportIfNewlyEnabled: false);
-                    bool after = AndroidBakedTextureBudget.IsBudgetEnabled;
-                    Check("C5_BuildAndroidAutoEnablesTextureBudget", !before && result && after,
-                        $"before={before}, result={result}, after={after}");
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (!path.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) continue;
+                    var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                    var android = importer.GetPlatformTextureSettings("Android");
+                    if (!android.overridden || android.maxTextureSize != 512 ||
+                        android.format != TextureImporterFormat.ETC2_RGBA8 ||
+                        importer.mipmapEnabled || importer.isReadable)
+                    {
+                        invalid++;
+                        Debug.LogError($"[P0FeedbackAndBudgetSelfTest] Invalid Android override: {path}");
+                    }
                 }
-                finally
-                {
-                    Environment.SetEnvironmentVariable(AndroidBakedTextureBudget.EnvVarName, prev, EnvironmentVariableTarget.Process);
-                }
+
+                Check("C5_BakedTextureAndroidOverrides", paths.Length > 0 && invalid == 0,
+                    $"textures={paths.Length}, invalid={invalid}");
             }
 
             sb.AppendLine($"SUMMARY: {pass}/{total} PASS");
