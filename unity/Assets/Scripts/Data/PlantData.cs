@@ -58,6 +58,7 @@ namespace PlantTouchZombie.Data
 
         [Header("Visuals & Audio")]
         public RuntimeAnimatorController animatorController;
+        public bool animateVisualTransform;
         public Sprite defaultSprite;
         public Sprite projectileSprite;
         public RuntimeAnimatorController projectileAnimator;

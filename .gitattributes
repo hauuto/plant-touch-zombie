@@ -15,3 +15,5 @@ unity/Assets/PvZBakedSymbols/Docs/Danh_sach_anh.csv whitespace=cr-at-eol
 unity/Assets/**/*.meta whitespace=-blank-at-eol
 unity/Assets/**/*.asset whitespace=-blank-at-eol
 unity/Assets/**/*.mat whitespace=-blank-at-eol
+unity/Assets/**/*.anim whitespace=-blank-at-eol
+unity/Assets/**/*.controller whitespace=-blank-at-eol
