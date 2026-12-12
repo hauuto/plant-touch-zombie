@@ -72,6 +72,8 @@ namespace PlantTouchZombie.Gameplay
         public event Action<int> OnCountdownStep;        // 0 = Ready, 1 = Set, 2 = Plant
 
         private readonly List<PlantController> _heroPlants = new List<PlantController>();
+        private readonly List<GameObject> _poolLilyPads = new List<GameObject>();
+        public IReadOnlyList<GameObject> PoolLilyPads => _poolLilyPads;
         private PlantController PrimaryActivePlant => _heroPlants.Count > 0 ? _heroPlants[0] : null;
         private readonly SymbolVisibility _symbolVisibility = new SymbolVisibility();
         private SunManager _sun;
@@ -97,6 +99,33 @@ namespace PlantTouchZombie.Gameplay
             if (_sun == null) _sun = gameObject.AddComponent<SunManager>();
             _planting = GetComponent<PlantingController>();
             if (_planting == null) _planting = gameObject.AddComponent<PlantingController>();
+        }
+
+        private void RebuildFixedPoolLilyPads()
+        {
+            for (int i = 0; i < _poolLilyPads.Count; i++)
+            {
+                if (_poolLilyPads[i] != null) Destroy(_poolLilyPads[i]);
+            }
+            _poolLilyPads.Clear();
+
+            if (_currentLevel == null || laneLayout == null) return;
+            if (_currentLevel.mapIndex != 3 && _currentLevel.mapIndex != 4) return;
+
+            var waterAssets = PvZWaterAssets.Instance;
+            Sprite padSprite = waterAssets != null ? waterAssets.lilyPad : null;
+
+            for (int l = 0; l < LaneLayout.LaneCount; l++)
+            {
+                if (GetLaneTerrain(l) != LaneTerrain.Water) continue;
+                var pad = new GameObject($"PoolLilyPad_Lane{l}");
+                pad.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetLaneY(l) - 0.02f, 0f);
+                pad.transform.localScale = new Vector3(0.78f, 0.78f, 1f);
+                var sr = pad.AddComponent<SpriteRenderer>();
+                sr.sprite = padSprite;
+                sr.sortingOrder = laneLayout.GetSortingOrderForLane(l, 1);
+                _poolLilyPads.Add(pad);
+            }
         }
 
         private PlantData FindPlantData(PlantType type)
@@ -195,6 +224,13 @@ namespace PlantTouchZombie.Gameplay
             _levelStartTime = Time.time;
             bool isMap4 = _currentLevel != null && _currentLevel.mapIndex == 4;
             _symbolVisibility.Reset(_currentLevel.fogEnabled, decorativeFog: isMap4);
+
+            // Apply per-map lane Y coordinates (Maps 3 & 4 align water lanes 2 & 3 inside the pool rectangle)
+            if (laneLayout != null)
+            {
+                laneLayout.ApplyForMap(_currentLevel != null ? _currentLevel.mapIndex : 1);
+            }
+            RebuildFixedPoolLilyPads();
             _stunUntil = 0f;
             _lastMatchTime = -10f;
             IsPlaying = true;
