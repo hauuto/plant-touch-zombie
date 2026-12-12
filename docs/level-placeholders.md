@@ -8,11 +8,11 @@ Tất cả 5 cây mới đã có **asset dữ liệu `PlantData` riêng** (đún
 
 | Asset `PlantData` | Thông số chính | Sprite/Animator tạm dùng từ |
 |---|---|---|
-| `Repeater.asset` (Đậu đôi) | Straight, dmg 2, 1 mục tiêu | `Peashooter.asset` |
-| `CabbagePult.asset` (Bắp cải) | Lob, dmg 1, flight 0.7s | `Peashooter.asset` |
-| `MelonPult.asset` (Dưa hấu) | Lob, dmg 2, splash 2 (dmg 1), flight 1.2s | `FirePeashooter.asset` |
-| `StraightShroom.asset` (Nấm thẳng) | Straight, dmg 2, `laneBound=true` | `Peashooter.asset` |
-| `LobShroom.asset` (Nấm cầu) | Lob, dmg 2, flight 1.2s, `adjacentLaneSplash=1`, `laneBound=true` | `FirePeashooter.asset` |
+| `Repeater.asset` (Đậu đôi) | Straight, dmg 2, 1 mục tiêu | Đã gắn `Repeater_placeholder.png` (AG-11) |
+| `CabbagePult.asset` (Bắp cải) | Lob, dmg 1, flight 0.7s | **THIẾU** sprite cây (giữ tạm `Peashooter`); đã gắn `Projectile_Cabbage.png` + `throw`/`splat` (AG-11) |
+| `MelonPult.asset` (Dưa hấu) | Lob, dmg 2, splash 2 (dmg 1), flight 1.2s | Đã gắn `MelonPult_placeholder.png` + `Projectile_Melon.png` + `throw`/`melonimpact` (AG-11) |
+| `StraightShroom.asset` (Nấm thẳng) | Straight, dmg 2, `laneBound=true` | Đã gắn `StraightShroom_placeholder.png` + `fume.ogg` (AG-11) |
+| `LobShroom.asset` (Nấm cầu) | Lob, dmg 2, flight 1.2s, `adjacentLaneSplash=1`, `laneBound=true` | Đã gắn `LobShroom_placeholder.png` + `puff.ogg`/`splat.ogg` (AG-11) |
 
 Với các màn `playerPicksPlants = true` (`1-6`, `3-5`, `3-6`, `5-5`, `5-6`), `heroPlants` gán sẵn cây mặc định để màn luôn có ≥1 cây hợp lệ trước khi có UI chọn cây.
 
@@ -61,3 +61,7 @@ Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng
   - **Màn 5-5, 5-6**: chọn 1 trong 8 cây (`Peashooter`, `SnowPea`, `Threepeater`, `FirePeashooter`, `Repeater`, `CabbagePult`, `MelonPult`, `StraightShroom` — tất cả trừ `LobShroom`).
 - **Hai làn nước ở Map 3 & Map 4**: Sân có 5 làn (chỉ số 0..4), tài liệu ghi "Hai làn giữa là nước" nhưng không chỉ rõ cặp làn nào. Mặc định đặt ở làn 3 và 4 tính từ trên xuống — chỉ số `2` và `3` (`[Land, Land, Water, Water, Land]`), định nghĩa tại hằng số `LevelData.DefaultWaterMapLaneTerrain`.
 - **Tốc độ `Bungee` (Nhảy dù)**: Tài liệu ghi tốc độ `—` (vì rơi vào giữa sân); tạm đặt `speedMultiplier = 0.7` cho tới khi cài cơ chế rơi giữa sân.
+
+## Ảnh thay thế đã có trong repo
+
+Gói Hậu cung cấp có sprite tạm cho `Repeater`, `MelonPult`, `StraightShroom`, `LobShroom` và sprite đạn bắp cải, dưa hấu. Sprite cây Bắp cải: **THIẾU**. Đây là các tệp thay thế dự kiến cho tham chiếu Peashooter/FirePeashooter ở trên. Chúng chưa gắn vào game cho tới khi AG-11 chạy. Đường dẫn từng PNG nằm trong [manifest](assets-import-manifest.md).
