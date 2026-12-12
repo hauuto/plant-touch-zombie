@@ -248,8 +248,16 @@ namespace PlantTouchZombie.EditorTools
             while (fireCheck.MoveNext()) yield return fireCheck.Current;
             var types = new System.Collections.Generic.HashSet<ZombieData>();
             var duckChecks = new System.Collections.Generic.List<string>{"level,lane,spawn,arm_layers,remaining_hp"};
-            foreach (var level in game.levels)
+            for (int levelIdx = 0; levelIdx < game.levels.Count; levelIdx++)
             {
+                var level = game.levels[levelIdx];
+                if (level == null)
+                {
+                    int map = (levelIdx / 6) + 1;
+                    int stage = (levelIdx % 6) + 1;
+                    level = AssetDatabase.LoadAssetAtPath<LevelData>($"Assets/Data/Levels/Map{map}/M{map}S{stage}.asset");
+                }
+                Require(level != null, $"Missing LevelData for index {levelIdx}");
                 game.waveSpawner.StartLevel(level, game.laneLayout, game.impZombieData, _ => game.symbolDatabase.GetById("wave"));
                 game.waveSpawner.StopSpawning();
                 foreach (var data in level.waves.SelectMany(w => w.entries).Select(e => e.zombie).Distinct())
