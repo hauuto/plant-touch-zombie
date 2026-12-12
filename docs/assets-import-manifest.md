@@ -12,6 +12,7 @@ Nguồn trực tiếp của sáu PNG là `pvz-placeholders.zip` do Hậu cung c�
 | Cây Bắp cải | `reanim/Cabbagepult.reanim` và nhóm PNG Cabbagepult | `unity/Assets/Art/Plants/CabbagePult/PvZPlaceholder/CabbagePult_placeholder.png` | BẢN TẠM (đã gắn) | Đã gắn vào `CabbagePult.asset` và hiệu chỉnh PPU=237 (AG-13). |
 | Đạn bắp cải | `reanim/Cabbagepult_cabbage.png` | `unity/Assets/Art/Projectiles/PvZPlaceholder/Projectile_Cabbage.png` | BẢN TẠM (đã gắn) | Đã gắn vào `CabbagePult.asset` (AG-11). |
 | Đạn dưa hấu | `reanim/Melonpult_melon.png` | `unity/Assets/Art/Projectiles/PvZPlaceholder/Projectile_Melon.png` | BẢN TẠM (đã gắn) | Đã gắn vào `MelonPult.asset` (AG-11). |
+| Đạn bào tử Nấm cầu | `particles/PuffShroom_puff1.png` | `unity/Assets/Art/Projectiles/PvZPlaceholder/Projectile_Spore.png` | OK | Nhập từ `PvZ_Assets@8ba94e9` và gắn vào `LobShroom.asset` thay `FirePea` (AG-15). |
 | Lá sen, bọt nước, bóng cây | `reanim/LilyPad_body.png`, `splash1..6.png`, `splash_1..4.png`, `images/whitewater*.png`, `images/plantshadow.png` | `unity/Assets/Art/Water/PvZ/` | OK | Nhập từ `PvZ_Assets@8ba94e9` và gắn vào `PvZWaterAssets.asset` (AG-13). |
 | Hiệu ứng âm thanh | `sounds/plant.ogg`, `throw.ogg`, `melonimpact.ogg`, `splat.ogg`, `puff.ogg`, `fume.ogg`, `plant_water.ogg`, `zombie_entering_water.ogg`, `zombiesplash.ogg` | `unity/Assets/Audio/SFX/` | OK | Đã nhập đủ SFX bắn/trúng lob, nấm (AG-11) và nước (AG-13); `DecompressOnLoad`. |
 | Nhạc nền | `sounds/mainmusic.mo3` | — | THIẾU | Chưa chuyển đổi. |

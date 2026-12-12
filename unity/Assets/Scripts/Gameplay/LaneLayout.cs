@@ -6,9 +6,34 @@ namespace PlantTouchZombie.Gameplay
     {
         public const int LaneCount = 5;
 
+        /// <summary>Default 5-row lawn/roof lane feet Y (Maps 1, 2, 5: 5 rows in y_px=80..580).</summary>
+        public static readonly float[] StandardLaneFeetY = { 1.35f, 0.35f, -0.65f, -1.65f, -2.65f };
+
+        /// <summary>
+        /// Pool-calibrated 5-lane feet Y for Maps 3 and 4 (6-row PvZ pool image 1400x600 @ 100 PPU):
+        /// Water rectangle sits at y_px=285..444 -> world Y in [-1.44, +0.15].
+        /// Lanes 2 and 3 sit cleanly inside the two water rows; Lanes 0, 1, 4 sit cleanly on grass.
+        /// </summary>
+        public static readonly float[] PoolMapLaneFeetY = { 1.35f, 0.40f, -0.38f, -1.15f, -2.20f };
+
+        public const float PoolWaterWorldMinY = -1.44f;
+        public const float PoolWaterWorldMaxY = 0.15f;
+
         [Header("Lawn World Coordinates (1400x600 @ 100 PPU). Measured tiles: 80x100 px, 9 cols from x=255px, 5 rows from y=80px")]
-        [Tooltip("Feet Y positions for lanes 0 (top) to 4 (bottom), aligned to the 5 grass rows.")]
+        [Tooltip("Feet Y positions for lanes 0 (top) to 4 (bottom), updated per map via ApplyForMap().")]
         public float[] laneFeetY = new float[LaneCount] { 1.35f, 0.35f, -0.65f, -1.65f, -2.65f };
+
+        public static float[] GetLaneFeetYForMap(int mapIndex)
+        {
+            return (mapIndex == 3 || mapIndex == 4) ? PoolMapLaneFeetY : StandardLaneFeetY;
+        }
+
+        public void ApplyForMap(int mapIndex)
+        {
+            float[] src = GetLaneFeetYForMap(mapIndex);
+            if (laneFeetY == null || laneFeetY.Length != LaneCount) laneFeetY = new float[LaneCount];
+            for (int i = 0; i < LaneCount; i++) laneFeetY[i] = src[i];
+        }
 
         public float plantX = -4.05f;
         public int plantLaneIndex = 2;

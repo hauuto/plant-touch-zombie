@@ -39,10 +39,8 @@ namespace PlantTouchZombie.Gameplay
         private float _slideStartY;
         private float _slideTargetY;
         private float _freezeRemaining;
-        private GameObject _raftVisual;
         private GameObject _shadowVisual;
         private GameObject _iceVisual;
-        private static Sprite _raftSprite;
         private static Sprite _iceSprite;
 
         public void SetLane(int lane, bool onWaterLane)
@@ -97,30 +95,9 @@ namespace PlantTouchZombie.Gameplay
 
         private void UpdateRaftVisual(bool show)
         {
+            // Fixed LilyPads now live on the pool water lanes in GameManager (AG-15 A2);
+            // plants no longer carry a moving raft when sliding between lanes.
             UpdateShadowVisual(!show);
-            if (!show)
-            {
-                if (_raftVisual != null) _raftVisual.SetActive(false);
-                return;
-            }
-            if (_raftVisual == null)
-            {
-                _raftVisual = new GameObject("WaterRaft");
-                _raftVisual.transform.SetParent(transform, false);
-                var assets = PvZWaterAssets.Instance;
-                bool hasLilyPad = assets != null && assets.lilyPad != null;
-                _raftVisual.transform.localPosition = hasLilyPad ? new Vector3(0f, -0.02f, 0f) : new Vector3(0f, -0.05f, 0f);
-                _raftVisual.transform.localScale = hasLilyPad ? new Vector3(0.72f, 0.72f, 1f) : Vector3.one;
-                var rsr = _raftVisual.AddComponent<SpriteRenderer>();
-                rsr.sprite = GetRaftSprite();
-                rsr.sortingOrder = _sr != null ? _sr.sortingOrder - 1 : 19;
-            }
-            else if (_sr != null)
-            {
-                var rsr = _raftVisual.GetComponent<SpriteRenderer>();
-                if (rsr != null) rsr.sortingOrder = _sr.sortingOrder - 1;
-            }
-            _raftVisual.SetActive(true);
         }
 
         private void UpdateShadowVisual(bool show)
@@ -167,19 +144,6 @@ namespace PlantTouchZombie.Gameplay
                 isr.sortingOrder = _sr != null ? _sr.sortingOrder + 2 : 25;
             }
             _iceVisual.SetActive(true);
-        }
-
-        private static Sprite GetRaftSprite()
-        {
-            var assets = PvZWaterAssets.Instance;
-            if (assets != null && assets.lilyPad != null) return assets.lilyPad;
-            if (_raftSprite != null) return _raftSprite;
-            var tex = new Texture2D(32, 12, TextureFormat.RGBA32, false);
-            var px = new Color[32 * 12];
-            for (int i = 0; i < px.Length; i++) px[i] = new Color(0.24f, 0.62f, 0.28f, 0.92f);
-            tex.SetPixels(px); tex.Apply();
-            _raftSprite = Sprite.Create(tex, new Rect(0, 0, 32, 12), new Vector2(0.5f, 0.5f), 40f);
-            return _raftSprite;
         }
 
         private static Sprite GetIceSprite()
