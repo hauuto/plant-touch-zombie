@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 MAX_MAP = 5
 MAX_STAGE = 6
+MAX_INT32 = 2_147_483_647
+MAX_RUN_DURATION_S = 86_400.0
 SYMBOL_ID_PATTERN = re.compile(r"^[A-Za-z]{1,16}$")
 MAX_SYMBOLS_PER_RUN = 32
 
@@ -49,24 +51,24 @@ class StageRequest(BaseModel):
 
 
 class Score(StageRequest):
-    score: int = Field(strict=True)
-    stars: int = Field(strict=True)
+    score: int = Field(ge=0, le=MAX_INT32, strict=True)
+    stars: int = Field(ge=0, le=3, strict=True)
 
 
 class SymbolCount(BaseModel):
-    correct: int = Field(ge=0, strict=True)
-    wrong: int = Field(ge=0, strict=True)
+    correct: int = Field(ge=0, le=MAX_INT32, strict=True)
+    wrong: int = Field(ge=0, le=MAX_INT32, strict=True)
 
 
 class RunCreate(StageRequest):
     won: bool = Field(strict=True)
-    score: int = Field(ge=0, strict=True)
+    score: int = Field(ge=0, le=MAX_INT32, strict=True)
     stars: int = Field(ge=0, le=3, strict=True)
-    duration_s: float = Field(ge=0, allow_inf_nan=False, strict=True)
-    strokes_total: int = Field(ge=0, strict=True)
-    strokes_correct: int = Field(ge=0, strict=True)
-    mistakes: int = Field(ge=0, strict=True)
-    zombies_killed: int = Field(ge=0, strict=True)
+    duration_s: float = Field(ge=0, le=MAX_RUN_DURATION_S, allow_inf_nan=False, strict=True)
+    strokes_total: int = Field(ge=0, le=MAX_INT32, strict=True)
+    strokes_correct: int = Field(ge=0, le=MAX_INT32, strict=True)
+    mistakes: int = Field(ge=0, le=MAX_INT32, strict=True)
+    zombies_killed: int = Field(ge=0, le=MAX_INT32, strict=True)
     symbols: dict[str, SymbolCount] | None = None
 
     @field_validator("symbols")
