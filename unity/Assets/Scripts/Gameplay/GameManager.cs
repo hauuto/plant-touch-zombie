@@ -287,6 +287,10 @@ namespace PlantTouchZombie.Gameplay
                 plantObj.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetLaneY(lane), 0f);
                 var pc = plantObj.AddComponent<PlantController>();
                 pc.Initialize(pd, laneLayout.GetSortingOrderForLane(lane, 5));
+                if ((_currentLevel.mapIndex == 3 || _currentLevel.mapIndex == 4) && PlantController.IsLargePlantType(pd.plantType))
+                {
+                    pc.SetMapScaleMultiplier(PlantController.PoolMapLargePlantScaleMultiplier);
+                }
                 pc.SetLane(lane, GetLaneTerrain(lane) == LaneTerrain.Water);
                 var heroSlot = plantObj.AddComponent<SupportPlant>();
                 heroSlot.Init(SupportPlantKind.Hero, lane, 0, 0, _plantCtx);
