@@ -193,7 +193,8 @@ namespace PlantTouchZombie.Gameplay
             _zombiesKilled = 0;
             _symbolStats.Clear();
             _levelStartTime = Time.time;
-            _symbolVisibility.Reset(_currentLevel.fogEnabled);
+            bool isMap4 = _currentLevel != null && _currentLevel.mapIndex == 4;
+            _symbolVisibility.Reset(_currentLevel.fogEnabled, decorativeFog: isMap4);
             _stunUntil = 0f;
             _lastMatchTime = -10f;
             IsPlaying = true;
