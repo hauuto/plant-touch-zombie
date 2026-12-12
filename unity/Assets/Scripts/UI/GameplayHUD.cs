@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -44,16 +43,16 @@ namespace PlantTouchZombie.UI
         private bool _runReported;
         private int _displayedScore;
         private Coroutine _scoreTween;
-        private Coroutine _progressTween;
         private Coroutine _feedbackRoutine;
 
-        [Header("PvZ Meter / Banners (built at runtime if empty)")]
-        [Tooltip("Head icon that rides the flag meter. Falls back to the first zombie of the level.")]
         public Sprite meterHeadSprite;
+        private FlagMeterView _meter;
 
-        private RectTransform _meterHead;
-        private readonly List<RectTransform> _flags = new List<RectTransform>();
-        private readonly List<float> _flagAt = new List<float>();
+        private void UpdateProgress(float progress)
+        {
+            _meter?.Render(gameManager.CurrentLevel, progress);
+        }
+
         private Text _centerBanner;
         private Coroutine _bannerRoutine;
         private Coroutine _iconShake;
@@ -61,8 +60,9 @@ namespace PlantTouchZombie.UI
         private void OnEnable()
         {
             if (gameManager == null) return;
-            gameManager.OnScoreChanged += UpdateScore;
             gameManager.OnProgressChanged += UpdateProgress;
+            UpdateProgress(gameManager.WaveProgress);
+            gameManager.OnScoreChanged += UpdateScore;
             gameManager.OnFinalWave += ShowFinalWave;
             gameManager.OnVictory += ShowVictory;
             gameManager.OnGameOver += ShowGameOver;
@@ -75,8 +75,8 @@ namespace PlantTouchZombie.UI
         private void OnDisable()
         {
             if (gameManager == null) return;
-            gameManager.OnScoreChanged -= UpdateScore;
             gameManager.OnProgressChanged -= UpdateProgress;
+            gameManager.OnScoreChanged -= UpdateScore;
             gameManager.OnFinalWave -= ShowFinalWave;
             gameManager.OnVictory -= ShowVictory;
             gameManager.OnGameOver -= ShowGameOver;
@@ -107,9 +107,32 @@ namespace PlantTouchZombie.UI
             if (scoreText != null) scoreText.gameObject.SetActive(false);
             if (castFeedbackText != null) castFeedbackText.gameObject.SetActive(false);
             PvZHudSkin.Apply(this);
+            if (gameOverPanel)
+            {
+                var placeholder = gameOverPanel.transform.Find("ZombiesWon");
+                if (placeholder) placeholder.gameObject.SetActive(false);
+                var label = new GameObject("DefeatTitle", typeof(RectTransform), typeof(Text));
+                label.transform.SetParent(gameOverPanel.transform, false);
+                var title = label.GetComponent<Text>();
+                title.rectTransform.sizeDelta = new Vector2(1100, 280);
+                title.rectTransform.anchoredPosition = Vector2.up * 36;
+                title.font = HudFont;
+                title.text = "BẠN ĐÃ THUA!\nZombie đã vào nhà";
+                title.fontSize = 76;
+                title.alignment = TextAnchor.MiddleCenter;
+                title.color = new Color32(255, 226, 112, 255);
+                title.raycastTarget = false;
+                var edge = label.AddComponent<Outline>();
+                edge.effectColor = new Color32(43, 19, 8, 255);
+                edge.effectDistance = new Vector2(3, -3);
+            }
             if (gameManager != null && gameManager.enablePlanting) SeedBankUI.Attach(this);
             BuildCenterBanner();
-            BuildMeterHead();
+            if (flagMeterFill)
+            {
+                _meter = new FlagMeterView(flagMeterFill, meterHeadSprite);
+                if (gameManager) UpdateProgress(gameManager.WaveProgress);
+            }
 
             RefreshHeader();
         }
@@ -162,20 +185,6 @@ namespace PlantTouchZombie.UI
                 scoreText.transform.localScale = Vector3.one * pop;
             }, Ease.OutCubic, unscaled: true));
             RefreshHeader();
-        }
-
-        private void UpdateProgress(float targetProgress)
-        {
-            if (flagMeterFill == null) return;
-            float clamped = Mathf.Clamp01(targetProgress);
-            if (clamped <= 0f) RebuildFlags();
-            if (_progressTween != null) StopCoroutine(_progressTween);
-            float startFill = flagMeterFill.fillAmount;
-            _progressTween = StartCoroutine(Ease.Tween(0.32f, u =>
-            {
-                flagMeterFill.fillAmount = Mathf.Lerp(startFill, clamped, u);
-                UpdateMeterDecor(flagMeterFill.fillAmount);
-            }, Ease.OutCubic, unscaled: false));
         }
 
         private void ShowCastFeedback(string symbolId, bool matched)
@@ -312,6 +321,13 @@ namespace PlantTouchZombie.UI
             if (victoryPanel != null) victoryPanel.SetActive(true);
         }
 
+        private void LateUpdate()
+        {
+            if (!gameManager || !gameManager.EnteringHouse) return;
+            if (_centerBanner) _centerBanner.gameObject.SetActive(false);
+            if (finalWaveBanner) finalWaveBanner.SetActive(false);
+        }
+
         private void ShowGameOver()
         {
             HideAllPopups();
@@ -325,6 +341,7 @@ namespace PlantTouchZombie.UI
 
         private void TogglePause()
         {
+            if (gameManager && !gameManager.IsPlaying) return;
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
             if (pausePanel == null) return;
             bool show = !pausePanel.activeSelf;
@@ -444,115 +461,6 @@ namespace PlantTouchZombie.UI
             yield return Ease.Tween(0.15f, u => _centerBanner.color = new Color(color.r, color.g, color.b, 1f - u), Ease.OutCubic, unscaled: true);
             _centerBanner.gameObject.SetActive(false);
             _bannerRoutine = null;
-        }
-
-        private Sprite ResolveHeadSprite()
-        {
-            if (meterHeadSprite != null) return meterHeadSprite;
-            var ui = PvZUiAssets.Instance;
-            if (ui != null && ui.flagHead != null) return ui.flagHead;
-            if (gameManager == null || gameManager.levels.Count == 0) return null;
-            var lv = gameManager.levels[Mathf.Clamp(gameManager.CurrentLevelIndex, 0, gameManager.levels.Count - 1)];
-            foreach (var w in lv.waves)
-                foreach (var e in w.entries)
-                    if (e.zombie != null && e.zombie.defaultSprite != null) return e.zombie.defaultSprite;
-            return null;
-        }
-
-        private void BuildMeterHead()
-        {
-            if (flagMeterFill == null || _meterHead != null) return;
-            var go = new GameObject("PvZ_MeterHead", typeof(RectTransform));
-            go.transform.SetParent(flagMeterFill.transform, false);
-            _meterHead = (RectTransform)go.transform;
-            _meterHead.anchorMin = _meterHead.anchorMax = new Vector2(1f, 0.5f);
-            _meterHead.sizeDelta = new Vector2(54f, 54f);
-            var img = go.AddComponent<Image>();
-            img.preserveAspect = true;
-            img.raycastTarget = false;
-            img.sprite = ResolveHeadSprite();
-            img.enabled = img.sprite != null;
-        }
-
-        private void RebuildFlags()
-        {
-            foreach (var f in _flags) if (f != null) Destroy(f.gameObject);
-            _flags.Clear();
-            _flagAt.Clear();
-            if (_meterHead != null)
-            {
-                var img = _meterHead.GetComponent<Image>();
-                img.sprite = ResolveHeadSprite();
-                img.enabled = img.sprite != null;
-            }
-            if (flagMeterFill == null || gameManager == null || gameManager.waveSpawner == null) return;
-
-            var ui = PvZUiAssets.Instance;
-            var positions = gameManager.waveSpawner.FlagPositions;
-            for (int i = 0; i < positions.Count; i++)
-            {
-                // Meter fills right-to-left (PvZ): flags sit at 1 - progress.
-                float x = 1f - positions[i];
-                var flag = new GameObject("PvZ_Flag", typeof(RectTransform));
-                flag.transform.SetParent(flagMeterFill.transform, false);
-                var rt = (RectTransform)flag.transform;
-                rt.anchorMin = rt.anchorMax = new Vector2(x, 0.5f);
-                rt.sizeDelta = new Vector2(44f, 44f);
-                rt.anchoredPosition = new Vector2(0f, 8f);
-
-                if (ui != null && ui.flagPole != null && ui.flagCloth != null)
-                {
-                    var pole = new GameObject("Pole", typeof(RectTransform)).GetComponent<RectTransform>();
-                    pole.SetParent(rt, false);
-                    pole.anchorMin = Vector2.zero; pole.anchorMax = Vector2.one;
-                    pole.offsetMin = pole.offsetMax = Vector2.zero;
-                    var pi = pole.gameObject.AddComponent<Image>();
-                    pi.sprite = ui.flagPole; pi.preserveAspect = true; pi.raycastTarget = false;
-
-                    var cloth = new GameObject("Cloth", typeof(RectTransform)).GetComponent<RectTransform>();
-                    cloth.SetParent(rt, false);
-                    cloth.anchorMin = Vector2.zero; cloth.anchorMax = Vector2.one;
-                    cloth.offsetMin = cloth.offsetMax = Vector2.zero;
-                    var ci = cloth.gameObject.AddComponent<Image>();
-                    ci.sprite = ui.flagCloth; ci.preserveAspect = true; ci.raycastTarget = false;
-                }
-                else
-                {
-                    var pole = new GameObject("Pole", typeof(RectTransform)).GetComponent<RectTransform>();
-                    pole.SetParent(rt, false);
-                    pole.anchorMin = new Vector2(0f, 0f); pole.anchorMax = new Vector2(0f, 1f);
-                    pole.pivot = new Vector2(0f, 0.5f);
-                    pole.sizeDelta = new Vector2(3f, 0f);
-                    var pi = pole.gameObject.AddComponent<Image>(); pi.color = new Color(0.35f, 0.22f, 0.1f); pi.raycastTarget = false;
-
-                    var cloth = new GameObject("Cloth", typeof(RectTransform)).GetComponent<RectTransform>();
-                    cloth.SetParent(rt, false);
-                    cloth.anchorMin = new Vector2(0f, 0.55f); cloth.anchorMax = new Vector2(1f, 1f);
-                    cloth.offsetMin = new Vector2(3f, 0f); cloth.offsetMax = Vector2.zero;
-                    var ci = cloth.gameObject.AddComponent<Image>(); ci.color = new Color(0.85f, 0.12f, 0.1f); ci.raycastTarget = false;
-                }
-
-                _flags.Add(rt);
-                _flagAt.Add(positions[i]);
-            }
-            if (_meterHead != null) _meterHead.SetAsLastSibling();
-            UpdateMeterDecor(0f);
-        }
-
-        private void UpdateMeterDecor(float fill)
-        {
-            if (_meterHead != null)
-            {
-                _meterHead.anchorMin = _meterHead.anchorMax = new Vector2(1f - fill, 0.5f);
-                _meterHead.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 6f) * 6f);
-            }
-            for (int i = 0; i < _flags.Count; i++)
-            {
-                if (_flags[i] == null) continue;
-                bool reached = fill + 0.001f >= _flagAt[i];
-                // Raised flag once the zombie head reaches it.
-                _flags[i].anchoredPosition = new Vector2(0f, reached ? 16f : 6f);
-            }
         }
     }
 }

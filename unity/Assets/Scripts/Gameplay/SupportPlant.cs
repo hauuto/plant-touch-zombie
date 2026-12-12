@@ -74,6 +74,7 @@ namespace PlantTouchZombie.Gameplay
         float _timer;
         float _phase;
         float _hurtFlash;
+        float _stunnedUntil;
         float _baseScale = 1f;
         float _pop = 0.2f;
         int _nutStage = -1;
@@ -84,6 +85,7 @@ namespace PlantTouchZombie.Gameplay
             var spec = SupportPlantCatalog.Get(kind);
             MaxHp = Hp = spec.maxHp;
             IsAlive = true;
+            _stunnedUntil = 0f;
             _phase = UnityEngine.Random.value * 6f;
             _all.Add(this);
 
@@ -155,6 +157,20 @@ namespace PlantTouchZombie.Gameplay
             return best;
         }
 
+        public static SupportPlant PickThrowTarget(GameObject source)
+        {
+            SupportPlant selected = null;
+            int count = 0;
+            foreach (var plant in _all)
+            {
+                if (!plant || !plant.isActiveAndEnabled || !plant.IsAlive ||
+                    plant.Kind == SupportPlantKind.CherryBomb || plant.gameObject.scene != source.scene) continue;
+                // Reservoir sampling gives each eligible plant the same probability.
+                if (UnityEngine.Random.Range(0, ++count) == 0) selected = plant;
+            }
+            return selected;
+        }
+
         public static void DestroyAll()
         {
             for (int i = _all.Count - 1; i >= 0; i--)
@@ -162,12 +178,26 @@ namespace PlantTouchZombie.Gameplay
             _all.RemoveAll(p => p == null || p.Kind != SupportPlantKind.Hero);
         }
 
-        public void TakeBite(float amount)
+        public ZombieController LastBiter { get; private set; }
+
+        public void TakeBite(float amount, ZombieController biter = null)
         {
             if (!IsAlive || Kind == SupportPlantKind.CherryBomb) return;
+            LastBiter = biter;
             Hp -= amount;
             _hurtFlash = 0.12f;
             if (Hp <= 0f) Kill();
+        }
+
+        internal void TakeThrowHit(float damage, float duration)
+        {
+            if (!IsAlive || Kind == SupportPlantKind.CherryBomb) return;
+            TakeBite(damage);
+            if (!IsAlive) return;
+            if (Kind == SupportPlantKind.Hero)
+                GetComponent<PlantController>().Daze(duration);
+            else
+                _stunnedUntil = Mathf.Max(_stunnedUntil, Time.time + duration);
         }
 
         public void Kill()
@@ -193,6 +223,12 @@ namespace PlantTouchZombie.Gameplay
                 else if (Kind != SupportPlantKind.Hero) _sr.color = Color.white;
             }
             if (Kind == SupportPlantKind.Hero) return;
+
+            if (Time.time < _stunnedUntil)
+            {
+                if (_sr && _hurtFlash <= 0f) _sr.color = Color.gray;
+                return;
+            }
 
             // idle breathing + pop-in
             _phase += Time.deltaTime * 3.2f;
@@ -232,7 +268,7 @@ namespace PlantTouchZombie.Gameplay
             for (int i = 0; i < zs.Count; i++)
             {
                 var z = zs[i];
-                if (z == null || !z.IsAlive || z.LaneIndex != Lane) continue;
+                if (z == null || !z.IsTargetable || z.LaneIndex != Lane) continue;
                 float x = z.transform.position.x;
                 if (x > transform.position.x - 0.1f && x < maxX && x < bestX) { bestX = x; target = z; }
             }
@@ -247,7 +283,7 @@ namespace PlantTouchZombie.Gameplay
             var proj = projObj.AddComponent<Projectile>();
             proj.Launch(_ctx.peaData, target, (pr, z, data) =>
             {
-                if (z != null && z.IsAlive) z.TakeDamage(1, null);
+                if (z != null && z.IsTargetable) z.TakeDamage(1, null);
                 if (JuiceManager.Instance != null)
                     JuiceManager.Instance.SpawnHitBurst(z != null ? z.HitPoint : pr.transform.position, new Color(0.55f, 0.95f, 0.28f), 4, JuiceManager.Instance.peaParticleSprite);
                 if (data.impactSfx != null && AudioManager.Instance != null) AudioManager.Instance.PlaySfx(data.impactSfx, 0.5f);

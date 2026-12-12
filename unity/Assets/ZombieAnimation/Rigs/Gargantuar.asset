@@ -64,4 +64,4 @@ MonoBehaviour:
   - {fileID: 21300000, guid: da11a4398feeaf9a486243de0c2c79a6, type: 3}
   - {fileID: 21300000, guid: dafb0f14ac454b85a1240c3bab97a17b, type: 3}
   inkMaterial: {fileID: 2100000, guid: ced89aec35d15857808b7b3c2a821416, type: 2}
-  passengerArt: {fileID: 11400000, guid: 7f71040de00588943bc426c02e82c9af, type: 2}
+  passengerArt: {fileID: 11400000, guid: 28fe83c503e12cefa2a2c3a9b2bcbee7, type: 2}

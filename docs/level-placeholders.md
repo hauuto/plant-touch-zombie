@@ -26,7 +26,7 @@ Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng
 |---|---|---|---|
 | `Newspaper.asset` (Đọc báo) | 3 / 0.7 / Land | `Conehead.asset` | Đã cài: phá báo ở nét đầu → tốc độ 1.8 |
 | `DuckyTube.asset` (Phao) | 2 / 0.7 / Water | `Basic.asset` | Đã cài: chỉ sinh ở làn Water |
-| `Snorkel.asset` (Ống thở) | 3 / 0.4 / Water | `Conehead.asset` | Đi bộ trên bờ, xuống hồ lặn 3 giây, nổi 3 giây với ký hiệu mới. |
+| `Snorkel.asset` (Ống thở) | 2 / 0.4 / Water | `Conehead.asset` | Đi bộ trên bờ, xuống hồ lặn 3 giây, nổi 3 giây với ký hiệu mới. |
 | `Balloon.asset` (Bong bóng) | 2 / 0.9 / Flying | `Pogo.asset` (`hops=false`) | Đã cài: nét đầu chọc bóng → đi bộ Land hoặc Water |
 | `ScreenDoor.asset` (Cửa chắn) | 4 / 0.6 / Land | `Buckethead.asset` | Đã cài: miễn sát thương lan và mục tiêu phụ đa mục tiêu |
 | `Bungee.asset` (Nhảy dù) | 2 / 0.7 (tạm) / Land | `Imp.asset` | Đã cài: rơi giữa sân 0.5s rồi thả 1 Imp (`M5S2` MidField) |

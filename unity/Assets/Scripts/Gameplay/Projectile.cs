@@ -75,6 +75,13 @@ namespace PlantTouchZombie.Gameplay
         public void Step(float deltaTime)
         {
             if (_hasHit) return;
+            if (_target && !_target.IsPendingDeath && (_target.PastDefense || _target.CombatClosed))
+            {
+                _hasHit = true;
+                if (_plantData) _target.ClearPendingDamage(_plantData.damage);
+                if (Application.isPlaying) Destroy(gameObject);
+                return;
+            }
 
             if (_target != null && _target.IsAlive)
             {

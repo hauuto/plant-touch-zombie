@@ -8,20 +8,16 @@ namespace PlantTouchZombie.Gameplay
 {
     public class WaveSpawner : MonoBehaviour
     {
-        public int TotalZombiesPlanned { get; private set; }
-        public int ZombiesDefeated { get; private set; }
         public bool AllWavesFinished { get; private set; }
         public int ZombiesSpawned { get; private set; }
-        /// <summary>Normalized (0..1) meter positions where each huge/final wave begins.</summary>
-        public IReadOnlyList<float> FlagPositions => _flagPositions;
 
         [Tooltip("Pause after the huge-wave banner before the burst starts (PvZ siren beat).")]
         public float hugeWaveWarningSeconds = 2.5f;
         public IReadOnlyList<ZombieController> ActiveZombies => _activeZombies;
 
-        public event Action<float> OnProgressChanged;
         public event Action OnFinalWaveStarted;
-        public event Action<bool> OnHugeWaveIncoming; // arg: isFinal
+        public event Action<int, float> OnWaveStarted;
+        public event Action<int, bool> OnHugeWaveIncoming; // wave index, isFinal
         public event Action OnAllZombiesCleared;
         public event Action<ZombieController> OnZombieReachedLoseLine;
         public event Action<ZombieController> OnZombieDefeated;
@@ -33,10 +29,7 @@ namespace PlantTouchZombie.Gameplay
         private Func<ZombieController, SymbolEntry> _symbolPicker;
         private Coroutine _spawnRoutine;
         private bool _isRunning;
-        private readonly List<float> _flagPositions = new List<float>();
         private readonly List<int> _recentLanes = new List<int>();
-        private int _plannedFromWaves;
-        private float _highestReportedProgress;
         private bool _isMushroomStage;
         private float _bossSmashWindup = 4.5f;
 
@@ -54,12 +47,8 @@ namespace PlantTouchZombie.Gameplay
             _impData = impData;
             _symbolPicker = symbolPicker;
 
-            TotalZombiesPlanned = 0;
-            ZombiesDefeated = 0;
             ZombiesSpawned = 0;
-            _highestReportedProgress = 0f;
             _recentLanes.Clear();
-            _flagPositions.Clear();
             AllWavesFinished = false;
             _isRunning = true;
             _isMushroomStage = _levelData != null && _levelData.IsMushroomStage;
@@ -67,23 +56,6 @@ namespace PlantTouchZombie.Gameplay
                 _levelData != null ? _levelData.EffectiveSymbolLevel : 1,
                 _isMushroomStage);
 
-            foreach (var wave in _levelData.waves)
-            {
-                foreach (var entry in wave.entries)
-                {
-                    TotalZombiesPlanned += Mathf.Max(0, entry.count);
-                }
-            }
-
-            _plannedFromWaves = Mathf.Max(1, TotalZombiesPlanned);
-            int before = 0;
-            foreach (var wave in _levelData.waves)
-            {
-                if (wave.IsHuge) _flagPositions.Add((float)before / _plannedFromWaves);
-                foreach (var entry in wave.entries) before += Mathf.Max(0, entry.count);
-            }
-
-            OnProgressChanged?.Invoke(0f);
             _spawnRoutine = StartCoroutine(SpawnWavesCoroutine());
         }
 
@@ -176,11 +148,12 @@ namespace PlantTouchZombie.Gameplay
                 if (!_isRunning) yield break;
                 if (wave.IsHuge)
                 {
-                    OnHugeWaveIncoming?.Invoke(wave.isFinalWave);
+                    OnHugeWaveIncoming?.Invoke(w, wave.isFinalWave);
                     if (wave.isFinalWave) OnFinalWaveStarted?.Invoke();
                     if (hugeWaveWarningSeconds > 0f) yield return new WaitForSeconds(hugeWaveWarningSeconds);
                 }
 
+                bool started = false;
                 int waveTotalHp = 0;
                 foreach (var entry in wave.entries)
                 {
@@ -191,7 +164,7 @@ namespace PlantTouchZombie.Gameplay
                         int lane = PickLane(entry.zombie);
                         bool isMidField = entry.spawnMode == SpawnMode.MidField || entry.zombie.zombieType == ZombieType.Bungee;
                         Vector3 spawnPos = isMidField
-                            ? new Vector3(_laneLayout.GetColumnX(entry.spawnColumn), _laneLayout.GetLaneY(lane), 0f)
+                            ? new Vector3(WaveDurationCalculator.SpawnX(entry, _laneLayout), _laneLayout.GetLaneY(lane), 0f)
                             : _laneLayout.GetSpawnPosition(lane);
                         var spawned = SpawnZombie(entry.zombie, lane, spawnPos);
                         if (entry.zombie.zombieType == ZombieType.Bungee && spawned != null)
@@ -200,6 +173,11 @@ namespace PlantTouchZombie.Gameplay
                         }
                         waveTotalHp += Mathf.Max(1, entry.zombie.maxHp);
                         ZombiesSpawned++;
+                        if (!started && spawned)
+                        {
+                            started = true;
+                            OnWaveStarted?.Invoke(w, WaveDurationCalculator.Estimate(wave, _laneLayout, SpawnSpeed));
+                        }
                         if (entry.interval > 0f)
                         {
                             yield return new WaitForSeconds(entry.interval);
@@ -256,15 +234,6 @@ namespace PlantTouchZombie.Gameplay
                 }
             }
             return total;
-        }
-
-        private void NotifyDefeatProgress()
-        {
-            _highestReportedProgress = WaveGate.ComputeMonotonicProgress(
-                ZombiesDefeated,
-                TotalZombiesPlanned,
-                _highestReportedProgress);
-            OnProgressChanged?.Invoke(_highestReportedProgress);
         }
 
         public static List<int> GetValidLanesForTerrain(
@@ -327,6 +296,8 @@ namespace PlantTouchZombie.Gameplay
             return lane;
         }
 
+        private float SpawnSpeed => _laneLayout.BaseWalkSpeed * (_isMushroomStage ? .8f : 1f);
+
         private ZombieController SpawnZombie(ZombieData data, int laneIndex, Vector3 worldPos)
         {
             var go = data.motionRig == null && data.animatedVisualPrefab == null && data.bakedVisuals == null && data.faceVisualPrefab != null
@@ -340,7 +311,6 @@ namespace PlantTouchZombie.Gameplay
             var symbol = _symbolPicker != null ? _symbolPicker(null) : null;
             int sortOrder = _laneLayout.GetSortingOrderForLane(laneIndex, 2);
 
-            float speedScale = _isMushroomStage ? 0.8f : 1f;
             LaneTerrain lt = (_levelData != null && _levelData.laneTerrain != null && laneIndex >= 0 && laneIndex < _levelData.laneTerrain.Length)
                 ? _levelData.laneTerrain[laneIndex]
                 : LaneTerrain.Land;
@@ -348,7 +318,7 @@ namespace PlantTouchZombie.Gameplay
             zombie.Initialize(
                 data,
                 laneIndex,
-                _laneLayout.BaseWalkSpeed * speedScale,
+                SpawnSpeed,
                 _laneLayout.loseLineX,
                 sortOrder,
                 symbol,
@@ -406,7 +376,6 @@ namespace PlantTouchZombie.Gameplay
         private void HandleBungeeLanded(ZombieController bungee)
         {
             if (bungee == null || _impData == null) return;
-            TotalZombiesPlanned += 1;
             SpawnZombie(_impData, bungee.LaneIndex, new Vector3(bungee.transform.position.x, _laneLayout.GetLaneY(bungee.LaneIndex), 0f));
         }
 
@@ -421,7 +390,6 @@ namespace PlantTouchZombie.Gameplay
         public ZombieController SpawnExtraZombie(ZombieData data, int laneIndex, Vector3 worldPos, bool bungeeDrop = false)
         {
             if (data == null || _laneLayout == null) return null;
-            TotalZombiesPlanned += 1;
             var z = SpawnZombie(data, laneIndex, worldPos);
             if (bungeeDrop && z != null) z.StartBungeeDrop();
             return z;
@@ -430,8 +398,6 @@ namespace PlantTouchZombie.Gameplay
         private void HandleZombieDied(ZombieController zombie)
         {
             _activeZombies.Remove(zombie);
-            ZombiesDefeated++;
-            NotifyDefeatProgress();
 
             if (zombie.Data != null && zombie.Data.deathSfx != null && AudioManager.Instance != null)
             {
@@ -453,7 +419,6 @@ namespace PlantTouchZombie.Gameplay
         {
             if (_impData == null) return;
             int count = boss.Data != null ? boss.Data.throwImpCount : 3;
-            TotalZombiesPlanned += count;
 
             if (boss.Data != null && boss.Data.specialSfx != null && AudioManager.Instance != null)
             {
@@ -467,7 +432,7 @@ namespace PlantTouchZombie.Gameplay
                 Vector3 pos = new Vector3(throwX, _laneLayout.GetLaneY(lane), 0f);
                 var imp = SpawnZombie(_impData, lane, pos);
                 if (imp != null && imp.TryGetComponent<RigZombieView>(out var view))
-                    view.LaunchFrom(boss.transform.position + Vector3.up * 1.4f);
+                    view.LaunchFrom(boss.transform.position + Vector3.up * 1.4f, boss.transform.position);
             }
         }
 

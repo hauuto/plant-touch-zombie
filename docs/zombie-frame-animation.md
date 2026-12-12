@@ -28,10 +28,11 @@ Gói `zombie_heads_06_07_10.zip` cung cấp 11 lớp mới và một ống thở
 |---|---|
 | Bầu dục | Cổ đi theo áo giáp. Mũ sau và mũ trước tách thành một cụm khi mất 4 HP. |
 | Khổng lồ | Đầu theo khớp đầu, cổ và mép áo theo thân. Imp đi theo lưng và ẩn khi ném. |
-| Ống thở | [Video hai chu kỳ](evidence/snorkel/cycle.mp4) · [Các lần chuyển trạng thái](evidence/snorkel/snorkel.csv). Đi bằng chân vịt trên bờ. Xuống hồ chỉ lộ ống thở trong 3 giây, sau đó nổi 3 giây. Mỗi lần nổi chọn lại ký hiệu trong tập của màn. Dây và viền kính rơi khi mất 2 HP. |
+| Ống thở | [Video hai chu kỳ](evidence/snorkel/cycle.mp4) · [Các lần chuyển trạng thái](evidence/snorkel/snorkel.csv). Đi bằng chân vịt trên bờ. Xuống hồ chỉ lộ ống thở trong 3 giây, sau đó nổi 3 giây. Mỗi lần nổi chọn lại ký hiệu trong tập của màn. Mất 1 HP thì rơi chân vịt. Mất đủ 2 HP thì rơi kính và ống thở. |
 | Phao vịt | [Đầu cũ bên trái, đầu mới bên phải](evidence/zombie-heads/duck-head.png). Dùng sprite riêng `HeadArt/DuckyTube.png` và chuyển động cổ gốc của Phao vịt. [Tư thế ăn cây](evidence/zombie-heads/duck-bite.png). |
 | Nhảy gậy, Báo, Cửa chắn, Nhảy dù | Tận dụng đầu và cổ của Ống thở, bỏ kính và ống. |
-| Imp, Bóng, Xe mìn | Dùng đầu Bầu dục không đội mũ đỏ. Giữ phụ kiện riêng của từng loại. |
+| Imp, Xe mìn | Dùng đầu Bầu dục không đội mũ đỏ. Giữ phụ kiện riêng của từng loại. |
+| Bóng Bay | [Đầu riêng khi bay và tiếp đất](evidence/zombie-heads/balloon.png). Mặt trống xanh ô-liu tạo từ `Parts/zombie_balloon_head.png`, bám khớp đầu. Mũ, dây và bóng có lớp riêng. Có 2 HP, đòn trực tiếp 1 sát thương làm nổ bóng và còn 1 HP. |
 | Bốn boss cuối map 2–5 | Giữ các tạo hình riêng đã có. |
 
 Video dùng bốn mục tiêu trong cảnh Gameplay, cố định vị trí để quan sát và gọi sát thương kiểm thử trực tiếp. Xem video ở trang [rơi bộ phận](zombie-damage.md) để kiểm tra va chạm với đạn thật.

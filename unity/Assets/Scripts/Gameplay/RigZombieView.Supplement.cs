@@ -40,7 +40,20 @@ namespace PlantTouchZombie.Gameplay
                         puncture.sprite = rule.fragment;
                         puncture.enabled = false;
                         break;
-                    case "belt": Bind("zombie_gargantua_body2",.54f); break;
+                    case "belt":
+                        // Inherit the hip pose and draw behind the pole and near arm.
+                        var waist = Part("zombie_gargantua_body2");
+                        if (!waist) break;
+                        var pole = Part("zombie_gargantuar_telephonepole");
+                        var belt = Layer(rule.effect, pole ? pole.sortingOrder - 1 : waist.sortingOrder + 1);
+                        belt.sprite = rule.fragment;
+                        belt.transform.SetParent(waist.transform, false);
+                        var bounds = belt.sprite.bounds;
+                        belt.transform.localScale = new Vector3(.72f / bounds.size.x, .34f / bounds.size.y, 1);
+                        belt.transform.localPosition = new Vector3(-.112f,.077f,0) -
+                            Vector3.Scale(bounds.center, belt.transform.localScale);
+                        equipment.Add(rule.effect,(belt,waist,Vector2.zero));
+                        break;
                     case "front_shoulder": Bind("zombie_football_rightarm_upper",.31f,0,.10f); break;
                     case "rear_shoulder": Bind("zombie_football_leftarm_upper",.24f,0,.08f); break;
                     case "elbow_cloth": Bind("zombie_outerarm_lower",.18f); break;
@@ -89,7 +102,7 @@ namespace PlantTouchZombie.Gameplay
                 var slot = entry.Value;
                 slot.part.enabled = slot.parent.enabled && !missing.Contains(entry.Key) && !(kind == ZombieType.Snorkel && zombie.IsSubmerged);
                 if (!slot.part.enabled) continue;
-                if (entry.Key == "patch") { slot.part.color = tint; continue; }
+                if (entry.Key == "patch" || entry.Key == "belt") { slot.part.color = tint; continue; }
                 var socket = slot.parent.transform;
                 slot.part.transform.SetLocalPositionAndRotation(socket.localPosition + socket.localRotation * (Vector3)slot.offset,socket.localRotation);
                 slot.part.color = tint;

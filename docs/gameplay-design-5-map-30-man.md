@@ -34,7 +34,7 @@ Vì vậy đòn xoay độ khó chỉ gồm: máu zombie, tốc độ zombie, m�
 | Thể loại | Game 2D Android, phối hợp Magic Touch và Plants vs. Zombies |
 | Cấu trúc | 5 map, mỗi map 6 màn. Màn 6 của mỗi map là boss |
 | Sân chơi | 5 làn ở mọi map, zombie đi từ phải sang trái |
-| Thua | Zombie đi tới vạch thua (`loseLineX`) |
+| Thua | Khi zombie vượt hàng cây chính (`plantX`) hoặc ăn hết máu cây chính, trận đấu ngừng nhận lệnh và đạn chưa chạm không gây sát thương. Camera theo zombie vào nhà qua cửa trước, cửa hồ hoặc khuất sau ống khói ở màn mái nhà. Bảng thua hiện sau chuyển cảnh. [Video trong Unity](evidence/house-entry/entry.mp4) |
 | Ký hiệu | Mỗi zombie hiện một ký hiệu trên mặt. Vẽ đúng thì cây bắn, zombie mất máu và hiện ký hiệu kế tiếp. Hết máu thì chết |
 | Input | Vẽ bằng ngón tay trực tiếp trên màn hình |
 | Vẽ sai | Cây bị choáng 0.6 s (`misfireStunSeconds`), combo về 0 |
@@ -131,7 +131,7 @@ Bốn cây đầu đã có trong repo. Năm cây mới, trong đó Đậu đôi,
 | Bầu dục | 6 | 0.7 | Đất | `biteDps 2`. Đã có |
 | Đọc báo | 3 | 0.7 → 1.8 | Đất | Nét đúng đầu tiên phá báo, sau đó tăng tốc |
 | Phao | 2 | 0.7 | **Nước** | Chỉ sinh ở làn nước |
-| Ống thở | 3 | 0.4 | **Nước** | Đi bộ trên bờ. Xuống hồ lặn 3 giây, chỉ lộ ống thở và miễn sát thương. Nổi 2 giây, đổi ký hiệu mỗi lần nổi và tiếp tục tiến về nhà. |
+| Ống thở | 2 | 0.4 | **Nước** | Đi bộ trên bờ. Xuống hồ lặn 3 giây, chỉ lộ ống thở và miễn sát thương. Nổi 3 giây, đổi ký hiệu mỗi lần nổi và tiếp tục tiến về nhà. |
 | Bong bóng | 2 | 0.9 | **Bay** | Chỉ bị đạn thẳng. Nét đúng đầu chọc bóng, rơi xuống thành zombie đi bộ |
 | Cửa chắn | 4 | 0.6 | Đất | Miễn sát thương lan và đa mục tiêu |
 | Nhảy dù | 2 | — | Đất | Rơi vào một cột giữa sân, thả 1 Nhỏ xíu |

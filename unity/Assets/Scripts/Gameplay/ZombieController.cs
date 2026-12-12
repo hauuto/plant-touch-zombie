@@ -51,10 +51,12 @@ namespace PlantTouchZombie.Gameplay
         public void AddPendingDamage(int amount) { if (amount > 0) PendingIncomingDamage += amount; }
         public void ClearPendingDamage(int amount) { if (amount > 0) PendingIncomingDamage = Mathf.Max(0, PendingIncomingDamage - amount); }
         public bool IsSubmerged => _submergeCycle != null && _submergeCycle.IsSubmerged;
-        public bool IsTargetable => IsAlive && !IsPendingDeath && !IsSubmerged;
+        public bool PastDefense => _laneLayout != null && transform.position.x < _laneLayout.plantX;
+        public bool CombatClosed { get; private set; }
+        public bool IsTargetable => IsAlive && !IsPendingDeath && !IsSubmerged && !PastDefense && !CombatClosed;
         public bool IsSlowed => _slowTimer > 0f;
         public bool IsEating { get; private set; }
-        public float VisualWalkSpeed => _baseWalkSpeed * EffectiveSpeedMultiplier * _slowMultiplier;
+        public float VisualWalkSpeed => CombatClosed ? 1.1f * HouseEntry.Pace : _baseWalkSpeed * EffectiveSpeedMultiplier * _slowMultiplier;
         public bool IsWindingUp => _windupTimer > 0f;
         public bool IsNewspaperBroken => _newspaperBroken;
         public bool IsBalloonPopped => _balloonPopped;
@@ -171,6 +173,7 @@ namespace PlantTouchZombie.Gameplay
         private float _symbolPopTimer = 0f;
         private bool _hasThrownImps = false;
         private float _laneY;
+        internal float GroundY => _laneY;
         private float _hopClock;
 
         // eating
@@ -252,7 +255,7 @@ namespace PlantTouchZombie.Gameplay
             UpdateSymbolVisibility();
         }
 
-        public bool IsSymbolVisible => IsAlive && !IsPendingDeath && !IsSubmerged && !_externalSymbolHidden;
+        public bool IsSymbolVisible => IsTargetable && !_externalSymbolHidden;
 
         public void StartBungeeDrop(float dropHeight = 3.0f)
         {
@@ -348,6 +351,7 @@ namespace PlantTouchZombie.Gameplay
             _loseLineX = loseLineX;
             _symbolProvider = symbolProvider;
             IsAlive = true;
+            CombatClosed = false;
             IsPendingDeath = false;
             ArmorDropped = false;
             _newspaperBroken = false;
@@ -407,6 +411,8 @@ namespace PlantTouchZombie.Gameplay
                 _animator.runtimeAnimatorController = data.animatorController;
             }
 
+            if (Application.isPlaying)
+                ZombieGroundShadow.Attach(this, sortingOrder);
             BuildSymbolBadges(sortingOrder + 5);
             _chain.Clear();
             if (initialSymbol != null) _chain.Add(initialSymbol);
@@ -511,7 +517,7 @@ namespace PlantTouchZombie.Gameplay
         /// </summary>
         public bool TakeDamageImmediate(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider, bool deferDeathUntilVisualHit)
         {
-            if (!IsAlive || IsPendingDeath || IsSubmerged || amount <= 0) return false;
+            if (!IsTargetable || amount <= 0) return false;
 
             if (deferDeathUntilVisualHit && CurrentHp - amount <= 0)
             {
@@ -584,7 +590,7 @@ namespace PlantTouchZombie.Gameplay
 
         private bool ApplyDamage(int amount, Func<ZombieController, SymbolEntry> nextSymbolProvider)
         {
-            if (!IsAlive || IsPendingDeath || IsSubmerged || amount <= 0) return false;
+            if (!IsTargetable || amount <= 0) return false;
 
             // Snapshot the OLD face before HP, state or symbol changes. Plain splash
             // also drops one head; rejected/zero damage and pending deaths never do.
@@ -684,6 +690,7 @@ namespace PlantTouchZombie.Gameplay
 
         private void Die()
         {
+            ActiveThrow = null;
             IsAlive = false;
             PendingIncomingDamage = 0;
             if (Data.hops)
@@ -773,14 +780,21 @@ namespace PlantTouchZombie.Gameplay
             RefillChain(Data.symbolChainLength);
         }
 
+        internal GargantuarThrow ActiveThrow { get; private set; }
+
         private void Smash()
         {
             _windupTimer = 0f;
             if (_countdownText != null) _countdownText.gameObject.SetActive(false);
             var victim = SupportPlant.FindNearestAhead(LaneIndex, transform.position.x, 2.4f);
             if (victim != null) victim.Kill();
-            else transform.position += Vector3.left * 1.0f; // leaps forward when nothing to crush
-            if (JuiceManager.Instance != null)
+            else if (Data.zombieType == ZombieType.Gargantuar)
+            {
+                var target = SupportPlant.PickThrowTarget(gameObject);
+                if (target) ActiveThrow = new GargantuarThrow(target);
+            }
+            else transform.position += Vector3.left;
+            if (ActiveThrow == null && JuiceManager.Instance != null)
             {
                 JuiceManager.Instance.Shake(0.14f);
                 JuiceManager.Instance.SpawnFloatingPopup(transform.position + Vector3.up * 0.5f, "RẦM!", new Color(0.9f, 0.85f, 0.8f), 70);
@@ -795,7 +809,8 @@ namespace PlantTouchZombie.Gameplay
 
         private void Update()
         {
-            if (!IsAlive) return;
+            if (!IsAlive || CombatClosed) return;
+            if (PastDefense && !IsPendingDeath) { CheckLoseLine(); return; }
             IsEating = false;
             if (_faceView != null) _faceView.SetWalking(false);
 
@@ -818,6 +833,12 @@ namespace PlantTouchZombie.Gameplay
             if (_dropTimer > 0f) return;
 
             UpdateBadgeAnim();
+
+            if (ActiveThrow != null)
+            {
+                if (IsPendingDeath || !ActiveThrow.Tick(Time.deltaTime)) ActiveThrow = null;
+                return;
+            }
 
             // boss windup / stun freeze movement
             if (IsWindingUp)
@@ -859,7 +880,8 @@ namespace PlantTouchZombie.Gameplay
                     _vaultToX = blocker.transform.position.x - 0.55f;
                     return;
                 }
-                blocker.TakeBite(Data.biteDps * Time.deltaTime);
+                blocker.TakeBite(Data.biteDps * Time.deltaTime, this);
+                if (CombatClosed) return;
                 IsEating = true;
                 _chompTimer -= Time.deltaTime;
                 if (_chompTimer <= 0f) { _chompTimer = 0.55f; blocker.PlayChomp(); }
@@ -896,14 +918,37 @@ namespace PlantTouchZombie.Gameplay
 
         public void CheckLoseLine()
         {
-            if (!IsAlive || IsPendingDeath) return;
-            if (transform.position.x <= _loseLineX)
+            if (!IsAlive || IsPendingDeath || CombatClosed) return;
+            if (PastDefense || transform.position.x <= _loseLineX)
             {
                 GameplayTrace.Record(new GameplayTrace.Entry { kind = "lose_line", before = GameplayTrace.Snapshot(this) });
-                IsAlive = false;
-                if (_faceView != null) _faceView.SetWalking(false);
+                EndCombat(true);
                 OnReachedLoseLine?.Invoke(this);
             }
+        }
+
+        internal void EndCombat(bool entering)
+        {
+            ActiveThrow = null;
+            CombatClosed = true;
+            IsEating = false;
+            PendingIncomingDamage = 0;
+            UpdateSymbolVisibility();
+            if (_countdownText) _countdownText.gameObject.SetActive(false);
+            if (_faceView) _faceView.SetWalking(entering);
+            if (!entering) return;
+            _submergeCycle = null;
+            _lostPogo = true;
+            transform.localRotation = Quaternion.identity;
+            transform.localScale = Vector3.one * Data.visualScale;
+        }
+
+        internal float EntryProgress { get; private set; }
+        internal void ApproachHouse(Vector3 point, float progress)
+        {
+            EntryProgress = progress;
+            transform.position = point;
+            _laneY = point.y;
         }
 
         private void UpdateBadgeAnim()

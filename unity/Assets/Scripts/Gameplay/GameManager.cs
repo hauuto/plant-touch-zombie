@@ -55,6 +55,9 @@ namespace PlantTouchZombie.Gameplay
         public int Score { get; private set; }
         public int ComboCount { get; private set; }
         public bool IsPlaying { get; private set; }
+        public bool EnteringHouse { get; private set; }
+        private HouseEntry _entry;
+        private Coroutine _defeat;
         public int Mistakes { get; private set; }
         public bool IsStunned => Time.time < _stunUntil;
 
@@ -62,8 +65,11 @@ namespace PlantTouchZombie.Gameplay
         [Tooltip("Wrong stroke punishment: the plant is dazed and ignores input for this long.")]
         public float misfireStunSeconds = 0.6f;
 
-        public event Action<int> OnScoreChanged;
+        private readonly WaveProgressTracker _progress = new WaveProgressTracker();
+        public float WaveProgress => _progress.Progress;
+        public LevelData CurrentLevel => _currentLevel;
         public event Action<float> OnProgressChanged;
+        public event Action<int> OnScoreChanged;
         public event Action OnFinalWave;
         public event Action<int> OnVictory;
         public event Action OnGameOver;
@@ -213,6 +219,11 @@ namespace PlantTouchZombie.Gameplay
         public void StartLevel(int levelIndex)
         {
             if (levelIndex < 0 || levelIndex >= levels.Count) return;
+            if (_defeat != null) StopCoroutine(_defeat);
+            _defeat = null;
+            _entry?.Dispose();
+            _entry = null;
+            EnteringHouse = false;
 
             CurrentLevelIndex = levelIndex;
             _currentLevel = levels[levelIndex];
@@ -237,6 +248,8 @@ namespace PlantTouchZombie.Gameplay
             _stunUntil = 0f;
             _lastMatchTime = -10f;
             IsPlaying = true;
+            _progress.Reset(_currentLevel.waves.Count);
+            OnProgressChanged?.Invoke(0f);
             PlantData primaryPlant = _currentLevel.PrimaryPlant;
             GameplayTrace.Record(new GameplayTrace.Entry
             {
@@ -295,7 +308,10 @@ namespace PlantTouchZombie.Gameplay
                 pc.SetLane(lane, water);
                 var heroSlot = plantObj.AddComponent<SupportPlant>();
                 heroSlot.Init(SupportPlantKind.Hero, lane, 0, 0, _plantCtx);
-                heroSlot.OnDied += _ => HandleGameOver(null);
+                heroSlot.OnDied += slot => {
+                    if (slot.LastBiter) slot.gameObject.SetActive(false);
+                    HandleGameOver(slot.LastBiter);
+                };
                 _heroPlants.Add(pc);
             }
 
@@ -304,22 +320,22 @@ namespace PlantTouchZombie.Gameplay
             _levelSymbolPool = symbolDatabase.GetPoolForLevel(_currentLevel, HasLaneBoundHero);
 
             // Wire spawner events
-            waveSpawner.OnProgressChanged -= HandleProgressChanged;
             waveSpawner.OnFinalWaveStarted -= HandleFinalWave;
             waveSpawner.OnAllZombiesCleared -= HandleVictory;
             waveSpawner.OnZombieReachedLoseLine -= HandleGameOver;
             waveSpawner.OnZombieDefeated -= HandleZombieDefeated;
+            waveSpawner.OnWaveStarted -= _progress.Begin;
             waveSpawner.OnHugeWaveIncoming -= HandleHugeWave;
             waveSpawner.OnBossSmashExecuted -= HandleBossSmashExecuted;
             waveSpawner.OnBossSharkSurfaced -= HandleBossSharkSurfaced;
             waveSpawner.OnZombossIceball -= HandleZombossIceball;
             waveSpawner.OnZombossBungeeImp -= HandleZombossBungeeImp;
 
-            waveSpawner.OnProgressChanged += HandleProgressChanged;
             waveSpawner.OnFinalWaveStarted += HandleFinalWave;
             waveSpawner.OnAllZombiesCleared += HandleVictory;
             waveSpawner.OnZombieReachedLoseLine += HandleGameOver;
             waveSpawner.OnZombieDefeated += HandleZombieDefeated;
+            waveSpawner.OnWaveStarted += _progress.Begin;
             waveSpawner.OnHugeWaveIncoming += HandleHugeWave;
             waveSpawner.OnBossSmashExecuted += HandleBossSmashExecuted;
             waveSpawner.OnBossSharkSurfaced += HandleBossSharkSurfaced;
@@ -924,6 +940,9 @@ namespace PlantTouchZombie.Gameplay
         private void Update()
         {
             if (!IsPlaying || laneLayout == null || waveSpawner == null) return;
+            float before = WaveProgress;
+            _progress.Tick(Time.deltaTime);
+            if (WaveProgress != before) OnProgressChanged?.Invoke(WaveProgress);
             _symbolVisibility.Step(Time.deltaTime, laneLayout.loseLineX, laneLayout.spawnX);
             var active = waveSpawner.ActiveZombies;
             for (int i = 0; i < active.Count; i++)
@@ -937,6 +956,7 @@ namespace PlantTouchZombie.Gameplay
 
         private void OnDestroy()
         {
+            _entry?.Dispose();
             _symbolVisibility.Cleanup();
         }
 
@@ -1002,10 +1022,11 @@ namespace PlantTouchZombie.Gameplay
             return null;
         }
 
-        private void HandleProgressChanged(float progress) => OnProgressChanged?.Invoke(progress);
 
-        private void HandleHugeWave(bool isFinal)
+        private void HandleHugeWave(int index, bool isFinal)
         {
+            _progress.Warn(index);
+            OnProgressChanged?.Invoke(WaveProgress);
             if (!isFinal && AudioManager.Instance != null) AudioManager.Instance.PlayHugeWaveSfx();
             OnHugeWave?.Invoke(isFinal);
         }
@@ -1033,6 +1054,8 @@ namespace PlantTouchZombie.Gameplay
             _sun.Stop(); _planting.Stop();
             StopAmbientAudio();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayVictorySfx();
+            _progress.Complete();
+            OnProgressChanged?.Invoke(WaveProgress);
             OnVictory?.Invoke(Score);
         }
 
@@ -1044,6 +1067,30 @@ namespace PlantTouchZombie.Gameplay
             _sun.Stop(); _planting.Stop();
             StopAmbientAudio();
             waveSpawner.StopSpawning();
+            foreach (var zombie in waveSpawner.ActiveZombies)
+                if (zombie && zombie.IsAlive) zombie.EndCombat(zombie == z);
+            foreach (var plant in SupportPlant.All)
+                if (plant && plant.gameObject.scene == gameObject.scene) plant.enabled = false;
+            if (z && backgroundRenderer && backgroundRenderer.sprite && Camera.main)
+            {
+                EnteringHouse = true;
+                _entry = new HouseEntry(backgroundRenderer, Camera.main, CurrentMapIndex);
+                _defeat = StartCoroutine(PlayDefeat(z));
+                return;
+            }
+            FinishDefeat();
+        }
+
+        private IEnumerator PlayDefeat(ZombieController zombie)
+        {
+            yield return _entry.Play(zombie);
+            _defeat = null;
+            FinishDefeat();
+        }
+
+        private void FinishDefeat()
+        {
+            EnteringHouse = false;
             if (AudioManager.Instance != null) AudioManager.Instance.PlayGameOverSfx();
             OnGameOver?.Invoke();
         }

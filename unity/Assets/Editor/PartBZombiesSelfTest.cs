@@ -75,20 +75,20 @@ namespace PlantTouchZombie.Editor
 
             // 3. Walking on shore does not consume any of the first dive.
             {
-                var d = MakeData(ZombieType.Snorkel, 3, 0.7f, ZombieMovementTerrain.Water);
+                var d = MakeData(ZombieType.Snorkel, 2, 0.4f, ZombieMovementTerrain.Water);
                 var z = MakeZombie(d, 2, 3f, LaneTerrain.Water);
                 bool initialUp = !z.IsSubmerged && z.IsTargetable;
                 z.transform.position = Vector3.zero;
                 z.StepSpecialTimersForTest(2.99f);
                 bool subState = z.IsSubmerged && !z.IsTargetable && !z.IsSymbolVisible;
-                bool dmgBlocked = !z.TakeDamage(2, _ => symB) && z.CurrentHp == 3;
+                bool dmgBlocked = !z.TakeDamage(2, _ => symB) && z.CurrentHp == 2;
                 Record("3. Snorkel submerged -> not targetable, hidden symbol, immune to damage",
                     $"up={initialUp}, sub={subState}, hp={z.CurrentHp}", initialUp && subState && dmgBlocked);
             }
 
             // 4. Snorkel: surfaces after 3s submerged -> IsTargetable=true & takes damage again
             {
-                var d = MakeData(ZombieType.Snorkel, 3, 0.7f, ZombieMovementTerrain.Water);
+                var d = MakeData(ZombieType.Snorkel, 2, 0.4f, ZombieMovementTerrain.Water);
                 var z = MakeZombie(d, 2, 2f, LaneTerrain.Water);
                 z.StepSpecialTimersForTest(.1f); // submerged
                 bool surfacedEvent = false;
@@ -97,7 +97,7 @@ namespace PlantTouchZombie.Editor
                 bool upAgain = !z.IsSubmerged && z.IsTargetable && surfacedEvent;
                 z.TakeDamage(1, _ => symB);
                 Record("4. Snorkel resurfaces after 3s -> targetable & takes damage",
-                    $"upAgain={upAgain}, hp={z.CurrentHp}", upAgain && z.CurrentHp == 2);
+                    $"upAgain={upAgain}, hp={z.CurrentHp}", upAgain && z.CurrentHp == 1);
             }
 
             // 5. Balloon over Land lane: 1st hit pops balloon -> becomes Land walking zombie keeping remaining HP

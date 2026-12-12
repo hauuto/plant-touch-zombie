@@ -79,7 +79,7 @@ namespace PlantTouchZombie.Gameplay
             if (rider >= 0)
             {
                 passenger = Layer("ImpFace", 55);
-                passenger.sprite = passengerArt ? passengerArt.skull.Image : rig.headSprite;
+                passenger.sprite = passengerArt ? passengerArt.Selected.Image : rig.headSprite;
                 passengerSign = Mark(56);
             }
             if (motion.authored)
@@ -158,7 +158,7 @@ namespace PlantTouchZombie.Gameplay
         {
             removed = true;
             if (passenger) passenger.enabled = passengerSign.enabled = false;
-            Play("throw", .8f);
+            if (zombie.ActiveThrow == null) Play("throw", .8f);
         }
         public override void DropHead()
         {
@@ -179,8 +179,12 @@ namespace PlantTouchZombie.Gameplay
             Sample(0);
         }
 
-        public void LaunchFrom(Vector3 world)
+        internal Vector3 ThrowOrigin { get; private set; }
+        internal float ThrowProgress => actionLength > 0 ? Mathf.Clamp01(1 - actionLeft / actionLength) : 1;
+
+        public void LaunchFrom(Vector3 world, Vector3 ground)
         {
+            ThrowOrigin = ground;
             launch = transform.InverseTransformPoint(world);
             Play("thrown", .43f);
         }
@@ -354,6 +358,7 @@ namespace PlantTouchZombie.Gameplay
             if (rig.headArt && rig.headArt.Classic)
             {
                 PoseClassic(tint);
+                PoseEquipment(tint);
                 SetSymbolVisibility(visible);
                 return;
             }
@@ -378,11 +383,23 @@ namespace PlantTouchZombie.Gameplay
             else Place(face,Sign,center,size,tint);
             if (kind == ZombieType.DuckyTube) PoseDuckRing(dt,tint);
             PoseEquipment(tint);
+            if (zombie.ActiveThrow != null && !dead)
+            {
+                var pole = Part("zombie_gargantuar_telephonepole");
+                if (pole) zombie.ActiveThrow.Pose(pole.transform);
+            }
             if (passenger)
             {
                 passenger.enabled = !removed && !dead && clip.poses[first * parts.Length + rider].i >= 0;
                 Place(passenger,passengerSign,parts[rider].transform.localPosition,.36f,tint);
-                if (passengerArt)
+                if (passengerArt && passengerArt.Classic)
+                {
+                    float unit = .36f / passengerArt.Selected.Height;
+                    passenger.color = tint * passengerArt.SkinTint;
+                    passengerSign.transform.localPosition += (Vector3)((passengerArt.MarkCenter - passengerArt.Selected.offset) * unit);
+                    passengerSign.transform.localScale = Vector3.one * (passengerArt.Ink(markIndex, passengerArt.safeRadius) * unit);
+                }
+                else if (passengerArt)
                 {
                     passengerSign.transform.localPosition += passengerArt.MarkOffset*.36f;
                     passengerSign.transform.localScale = Vector3.one * .215f;

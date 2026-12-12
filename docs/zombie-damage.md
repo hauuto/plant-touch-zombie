@@ -25,7 +25,7 @@ Bấm vào tên để xem ảnh Unity. Ảnh đầu là lúc đầy máu. Các �
 | [Khổng lồ](evidence/zombie-damage/Gargantuar.jpg) | 16 | 16 | 8 | 4 áo, 8 đai, 12 tay tự do, 16 vật cầm | Áo và đai phủ lên thân |
 | [Đọc báo](evidence/zombie-damage/Newspaper.jpg) | 3 | 3 | 2 | 1 báo rách, trực tiếp làm bung báo, 2 tay áo | Tay cầm có sẵn, thu giấy còn lại khi chết |
 | [Phao](evidence/zombie-damage/DuckyTube.jpg) | 2 | 2 | 1 | Mất 1 HP rụng cả tay trước, bong miếng vá và xẹp nhẹ. Hết HP phao rời thân. | [Trên bờ và trong hồ](evidence/zombie-damage/duck-damage.mp4) |
-| [Ống thở](evidence/zombie-damage/Snorkel.jpg) | 3 | 3 | 2 | 1 chân vịt, 2 kính, 3 ống | Lớp phụ gắn trên chân và đầu |
+| [Ống thở](evidence/zombie-damage/Snorkel.jpg) | 2 | 2 | 1 | 1 chân vịt, 2 kính và ống thở | Lớp phụ gắn trên chân và đầu |
 | [Bóng](evidence/zombie-damage/Balloon.jpg) | 2 | 2 | 1 | 1 tay áo, đòn trực tiếp đầu nổ bóng và tuột dây | Đổi tư thế theo tiếp đất |
 | [Cửa chắn](evidence/zombie-damage/ScreenDoor.jpg) | 4 | 4 | 2 | 1 góc lưới, 2 mảng lưới, 3 tay nắm, 4 khung | Lưới hỏng có hai mức, khung riêng |
 | [Nhảy dù](evidence/zombie-damage/Bungee.jpg) | 2 | 2 | 1 | 1 túi, 2 dây đai | Thân và dù riêng |
@@ -57,7 +57,7 @@ Vị trí lúc trúng đòn quyết định hiệu ứng. Trên bờ, thân gụ
 
 Dùng menu **PlantTouchZombie → Check Animated Zombie Gameplay** sau khi lưu scene. Đặt biến môi trường `PTZ_ANIMATION_OUTPUT` để chọn thư mục xuất. Đặt thêm `PTZ_RECORD_DAMAGE=1` trước khi mở Unity để ghi khung JPG 15 fps vào `damage-frames`. Số khung hợp lệ ghi tại `frame-count.txt`.
 
-- 36 chuỗi trực tiếp gọi `TakeDamage`, gồm 201 đòn. CSV ghi loại, mức sát thương, số thứ tự, HP trước và sau (tối thiểu 0), ký hiệu cũ và mới, quy tắc đã qua, nhóm mảnh thực phát và số đầu. Dấu `-` là đã chết. Dấu liên tiếp có thể giống nhau. Một nhóm giấy gồm nhiều mảnh. Quy tắc thu dọn có thể không phát mảnh nếu vật đã rơi.
+- 36 chuỗi trực tiếp gọi `TakeDamage`, gồm 199 đòn. CSV ghi loại, mức sát thương, số thứ tự, HP trước và sau (tối thiểu 0), ký hiệu cũ và mới, quy tắc đã qua, nhóm mảnh thực phát và số đầu. Dấu `-` là đã chết. Dấu liên tiếp có thể giống nhau. Một nhóm giấy gồm nhiều mảnh. Quy tắc thu dọn có thể không phát mảnh nếu vật đã rơi.
 - Ca riêng gồm Nón sắt 1+2+2, Cửa chắn nhận 2 và miễn lan, Báo và Bóng nhận lan trước trực tiếp, mục tiêu lặn, chết chờ đạn và đòn sau chết, mốc ném Imp, nổ xe, Zomboss, dọn cảnh và hai loại prefab cũ.
 - Video dùng Đậu thường với năm mục tiêu sinh riêng trong Gameplay. Bài thử truyền ID ký hiệu vào `OnSymbolRecognized`, kiểm tra HP lúc bắn và khi đạn chạm. Video không kiểm tra mô hình nhận dạng hay việc chơi hết 30 màn.
 - Chưa đo trên Android. Cần đo thời gian mỗi khung hình và cấp phát bộ nhớ trên thiết bị khi nhiều mục tiêu cùng trúng, rồi kiểm tra lại sau khi chơi lại.

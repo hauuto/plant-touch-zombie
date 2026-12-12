@@ -50,7 +50,7 @@ namespace PlantTouchZombie.Editor
 
             var snorkelData = ScriptableObject.CreateInstance<ZombieData>();
             snorkelData.zombieType = ZombieType.Snorkel;
-            snorkelData.maxHp = 3;
+            snorkelData.maxHp = 2;
             snorkelData.speedMultiplier = 0.7f;
             snorkelData.movementTerrain = ZombieMovementTerrain.Water;
             snorkelData.symbolChainLength = 1;
@@ -148,7 +148,7 @@ namespace PlantTouchZombie.Editor
                     z.StepSpecialTimersForTest(SubmergeCycle.SnorkelSurfaceSeconds); // Snorkel submerges mid-flight
                     bool submerged = z.IsSubmerged && !z.IsTargetable;
                     p.Step(0.9f); // arrives while submerged
-                    bool ok = submerged && p.HasHit && !hitApplied && z.CurrentHp == 3 && z.PendingIncomingDamage == 0;
+                    bool ok = submerged && p.HasHit && !hitApplied && z.CurrentHp == snorkelData.maxHp && z.PendingIncomingDamage == 0;
                     Check("C3_MissWhenSnorkelSubmergesInFlight", ok,
                         $"submerged={submerged}, hitApplied={hitApplied}, hp={z.CurrentHp}, pending={z.PendingIncomingDamage}");
                 }

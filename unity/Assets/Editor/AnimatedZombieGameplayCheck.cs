@@ -182,6 +182,7 @@ namespace PlantTouchZombie.EditorTools
                     Require(z.transform.position.x<previous,"Snorkel stopped "+i);
                     previous=z.transform.position.x;
                     Require(rig.Sign.enabled==!z.IsSubmerged && z.IsTargetable==!z.IsSubmerged,"Snorkel visibility "+i);
+                    Require(z.transform.Find("Ground shadow").GetComponent<SpriteRenderer>().enabled == !z.IsSubmerged,"Snorkel shadow "+i);
                     if (i==0 || under!=z.IsSubmerged)
                     {
                         var phase = !z.IsInPool ? "walk" : z.IsSubmerged ? "dive" : "surface";
@@ -206,7 +207,7 @@ namespace PlantTouchZombie.EditorTools
                     Capture($"snorkel/{i:D3}.jpg");
                 }
                 File.WriteAllLines(Path.Combine(Output,"snorkel.csv"),rows);
-                Require(breaths==2 && z.CurrentHp==3,"Snorkel cycles");
+                Require(breaths==2 && z.CurrentHp==2,"Snorkel cycles");
                 z.StepSpecialTimersForTest(z.BreathTimeLeft+SubmergeCycle.SnorkelSurfaceSeconds-.1f);
                 Require(z.IsTargetable,"Missing final shot window");
                 var cabbage = AssetDatabase.LoadAssetAtPath<PlantData>("Assets/Data/Plants/CabbagePult.asset");
@@ -216,7 +217,12 @@ namespace PlantTouchZombie.EditorTools
                 shot.Launch(cabbage,z,(p,target,d)=>impact.Invoke(game,new object[]{p,target,d}));
                 z.StepSpecialTimersForTest(.2f);
                 shot.Step(1);
-                Require(z.IsSubmerged && z.CurrentHp==3 && z.PendingIncomingDamage==0,"Hit after diving");
+                Require(z.IsSubmerged && z.CurrentHp==2 && z.PendingIncomingDamage==0,"Hit after diving");
+                z.StepSpecialTimersForTest(z.BreathTimeLeft + .1f);
+                z.TakeDamage(1, _ => game.symbolDatabase.GetById("circle"));
+                Require(z.IsAlive && z.CurrentHp==1, "Snorkel first hit");
+                z.TakeDamage(1, null);
+                Require(!z.IsAlive, "Snorkel second hit");
             }
             finally { Time.captureFramerate=fps; }
             game.waveSpawner.ClearAllZombies();
@@ -234,6 +240,10 @@ namespace PlantTouchZombie.EditorTools
             var basic = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/Basic.asset");
             var spawn = typeof(WaveSpawner).GetMethod("SpawnZombie", BindingFlags.NonPublic | BindingFlags.Instance);
             Require(game.levels.Count == 30, "Expected 30 stages");
+            var ranged = CheckGargantuarThrow(spawn);
+            while (ranged.MoveNext()) yield return ranged.Current;
+            var defeat = CheckHouseEntry(spawn,basic);
+            while (defeat.MoveNext()) yield return defeat.Current;
             var fireCheck = CheckFireSplash(spawn);
             while (fireCheck.MoveNext()) yield return fireCheck.Current;
             var types = new System.Collections.Generic.HashSet<ZombieData>();
@@ -262,7 +272,7 @@ namespace PlantTouchZombie.EditorTools
                         Require(z.IsSubmerged,"Late dive "+level.name);
                         z.transform.position = new Vector3(-4.6f,z.transform.position.y,0);
                         z.StepSpecialTimersForTest(0);
-                        Require(!z.IsSubmerged && z.IsTargetable,"Left bank "+level.name);
+                        Require(!z.IsSubmerged && !z.IsTargetable && !z.IsSymbolVisible,"Left bank past defense "+level.name);
                     }
                     if (data.zombieType == ZombieType.DuckyTube)
                     {
@@ -457,6 +467,9 @@ namespace PlantTouchZombie.EditorTools
                 {
                     Require(rig.Sign.enabled && Quaternion.Angle(rig.Sign.transform.rotation, Quaternion.identity)<.1f,"Tilted or missing " + rig.name);
                     var z = rig.GetComponent<ZombieController>();
+                    var shadow = z.transform.Find("Ground shadow").GetComponent<SpriteRenderer>();
+                    Require(shadow.enabled && shadow.sprite && shadow.color.a > .1f &&
+                        Mathf.Abs(shadow.transform.position.y - game.laneLayout.GetLaneY(2)) < .08f, "Ground shadow " + z.name);
                     z.SetExternalSymbolHidden(true);
                     Require(!rig.Sign.enabled,"Fog " + rig.name);
                     z.SetExternalSymbolHidden(false);
@@ -493,7 +506,13 @@ namespace PlantTouchZombie.EditorTools
                         yield return null;
                         Require(!z.IsSubmerged && rig.Sign.enabled,"Resurface " + rig.name);
                     }
-                    if (z.Data.zombieType == ZombieType.Balloon) Require(rig.Playing == "walk","Pop");
+                    if (z.Data.zombieType == ZombieType.Balloon)
+                    {
+                        Require(rig.Playing == "walk" && z.IsBalloonPopped && z.CurrentHp == 1, "Balloon landing");
+                        Require(rig.transform.Find("Animated layers/Face").GetComponent<SpriteRenderer>().sprite.name == "Balloon",
+                            "Balloon head after landing");
+                        Capture("balloon-landed.png");
+                    }
                     if (z.Data.zombieType == ZombieType.Newspaper) Require(rig.Playing == "walk_nopaper","Rage");
                     if (z.Data.zombieType == ZombieType.Bungee) Require(!z.IsBungeeDropping,"Landing");
                     if (z.Data.zombieType == ZombieType.Gargantuar)
@@ -621,6 +640,9 @@ namespace PlantTouchZombie.EditorTools
             float until = Time.time + .35f;
             while (Time.time < until) yield return null;
             Require(view.Body.sprite != first && middle.transform.position.x < x, "Walk must move limbs and root");
+            var underfoot = middle.transform.Find("Ground shadow").GetComponent<SpriteRenderer>();
+            Require(underfoot.enabled && underfoot.color.a > .5f &&
+                Mathf.Abs(underfoot.transform.position.x - middle.transform.position.x) < .15f, "Basic walking shadow");
             Capture("01-walking.png");
             middle.SetSymbol(game.symbolDatabase.GetById("wave"));
             until = Time.time + 5f;
@@ -734,9 +756,82 @@ namespace PlantTouchZombie.EditorTools
             }
             finally { Time.captureFramerate = previous; }
         }
+        static IEnumerator CheckHouseEntry(MethodInfo spawn, ZombieData basic)
+        {
+            int fps = Time.captureFramerate;
+            var hud = UnityEngine.Object.FindAnyObjectByType<PlantTouchZombie.UI.GameplayHUD>();
+            var canvas = hud.gameOverPanel.GetComponentInParent<Canvas>(true);
+            var mode = canvas.renderMode;
+            var originalCamera = canvas.worldCamera;
+            float distance = canvas.planeDistance;
+            int losses = 0;
+            void Lost() => losses++;
+            game.OnGameOver += Lost;
+            try
+            {
+                Time.captureFramerate = 24;
+                Camera.main.aspect = 16f/9f;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = Camera.main;
+                canvas.planeDistance = 1;
+                foreach (int level in new[]{0,6,12,18,24})
+                {
+                    game.StartLevel(level); game.StopAllCoroutines();
+                    hud.gameOverPanel.SetActive(false);
+                    game.waveSpawner.StartLevel(game.levels[level],game.laneLayout,game.impZombieData,
+                        _=>game.symbolDatabase.GetById("circle"));
+                    game.waveSpawner.StopSpawning();
+                    yield return null;
+                    int lane = level == 6 ? 2 : level == 0 ? 4 : 0;
+                    var start = game.laneLayout.GetCellPosition(lane,0) + Vector3.right*.12f;
+                    var z = (ZombieController)spawn.Invoke(game.waveSpawner,new object[]{basic,lane,start});
+                    Require(game.IsPlaying && z.IsTargetable && !game.EnteringHouse,"Retry before breach");
+                    var pea = UnityEngine.Object.FindAnyObjectByType<PlantController>();
+                    int hits = 0;
+                    var shot = new GameObject("Late shot").AddComponent<Projectile>();
+                    shot.Launch(pea.Data,z,(p,t,d)=>hits++);
+                    int before=losses;
+                    if (level==6)
+                        pea.GetComponent<SupportPlant>().TakeBite(100,z);
+                    else
+                    {
+                        z.transform.position -= Vector3.right*.14f;
+                        Require(!z.IsTargetable && !z.TakeDamage(1,null),"Damage past defense");
+                        z.CheckLoseLine();
+                    }
+                    shot.Step(5);
+                    game.OnSymbolRecognized("circle");
+                    Require(!game.IsPlaying && game.EnteringHouse && !z.IsSymbolVisible && hits==0 &&
+                        !hud.gameOverPanel.activeSelf && losses==before,"Combat continued past defense");
+                    int frame=0;
+                    while(game.EnteringHouse && frame<240)
+                    {
+                        yield return null;
+                        if (level==0 || frame%6==0) Capture($"entry-{level}-{frame:D3}.jpg");
+                        frame++;
+                    }
+                    Require(frame >= 90 && !game.EnteringHouse && losses==before+1 && hud.gameOverPanel.activeSelf &&
+                        !z.gameObject.activeSelf,"Defeat did not finish "+level);
+                    yield return null;
+                    Capture($"entry-{level}-end.png");
+                }
+            }
+            finally
+            {
+                game.OnGameOver -= Lost;
+                Camera.main.ResetAspect();
+                Time.captureFramerate = fps;
+                canvas.renderMode = mode;
+                canvas.worldCamera = originalCamera;
+                canvas.planeDistance = distance;
+                hud.gameOverPanel.SetActive(false);
+            }
+        }
+
         static void Capture(string name)
         {
-            var cam = Camera.main; cam.GetComponent<CameraFitter2D>().ApplyFit();
+            var cam = Camera.main;
+            if (!name.StartsWith("entry-")) cam.GetComponent<CameraFitter2D>().ApplyFit();
             bool video = name.EndsWith(".jpg");
             bool wide = name.StartsWith("wide-"), small = name.StartsWith("small-");
             int width = wide ? 1600 : small ? 640 : video ? 960 : 1280;
