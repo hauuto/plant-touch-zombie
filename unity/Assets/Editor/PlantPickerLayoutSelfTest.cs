@@ -48,6 +48,14 @@ namespace PlantTouchZombie.Editor
                 bool boardFits = Contains(canvasRect, board);
                 Check($"BoardFits_{c.label}", boardFits, $"board={Fmt(board)} inside canvas={Fmt(canvasRect)}");
 
+                Rect statsRect = PlantPickerLayout.GetStatsPanelRect(board);
+                Rect buttonsRect = PlantPickerLayout.GetBottomButtonsBandRect(board);
+                bool statsClean = Contains(board, statsRect)
+                    && !statsRect.Overlaps(content)
+                    && !statsRect.Overlaps(buttonsRect);
+                Check($"StatsPanelClean_{c.label}", statsClean,
+                    $"stats={Fmt(statsRect)}, overlapsContent={statsRect.Overlaps(content)}, overlapsButtons={statsRect.Overlaps(buttonsRect)}");
+
                 // 3-5 Pair (4 Straight + 2 Lob), selected Straight[1] & Lob[0]
                 var pairRects = PlantPickerLayout.ComputePairLayout(c.w, c.h, 4, 2, selectedStraightIndex: 1, selectedLobIndex: 0);
                 int pairOverlaps = CountOverlaps(pairRects, out string pairOverlapDetail);

@@ -252,9 +252,6 @@ namespace PlantTouchZombie.Gameplay
                     backgroundRenderer.sprite = _currentLevel.isNight ? nightBackground : dayBackground;
             }
 
-            // Build level symbol pool
-            _levelSymbolPool = symbolDatabase.GetPoolForLevel(_currentLevel);
-
             // Reset lawn plants & economy
             SupportPlant.DestroyAll();
             _sun.Stop(); _sun.ClearAll();
@@ -293,6 +290,10 @@ namespace PlantTouchZombie.Gameplay
                 heroSlot.OnDied += _ => HandleGameOver(null);
                 _heroPlants.Add(pc);
             }
+
+            // Build level symbol pool AFTER spawning hero plants so player-picked laneBound plants
+            // (e.g. StraightShroom on 5-5/5-6) also exclude lane-command "I" from zombie symbols.
+            _levelSymbolPool = symbolDatabase.GetPoolForLevel(_currentLevel, HasLaneBoundHero);
 
             // Wire spawner events
             waveSpawner.OnProgressChanged -= HandleProgressChanged;
@@ -777,7 +778,9 @@ namespace PlantTouchZombie.Gameplay
                 {
                     var active = waveSpawner.ActiveZombies;
                     var sample = active[UnityEngine.Random.Range(0, active.Count)];
-                    if (sample != null && sample.IsAlive && sample.CurrentSymbol != null)
+                    if (sample != null && sample.IsAlive && sample.CurrentSymbol != null
+                        && !SymbolDatabase.IsLaneCommandDigit(sample.CurrentSymbol.id)
+                        && (!HasLaneBoundHero || !SymbolDatabase.IsLaneCommandI(sample.CurrentSymbol.id)))
                     {
                         return sample.CurrentSymbol;
                     }
