@@ -369,6 +369,11 @@ namespace PlantTouchZombie.UI
                 GameSession.SelectedMapIndex = nextLv.mapIndex > 0 ? nextLv.mapIndex : 1;
                 GameSession.SelectedStageIndex = nextLv.stageIndex > 0 ? nextLv.stageIndex : (nextIdx + 1);
             }
+            else
+            {
+                GameSession.SelectedMapIndex = nextIdx / MapProgress.StagesPerMap + 1;
+                GameSession.SelectedStageIndex = nextIdx % MapProgress.StagesPerMap + 1;
+            }
             GameSession.SelectedLevelIndex = nextIdx;
             GameSession.HasExplicitSelection = true;
             gameManager.StartLevel(nextIdx);

@@ -59,7 +59,7 @@ MonoBehaviour:
     nodes: ''
     fragment: {fileID: 21300000, guid: 8a45b5cdb7ad52f2fcdc6c826881152e, type: 3}
   damagedBody: {fileID: 11400000, guid: b8e4c5c696156e7a39e033bf6c8f3ad9, type: 2}
-  animatorController: {fileID: 9100000, guid: c04000c0c54e5e3408000e852ab87611, type: 2}
+  animatorController: {fileID: 0}
   defaultSprite: {fileID: 7229946936006681999, guid: f9fbfde4f9a450d4f83b090a999215b6, type: 3}
   visualScale: 0.78
   symbolOffset: {x: 0, y: 2.05}

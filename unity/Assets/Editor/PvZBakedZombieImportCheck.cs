@@ -10,6 +10,8 @@ namespace PlantTouchZombie.EditorTools
     public static class PvZBakedZombieImportCheck
     {
         private const string Root = "Assets/PvZBakedSymbols";
+        internal static string ManifestPath => Path.GetFullPath(
+            Path.Combine(Application.dataPath, "../../art-source/PvZBakedSymbols/Docs/Manifest.json"));
         [Serializable] private sealed class Manifest { public Item[] entries; }
         [Serializable] private sealed class Item
         {
@@ -34,7 +36,7 @@ namespace PlantTouchZombie.EditorTools
             try
             {
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-                string text = File.ReadAllText(Root + "/Docs/Manifest.json");
+                string text = File.ReadAllText(ManifestPath);
                 var manifest = JsonUtility.FromJson<Manifest>("{\"entries\":" + text + "}");
                 Require(manifest != null && manifest.entries.Length == 377, "Manifest must contain 377 zombie images.");
                 var types = new HashSet<string>();
@@ -44,6 +46,7 @@ namespace PlantTouchZombie.EditorTools
                 {
                     string path = item.image;
                     Require(path.StartsWith(Root + "/", StringComparison.Ordinal) && !path.Contains(".."), "Invalid sprite path.");
+                    if (path.StartsWith(Root + "/01_Old_7/", StringComparison.Ordinal)) continue;
                     var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                     Require(importer != null && importer.textureType == TextureImporterType.Sprite
                         && importer.spriteImportMode == SpriteImportMode.Single, "Not a single sprite: " + path);
@@ -52,7 +55,8 @@ namespace PlantTouchZombie.EditorTools
                     Require(Mathf.Abs(importer.spritePixelsPerUnit - item.ppu) < 0.01f, "Pixels Per Unit changed: " + path);
                     var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                     Require(sprite != null, "Sprite failed to import: " + path);
-                    Require(Mathf.Abs(sprite.rect.width - item.width) < 0.5f && Mathf.Abs(sprite.rect.height - item.height) < 0.5f,
+                    importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+                    Require(width == item.width && height == item.height,
                         "Sprite source dimensions changed: " + path);
                     Vector2 pivot = new Vector2(sprite.pivot.x / sprite.rect.width, sprite.pivot.y / sprite.rect.height);
                     Require(Mathf.Abs(pivot.x - item.pivot_x) < 0.0001f && Mathf.Abs(pivot.y - item.pivot_y) < 0.0001f,
@@ -70,27 +74,16 @@ namespace PlantTouchZombie.EditorTools
                     }
                     report.sprites++;
                     report.checkedPaths.Add(path);
-                    // Inspect full-resolution assets sequentially instead of retaining 377 textures.
+                    // Inspect assets sequentially instead of retaining all runtime textures.
                     ReleaseInBatch(sprite);
                 }
                 foreach (var group in visible) Require(group.Value.Count == 15, "Incomplete symbol set: " + group.Key);
                 report.types = types.Count; report.states = states.Count; report.visibleStates = visible.Count;
-                foreach (string path in Directory.GetFiles(Root + "/Docs/Symbols_Original_224", "*.png"))
-                {
-                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path.Replace('\\', '/'));
-                    Require(sprite != null && sprite.rect.width == 224f && sprite.rect.height == 224f, "Invalid reference symbol: " + path);
-                    report.referenceSymbolSprites++;
-                    ReleaseInBatch(sprite);
-                }
-                foreach (string path in Directory.GetFiles(Root + "/Docs/Previews", "*.jpg"))
-                {
-                    var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path.Replace('\\', '/'));
-                    Require(texture != null, "Preview failed to import: " + path);
-                    report.previewTextures++;
-                    if (Application.isBatchMode) Resources.UnloadAsset(texture);
-                }
-                Require(report.sprites == 377 && report.symbolSprites == 375 && report.hiddenSprites == 2
-                    && report.types == 18 && report.states == 27 && report.visibleStates == 25
+                string archiveDocs = Path.GetDirectoryName(ManifestPath);
+                report.referenceSymbolSprites = Directory.GetFiles(Path.Combine(archiveDocs, "Symbols_Original_224"), "*.png").Length;
+                report.previewTextures = Directory.GetFiles(Path.Combine(archiveDocs, "Previews"), "*.jpg").Length;
+                Require(report.sprites == 272 && report.symbolSprites == 270 && report.hiddenSprites == 2
+                    && report.types == 11 && report.states == 20 && report.visibleStates == 18
                     && report.referenceSymbolSprites == 15 && report.previewTextures == 25, "Incomplete asset package.");
                 report.passed = true;
             }
@@ -100,7 +93,7 @@ namespace PlantTouchZombie.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             File.WriteAllText(output, JsonUtility.ToJson(report, true));
             if (!report.passed) throw new InvalidOperationException("Baked zombie asset import check failed: " + report.error);
-            Debug.Log("Baked zombie assets validated: 377 sprites / 18 types / 27 states; PPU, pivot and alpha settings match manifest. " + output);
+            Debug.Log("Baked zombie assets validated: 272 sprites / 11 types / 20 states; PPU, pivot and alpha settings match manifest. " + output);
         }
 
         private static void Require(bool condition, string message)

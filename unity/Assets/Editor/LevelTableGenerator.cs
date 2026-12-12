@@ -6,6 +6,7 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 using PlantTouchZombie.Data;
+using PlantTouchZombie.Gameplay;
 
 namespace PlantTouchZombie.Editor
 {
@@ -425,20 +426,43 @@ namespace PlantTouchZombie.Editor
                 if (pd != null) plants.Add(pd);
             }
 
-            LevelCatalog catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>(CatalogPath);
+            EnsureFolder("Assets/Resources/Maps");
+            LevelCatalog index = GetOrCreateCatalog(CatalogPath);
+            index.levels.Clear();
+            index.allPlants.Clear();
+            index.maps.Clear();
+
+            LevelCatalog plantCatalog = GetOrCreateCatalog($"Assets/Resources/{LevelCatalog.PlantResourcePath}.asset");
+            plantCatalog.levels.Clear();
+            plantCatalog.maps.Clear();
+            plantCatalog.allPlants = plants;
+            EditorUtility.SetDirty(plantCatalog);
+
+            for (int map = 1; map <= MapProgress.MapCount; map++)
+            {
+                index.maps.Add(new LevelCatalog.MapEntry
+                {
+                    number = map,
+                    displayName = MapProgress.MapNames[map - 1]
+                });
+                LevelCatalog catalog = GetOrCreateCatalog($"Assets/Resources/{LevelCatalog.MapResourcePath(map)}.asset");
+                catalog.levels = sorted.Where(level => level.mapIndex == map).ToList();
+                catalog.allPlants.Clear();
+                catalog.maps.Clear();
+                EditorUtility.SetDirty(catalog);
+            }
+            EditorUtility.SetDirty(index);
+        }
+
+        private static LevelCatalog GetOrCreateCatalog(string path)
+        {
+            LevelCatalog catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>(path);
             if (catalog == null)
             {
                 catalog = ScriptableObject.CreateInstance<LevelCatalog>();
-                catalog.levels = sorted;
-                catalog.allPlants = plants;
-                AssetDatabase.CreateAsset(catalog, CatalogPath);
+                AssetDatabase.CreateAsset(catalog, path);
             }
-            else
-            {
-                catalog.levels = sorted;
-                catalog.allPlants = plants;
-                EditorUtility.SetDirty(catalog);
-            }
+            return catalog;
         }
 
         public static void GenerateAndAuditBatch()

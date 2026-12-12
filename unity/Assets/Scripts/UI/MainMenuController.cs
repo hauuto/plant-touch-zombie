@@ -36,6 +36,7 @@ namespace PlantTouchZombie.UI
         private int _selectedMap = 1;
         private readonly List<Button> _mapButtons = new List<Button>();
         private LevelCatalog _catalog;
+        private LevelCatalog _selectedMapCatalog;
         private GameObject _plantPickerPanel;
         private Text _pickerTitleText;
         private Text _pickerStatsText;
@@ -134,7 +135,9 @@ namespace PlantTouchZombie.UI
 
                 var txt = lblGo.GetComponent<Text>();
                 txt.font = font;
-                txt.text = MapProgress.MapNames[m - 1];
+                txt.text = _catalog != null && _catalog.maps.Count >= m
+                    ? _catalog.maps[m - 1].displayName
+                    : MapProgress.MapNames[m - 1];
                 PvZHudSkin.StyleText(txt, 26, new Color32(255, 246, 214, 255), TextAnchor.MiddleCenter);
 
                 btn.onClick.AddListener(() => SelectMap(capturedMap));
@@ -145,7 +148,14 @@ namespace PlantTouchZombie.UI
         private void SelectMap(int mapIndex)
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
-            _selectedMap = Mathf.Clamp(mapIndex, 1, MapProgress.MapCount);
+            int selected = Mathf.Clamp(mapIndex, 1, MapProgress.MapCount);
+            if (_selectedMapCatalog == null || selected != _selectedMap)
+            {
+                bool unloadPrevious = _selectedMapCatalog != null;
+                _selectedMap = selected;
+                _selectedMapCatalog = LevelCatalog.LoadMap(selected);
+                if (unloadPrevious) Resources.UnloadUnusedAssets();
+            }
             RefreshMapButtons();
             RefreshLevelCards();
         }
@@ -268,6 +278,7 @@ namespace PlantTouchZombie.UI
         private void OpenLevelSelect()
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
+            if (_selectedMapCatalog == null) _selectedMapCatalog = LevelCatalog.LoadMap(_selectedMap);
             if (homePanel != null) homePanel.SetActive(false);
             if (levelSelectPanel != null) levelSelectPanel.SetActive(true);
             RefreshMapButtons();
@@ -293,7 +304,8 @@ namespace PlantTouchZombie.UI
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
             int m = Mathf.Clamp(mapIndex, 1, MapProgress.MapCount);
             int s = Mathf.Clamp(stageIndex, 1, MapProgress.StagesPerMap);
-            LevelData lv = _catalog != null ? _catalog.FindLevel(m, s) : null;
+            if (_selectedMapCatalog == null) _selectedMapCatalog = LevelCatalog.LoadMap(m);
+            LevelData lv = _selectedMapCatalog != null ? _selectedMapCatalog.FindLevel(m, s) : null;
             if (PlantPickerRules.ShouldShowPicker(lv) && _plantPickerPanel != null)
             {
                 OpenPlantPicker(m, s);

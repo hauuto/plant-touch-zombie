@@ -34,6 +34,8 @@ namespace PlantTouchZombie.Data
     [CreateAssetMenu(fileName = "ZombieData", menuName = "PlantTouchZombie/Zombie Data")]
     public class ZombieData : ScriptableObject
     {
+        public static readonly Vector2 DefaultSymbolOffset = new Vector2(0f, 1.45f);
+
         public ZombieType zombieType;
         public string displayNameVi;
 
@@ -93,7 +95,9 @@ namespace PlantTouchZombie.Data
         public RuntimeAnimatorController animatorController;
         public Sprite defaultSprite;
         public float visualScale = 1f;
-        public Vector2 symbolOffset = new Vector2(0f, 1.45f);
+        [Tooltip("Chiều cao hiển thị theo đơn vị thế giới. 0 = suy từ sprite.")]
+        public float visualHeight = 0f;
+        public Vector2 symbolOffset = DefaultSymbolOffset;
         public AudioClip spawnSfx;
         public AudioClip deathSfx;
         public AudioClip specialSfx;

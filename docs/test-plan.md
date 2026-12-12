@@ -136,3 +136,9 @@ Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point v�
 | `SymbolSlugMapperSelfTest` | Ánh xạ lớp nhận dạng | `PlantTouchZombie.Editor.SymbolSlugMapperSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
 | `WaveGateSelfTest` | Điều kiện mở đợt zombie | `PlantTouchZombie.Editor.WaveGateSelfTest.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
 | `ZombieFaceGameplayCheck` | Hiển thị ký hiệu mặt zombie trong gameplay | `PlantTouchZombie.EditorTools.ZombieFaceGameplayCheck.Run` | xem báo cáo AG-15/AG-16, chưa có log lưu trong repo |
+
+## B5 · Chu kỳ bước của Basic_Walk
+
+`python tools/check_basic_walk.py` giải thứ tự 46 sprite từ clip, cắt theo rect trong metadata (tọa độ trên ảnh là `H - y - height`) và tìm các cụm màu nâu sẫm ở 24% dưới cùng mỗi frame. Biểu đồ ghi tâm ngang theo cụm thấp nhất và các cụm cao hơn. Khi hai giày chồng nhau, phép đo có thể gộp chúng thành một cụm.
+
+Ảnh theo thứ tự phát và biểu đồ cho thấy hai lần đổi chân trước–sau, trong khoảng frame 3–10 và 28–36 (đánh số từ 1). Đây là chu kỳ hai bước. Giữ nguyên 24 mẫu/giây, khóa cuối ở 1,875 giây và mốc kết thúc clip ở 1,9166666 giây để giữ đủ frame cuối. [Ảnh 46 frame](evidence/basic-walk-contact-sheet.png) · [Biểu đồ tâm giày](evidence/basic-walk-shoe-centroids.png).

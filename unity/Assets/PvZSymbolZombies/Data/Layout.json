@@ -124,91 +124,91 @@
       "id": 0,
       "displayName": "Gạch",
       "level": 1,
-      "sprite": "Art/Symbols/lv1-gach.png"
+      "sprite": "Art/Symbols/lv1-gach_white.png"
     },
     {
       "id": 1,
       "displayName": "I",
       "level": 1,
-      "sprite": "Art/Symbols/lv1-i.png"
+      "sprite": "Art/Symbols/lv1-i_white.png"
     },
     {
       "id": 2,
       "displayName": "Tròn",
       "level": 1,
-      "sprite": "Art/Symbols/lv1-tron.png"
+      "sprite": "Art/Symbols/lv1-tron_white.png"
     },
     {
       "id": 3,
       "displayName": "Gợn sóng",
       "level": 1,
-      "sprite": "Art/Symbols/lv1-gon-song.png"
+      "sprite": "Art/Symbols/lv1-gon-song_white.png"
     },
     {
       "id": 4,
       "displayName": "V",
       "level": 2,
-      "sprite": "Art/Symbols/lv2-v.png"
+      "sprite": "Art/Symbols/lv2-v_white.png"
     },
     {
       "id": 5,
       "displayName": "L",
       "level": 2,
-      "sprite": "Art/Symbols/lv2-l.png"
+      "sprite": "Art/Symbols/lv2-l_white.png"
     },
     {
       "id": 6,
       "displayName": "Tim",
       "level": 2,
-      "sprite": "Art/Symbols/lv2-tim.png"
+      "sprite": "Art/Symbols/lv2-tim_white.png"
     },
     {
       "id": 7,
       "displayName": "Tam giác",
       "level": 3,
-      "sprite": "Art/Symbols/lv3-tam-giac.png"
+      "sprite": "Art/Symbols/lv3-tam-giac_white.png"
     },
     {
       "id": 8,
       "displayName": "N",
       "level": 3,
-      "sprite": "Art/Symbols/lv3-n.png"
+      "sprite": "Art/Symbols/lv3-n_white.png"
     },
     {
       "id": 9,
       "displayName": "Sấm",
       "level": 3,
-      "sprite": "Art/Symbols/lv3-sam.png"
+      "sprite": "Art/Symbols/lv3-sam_white.png"
     },
     {
       "id": 10,
       "displayName": "M",
       "level": 4,
-      "sprite": "Art/Symbols/lv4-m.png"
+      "sprite": "Art/Symbols/lv4-m_white.png"
     },
     {
       "id": 11,
       "displayName": "Vuông",
       "level": 4,
-      "sprite": "Art/Symbols/lv4-vuong.png"
+      "sprite": "Art/Symbols/lv4-vuong_white.png"
     },
     {
       "id": 12,
       "displayName": "E",
       "level": 4,
-      "sprite": "Art/Symbols/lv4-e.png"
+      "sprite": "Art/Symbols/lv4-e_white.png"
     },
     {
       "id": 13,
       "displayName": "Sao",
       "level": 5,
-      "sprite": "Art/Symbols/lv5-sao.png"
+      "sprite": "Art/Symbols/lv5-sao_white.png"
     },
     {
       "id": 14,
       "displayName": "Hexagon",
       "level": 6,
-      "sprite": "Art/Symbols/lv6-hexagon.png"
+      "sprite": "Art/Symbols/lv6-hexagon_white.png"
     }
   ]
 }

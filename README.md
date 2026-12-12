@@ -38,10 +38,12 @@ Xem [triển khai Azure và yêu cầu tên miền](docs/deploy-azure.md), [hợ
 1. Cài Unity **6000.5.8f1** và Android Build Support (SDK, NDK, OpenJDK). Mở thư mục `unity/` bằng Unity Hub.
 2. Chuẩn bị ONNX và metadata cùng bộ theo [hướng dẫn AI](docs/ai-recognition.md). Mở `Assets/Scenes/MainMenu.unity` để vào game, hoặc `Assets/Scenes/Gameplay.unity` để kiểm tra gameplay trực tiếp.
 3. Tạo cấu hình local `unity/Assets/Resources/api_config.json` từ mẫu `unity/api_config.example.json`. Dùng endpoint HTTPS cho Android.
-4. Chọn **PlantTouchZombie → Build Android APK**. APK phát triển nằm trong `unity/Builds/`. Muốn áp dụng giới hạn texture Android, đặt `PTZ_ANDROID_BUDGET=1` trong môi trường khởi chạy Unity. Trong checkout sạch dành riêng cho build, sau khi lưu APK và kiểm tra diff, khôi phục metadata sinh bởi lượt build bằng `git restore -- unity/Assets/PvZBakedSymbols/`.
+4. Chọn **PlantTouchZombie → Build Android APK**. APK phát triển nằm trong `unity/Builds/`.
 5. Dùng [kế hoạch kiểm thử](docs/test-plan.md) và [bảng bằng chứng rubric](docs/rubric-evidence.md) để ghi kết quả trên thiết bị.
 
 Giữ khóa trong môi trường backend hoặc `infra/.env` riêng và cấu hình Unity local. Không đưa khóa, file cấu hình thật hoặc APK có khóa dùng chung lên GitHub. Khóa nhúng trong APK có thể bị trích xuất, nên dùng khóa thử riêng cho bản demo.
+
+Ảnh baked cũ và hồ sơ gói nguồn nằm tại `art-source/PvZBakedSymbols/`. Xem [hướng dẫn bộ ảnh](docs/baked-zombie-assets.md).
 
 ## Nhóm và giấy phép
 

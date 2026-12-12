@@ -12,44 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8981a5e9a88c15045986308e35051c36, type: 3}
   m_Name: LevelCatalog
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Data.LevelCatalog
-  levels:
-  - {fileID: 11400000, guid: 48f22d96e2011724a8c5063896445e50, type: 2}
-  - {fileID: 11400000, guid: f55f3299178c91f4894dfa15f27c5ff6, type: 2}
-  - {fileID: 11400000, guid: ddffafb5a614d6348aceb9b2cba281cb, type: 2}
-  - {fileID: 11400000, guid: 73f75b5620f7d3b488843483a9d1a59e, type: 2}
-  - {fileID: 11400000, guid: 64edd1e08133af048aab7454b394d872, type: 2}
-  - {fileID: 11400000, guid: c513968e8b81b4641afd093f81a0ddd2, type: 2}
-  - {fileID: 11400000, guid: a198404646feb24469175eea7bf6604a, type: 2}
-  - {fileID: 11400000, guid: fd72b8ba01e2ba54eb7f8b802e52dd68, type: 2}
-  - {fileID: 11400000, guid: e1c735150a15fa8428449a6fea2b5a1d, type: 2}
-  - {fileID: 11400000, guid: 18fae3cc52e62804f9ea45c6121c9c63, type: 2}
-  - {fileID: 11400000, guid: a722c8fdf1a70c34c8172033b115deff, type: 2}
-  - {fileID: 11400000, guid: 2b2dd0ce3f6911248b876fcc81375aeb, type: 2}
-  - {fileID: 11400000, guid: 023cd9e530f7c48439b3a85665097da6, type: 2}
-  - {fileID: 11400000, guid: 4fed929c7dc77cd448350fa2d755c1c8, type: 2}
-  - {fileID: 11400000, guid: ca9d607a538509d4389470851dae7918, type: 2}
-  - {fileID: 11400000, guid: 0e245c6b929ef6849b279d1ec2bf9e00, type: 2}
-  - {fileID: 11400000, guid: ba61f4149969d364eb066fccd38dfaa6, type: 2}
-  - {fileID: 11400000, guid: d615411bb45e8754cba4fb3d615f172f, type: 2}
-  - {fileID: 11400000, guid: f5c80b838d9dab1459c992169d0b8961, type: 2}
-  - {fileID: 11400000, guid: 83a14d95a295b4842a084b695eb1d82b, type: 2}
-  - {fileID: 11400000, guid: 5e710a0390f4fdc4dab345cdc7bb56f4, type: 2}
-  - {fileID: 11400000, guid: dad7af702f24c304d944744909f5a2bc, type: 2}
-  - {fileID: 11400000, guid: eaddf54454b71134a91e6cf2749e9784, type: 2}
-  - {fileID: 11400000, guid: d11450b9fa6c61d42b880a50b621857c, type: 2}
-  - {fileID: 11400000, guid: dc45d8f6832f7b540885df00ad347db1, type: 2}
-  - {fileID: 11400000, guid: 51c6d013849d3b44b824c10baa3e03c7, type: 2}
-  - {fileID: 11400000, guid: 211e0a5f5ec73b34eb107457f172cdd6, type: 2}
-  - {fileID: 11400000, guid: 7d727be53e6d1374dae99894a195989d, type: 2}
-  - {fileID: 11400000, guid: 82c9fe4b19dd76d4993386dfb1fc768f, type: 2}
-  - {fileID: 11400000, guid: 52dafbef08bbee440a1dfa381ff6c9f4, type: 2}
-  allPlants:
-  - {fileID: 11400000, guid: d1b42e7833cb7de45a96ddd551e6d765, type: 2}
-  - {fileID: 11400000, guid: a19bcdb0d5cc69c4dae3c7aaa96331b1, type: 2}
-  - {fileID: 11400000, guid: a0a801cc7372a0a4b91e7cbbe8706482, type: 2}
-  - {fileID: 11400000, guid: 1f666664abf553c46bad75a75b0b9005, type: 2}
-  - {fileID: 11400000, guid: d4321333a84861c4ea2428e3cf162fb9, type: 2}
-  - {fileID: 11400000, guid: cafd952920d3954419f6c212c990edf3, type: 2}
-  - {fileID: 11400000, guid: 065e5674fdf76594ea8778a422d34d8e, type: 2}
-  - {fileID: 11400000, guid: 4472651d3cac1f846881dc13dd868e50, type: 2}
-  - {fileID: 11400000, guid: 160f09895bb0dfe459403dde413b2040, type: 2}
+  levels: []
+  allPlants: []
+  maps:
+  - number: 1
+    displayName: 1. Vườn ngày
+  - number: 2
+    displayName: 2. Vườn đêm
+  - number: 3
+    displayName: 3. Sông
+  - number: 4
+    displayName: 4. Sông tối
+  - number: 5
+    displayName: 5. Nóc nhà

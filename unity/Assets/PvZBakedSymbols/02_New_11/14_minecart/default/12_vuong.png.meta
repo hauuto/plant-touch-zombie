@@ -7,6 +7,7 @@ TextureImporter:
   mipmaps:
     enableMipMap: 0
     sRGBTexture: 1
+  isReadable: 0
   maxTextureSize: 4096
   textureSettings:
     serializedVersion: 2
@@ -36,6 +37,19 @@ TextureImporter:
     textureCompression: 0
     compressionQuality: 100
     overridden: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: 47
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites: []

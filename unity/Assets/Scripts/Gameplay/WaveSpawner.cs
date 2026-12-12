@@ -97,6 +97,8 @@ namespace PlantTouchZombie.Gameplay
             }
         }
 
+        public void ReleaseLevelData() => _levelData = null;
+
         public void ClearAllZombies()
         {
             // Clear detached visuals too, including those whose controller already died.

@@ -65,9 +65,10 @@ MonoBehaviour:
     nodes: ''
     fragment: {fileID: 21300000, guid: 982f49ec07c5fd434f86e44691cfcaf4, type: 3}
   damagedBody: {fileID: 11400000, guid: ca222655298e4c056aa01d296cbd1b4c, type: 2}
-  animatorController: {fileID: 9100000, guid: d0996c35e6c1ae94dba01d6572abd27e, type: 2}
+  animatorController: {fileID: 0}
   defaultSprite: {fileID: 733120500320451902, guid: 442ae481ff457f34fa791bc4dc5eaa4a, type: 3}
   visualScale: 0.8
+  visualHeight: 1.50
   symbolOffset: {x: 0, y: 1.48}
   spawnSfx: {fileID: 0}
   deathSfx: {fileID: 8300000, guid: 4927ccfcdeb1976428b7c97b682aa7f1, type: 3}

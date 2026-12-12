@@ -32,6 +32,7 @@ namespace PlantTouchZombie.Gameplay
         public ZombieSymbol FaceSymbols { get; private set; }
 
         private Transform visual;
+        private ZombieController controller;
         private Vector3 restPosition;
         private Vector3[] faceScales;
         private MaterialPropertyBlock properties;
@@ -48,6 +49,7 @@ namespace PlantTouchZombie.Gameplay
             // The cone's brim leaves the narrowest face, so it needs extra room.
             faceGrowth = data.zombieType == ZombieType.Conehead ? 1.4f : 1.25f;
             properties = new MaterialPropertyBlock();
+            controller = GetComponent<ZombieController>();
             FaceSymbols = GetComponent<ZombieSymbol>();
             visual = transform.Find("Visual");
             if (FaceSymbols == null || visual == null)
@@ -242,7 +244,9 @@ namespace PlantTouchZombie.Gameplay
                 Body.color = color;
                 return;
             }
-            float sway = walking ? Mathf.Sin(Time.time * 9f + phase) : 0f;
+            if (walking)
+                phase += Time.deltaTime * 9f * (controller != null ? controller.WalkAnimationRate : 1f);
+            float sway = walking ? Mathf.Sin(phase) : 0f;
             visual.localPosition = restPosition + Vector3.up * Mathf.Abs(sway) * 0.025f;
             visual.localRotation = Quaternion.Euler(0f, 0f, sway * 1.5f);
         }

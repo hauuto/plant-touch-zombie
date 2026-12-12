@@ -40,13 +40,14 @@ namespace PlantTouchZombie.Gameplay
             Vector2 local = new Vector2(0.19f, 0.47f);
             if (Data != null && Data.muzzleOffsets != null && Data.muzzleOffsets.Length > 0)
                 local = Data.muzzleOffsets[Mathf.Abs(index) % Data.muzzleOffsets.Length];
-            var p = transform.TransformPoint(local);
+            var p = (_sr != null ? _sr.transform : transform).TransformPoint(local);
             p.z = 0f;
             return p;
         }
 
         private SpriteRenderer _sr;
         private CabbageThrow _cabbage;
+        private GameObject _animatedVisual;
         private Animator _animator;
         private float _idlePhase;
         private float _aimAngle;
@@ -184,8 +185,22 @@ namespace PlantTouchZombie.Gameplay
             Data = data;
             transform.localScale = Vector3.one * heroScale;
 
-            _sr = GetComponent<SpriteRenderer>();
-            if (_sr == null) _sr = gameObject.AddComponent<SpriteRenderer>();
+            // Keep clip-driven transforms independent of gameplay movement and sway.
+            var visual = gameObject;
+            if (data.animateVisualTransform && data.animatorController != null)
+            {
+                if (_animatedVisual == null)
+                {
+                    _animatedVisual = new GameObject("AnimatedVisual");
+                    _animatedVisual.transform.SetParent(transform, false);
+                }
+                visual = _animatedVisual;
+            }
+            if (_animatedVisual != null) _animatedVisual.SetActive(visual == _animatedVisual);
+            var rootRenderer = GetComponent<SpriteRenderer>();
+            if (rootRenderer != null) rootRenderer.enabled = visual == gameObject;
+            _sr = visual.GetComponent<SpriteRenderer>();
+            if (_sr == null) _sr = visual.AddComponent<SpriteRenderer>();
             _sr.sprite = data.defaultSprite;
             _sr.color = data.tintColor;
             _sr.sortingOrder = sortingOrder;
@@ -198,8 +213,10 @@ namespace PlantTouchZombie.Gameplay
 
             if (data.animatorController != null)
             {
-                _animator = GetComponent<Animator>();
-                if (_animator == null) _animator = gameObject.AddComponent<Animator>();
+                var rootAnimator = GetComponent<Animator>();
+                if (rootAnimator != null && visual != gameObject) rootAnimator.runtimeAnimatorController = null;
+                _animator = visual.GetComponent<Animator>();
+                if (_animator == null) _animator = visual.AddComponent<Animator>();
                 _animator.runtimeAnimatorController = data.animatorController;
                 _animator.Rebind();
                 _animator.Play("Idle", 0, 0f);

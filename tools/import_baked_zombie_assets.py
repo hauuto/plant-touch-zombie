@@ -16,6 +16,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'unity/Assets'
 TARGET = ASSETS / 'PvZBakedSymbols'
+ARCHIVED = ROOT / 'art-source/PvZBakedSymbols'
 PREFIX = 'PvZ_All_18_Zombies_15Symbols/'
 
 
@@ -173,8 +174,14 @@ def main():
         staging.rename(TARGET)
 
     changed, rewritten_meta = [], []
+    archived_meta = 0
     for rel, expected in rows.items():
         path = TARGET / rel
+        if PurePosixPath(rel).parts[0] in {'01_Old_7', 'Docs'} and (ARCHIVED / PurePosixPath(rel).parts[0]).is_dir():
+            if rel.endswith('.meta'):
+                archived_meta += 1
+                continue
+            path = ARCHIVED / rel
         if not path.is_file():
             changed.append(rel)
             continue
@@ -195,7 +202,7 @@ def main():
         'zombie_types': 18, 'old_types': 7, 'new_types': 11,
         'visible_states': 25, 'total_states': 27, 'baked_symbol_pngs': 375,
         'hidden_state_pngs': hidden, 'reference_symbol_pngs': 15, 'preview_jpgs': 25,
-        'source_png_bytes_preserved': True, 'source_guids_preserved': 377,
+        'source_png_bytes_preserved': True, 'source_guids_preserved': 377 - archived_meta,
         'unity_reserialized_sidecars': len(rewritten_meta),
         'symbol_ids_and_unlock_levels_match_project': True,
         'zip_crc_checked_on_read': True,
