@@ -12,7 +12,8 @@
 | Font | Lilita One và Bangers đã có tệp OFL trong repo. Chưa tìm thấy tham chiếu tên font trong script hoặc scene. [Giấy phép font](fonts-license.md). |
 | Nhạc nền | Hai bản nền menu và gameplay được xuất từ cùng nguồn mainmusic.mo3 của PvZ_Assets. Chưa có biến thể nguồn được ghi nhận. OST chính thức có bản quyền và không đưa vào Git. [Nguồn asset](licenses.md). |
 | Phạm vi asset PvZ | Repo công khai có art/audio PvZ dùng trong phạm vi đồ án phi thương mại theo cho phép của giảng viên. Cần thay art/audio trước khi phát hành công khai hoặc thương mại ngoài phạm vi đó. [Giấy phép](licenses.md). |
-| FPS Android | THIẾU phép đo trên thiết bị Android thật với ~26 zombie đồng thời (xem [phone-test-checklist.md](phone-test-checklist.md)). Đo **thay thế trong Unity Editor** (Intel Iris Xe / D3D12, không phải FPS điện thoại): màn 3-3 (27 zombie) `avg 16.92 ms / p99 16.91 ms`, màn 3-5 (28 zombie) `avg 16.70 ms / p99 16.93 ms`, bộ nhớ texture `283.3 MB`. |
+| FPS Android | THIẾU phép đo trên thiết bị Android thật với ~26 zombie đồng thời (xem [phone-test-checklist.md](phone-test-checklist.md)). Đo **thay thế trong Unity Editor** (AG-21, Intel Iris Xe / D3D12, bị khóa vsync 60 Hz nên `avg ≈ p99 ≈ 16.7 ms` KHÔNG chứng minh dư tài nguyên hay FPS điện thoại): màn 3-3 (26 zombie đồng thời) `texMem 112.2 MB`, `avg 16.67 ms / p99 16.92 ms`; màn 3-5 (26 zombie đồng thời) `texMem 113.1 MB`, `avg 16.67 ms / p99 17.57 ms`. |
+| HouseEntry camera pan | Khi zombie vào nhà ở màn 1-1, camera lia sang trái vượt nhẹ mép ảnh nền 1400×600 làm lộ một dải hẹp nền skybox ở rìa trái màn hình ([AG-21 evidence](evidence/ag21/house_entry_gameover.jpg)). Không ảnh hưởng luồng GameOver hay nút chơi lại. |
 
 Catalog tải dữ liệu từng map khi vào màn chọn hoặc gameplay. Năm map vẫn được đóng gói vì nằm trong `Resources`. Giảm dung lượng APK bằng cách phân phối map riêng cần Addressables và chưa triển khai.
 
