@@ -43,7 +43,7 @@ Xem [triển khai Azure và yêu cầu tên miền](docs/deploy-azure.md), [hợ
 
 Giữ khóa trong môi trường backend hoặc `infra/.env` riêng và cấu hình Unity local. Không đưa khóa, file cấu hình thật hoặc APK có khóa dùng chung lên GitHub. Khóa nhúng trong APK có thể bị trích xuất, nên dùng khóa thử riêng cho bản demo.
 
-Ảnh baked cũ và hồ sơ gói nguồn nằm tại `art-source/PvZBakedSymbols/`. Xem [hướng dẫn bộ ảnh](docs/baked-zombie-assets.md).
+Phần lưu trữ bộ ảnh baked nằm tại `art-source/PvZBakedSymbols/`. Game hiện dùng `unity/Assets/ZombieAnimation/`, gồm ảnh lặn của Snorkel trong `Special/`. `tools/import_baked_zombie_assets.py` phục vụ lưu trữ và đối chiếu gói cũ. Xem [hồ sơ bộ ảnh](docs/baked-zombie-assets.md).
 
 ## Nhóm và giấy phép
 

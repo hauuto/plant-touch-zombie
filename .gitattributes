@@ -8,7 +8,6 @@
 *.fbx binary
 
 # Preserve supplied pack bytes, including CSV newlines, for archive verification after clone.
-unity/Assets/PvZBakedSymbols/** -text
 art-source/PvZBakedSymbols/** -text
 art-source/PvZBakedSymbols/Docs/Danh_sach_anh.csv whitespace=cr-at-eol
 
