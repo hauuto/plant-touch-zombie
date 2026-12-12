@@ -20,6 +20,14 @@ namespace PlantTouchZombie.Gameplay
         public const float GameplayFogAlpha = 0.62f;
         public const float FogDriftSpeed = 0.35f;
 
+        // Sorting order layering:
+        // - Decorative mist (4-1, 4-2, 4-3, 4-5) sits ABOVE background (0) and BELOW all zombie bodies (20..100) & symbols (25..106).
+        // - Gameplay occluder fog (4-4, 4-6 right 40%) sits ABOVE zombie symbols so obscured right-side symbols stay hidden.
+        // - Boss full-yard fog/spores overlay sits ABOVE gameplay fog.
+        public const int DecorativeMistSortingOrder = 15;
+        public const int GameplayFogSortingOrder = 440;
+        public const int BossGlobalOverlaySortingOrder = 450;
+
         public bool FogEnabled { get; set; }
         public bool DecorativeFogEnabled { get; set; }
         public float GlobalHideRemaining { get; private set; }
@@ -27,6 +35,7 @@ namespace PlantTouchZombie.Gameplay
         public bool IsAllHidden => GlobalHideRemaining > 0f;
         public bool ShouldShowFogOverlay => FogEnabled || DecorativeFogEnabled;
         public float ActiveFogAlpha => FogEnabled ? GameplayFogAlpha : (DecorativeFogEnabled ? DecorativeFogAlpha : 0f);
+        public int ActiveFogSortingOrder => FogEnabled ? GameplayFogSortingOrder : (DecorativeFogEnabled ? DecorativeMistSortingOrder : 0);
         public float DriftPhase { get; private set; }
 
         private GameObject _globalOverlay;
@@ -117,6 +126,8 @@ namespace PlantTouchZombie.Gameplay
                 _fogOverlay.transform.position = new Vector3(leftEdge + fogWidth * 0.5f + driftX, -0.5f + driftY, 0f);
                 _fogOverlay.transform.localScale = new Vector3(fogWidth, 8.2f, 1f);
                 _fogSr.color = new Color(0.74f, 0.80f, 0.86f, ActiveFogAlpha);
+                int fogSort = ActiveFogSortingOrder;
+                _fogSr.sortingOrder = fogSort;
                 _fogOverlay.SetActive(true);
 
                 // Secondary counter-drifting mist layer (subtle on decorative stages, richer on gameplay fog stages 4-4/4-6)
@@ -128,6 +139,7 @@ namespace PlantTouchZombie.Gameplay
                     _fogOverlayLayer2.transform.localScale = new Vector3(fogWidth * 0.96f, 7.6f, 1f);
                     float layer2Alpha = FogEnabled ? 0.34f : 0.12f;
                     _fogSr2.color = new Color(0.82f, 0.87f, 0.92f, layer2Alpha);
+                    _fogSr2.sortingOrder = fogSort + 1;
                     _fogOverlayLayer2.SetActive(true);
                 }
             }
@@ -146,7 +158,7 @@ namespace PlantTouchZombie.Gameplay
             _globalOverlay.transform.localScale = new Vector3(16f, 9f, 1f);
             _globalSr = _globalOverlay.AddComponent<SpriteRenderer>();
             _globalSr.sprite = GetWhiteSprite();
-            _globalSr.sortingOrder = 450;
+            _globalSr.sortingOrder = BossGlobalOverlaySortingOrder;
         }
 
         private void EnsureFogOverlay()
@@ -158,13 +170,13 @@ namespace PlantTouchZombie.Gameplay
             _fogSr = _fogOverlay.AddComponent<SpriteRenderer>();
             _fogSr.sprite = cloudSprite;
             _fogSr.color = new Color(0.74f, 0.80f, 0.86f, ActiveFogAlpha);
-            _fogSr.sortingOrder = 440;
+            _fogSr.sortingOrder = ActiveFogSortingOrder;
 
             _fogOverlayLayer2 = new GameObject("MapFogOverlayDrift");
             _fogSr2 = _fogOverlayLayer2.AddComponent<SpriteRenderer>();
             _fogSr2.sprite = cloudSprite;
             _fogSr2.color = new Color(0.82f, 0.87f, 0.92f, 0.25f);
-            _fogSr2.sortingOrder = 441;
+            _fogSr2.sortingOrder = ActiveFogSortingOrder + 1;
         }
 
         private static Sprite GetWhiteSprite()
