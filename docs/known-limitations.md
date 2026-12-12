@@ -20,3 +20,5 @@ Catalog tải dữ liệu từng map khi vào màn chọn hoặc gameplay. Năm 
 Hệ mặt trời và trồng cây phụ đang tắt theo mục 1 của tài liệu thiết kế. Mã, sprite và clip vẫn có trong repo. Đã gỡ `Sun_Idle`, `SunFlower_Idle`, `WallNut_Stage0` và `CherryBomb_Explode` khỏi `PvZUiAssets` cùng các tham chiếu art trồng cây tắt trong scene Gameplay. `PvZ_Tombstone` vẫn dùng cho nút chọn màn.
 
 Scene phát hành tắt trồng cây phụ. Khi bật và zombie gặp cây chắn, nhánh cắn vẫn phát âm thanh. Các animator zombie hiện thiếu state Eat nên zombie dùng Walk tại chỗ.
+
+Ba atlas UI, đạn và ký hiệu cần được tạo trong Unity theo [quy ước asset](asset-conventions.md). Atlas thân zombie phụ thuộc kiến trúc decal để các biến thể ký hiệu dùng chung texture thân. Chuyển đổi cần 18 ảnh thân sạch theo trạng thái và 11 bộ tọa độ vùng mặt. Clip bước đi cho 11 zombie mới còn cần lớp thân, tay và đầu.
