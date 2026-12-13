@@ -240,6 +240,8 @@ namespace PlantTouchZombie.EditorTools
             var basic = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/Basic.asset");
             var spawn = typeof(WaveSpawner).GetMethod("SpawnZombie", BindingFlags.NonPublic | BindingFlags.Instance);
             Require(game.levels.Count == 30, "Expected 30 stages");
+            var moving = CheckMovingPlantBites(spawn, basic);
+            while (moving.MoveNext()) yield return moving.Current;
             var ranged = CheckGargantuarThrow(spawn);
             while (ranged.MoveNext()) yield return ranged.Current;
             var defeat = CheckHouseEntry(spawn,basic);

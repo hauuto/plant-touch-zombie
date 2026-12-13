@@ -27,6 +27,43 @@ namespace PlantTouchZombie.EditorTools
             return z;
         }
 
+        static IEnumerator CheckMovingPlantBites(MethodInfo spawn, ZombieData basic)
+        {
+            var ws = game.waveSpawner;
+            game.StartLevel(8); // 2-3, mushrooms in lanes 2 and 4
+            game.StopAllCoroutines();
+            ws.StartLevel(game.levels[8], game.laneLayout, game.impZombieData, _ => game.symbolDatabase.GetById("circle"));
+            ws.StopSpawning();
+            yield return null;
+            var upper = SupportPlant.All.Single(p => p.Kind == SupportPlantKind.Hero && p.Lane == 1);
+            var lower = SupportPlant.All.Single(p => p.Kind == SupportPlantKind.Hero && p.Lane == 3);
+            float x = lower.transform.position.x + .35f;
+            ZombieController At(int lane) => (ZombieController)spawn.Invoke(ws,
+                new object[]{basic, lane, new Vector3(x,game.laneLayout.GetLaneY(lane),0)});
+            var zombie = At(3);
+            for (int i=0; i<10 && !zombie.IsEating; i++) yield return null;
+            Require(zombie.IsEating && lower.Hp < lower.MaxHp, "Expected bite in lane 4");
+            float hp = lower.Hp;
+            float oldX = zombie.transform.position.x;
+            game.OnSymbolRecognized("five");
+            Require(lower.Lane == 4 && !SupportPlant.FindBlocking(3,x) && !SupportPlant.FindBlocking(4,x)
+                && !SupportPlant.FindNearestAhead(4,x,2.4f), "Plant blocked combat mid-slide");
+            yield return null;
+            yield return null;
+            Require(!zombie.IsEating && zombie.transform.position.x < oldX && lower.Hp == hp, "Bite continued in empty lane");
+            ws.ClearAllZombies();
+            lower.GetComponent<PlantController>().StepTimersForTest(2f);
+            Require(SupportPlant.FindBlocking(4,x) == lower && !SupportPlant.FindBlocking(3,x), "Wrong blocker after arrival");
+            game.OnSymbolRecognized("two");
+            Require(!SupportPlant.FindBlocking(1,x) && !SupportPlant.FindBlocking(4,x), "Blocked during swap");
+            foreach (var p in new[]{upper, lower}) p.GetComponent<PlantController>().StepTimersForTest(2f);
+            Require(SupportPlant.FindBlocking(1,x) == lower && SupportPlant.FindBlocking(4,x) == upper, "Incorrect swap");
+            zombie = At(1);
+            for (int i=0; i<10 && !zombie.IsEating; i++) yield return null;
+            Require(zombie.IsEating && lower.Hp < hp && upper.Hp == upper.MaxHp, "Bite hit wrong mushroom after swap");
+            ws.ClearAllZombies();
+        }
+
         static IEnumerator CheckGargantuarThrow(MethodInfo spawn)
         {
             var data = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/Gargantuar.asset");

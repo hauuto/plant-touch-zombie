@@ -94,6 +94,8 @@ namespace PlantTouchZombie.Gameplay
         private float _lastMatchTime = -10f;
         private float _stunUntil;
         private Coroutine _countdown;
+        private UI.FirstLevelGuide _guide;
+        private bool _firstSceneStart = true;
         private int _strokesTotal;
         private int _strokesCorrect;
         private int _zombiesKilled;
@@ -254,6 +256,10 @@ namespace PlantTouchZombie.Gameplay
             }
             if (levels[levelIndex] == null) return;
 
+            if (_guide) _guide.Close();
+            bool enteringStage = _firstSceneStart || CurrentLevelIndex != levelIndex;
+            bool showGuide = enteringStage && UI.FirstLevelGuide.Supports(levels[levelIndex]);
+            _firstSceneStart = false;
             CurrentLevelIndex = levelIndex;
             _currentLevel = levels[levelIndex];
             Score = 0;
@@ -392,6 +398,24 @@ namespace PlantTouchZombie.Gameplay
                 waveSpawner.ReleaseLevelData();
                 StartCoroutine(UnloadPreviousMap());
             }
+            if (showGuide)
+            {
+                var hud = FindAnyObjectByType<UI.GameplayHUD>();
+                if (hud && hud.gameManager == this)
+                {
+                    IsPlaying = false;
+                    _guide = UI.FirstLevelGuide.Open(hud, BeginIntro);
+                    return;
+                }
+            }
+            BeginIntro();
+        }
+
+        private void BeginIntro()
+        {
+            _guide = null;
+            _levelStartTime = Time.time;
+            IsPlaying = true;
             _countdown = StartCoroutine(WaitForRecognizerThenStartIntro());
         }
 
@@ -1004,6 +1028,7 @@ namespace PlantTouchZombie.Gameplay
 
         private void OnDestroy()
         {
+            if (_guide) _guide.Close();
             _entry?.Dispose();
             _symbolVisibility.Cleanup();
         }

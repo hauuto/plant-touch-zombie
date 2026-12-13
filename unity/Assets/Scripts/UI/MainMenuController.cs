@@ -329,7 +329,6 @@ namespace PlantTouchZombie.UI
         {
             if (levelSelectPanel == null || _plantPickerPanel != null) return;
             Font font = cloudStatusText != null ? cloudStatusText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var ui = PvZUiAssets.Instance;
 
             _plantPickerPanel = new GameObject("PlantPickerPanel", typeof(RectTransform), typeof(Image));
             _plantPickerPanel.transform.SetParent(levelSelectPanel.transform.parent, false);
@@ -337,41 +336,29 @@ namespace PlantTouchZombie.UI
             panelRt.anchorMin = Vector2.zero; panelRt.anchorMax = Vector2.one;
             panelRt.offsetMin = Vector2.zero; panelRt.offsetMax = Vector2.zero;
             var dim = _plantPickerPanel.GetComponent<Image>();
-            dim.color = new Color(0.02f, 0.05f, 0.02f, 0.78f);
+            dim.color = new Color(0.02f, 0.05f, 0.02f, 0.40f);
 
-            // Centered SeedChooser board (aspect ~1.11, close to SeedChooser_Background 465x513 = 0.91 -> no distortion)
-            var boardGo = new GameObject("SeedChooserBoard", typeof(RectTransform), typeof(Image));
+            var boardGo = new GameObject("SeedChooserBoard", typeof(RectTransform), typeof(GuidePaper));
             boardGo.transform.SetParent(panelRt, false);
             var boardRt = (RectTransform)boardGo.transform;
             boardRt.anchorMin = new Vector2(0.5f, 0.5f);
             boardRt.anchorMax = new Vector2(0.5f, 0.5f);
             boardRt.pivot = new Vector2(0.5f, 0.5f);
             boardRt.sizeDelta = new Vector2(PlantPickerLayout.BoardWidth, PlantPickerLayout.BoardHeight);
-            var boardImg = boardGo.GetComponent<Image>();
-            if (ui != null && ui.seedChooserBackground != null)
-            {
-                boardImg.sprite = ui.seedChooserBackground;
-                boardImg.type = Image.Type.Simple;
-                boardImg.color = Color.white;
-            }
-            else
-            {
-                boardImg.sprite = PvZHudSkin.Wood();
-                boardImg.type = Image.Type.Sliced;
-            }
-
-            // Title bar at top of board
+            var titleBar = new GameObject("TitleBoard", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            titleBar.transform.SetParent(boardRt, false);
+            titleBar.rectTransform.anchorMin = titleBar.rectTransform.anchorMax = new Vector2(.5f,1f);
+            titleBar.rectTransform.sizeDelta = new Vector2(940f,100f);
+            titleBar.sprite = GuidePaper.ButtonSkin(false);
+            titleBar.type = Image.Type.Sliced;
+            titleBar.raycastTarget = false;
             var titleTextGo = new GameObject("TitleText", typeof(RectTransform), typeof(Text));
-            titleTextGo.transform.SetParent(boardRt, false);
+            titleTextGo.transform.SetParent(titleBar.transform, false);
             var ttRt = (RectTransform)titleTextGo.transform;
-            ttRt.anchorMin = new Vector2(0.05f, 1f);
-            ttRt.anchorMax = new Vector2(0.95f, 1f);
-            ttRt.pivot = new Vector2(0.5f, 1f);
-            ttRt.anchoredPosition = new Vector2(0f, -18f);
-            ttRt.sizeDelta = new Vector2(0f, 76f);
+            ttRt.sizeDelta = new Vector2(890f, 86f);
             _pickerTitleText = titleTextGo.GetComponent<Text>();
             _pickerTitleText.font = font;
-            PvZHudSkin.StyleText(_pickerTitleText, 34, new Color32(255, 224, 96, 255), TextAnchor.MiddleCenter);
+            PvZHudSkin.StyleText(_pickerTitleText, 46, new Color32(255, 248, 212, 255), TextAnchor.MiddleCenter);
 
             // Content container (populated dynamically as either 2 labeled rows for pairs or 4-col grid for single picks)
             var contentGo = new GameObject("PickerContent", typeof(RectTransform));
@@ -392,7 +379,9 @@ namespace PlantTouchZombie.UI
             statsRt.offsetMin = Vector2.zero;
             statsRt.offsetMax = Vector2.zero;
             var statsBg = statsGo.GetComponent<Image>();
-            statsBg.color = new Color(0.11f, 0.07f, 0.04f, 0.86f);
+            statsBg.sprite = PvZHudSkin.Rounded("pickerDetails", 64, 14, 2,
+                new Color32(255,244,203,255), new Color32(255,232,173,255), new Color32(190,140,74,255), 0f, false);
+            statsBg.type = Image.Type.Sliced;
             statsBg.raycastTarget = false;
 
             var statsTxtGo = new GameObject("StatsText", typeof(RectTransform), typeof(Text));
@@ -404,31 +393,30 @@ namespace PlantTouchZombie.UI
             stRt.offsetMax = new Vector2(-18f, -8f);
             _pickerStatsText = statsTxtGo.GetComponent<Text>();
             _pickerStatsText.font = font;
-            _pickerStatsText.fontSize = 21;
+            _pickerStatsText.fontSize = 32;
             _pickerStatsText.resizeTextForBestFit = true;
             _pickerStatsText.resizeTextMinSize = 15;
-            _pickerStatsText.resizeTextMaxSize = 22;
-            _pickerStatsText.alignment = TextAnchor.MiddleLeft;
-            _pickerStatsText.color = new Color32(255, 246, 214, 255);
+            _pickerStatsText.resizeTextMaxSize = 32;
+            _pickerStatsText.alignment = TextAnchor.MiddleCenter;
+            _pickerStatsText.color = new Color32(69, 37, 16, 255);
             _pickerStatsText.horizontalOverflow = HorizontalWrapMode.Wrap;
             _pickerStatsText.verticalOverflow = VerticalWrapMode.Truncate;
             _pickerStatsText.raycastTarget = false;
 
-            _pickerStartButton = CreatePickerActionButton(boardRt, "StartPickedButton", "BẮT ĐẦU", new Vector2(180f, PlantPickerLayout.BottomButtonsY), font, ConfirmPlantPicker, true);
-            CreatePickerActionButton(boardRt, "BackFromPickerButton", "QUAY LẠI", new Vector2(-180f, PlantPickerLayout.BottomButtonsY), font, ClosePlantPicker, false);
+            _pickerStartButton = CreatePickerActionButton(boardRt, "StartPickedButton", "BẮT ĐẦU", new Vector2(218f, PlantPickerLayout.BottomButtonsY), font, ConfirmPlantPicker, true);
+            CreatePickerActionButton(boardRt, "BackFromPickerButton", "QUAY LẠI", new Vector2(-218f, PlantPickerLayout.BottomButtonsY), font, ClosePlantPicker, false);
 
             _plantPickerPanel.SetActive(false);
         }
 
         private Button CreatePickerActionButton(RectTransform parent, string name, string label, Vector2 anchoredPos, Font font, UnityEngine.Events.UnityAction onClick, bool isPrimary)
         {
-            var ui = PvZUiAssets.Instance;
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
             var rt = (RectTransform)go.transform;
             rt.anchorMin = new Vector2(0.5f, 0f); rt.anchorMax = new Vector2(0.5f, 0f);
             rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = anchoredPos; rt.sizeDelta = new Vector2(300f, 78f);
+            rt.anchoredPosition = anchoredPos; rt.sizeDelta = new Vector2(354f, PlantPickerLayout.BottomButtonsHeight);
             var btn = go.GetComponent<Button>();
             var img = go.GetComponent<Image>();
             var lblGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
@@ -439,18 +427,11 @@ namespace PlantTouchZombie.UI
             var txt = lblGo.GetComponent<Text>();
             txt.font = font; txt.text = label;
 
-            if (isPrimary && ui != null && ui.seedChooserButton2 != null)
-            {
-                img.sprite = ui.seedChooserButton2;
-                img.type = Image.Type.Simple;
-                img.color = Color.white;
-                PvZHudSkin.StyleText(txt, 32, new Color32(255, 236, 128, 255), TextAnchor.MiddleCenter);
-                btn.gameObject.AddComponent<PressSquish>();
-            }
-            else
-            {
-                PvZHudSkin.StyleAnyButton(btn, 32);
-            }
+            img.sprite = GuidePaper.ButtonSkin(isPrimary);
+            img.type = Image.Type.Sliced;
+            btn.targetGraphic = img;
+            PvZHudSkin.StyleText(txt, 37, new Color32(255, 249, 218, 255), TextAnchor.MiddleCenter);
+            go.AddComponent<PressSquish>();
             btn.onClick.AddListener(onClick);
             return btn;
         }
@@ -533,7 +514,7 @@ namespace PlantTouchZombie.UI
                 gRt.anchorMin = Vector2.zero; gRt.anchorMax = Vector2.one;
                 gRt.offsetMin = Vector2.zero; gRt.offsetMax = Vector2.zero;
                 var grid = gGo.GetComponent<GridLayoutGroup>();
-                grid.cellSize = new Vector2(PlantPickerLayout.GridCardWidth, PlantPickerLayout.GridCardHeight);
+                grid.cellSize = PlantPickerLayout.GridCardSize(rule.candidates.Length);
                 grid.spacing = new Vector2(PlantPickerLayout.GridSpacingX, PlantPickerLayout.GridSpacingY);
                 grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
                 grid.constraintCount = rule.candidates.Length <= 3 ? 3 : 4;
@@ -541,7 +522,7 @@ namespace PlantTouchZombie.UI
 
                 for (int i = 0; i < rule.candidates.Length; i++)
                 {
-                    CreateSeedPacketCard(gRt, rule.candidates[i], font, new Vector2(PlantPickerLayout.GridCardWidth, PlantPickerLayout.GridCardHeight));
+                    CreateSeedPacketCard(gRt, rule.candidates[i], font, grid.cellSize);
                 }
             }
 
@@ -561,7 +542,11 @@ namespace PlantTouchZombie.UI
             var hdrTxt = hdrGo.GetComponent<Text>();
             hdrTxt.font = font;
             hdrTxt.text = headerText;
-            PvZHudSkin.StyleText(hdrTxt, 28, new Color32(255, 232, 128, 255), TextAnchor.MiddleCenter);
+            hdrTxt.fontSize = 26;
+            hdrTxt.fontStyle = FontStyle.Bold;
+            hdrTxt.alignment = TextAnchor.MiddleCenter;
+            hdrTxt.color = new Color32(59, 57, 18, 255);
+            hdrTxt.raycastTarget = false;
 
             var rowGo = new GameObject("RowCards_" + headerText, typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
             rowGo.transform.SetParent(parent, false);
@@ -584,7 +569,6 @@ namespace PlantTouchZombie.UI
 
         private void CreateSeedPacketCard(RectTransform parent, PlantType pType, Font font, Vector2 cardSize)
         {
-            var ui = PvZUiAssets.Instance;
             PlantData pd = _catalog != null ? _catalog.FindPlant(pType) : null;
             string pName = pd != null && !string.IsNullOrEmpty(pd.displayNameVi) ? pd.displayNameVi : pType.ToString();
 
@@ -595,20 +579,14 @@ namespace PlantTouchZombie.UI
             cardRt.localScale = Vector3.one;
 
             var cardImg = cardGo.GetComponent<Image>();
-            Sprite packetSprite = ui != null && ui.seedPacketNoSun != null ? ui.seedPacketNoSun : (ui != null ? ui.seedPacket : null);
-            if (packetSprite != null)
-            {
-                cardImg.sprite = packetSprite;
-                cardImg.type = Image.Type.Simple;
-                cardImg.color = Color.white;
-            }
-            else
-            {
-                cardImg.sprite = PvZHudSkin.Wood();
-                cardImg.type = Image.Type.Sliced;
-            }
-
+            cardImg.sprite = PvZHudSkin.Rounded("pickerCard",96,21,5,new Color32(247,255,217,255),
+                new Color32(222,234,171,255),new Color32(115,87,37,255),.12f,false);
+            cardImg.type = Image.Type.Sliced;
+            var shadow = cardGo.AddComponent<Shadow>();
+            shadow.effectDistance = new Vector2(0,-6);
+            shadow.effectColor = new Color32(80,52,13,72);
             var btn = cardGo.GetComponent<Button>();
+            btn.targetGraphic = cardImg;
             // No PressSquish on seed cards: selected cards stay strictly at scale 1.0 and never overlap neighbors.
 
             // Inner glow highlight strictly inside the card rect (zero protrusion)
@@ -618,16 +596,9 @@ namespace PlantTouchZombie.UI
             glowRt.anchorMin = Vector2.zero; glowRt.anchorMax = Vector2.one;
             glowRt.offsetMin = Vector2.zero; glowRt.offsetMax = Vector2.zero;
             var glowImg = glowGo.GetComponent<Image>();
-            if (ui != null && ui.seedChooserButton2Glow != null)
-            {
-                glowImg.sprite = ui.seedChooserButton2Glow;
-                glowImg.type = Image.Type.Simple;
-                glowImg.color = new Color(1f, 0.96f, 0.55f, 0.65f);
-            }
-            else
-            {
-                glowImg.color = new Color(1f, 0.9f, 0.25f, 0.30f);
-            }
+            glowImg.sprite = PvZHudSkin.Rounded("pickerChosen",96,21,8,new Color32(255,249,170,255),
+                new Color32(255,202,74,255),new Color32(45,117,31,255),.15f,false);
+            glowImg.type = Image.Type.Sliced;
             glowImg.raycastTarget = false;
             glowGo.SetActive(false);
 
@@ -661,7 +632,7 @@ namespace PlantTouchZombie.UI
             var txt = lblGo.GetComponent<Text>();
             txt.font = font;
             txt.fontStyle = FontStyle.Bold;
-            txt.fontSize = 23;
+            txt.fontSize = Mathf.RoundToInt(cardSize.x * .125f);
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = new Color32(34, 20, 8, 255);
             txt.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -673,11 +644,11 @@ namespace PlantTouchZombie.UI
             var badgeGo = new GameObject("SelectedBadge", typeof(RectTransform), typeof(Image));
             badgeGo.transform.SetParent(cardRt, false);
             var badgeRt = (RectTransform)badgeGo.transform;
-            badgeRt.anchorMin = new Vector2(0.08f, 0.84f);
-            badgeRt.anchorMax = new Vector2(0.92f, 0.99f);
+            badgeRt.anchorMin = new Vector2(0.08f, 0.835f);
+            badgeRt.anchorMax = new Vector2(0.92f, 0.975f);
             badgeRt.offsetMin = Vector2.zero; badgeRt.offsetMax = Vector2.zero;
             var badgeImg = badgeGo.GetComponent<Image>();
-            badgeImg.sprite = PvZHudSkin.Green();
+            badgeImg.sprite = GuidePaper.ButtonSkin(true);
             badgeImg.type = Image.Type.Sliced;
             badgeImg.raycastTarget = false;
 
@@ -689,7 +660,10 @@ namespace PlantTouchZombie.UI
             var badgeTxt = badgeTxtGo.GetComponent<Text>();
             badgeTxt.font = font;
             badgeTxt.text = "Đã chọn";
-            PvZHudSkin.StyleText(badgeTxt, 18, Color.white, TextAnchor.MiddleCenter);
+            badgeTxt.fontSize = Mathf.RoundToInt(cardSize.x * .105f);
+            badgeTxt.alignment = TextAnchor.MiddleCenter;
+            badgeTxt.color = Color.white;
+            badgeTxt.raycastTarget = false;
             badgeGo.SetActive(false);
 
             btn.onClick.AddListener(() => TogglePickedPlant(pType));
@@ -734,7 +708,7 @@ namespace PlantTouchZombie.UI
                 var img = kv.Value != null ? kv.Value.GetComponent<Image>() : null;
                 if (img != null)
                 {
-                    img.color = isSel ? Color.white : new Color(0.78f, 0.78f, 0.78f, 1f);
+                    img.color = isSel ? Color.white : new Color(.98f, .98f, .96f, 1f);
                 }
                 if (_pickerGlows.TryGetValue(kv.Key, out var glow) && glow != null)
                 {

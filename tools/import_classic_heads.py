@@ -1,4 +1,4 @@
-﻿"""Rebuild the shared head for Basic, Conehead, Buckethead, Pogo and Imp after import_zombie_heads.py."""
+﻿"""Rebuild the shared head for Basic, Conehead, Buckethead, Pogo, Imp and Newspaper after import_zombie_heads.py."""
 from pathlib import Path
 from zipfile import ZipFile
 from PIL import Image
@@ -105,7 +105,7 @@ if olive.exists():
 """
 target.write_text(text,newline='\n')
 meta(target,'NativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 11400000')
-for p in [base/'Prefabs/Basic_Animated_AN04.prefab',rigs/'Buckethead.asset',rigs/'Conehead.asset',rigs/'Pogo.asset',rigs/'Imp.asset']:
+for p in [base/'Prefabs/Basic_Animated_AN04.prefab',rigs/'Buckethead.asset',rigs/'Conehead.asset',rigs/'Pogo.asset',rigs/'Imp.asset',rigs/'Newspaper.asset']:
     raw=p.read_bytes()
     txt,n=re.subn(rb'(  headArt: .*?guid: )\w+',rb'\g<1>'+guid(target).encode(),raw)
     assert n==1

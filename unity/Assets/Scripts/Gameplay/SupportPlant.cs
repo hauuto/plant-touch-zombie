@@ -60,7 +60,11 @@ namespace PlantTouchZombie.Gameplay
         public static IReadOnlyList<SupportPlant> All => _all;
 
         public SupportPlantKind Kind { get; private set; }
-        public int Lane { get; private set; }
+        PlantController _hero;
+        int _fixedLane;
+        public int Lane => _hero ? _hero.CurrentLane : _fixedLane;
+        // A moving hero reserves its destination but only blocks zombies on arrival.
+        bool IsStandingIn(int lane) => Lane == lane && (!_hero || !_hero.IsSliding);
         public int Col { get; private set; }
         public float Hp { get; private set; }
         public float MaxHp { get; private set; }
@@ -81,7 +85,8 @@ namespace PlantTouchZombie.Gameplay
 
         public void Init(SupportPlantKind kind, int lane, int col, int sortingOrder, PlantContext ctx)
         {
-            Kind = kind; Lane = lane; Col = col; _ctx = ctx;
+            Kind = kind; _fixedLane = lane; Col = col; _ctx = ctx;
+            _hero = kind == SupportPlantKind.Hero ? GetComponent<PlantController>() : null;
             var spec = SupportPlantCatalog.Get(kind);
             MaxHp = Hp = spec.maxHp;
             IsAlive = true;
@@ -137,7 +142,7 @@ namespace PlantTouchZombie.Gameplay
             for (int i = 0; i < _all.Count; i++)
             {
                 var p = _all[i];
-                if (p == null || !p.IsAlive || p.Lane != lane || p.Kind == SupportPlantKind.CherryBomb) continue;
+                if (p == null || !p.IsAlive || !p.IsStandingIn(lane) || p.Kind == SupportPlantKind.CherryBomb) continue;
                 float px = p.transform.position.x;
                 if (px <= zombieX + 0.05f && zombieX - px <= reach && px > bestX) { best = p; bestX = px; }
             }
@@ -150,7 +155,7 @@ namespace PlantTouchZombie.Gameplay
             for (int i = 0; i < _all.Count; i++)
             {
                 var p = _all[i];
-                if (p == null || !p.IsAlive || p.Lane != lane) continue;
+                if (p == null || !p.IsAlive || !p.IsStandingIn(lane)) continue;
                 float d = zombieX - p.transform.position.x;
                 if (d >= -0.1f && d <= bestD) { best = p; bestD = d; }
             }
@@ -195,7 +200,7 @@ namespace PlantTouchZombie.Gameplay
             TakeBite(damage);
             if (!IsAlive) return;
             if (Kind == SupportPlantKind.Hero)
-                GetComponent<PlantController>().Daze(duration);
+                _hero.Daze(duration);
             else
                 _stunnedUntil = Mathf.Max(_stunnedUntil, Time.time + duration);
         }
