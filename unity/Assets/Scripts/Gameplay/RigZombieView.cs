@@ -93,6 +93,7 @@ namespace PlantTouchZombie.Gameplay
                     passenger = parts[rider];
                     passengerSign = Mark(56);
                 }
+                if (kind == ZombieType.BossShroomGargantuar) ApplyShroomSkin();
                 zombie.OnZombossBungeeImp += CueImp;
             }
             else { PrepareSpecial(data); AttachEquipment(data); }
@@ -158,6 +159,12 @@ namespace PlantTouchZombie.Gameplay
         {
             removed = true;
             if (passenger) passenger.enabled = passengerSign.enabled = false;
+            if (motion.authored)
+            {
+                RemovePart("passenger_body");
+                RemovePart("passenger_head");
+                return;
+            }
             if (zombie.ActiveThrow == null) Play("throw", .8f);
         }
         public override void DropHead()
@@ -182,11 +189,16 @@ namespace PlantTouchZombie.Gameplay
         internal Vector3 ThrowOrigin { get; private set; }
         internal float ThrowProgress => actionLength > 0 ? Mathf.Clamp01(1 - actionLeft / actionLength) : 1;
 
-        public void LaunchFrom(Vector3 world, Vector3 ground)
+        bool shroomLaunch;
+        internal bool IsShroomImpAirborne => shroomLaunch && actionLeft > 0 && action == "thrown";
+
+        public void LaunchFrom(Vector3 world, Vector3 ground, bool fromShroom = false)
         {
+            shroomLaunch = fromShroom;
+            if (fromShroom) ApplyShroomSkin();
             ThrowOrigin = ground;
             launch = transform.InverseTransformPoint(world);
-            Play("thrown", .43f);
+            Play("thrown", fromShroom ? .66f : .43f);
         }
         void Play(string name, float seconds)
         {
@@ -292,7 +304,10 @@ namespace PlantTouchZombie.Gameplay
                     offset.y -= .085f * Mathf.Sin(Mathf.PI * dive / .34f);
             }
             if (name == "thrown")
-                offset += launch * (1-u) + Vector3.up * (.6f * Mathf.Sin(u * Mathf.PI) - .7f);
+            {
+                float lift = shroomLaunch ? 4 * u * (1-u) * 1.45f : .6f * Mathf.Sin(u * Mathf.PI);
+                offset += launch * (1-u) + Vector3.up * (lift - .7f);
+            }
             if (kind == ZombieType.BossShark)
             {
                 dive = Mathf.MoveTowards(dive, zombie.IsSubmerged || dead ? 1 : 0, dt * 3);

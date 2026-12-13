@@ -56,10 +56,13 @@ namespace PlantTouchZombie.Editor
                 Check($"StatsPanelClean_{c.label}", statsClean,
                     $"stats={Fmt(statsRect)}, overlapsContent={statsRect.Overlaps(content)}, overlapsButtons={statsRect.Overlaps(buttonsRect)}");
 
-                var trio = PlantPickerLayout.ComputeGridLayout(c.w, c.h, 3, selectedIndex: 2);
+                bool showStats = PlantPickerLayout.ShowStats(1, 6);
+                var trioContent = PlantPickerLayout.GetContentRect(board, showStats);
+                var trio = PlantPickerLayout.ComputeGridLayout(c.w, c.h, 3, selectedIndex: 2, showStats: showStats);
                 int trioOverlaps = CountOverlaps(trio, out string trioOverlapDetail);
-                bool trioInside = AllInside(content, trio, out string trioOutDetail);
-                Check($"Grid_1_6_{c.label}", trio.Count == 3 && trioOverlaps == 0 && trioInside,
+                bool trioInside = AllInside(trioContent, trio, out string trioOutDetail);
+                Check($"Grid_1_6_{c.label}", !showStats && !trioContent.Overlaps(buttonsRect)
+                    && trio.Count == 3 && trioOverlaps == 0 && trioInside,
                     $"rects={trio.Count}, overlaps={trioOverlaps} {trioOverlapDetail}, inside={trioInside} {trioOutDetail}");
 
                 // 3-5 Pair (4 Straight + 2 Lob), selected Straight[1] & Lob[0]

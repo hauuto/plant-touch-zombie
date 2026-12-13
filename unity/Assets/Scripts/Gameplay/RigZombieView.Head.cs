@@ -12,10 +12,25 @@ namespace PlantTouchZombie.Gameplay
         int markIndex;
         public bool SplitBucket => kind==ZombieType.Buckethead && rig.headArt && rig.headArt.Classic;
 
+        void ApplyShroomSkin()
+        {
+            // Vertex colours clamp at 1. A per-renderer tint lifts blue without changing shared sprites.
+            var skin = new MaterialPropertyBlock();
+            skin.SetColor("_Color", new Color(1.06f, .66f, 1.34f, 1));
+            face.SetPropertyBlock(skin);
+            if (passenger) passenger.SetPropertyBlock(skin);
+            if (kind != ZombieType.Imp) return;
+            if (neckSkin) neckSkin.SetPropertyBlock(skin);
+            Part("zombie_imp_innerarm_lower")?.SetPropertyBlock(skin);
+            Part("zombie_outerarm_lower")?.SetPropertyBlock(skin);
+        }
+
         void BindHead()
         {
             var art = rig.headArt;
             if (!art) return;
+            // The mushroom boss already has a neck and a separate hat brim in its animation.
+            if (motion.authored && art.Classic) return;
             // DuckyTube already animates its own neck between the collar and jaw.
             if (kind == ZombieType.DuckyTube) return;
             if (kind == ZombieType.Balloon)
@@ -81,14 +96,14 @@ namespace PlantTouchZombie.Gameplay
                 renderer.color = tint;
             }
             Fit(face,art.Selected);
-            face.color = tint * art.SkinTint;
+            face.color = shroomLaunch ? tint : tint * art.SkinTint;
             if (art.UseOlive) center += turn*Vector3.up*(22*scale.y);
             if (kind == ZombieType.Pogo || kind == ZombieType.Imp || kind == ZombieType.Newspaper)
             {
                 // Track the jaw throughout both walk and attack clips.
                 // Track 3 on these rigs is a leg or lower body, not the collar.
                 Fit(neckSkin, art.neck);
-                neckSkin.color = tint * art.SkinTint;
+                neckSkin.color = face.color;
             }
             else
             {
@@ -129,10 +144,38 @@ namespace PlantTouchZombie.Gameplay
             Sign.transform.localScale = Vector3.one*(art.Ink(markIndex,radius)*unit);
         }
 
+        // Use each animated head's pose and opacity, leaving the brim and spores on their own tracks.
+        void FitClassicLayer(SpriteRenderer head, SpriteRenderer mark)
+        {
+            if (!head || !head.enabled) return;
+            var style = rig.headArt;
+            var layer = style.Selected;
+            var tr = head.transform;
+            float height = head.sprite.bounds.size.y * tr.localScale.y;
+            float unit = height / layer.Height;
+            head.sprite = layer.Image;
+            if (kind != ZombieType.BossShroomGargantuar) head.color *= style.SkinTint;
+            tr.localScale = Vector3.one * height;
+            bool underBrim = head == face && !missing.Contains("brim_front");
+            if (head == face) tr.localPosition += tr.localRotation * Vector3.down * (.11f * height);
+            Vector2 center = style.MarkCenter - layer.offset;
+            if (underBrim) center.y -= layer.Height * .10f;
+            mark.transform.localPosition = tr.localPosition + tr.localRotation *
+                (Vector3)(center * unit);
+            float radius = style.safeRadius * (underBrim ? .67f : 1f);
+            mark.transform.localScale = Vector3.one * (style.Ink(markIndex, radius) * unit);
+        }
+
         // Keep the existing animation's centre and size for the door and parachute rigs.
         void FitAuthoredHead(Color tint)
         {
             var art = rig.headArt;
+            if (art.Classic)
+            {
+                FitClassicLayer(face, Sign);
+                FitClassicLayer(passenger, passengerSign);
+                return;
+            }
             neckSkin.enabled = face.enabled;
             if (!face.enabled) return;
             var tr = face.transform;

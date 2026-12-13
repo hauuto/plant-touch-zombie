@@ -235,7 +235,7 @@ namespace PlantTouchZombie.Gameplay
             if (go != null) Destroy(go);
         }
 
-        private static Texture2D CreateSoftCircleTexture()
+        internal static Texture2D CreateSoftCircleTexture()
         {
             const int size = 32;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);

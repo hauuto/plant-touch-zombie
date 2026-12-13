@@ -41,7 +41,8 @@ namespace PlantTouchZombie.UI
         private Text _pickerTitleText;
         private Text _pickerStatsText;
         private Button _pickerStartButton;
-        private Transform _pickerGridRoot;
+        private RectTransform _pickerGridRoot;
+        private GameObject _pickerStatsPanel;
         private int _pickerMap;
         private int _pickerStage;
         private PlantType _focusedPickerPlant;
@@ -372,6 +373,7 @@ namespace PlantTouchZombie.UI
 
             // Plant Picker detail stats strip (between action buttons and card grid)
             var statsGo = new GameObject("PlantStatsPanel", typeof(RectTransform), typeof(Image));
+            _pickerStatsPanel = statsGo;
             statsGo.transform.SetParent(boardRt, false);
             var statsRt = (RectTransform)statsGo.transform;
             statsRt.anchorMin = new Vector2(PlantPickerLayout.StatsAnchorMinX, PlantPickerLayout.StatsAnchorMinY);
@@ -444,6 +446,10 @@ namespace PlantTouchZombie.UI
             if (rule == null) { StartGameplayScene(map, stage); return; }
 
             if (_pickerTitleText != null) _pickerTitleText.text = rule.promptVi;
+            bool showStats = PlantPickerLayout.ShowStats(map, stage);
+            _pickerStatsPanel.SetActive(showStats);
+            _pickerGridRoot.anchorMin = new Vector2(PlantPickerLayout.ContentAnchorMinX,
+                PlantPickerLayout.ContentBottom(showStats));
 
             _pickerSelected.Clear();
             var saved = MapProgress.LoadPickedPlants(map, stage);
@@ -719,7 +725,7 @@ namespace PlantTouchZombie.UI
                     badge.SetActive(isSel);
                 }
             }
-            if (_pickerStatsText != null && _catalog != null)
+            if (_pickerStatsText != null && _pickerStatsPanel.activeSelf && _catalog != null)
             {
                 PlantData focusedData = _catalog.FindPlant(_focusedPickerPlant);
                 if (focusedData == null && _pickerSelected.Count > 0)

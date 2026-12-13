@@ -39,6 +39,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 12cf454f43e7f281d09c30eb93f8a89e, type: 3}
   - {fileID: 21300000, guid: 8359aa6810fd158c02ccee998325e1da, type: 3}
   - {fileID: 21300000, guid: 5225c64220b1505bebb69e67ea80a1ed, type: 3}
+  headArt: {fileID: 11400000, guid: 28fe83c503e12cefa2a2c3a9b2bcbee7, type: 2}
   headSprite: {fileID: 21300000, guid: c39e0da2915067b9055488d777f7e62a, type: 3}
   symbolSprites:
   - {fileID: 21300000, guid: 9700c980a76b6fd9036f74ddd630f87e, type: 3}

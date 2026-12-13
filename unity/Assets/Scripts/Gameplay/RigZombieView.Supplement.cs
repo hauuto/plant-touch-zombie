@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using PlantTouchZombie.Data;
@@ -182,8 +182,8 @@ namespace PlantTouchZombie.Gameplay
                 case ZombieType.BossZomboss: return zombie.IsEating ? "stomp" : walking ? "step" : "idle";
                 case ZombieType.BossShark: return underwater ? "submerged" : zombie.IsEating ? "bite" : "surface_swim";
                 case ZombieType.Bungee: if (inAir) return "airborne"; break;
-                case ZombieType.BossFogGargantuar:
-                case ZombieType.BossShroomGargantuar: return zombie.IsEating ? "stagger" : "walk";
+                case ZombieType.BossFogGargantuar: return zombie.IsEating ? "stagger" : "walk";
+                case ZombieType.BossShroomGargantuar: return "walk"; // Base pose for the procedural bite.
             }
             return zombie.IsEating ? "eat" : "walk";
         }
@@ -206,7 +206,8 @@ namespace PlantTouchZombie.Gameplay
                 frame = Mathf.Lerp(start,count-1,1-actionLeft/actionLength);
             }
             else if (key == "windup") frame = Mathf.Min(count-1, frame + dt * motion.fps);
-            else if (walking || inAir || zombie.IsEating || key == "idle" || kind == ZombieType.BossShark)
+            else if ((walking || inAir || zombie.IsEating || key == "idle" || kind == ZombieType.BossShark)
+                     && !(kind == ZombieType.BossShroomGargantuar && zombie.IsEating))
             {
                 bool steps = key == "walk" || key == "step";
                 float rate = steps ? Mathf.Clamp(zombie.VisualWalkSpeed/.38f, .15f,1.65f) : 1;
@@ -249,6 +250,8 @@ namespace PlantTouchZombie.Gameplay
                     sx *= rig.parts[from.i].bounds.size.x / rig.parts[sprite].bounds.size.x;
                     sy *= rig.parts[from.i].bounds.size.y / rig.parts[sprite].bounds.size.y;
                 }
+                if (label == "weapon" && kind == ZombieType.BossShroomGargantuar)
+                    layer.sortingOrder = i;
                 layer.sprite = rig.parts[sprite];
                 layer.transform.SetLocalPositionAndRotation(position,Quaternion.Euler(0,0,Mathf.LerpAngle(from.r,to.r,blend)));
                 layer.transform.localScale = new Vector3(sx,sy,1);
@@ -256,7 +259,111 @@ namespace PlantTouchZombie.Gameplay
                 tint.a *= Mathf.Lerp(from.a,to.a,blend);
                 layer.color = tint;
             }
+            if (kind == ZombieType.BossShroomGargantuar) PoseShroomBite(dt);
             if (rig.headArt) FitAuthoredHead(color);
+        }
+
+        float shroomReach, shroomPhase;
+        SpriteRenderer morsel;
+
+        // Both arms use the same clock as the plant's hit feedback. Keep the legs planted.
+        void PoseShroomBite(float dt)
+        {
+            if (morsel) morsel.enabled = false;
+            if (dead) return;
+            if (zombie.IsEating)
+            {
+                shroomReach = Mathf.Clamp01(zombie.ShroomBiteTime / ZombieController.ShroomReachSeconds);
+                shroomPhase = Mathf.Repeat(Mathf.Max(0, zombie.ShroomBiteTime - ZombieController.ShroomReachSeconds),
+                    2 * ZombieController.ChompSeconds) / ZombieController.ChompSeconds;
+            }
+            else shroomReach = Mathf.MoveTowards(shroomReach, 0, dt / .23f);
+            if (shroomReach <= 0) return;
+
+            float blend = Mathf.SmoothStep(0,1,shroomReach);
+            float t = shroomPhase;
+            // One continuous loop: pick up at phase 0, strike at 1, return at 2.
+            float lift = .5f - .5f * Mathf.Cos(Mathf.PI*t);
+            float windup = .5f + .5f * Mathf.Cos(Mathf.PI*(t-.51f));
+            float punch = t < 1 ? Mathf.SmoothStep(0,1,(t-.48f)/.52f)
+                                : Mathf.SmoothStep(1,0,(t-1)/.71f);
+            float nod = lift * lift;
+            Vector3 hip = new Vector3(0,.88f);
+            var turn = Quaternion.Euler(0,0,blend * (10 + 6*punch + 3*nod));
+            Vector3 Lean(Vector3 p) => hip + turn * (p-hip);
+            for (int i=0; i<parts.Length; i++)
+            {
+                var tr = parts[i].transform;
+                switch (motion.names[i])
+                {
+                    case "torso": case "passenger_body": case "passenger_head": case "shoulder_cluster":
+                    case "head": case "cap_back": case "brim_front": case "glow":
+                        tr.localPosition = Lean(tr.localPosition);
+                        tr.localRotation *= turn;
+                        break;
+                    case "weapon":
+                        // Rest the pole along the back while both hands are in use.
+                        if (blend > .5f) parts[i].sortingOrder = -1;
+                        tr.localPosition = Vector3.Lerp(tr.localPosition, new Vector3(.50f,.93f), blend);
+                        tr.localRotation = Quaternion.Slerp(tr.localRotation,Quaternion.Euler(0,0,-74),blend);
+                        break;
+                }
+            }
+
+            // In this left-facing rig the far hand appears on the left of the screen.
+            float x = zombie.ShroomTargetX;
+            Vector3 mouth = face.transform.localPosition + new Vector3(-.155f,-.29f);
+            Vector3 scoop = Vector3.Lerp(new Vector3(Mathf.Min(x-.18f,-.42f),.9f),mouth,lift);
+            scoop.x -= .14f * Mathf.Sin(lift * Mathf.PI);
+            Vector3 ready = new Vector3(-.10f-.105f*windup,1.12f+.32f*windup);
+            Vector3 fist = Vector3.Lerp(ready,new Vector3(x+.15f,.90f),punch);
+            fist.x -= .095f * Mathf.Sin(punch * Mathf.PI);
+            PoseShroomArm(false,Lean(new Vector3(-.18f,1.59f)),scoop,blend);
+            PoseShroomArm(true,Lean(new Vector3(.29f,1.58f)),fist,blend);
+
+            var leftHand = Part("hand_far");
+            if (zombie.IsEating && t < 1.08f && leftHand.enabled && Part("cap_back").sprite)
+            {
+                if (!morsel) morsel = Layer("Mushroom bite", 21);
+                morsel.enabled = true;
+                morsel.sprite = Part("cap_back").sprite;
+                morsel.color = face.color;
+                morsel.transform.localPosition = leftHand.transform.localPosition + new Vector3(.065f,.09f);
+                morsel.transform.localRotation = Quaternion.Euler(0,0,-20+40*lift);
+                float size = .21f * Mathf.SmoothStep(0,1,t/.18f) * (1-Mathf.SmoothStep(0,1,(t-.84f)/.24f));
+                morsel.transform.localScale = Vector3.one * (size / morsel.sprite.bounds.size.x);
+            }
+        }
+
+        // Keep the elbow below the palm as it rises, without switching IK branches.
+        void PoseShroomArm(bool near, Vector3 shoulder, Vector3 palm, float blend)
+        {
+            var upper = Part(near ? "upper_arm_near" : "upper_arm_far").transform;
+            var lower = Part(near ? "forearm_near" : "forearm_far").transform;
+            var hand = Part(near ? "hand_near" : "hand_far").transform;
+            Vector3 delta = palm - shoulder;
+            float length = Mathf.Max(.001f,delta.magnitude);
+            Vector3 axis = delta / length;
+            const float arm = .43f, forearm = .49f;
+            float along = Mathf.Clamp((arm*arm-forearm*forearm+length*length)/(2*length),0,arm);
+            float arc = Mathf.Sqrt(Mathf.Max(0,arm*arm-along*along));
+            Vector3 elbow = shoulder + axis*along + new Vector3(-axis.y,axis.x) * arc;
+            void PlaceBone(Transform part, Vector3 pos, Vector3 direction, float correction)
+            {
+                float angle = Mathf.Atan2(direction.x,-direction.y) * Mathf.Rad2Deg + correction;
+                part.localPosition = Vector3.Lerp(part.localPosition,pos,blend);
+                part.localRotation = Quaternion.Slerp(part.localRotation,Quaternion.Euler(0,0,angle),blend);
+            }
+            PlaceBone(upper,(shoulder+elbow)*.5f,elbow-shoulder,12);
+            PlaceBone(lower,Vector3.Lerp(elbow,palm,.41f),palm-elbow,6);
+            PlaceBone(hand,palm,palm-elbow,0);
+            hand.localScale = Vector3.Scale(hand.localScale,new Vector3(near ? 1+.12f*blend : 1,1-blend*(near ? .30f : .16f),1));
+            if (near)
+            {
+                var sleeve = Part("sleeve").transform;
+                sleeve.localPosition = upper.localPosition + upper.localRotation * Vector3.up * .05f;
+                sleeve.localRotation = upper.localRotation;
+            }
         }
     }
 }

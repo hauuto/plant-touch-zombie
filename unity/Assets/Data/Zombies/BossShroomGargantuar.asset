@@ -29,9 +29,9 @@ MonoBehaviour:
   hopHeight: 0.55
   hopAirTime: 0.55
   hopGroundTime: 0.16
-  canThrowImps: 0
+  canThrowImps: 1
   throwHpThreshold: 5
-  throwImpCount: 3
+  throwImpCount: 1
   faceVisualPrefab: {fileID: 1000, guid: 97ad45e566bc5bbb97f38c11186e14fb, type: 3}
   bakedVisuals: {fileID: 0}
   motionRig: {fileID: 11400000, guid: 9c3ab09b08b220a192e517b19a131357, type: 2}
