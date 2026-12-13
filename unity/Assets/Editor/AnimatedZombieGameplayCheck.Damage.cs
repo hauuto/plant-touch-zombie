@@ -395,7 +395,7 @@ namespace PlantTouchZombie.EditorTools
         static IEnumerator RecordDamage(ZombieData[] types,MethodInfo spawn)
         {
             Directory.CreateDirectory(Path.Combine(Output,"damage-frames"));
-            game.StartLevel(0);
+            StartCheckedLevel(0);
             game.StopAllCoroutines();
             game.waveSpawner.StartLevel(game.levels[0],game.laneLayout,game.impZombieData,_=>game.symbolDatabase.GetById("wave"));
             game.waveSpawner.StopSpawning();
