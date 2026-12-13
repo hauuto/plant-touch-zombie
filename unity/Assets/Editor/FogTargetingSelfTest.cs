@@ -86,8 +86,9 @@ namespace PlantTouchZombie.Editor
                 Check("C1_HiddenZombieInFogNotTargeted", c1,
                     $"hp={zFog.CurrentHp}, pending={zFog.PendingIncomingDamage}, mistakes={gm.Mistakes} (exp {mistakesBefore + 1})");
 
-                // Clear stun before next case
+                // Clear stun and plant daze before next case
                 typeof(GameManager).GetField("_stunUntil", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(gm, 0f);
+                typeof(PlantController).GetField("_dazeUntil", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(pc, 0f);
 
                 // C2: 2 zombies with same symbol (zFog inside fog, zVis outside fog at x=-1.0) -> ONLY zVis is targeted
                 var zVis = MakeZombie("Z_OutsideFog", -1.0f);
