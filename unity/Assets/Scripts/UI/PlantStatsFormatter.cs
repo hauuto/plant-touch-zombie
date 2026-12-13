@@ -17,7 +17,7 @@ namespace PlantTouchZombie.UI
 
             var sb = new StringBuilder();
             sb.Append("Sát thương: ").Append(data.damage);
-            sb.Append(" | Đạn: ").Append(data.projectileStyle == ProjectileStyle.Lob ? "Vòng cung" : "Thẳng");
+            sb.Append(" | Đạn: ").Append(data.projectileStyle == ProjectileStyle.Lob ? "Ném vòng cung" : "Bắn thẳng");
 
             if (data.maxMatchingTargets > 1)
             {
@@ -37,7 +37,7 @@ namespace PlantTouchZombie.UI
             }
             if (data.adjacentLaneSplash > 0)
             {
-                effects.Add($"Lan 2 làn kề ({data.adjacentLaneSplash} ST)");
+                effects.Add($"Lan sang 2 hàng bên cạnh ({data.adjacentLaneSplash} ST)");
             }
 
             if (effects.Count > 0)
@@ -45,9 +45,7 @@ namespace PlantTouchZombie.UI
                 sb.Append(" | Hiệu ứng: ").Append(string.Join(", ", effects));
             }
 
-            sb.Append(data.laneBound
-                ? " | Bám làn: Có (vẽ I, 2-5 để đổi làn)"
-                : " | Bám làn: Không");
+            sb.Append(" | Phạm vi: ").Append(data.laneBound ? "Chỉ cùng hàng" : "Mọi hàng");
 
             return sb.ToString();
         }
@@ -58,15 +56,15 @@ namespace PlantTouchZombie.UI
 
             if (data.laneBound && data.projectileStyle == ProjectileStyle.Lob)
             {
-                return "Bắn bào tử vòng cung cùng làn và lan 2 làn kề; vẽ I hoặc 2-5 để chuyển làn.";
+                return "Ném bào tử vào zombie cùng hàng. Vẽ I hoặc số từ 2 đến 5 để đổi hàng.";
             }
             if (data.laneBound)
             {
-                return "Bắn thẳng sát thương cao trên làn đang đứng; vẽ I hoặc 2-5 để chuyển làn.";
+                return "Gây sát thương cao cho zombie cùng hàng. Vẽ I hoặc số từ 2 đến 5 để đổi hàng.";
             }
             if (data.projectileStyle == ProjectileStyle.Lob && data.extraSplashTargets > 0)
             {
-                return "Ném cầu qua vật cản, trúng cả làn nước và gây sát thương lan quanh mục tiêu.";
+                return "Ném cầu qua vật cản, trúng cả zombie dưới nước và gây sát thương lan quanh mục tiêu.";
             }
             if (data.projectileStyle == ProjectileStyle.Lob)
             {
@@ -88,7 +86,7 @@ namespace PlantTouchZombie.UI
             {
                 return "Bắn thẳng sát thương cao, hạ nhanh zombie giáp dày và mục tiêu trên không.";
             }
-            return "Bắn thẳng linh hoạt mọi làn, trúng cả zombie bay trên không.";
+            return "Bắn được cả zombie trên mặt đất và trên không.";
         }
 
         public static string FormatFullPanelText(PlantData data)

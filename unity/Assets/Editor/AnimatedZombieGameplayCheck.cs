@@ -21,6 +21,21 @@ namespace PlantTouchZombie.EditorTools
         static string error = "";
         static int frame;
         static GameManager game;
+
+        static void StartCheckedLevel(int index)
+        {
+            game.StartLevel(index);
+            var guide = UnityEngine.Object.FindAnyObjectByType<UI.FirstLevelGuide>();
+            if (!guide) return;
+            var next = guide.transform.Find("Next").GetComponent<UnityEngine.UI.Button>();
+            int pages = index == 0 ? 3 : 1;
+            for (int page = 0; page < pages; page++)
+            {
+                Require(!game.IsPlaying && next.isActiveAndEnabled, "Gameplay started before guide confirmation");
+                next.onClick.Invoke();
+            }
+            Require(game.IsPlaying && !guide.isActiveAndEnabled, "Guide did not start gameplay");
+        }
         static string Output => Environment.GetEnvironmentVariable("PTZ_ANIMATION_OUTPUT")
             ?? Path.GetFullPath("../.utmp/animation-gameplay");
         static AnimatedZombieGameplayCheck()
@@ -233,13 +248,15 @@ namespace PlantTouchZombie.EditorTools
         {
             yield return null;
             game = UnityEngine.Object.FindAnyObjectByType<GameManager>();
-            game.StopAllCoroutines(); game.StartLevel(0); game.StopAllCoroutines();
+            game.StopAllCoroutines(); StartCheckedLevel(0); game.StopAllCoroutines();
             game.waveSpawner.StartLevel(game.levels[0], game.laneLayout, game.impZombieData,
                 _ => game.symbolDatabase.GetById("circle"));
             game.waveSpawner.StopSpawning(); game.waveSpawner.ClearAllZombies();
             var basic = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/Basic.asset");
             var spawn = typeof(WaveSpawner).GetMethod("SpawnZombie", BindingFlags.NonPublic | BindingFlags.Instance);
             Require(game.levels.Count == 30, "Expected 30 stages");
+            var moving = CheckMovingPlantBites(spawn, basic);
+            while (moving.MoveNext()) yield return moving.Current;
             var ranged = CheckGargantuarThrow(spawn);
             while (ranged.MoveNext()) yield return ranged.Current;
             var defeat = CheckHouseEntry(spawn,basic);
@@ -309,7 +326,7 @@ namespace PlantTouchZombie.EditorTools
             var duck = types.Single(d => d.zombieType == ZombieType.DuckyTube);
             foreach (int index in new[] { 12, 18 })
             {
-                game.StartLevel(index);
+                StartCheckedLevel(index);
                 game.StopAllCoroutines();
                 game.waveSpawner.StartLevel(game.levels[index], game.laneLayout, game.impZombieData,
                     _ => game.symbolDatabase.GetById("wave"));
@@ -441,7 +458,7 @@ namespace PlantTouchZombie.EditorTools
                 game.waveSpawner.ClearAllZombies();
                 yield return null;
             }
-            game.StartLevel(0); game.StopAllCoroutines();
+            StartCheckedLevel(0); game.StopAllCoroutines();
             game.waveSpawner.StartLevel(game.levels[0], game.laneLayout, game.impZombieData, _ => game.symbolDatabase.GetById("wave"));
             game.waveSpawner.StopSpawning();
             var roster = types.Where(d => d != basic).OrderBy(d => d.zombieType).ToArray();
@@ -784,7 +801,7 @@ namespace PlantTouchZombie.EditorTools
                 canvas.planeDistance = 1;
                 foreach (int level in new[]{0,6,12,18,24})
                 {
-                    game.StartLevel(level); game.StopAllCoroutines();
+                    StartCheckedLevel(level); game.StopAllCoroutines();
                     hud.gameOverPanel.SetActive(false);
                     game.waveSpawner.StartLevel(game.levels[level],game.laneLayout,game.impZombieData,
                         _=>game.symbolDatabase.GetById("circle"));

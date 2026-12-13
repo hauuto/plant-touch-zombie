@@ -86,8 +86,8 @@ for key,name in [('06_football','Football'),('07_gargantuar','Gargantuar'),('10_
 link(rigs/'DuckyTube.asset',out/'DuckyTube.asset')
 link(rigs/'Balloon.asset',out/'Balloon.asset')
 link(rigs/'Pogo.asset',out/'Classic.asset')
-link(rigs/'Imp.asset',out/'Classic.asset')
-for name in ('Conehead','Buckethead','Newspaper','BombCart'):
+for name in ('Imp','Newspaper'): link(rigs/(name+'.asset'),out/'Classic.asset')
+for name in ('Conehead','Buckethead','BombCart'):
     link(rigs/(name+'.asset'),out/('Football.asset' if name == 'BombCart' else 'Snorkel.asset'))
 for name in ('Bungee','ScreenDoor'):
     link(rigs/'Supplement'/(name+'.asset'),out/'Snorkel.asset')

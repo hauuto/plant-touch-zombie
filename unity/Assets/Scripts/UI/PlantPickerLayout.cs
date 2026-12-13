@@ -10,24 +10,24 @@ namespace PlantTouchZombie.UI
     /// </summary>
     public static class PlantPickerLayout
     {
-        public const float BoardWidth = 1020f;
+        public const float BoardWidth = 1300f;
         public const float BoardHeight = 920f;
 
         // Content area inside board (leaves dedicated StatsBar between buttons and cards)
         public const float ContentAnchorMinX = 0.04f;
         public const float ContentAnchorMaxX = 0.96f;
-        public const float ContentAnchorMinY = 0.265f;
-        public const float ContentAnchorMaxY = 0.89f;
+        public const float ContentAnchorMinY = 0.31f;
+        public const float ContentAnchorMaxY = 0.92f;
 
         // Stats detail strip inside board (between bottom action buttons and PickerContent)
         public const float StatsAnchorMinX = 0.04f;
         public const float StatsAnchorMaxX = 0.96f;
-        public const float StatsAnchorMinY = 0.125f;
-        public const float StatsAnchorMaxY = 0.255f;
+        public const float StatsAnchorMinY = 0.15f;
+        public const float StatsAnchorMaxY = 0.30f;
 
-        // Bottom action buttons band inside board (y = 22..100)
-        public const float BottomButtonsY = 22f;
-        public const float BottomButtonsHeight = 78f;
+        // Bottom action buttons band inside board
+        public const float BottomButtonsY = 32f;
+        public const float BottomButtonsHeight = 90f;
 
         public const float SelectedCardScale = 1.0f;
 
@@ -41,10 +41,14 @@ namespace PlantTouchZombie.UI
         public const float PairInterGroupGap = 22f;
 
         // Single-pick grid mode (1-6, 5-5, 5-6)
-        public const float GridCardWidth = 176f;
-        public const float GridCardHeight = 224f;
-        public const float GridSpacingX = 24f;
+        public const float GridCardWidth = 204f;
+        public const float GridCardHeight = 252f;
+        public const float GridSpacingX = 40f;
         public const float GridSpacingY = 22f;
+
+        public static Vector2 GridCardSize(int count) => count <= 3
+            ? new Vector2(310f, 390f)
+            : new Vector2(GridCardWidth, GridCardHeight);
 
         public struct NamedRect
         {
@@ -160,8 +164,9 @@ namespace PlantTouchZombie.UI
             int cols = cardCount <= 3 ? Mathf.Max(1, cardCount) : 4;
             int rows = Mathf.CeilToInt((float)cardCount / cols);
 
-            float gridW = cols * GridCardWidth + (cols - 1) * GridSpacingX;
-            float gridH = rows * GridCardHeight + (rows - 1) * GridSpacingY;
+            var card = GridCardSize(cardCount);
+            float gridW = cols * card.x + (cols - 1) * GridSpacingX;
+            float gridH = rows * card.y + (rows - 1) * GridSpacingY;
 
             float startX = content.center.x - gridW * 0.5f;
             float topY = content.center.y + gridH * 0.5f;
@@ -170,11 +175,11 @@ namespace PlantTouchZombie.UI
             {
                 int r = i / cols;
                 int c = i % cols;
-                float cx = startX + c * (GridCardWidth + GridSpacingX) + GridCardWidth * 0.5f;
-                float cy = topY - r * (GridCardHeight + GridSpacingY) - GridCardHeight * 0.5f;
+                float cx = startX + c * (card.x + GridSpacingX) + card.x * 0.5f;
+                float cy = topY - r * (card.y + GridSpacingY) - card.y * 0.5f;
                 float scale = (i == selectedIndex) ? SelectedCardScale : 1.0f;
-                float w = GridCardWidth * scale;
-                float h = GridCardHeight * scale;
+                float w = card.x * scale;
+                float h = card.y * scale;
                 result.Add(new NamedRect
                 {
                     Name = $"GridCard_{i}{(i == selectedIndex ? "_SEL" : "")}",

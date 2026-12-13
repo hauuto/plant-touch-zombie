@@ -62,6 +62,7 @@ namespace PlantTouchZombie.Gameplay
             var turn = tr.localRotation;
             Vector3 origin = tr.localPosition;
             if (kind == ZombieType.Pogo) origin += turn * new Vector3(.015f, -.035f);
+            if (kind == ZombieType.Newspaper) origin += turn * new Vector3(-.03f, -.07f);
             Vector3 center = origin;
             var scale = new Vector2(tr.localScale.x,tr.localScale.y)*art.units;
             // Imp has a smaller body and its head track is scaled up in the source poses.
@@ -82,10 +83,10 @@ namespace PlantTouchZombie.Gameplay
             Fit(face,art.Selected);
             face.color = tint * art.SkinTint;
             if (art.UseOlive) center += turn*Vector3.up*(22*scale.y);
-            if (kind == ZombieType.Pogo || kind == ZombieType.Imp)
+            if (kind == ZombieType.Pogo || kind == ZombieType.Imp || kind == ZombieType.Newspaper)
             {
-                // Track the jaw during the bounce and the walk after vaulting.
-                // Track 3 on this rig is the lower leg, not the collar.
+                // Track the jaw throughout both walk and attack clips.
+                // Track 3 on these rigs is a leg or lower body, not the collar.
                 Fit(neckSkin, art.neck);
                 neckSkin.color = tint * art.SkinTint;
             }

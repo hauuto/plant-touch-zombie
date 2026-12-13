@@ -53,17 +53,17 @@ namespace PlantTouchZombie.Editor
                 string full = PlantStatsFormatter.FormatFullPanelText(pd);
 
                 bool dmgOk = stats.Contains($"Sát thương: {pd.damage}");
-                string expectedStyle = pd.projectileStyle == ProjectileStyle.Lob ? "Đạn: Vòng cung" : "Đạn: Thẳng";
+                string expectedStyle = pd.projectileStyle == ProjectileStyle.Lob ? "Đạn: Ném vòng cung" : "Đạn: Bắn thẳng";
                 bool styleOk = stats.Contains(expectedStyle);
                 bool targetsOk = pd.maxMatchingTargets > 1
                     ? stats.Contains($"Mục tiêu: {pd.maxMatchingTargets}")
                     : !stats.Contains("Mục tiêu:");
                 bool slowOk = !pd.slowNearestOnKill || stats.Contains("Làm chậm");
                 bool splashOk = pd.extraSplashTargets <= 0 || stats.Contains($"+{pd.extraSplashTargets} mục tiêu ({pd.splashDamage} ST)");
-                bool adjOk = pd.adjacentLaneSplash <= 0 || stats.Contains($"Lan 2 làn kề ({pd.adjacentLaneSplash} ST)");
+                bool adjOk = pd.adjacentLaneSplash <= 0 || stats.Contains($"Lan sang 2 hàng bên cạnh ({pd.adjacentLaneSplash} ST)");
                 bool laneOk = pd.laneBound
-                    ? stats.Contains("Bám làn: Có (vẽ I, 2-5 để đổi làn)")
-                    : stats.Contains("Bám làn: Không");
+                    ? stats.Contains("Phạm vi: Chỉ cùng hàng") && desc.Contains("Vẽ I hoặc số từ 2 đến 5 để đổi hàng")
+                    : stats.Contains("Phạm vi: Mọi hàng");
                 bool descOk = !string.IsNullOrWhiteSpace(desc) && !desc.Contains("\n");
                 bool nameOk = full.StartsWith(pd.displayNameVi);
 
