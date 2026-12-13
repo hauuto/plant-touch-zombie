@@ -62,6 +62,52 @@ namespace PlantTouchZombie.Gameplay
         private float _freezeRemaining;
         private GameObject _shadowVisual;
         private GameObject _iceVisual;
+        private SpriteRenderer[] _sporeSmoke;
+        private static Sprite _sporePuff;
+        private bool _poisoned;
+
+        internal void SetSporeEffect(bool active)
+        {
+            _poisoned = active;
+            if (active && _sporeSmoke == null)
+            {
+                if (!_sporePuff)
+                {
+                    var texture = JuiceManager.CreateSoftCircleTexture();
+                    _sporePuff = Sprite.Create(texture, new Rect(0,0,texture.width,texture.height),
+                        Vector2.one * .5f, texture.width);
+                }
+                _sporeSmoke = new SpriteRenderer[12];
+                for (int i = 0; i < _sporeSmoke.Length; i++)
+                {
+                    var puff = new GameObject("SporeSmoke").AddComponent<SpriteRenderer>();
+                    puff.transform.SetParent(transform, false);
+                    puff.sprite = _sporePuff;
+                    _sporeSmoke[i] = puff;
+                }
+            }
+            if (_sporeSmoke != null)
+                foreach (var puff in _sporeSmoke) puff.enabled = active;
+            if (active) AnimateSporeSmoke();
+            else if (_sr && Data) _sr.color = Data.tintColor;
+        }
+
+        private void AnimateSporeSmoke()
+        {
+            for (int i = 0; i < _sporeSmoke.Length; i++)
+            {
+                var puff = _sporeSmoke[i];
+                float u = Mathf.Repeat(Time.time * .92f + i * .38197f, 1f);
+                float drift = Mathf.Sin(i * 2.4f + u * 3f);
+                float x = (i % 2 == 0 ? -.25f : .25f) * (1f - .46f * u) + .10f * drift;
+                puff.transform.localPosition = new Vector3(x, .19f + .72f * u, 0);
+                puff.transform.localScale = Vector3.one * (.13f + .24f * u);
+                puff.sortingOrder = _sr.sortingOrder + (i % 3 == 0 ? 1 : -1);
+                var tint = i % 3 == 0 ? new Color(.82f,.39f,1f) : new Color(.54f,.12f,.85f);
+                tint.a = Mathf.Sin(Mathf.PI * u) * .58f;
+                puff.color = tint;
+            }
+        }
         private static Sprite _iceSprite;
 
         public void SetLane(int lane, bool onWaterLane)
@@ -264,6 +310,11 @@ namespace PlantTouchZombie.Gameplay
             {
                 if (IsFrozen) _sr.color = Color.Lerp(Data.tintColor, new Color(0.5f, 0.85f, 1f, 1f), 0.65f);
                 else _sr.color = IsDazed ? Color.Lerp(Data.tintColor, new Color(0.55f, 0.55f, 0.55f, 1f), 0.6f) : Data.tintColor;
+                if (_poisoned)
+                {
+                    _sr.color *= new Color(.64f,.35f,.83f,1f);
+                    AnimateSporeSmoke();
+                }
             }
 
             transform.localScale = new Vector3(

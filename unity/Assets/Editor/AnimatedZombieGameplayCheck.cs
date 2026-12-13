@@ -257,6 +257,8 @@ namespace PlantTouchZombie.EditorTools
             Require(game.levels.Count == 30, "Expected 30 stages");
             var moving = CheckMovingPlantBites(spawn, basic);
             while (moving.MoveNext()) yield return moving.Current;
+            var spores = CheckShroomSpores(spawn);
+            while (spores.MoveNext()) yield return spores.Current;
             var ranged = CheckGargantuarThrow(spawn);
             while (ranged.MoveNext()) yield return ranged.Current;
             var defeat = CheckHouseEntry(spawn,basic);
@@ -602,6 +604,15 @@ namespace PlantTouchZombie.EditorTools
                         var damage = unit.GetComponent<ZombieBreakParts>();
                         if (data.zombieType == ZombieType.Gargantuar)
                             Require(throws == (unit.CurrentHp < 8 ? 1 : 0),"Imp throw boundary");
+                        if (data.zombieType == ZombieType.BossShroomGargantuar)
+                        {
+                            bool released = unit.CurrentHp < 5;
+                            Require(throws == (released ? 1 : 0) && data.throwImpCount == 1, "Mushroom Imp release");
+                            var carrier = unit.GetComponent<RigZombieView>();
+                            if (released)
+                                Require(!carrier.Part("passenger_body").enabled && !carrier.Part("passenger_head").enabled,
+                                    "Mushroom Imp still on back");
+                        }
                         if (data.zombieType == ZombieType.ScreenDoor && unit.CurrentHp==2)
                             Require(unit.GetComponent<RigZombieView>().StateName=="damage2","Door skipped state");
                         if (data.zombieType == ZombieType.BossZomboss)

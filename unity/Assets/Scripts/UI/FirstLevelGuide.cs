@@ -26,6 +26,12 @@ namespace PlantTouchZombie.UI
 
         public static bool Supports(Data.LevelData level)
         {
+            if (level.mapIndex == 2)
+            {
+                if (!level.PrimaryPlant || level.PrimaryPlant.plantType != Data.PlantType.StraightShroom) return false;
+                return level.stageIndex == 1 || (level.stageIndex == 3 && level.heroPlants?.Count == 2
+                    && level.heroPlants[1] && level.heroPlants[1].plantType == Data.PlantType.StraightShroom);
+            }
             if (level.mapIndex != 1) return false;
             if (level.stageIndex == 1) return true;
             var plant = level.PrimaryPlant;
@@ -90,10 +96,12 @@ namespace PlantTouchZombie.UI
 
         void Build(GameplayHUD hud)
         {
-            bool introducePlant = hud.gameManager.CurrentStageIndex != 1;
+            var level = hud.gameManager.CurrentLevel;
+            bool pair = level.mapIndex == 2 && level.stageIndex == 3;
+            bool introducePlant = level.mapIndex != 1 || level.stageIndex != 1;
             var wood = ButtonSkin(false);
             var head = Box(transform, "Header", 0, 372, 530, 104, Color.white, wood);
-            Label(head.transform, "Name", 0, 0, 500, 94, 48, Cream, true).text = introducePlant ? "CÂY MỚI" : "HƯỚNG DẪN";
+            Label(head.transform, "Name", 0, 0, 500, 94, 48, Cream, true).text = introducePlant && !pair ? "CÂY MỚI" : "HƯỚNG DẪN";
             var frame = Node(transform, "Snapshot", -385, 55, 560, 420);
             frame.localRotation = Quaternion.Euler(0,0,2);
             Box(frame, "Shadow", 4, -9, 584, 446, new Color32(80,41,10,90));
@@ -111,8 +119,10 @@ namespace PlantTouchZombie.UI
             var green = ButtonSkin(true);
             if (introducePlant)
             {
-                var plant = hud.gameManager.CurrentLevel.PrimaryPlant;
-                if (plant.plantType == Data.PlantType.Threepeater) ShowThreepeater(plant);
+                var plant = level.PrimaryPlant;
+                if (pair) ShowShroomPair(frame);
+                else if (plant.plantType == Data.PlantType.StraightShroom) ShowStraightShroom(frame, plant);
+                else if (plant.plantType == Data.PlantType.Threepeater) ShowThreepeater(plant);
                 else ShowSnowPea(frame, plant);
                 MakeButton("Next",0,green,StartPlaying,out nextLabel);
                 nextLabel.text = "Bắt đầu chơi";
@@ -142,6 +152,41 @@ namespace PlantTouchZombie.UI
                 dots[i] = Box(transform,"Step",(i-1)*42,-267,24,24,Ink,dot);
             counter = Label(transform,"Page",0,-315,280,60,34,Ink,true);
             Show(0);
+        }
+
+        void ShowShroomPair(RectTransform frame)
+        {
+            picture.texture = Resources.Load<Texture2D>("FirstLevelGuide/StraightShroomPair");
+            title.color = new Color32(101, 43, 119, 255);
+            title.text = "Điều khiển hai nấm";
+            instructions.fontSize = 39;
+            instructions.text = "Vẽ số hàng để chuyển nấm gần nhất. Nếu cách đều, nấm trên sẽ đi. Hàng đã có nấm thì hai cây đổi chỗ.";
+            tip.text = "Vẽ số 3, chờ nấm ở hàng 2 đi xuống rồi vẽ hình tròn để bắn.";
+            ShowRowMove(frame, 3, -1);
+        }
+
+        void ShowStraightShroom(RectTransform frame, Data.PlantData plant)
+        {
+            picture.texture = Resources.Load<Texture2D>("FirstLevelGuide/StraightShroom");
+            title.color = new Color32(101, 43, 119, 255);
+            title.text = "Nấm Thẳng";
+            instructions.text = "Nấm chỉ bắn cùng hàng. Vẽ I, 2, 3, 4 hoặc 5 để đổi hàng, tính từ trên xuống.";
+            tip.text = $"Vẽ số 2, chờ nấm lên hàng 2 rồi vẽ hình tròn để zombie mất {plant.damage} máu.";
+
+            ShowRowMove(frame, 2, 1);
+        }
+
+        void ShowRowMove(RectTransform frame, int row, int direction)
+        {
+            var gold = new Color32(255, 226, 99, 255);
+            float y = direction > 0 ? 90 : -36;
+            Box(frame, "TargetRow", -142, y, 182, 72, Color.white, ButtonSkin(true));
+            Label(frame, "Row", -142, y, 170, 68, 39, Cream, true).text = $"Hàng {row}";
+            float arrowY = direction > 0 ? 0 : 24;
+            Box(frame, "MoveArrow", -142, arrowY, 11, direction > 0 ? 72 : 48, gold);
+            for (int side = -1; side <= 1; side += 2)
+                Box(frame, "ArrowWing", -142 + side * 13, direction > 0 ? 23 : 13, 11, 46, gold)
+                    .transform.localRotation = Quaternion.Euler(0, 0, direction * side * 45);
         }
 
         void ShowThreepeater(Data.PlantData plant)
@@ -219,7 +264,7 @@ namespace PlantTouchZombie.UI
                     photo = "Draw";
                     title.text = "Vẽ để tấn công";
                     instructions.text = "Vẽ lại ký hiệu trên mặt zombie ở bất kỳ đâu trên sân. Nhấc tay để cây bắn.";
-                    tip.text = "Zombie còn sống? Hãy vẽ ký hiệu mới trên mặt nó.";
+                    tip.text = "Zombie còn sống? Hãy vẽ ký hiệu trên mặt nó để tiêu diệt";
                     break;
                 case 1:
                     photo = "Win";
@@ -231,7 +276,7 @@ namespace PlantTouchZombie.UI
                     photo = "Loss";
                     title.text = "Khi nào bạn thua?";
                     instructions.text = "Bạn thua khi zombie vào nhà hoặc khi cây đậu bị ăn hết.";
-                    tip.text = "Hãy hạ zombie gần nhà trước khi chúng vượt qua hàng cây.";
+                    tip.text = "Hãy hạ tất cả zombie trước khi chúng vượt qua hàng cây";
                     break;
             }
             picture.texture = Resources.Load<Texture2D>("FirstLevelGuide/"+photo);

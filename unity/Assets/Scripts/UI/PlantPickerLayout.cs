@@ -65,12 +65,15 @@ namespace PlantTouchZombie.UI
                 BoardHeight);
         }
 
-        public static Rect GetContentRect(Rect boardRect)
+        public static bool ShowStats(int map, int stage) => map != 1 || stage != 6;
+        public static float ContentBottom(bool showStats) => showStats ? ContentAnchorMinY : StatsAnchorMinY;
+
+        public static Rect GetContentRect(Rect boardRect, bool showStats = true)
         {
             float x = boardRect.x + boardRect.width * ContentAnchorMinX;
             float w = boardRect.width * (ContentAnchorMaxX - ContentAnchorMinX);
-            float y = boardRect.y + boardRect.height * ContentAnchorMinY;
-            float h = boardRect.height * (ContentAnchorMaxY - ContentAnchorMinY);
+            float y = boardRect.y + boardRect.height * ContentBottom(showStats);
+            float h = boardRect.height * (ContentAnchorMaxY - ContentBottom(showStats));
             return new Rect(x, y, w, h);
         }
 
@@ -155,11 +158,12 @@ namespace PlantTouchZombie.UI
             float canvasWidth,
             float canvasHeight,
             int cardCount,
-            int selectedIndex = -1)
+            int selectedIndex = -1,
+            bool showStats = true)
         {
             var result = new List<NamedRect>();
             Rect board = GetBoardRect(canvasWidth, canvasHeight);
-            Rect content = GetContentRect(board);
+            Rect content = GetContentRect(board, showStats);
 
             int cols = cardCount <= 3 ? Mathf.Max(1, cardCount) : 4;
             int rows = Mathf.CeilToInt((float)cardCount / cols);

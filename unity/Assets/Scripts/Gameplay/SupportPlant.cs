@@ -79,6 +79,9 @@ namespace PlantTouchZombie.Gameplay
         float _phase;
         float _hurtFlash;
         float _stunnedUntil;
+        int _sporeTicks;
+        float _nextSporeTick;
+        public bool IsPoisoned => _sporeTicks > 0;
         float _baseScale = 1f;
         float _pop = 0.2f;
         int _nutStage = -1;
@@ -185,6 +188,25 @@ namespace PlantTouchZombie.Gameplay
 
         public ZombieController LastBiter { get; private set; }
 
+        internal void ApplySporePoison()
+        {
+            if (!IsAlive || !_hero || !_hero.Data) return;
+            var type = _hero.Data.plantType;
+            if (type != PlantType.StraightShroom && type != PlantType.LobShroom) return;
+            _sporeTicks = 3;
+            _nextSporeTick = Time.time + 1f;
+            _hero.SetSporeEffect(true);
+        }
+
+        void ClearSporePoison()
+        {
+            if (!IsPoisoned) return;
+            _sporeTicks = 0;
+            if (_hero) _hero.SetSporeEffect(false);
+        }
+
+        void OnDisable() => ClearSporePoison();
+
         public void TakeBite(float amount, ZombieController biter = null)
         {
             if (!IsAlive || Kind == SupportPlantKind.CherryBomb) return;
@@ -209,6 +231,7 @@ namespace PlantTouchZombie.Gameplay
         {
             if (!IsAlive) return;
             IsAlive = false;
+            ClearSporePoison();
             OnDied?.Invoke(this);
             if (Kind == SupportPlantKind.Hero) return;
             StartCoroutine(Ease.Tween(0.25f, u =>
@@ -221,6 +244,19 @@ namespace PlantTouchZombie.Gameplay
         void Update()
         {
             if (!IsAlive) return;
+            if (IsPoisoned)
+            {
+                if (!_ctx.game || !_ctx.game.IsPlaying) ClearSporePoison();
+                // Scaled time pauses with gameplay and keeps whole-second ticks across slow frames.
+                while (IsPoisoned && Time.time >= _nextSporeTick)
+                {
+                    _nextSporeTick += 1f;
+                    TakeBite(1f);
+                    if (!IsAlive) { gameObject.SetActive(false); return; }
+                    if (_sporeTicks == 1) ClearSporePoison();
+                    else _sporeTicks--;
+                }
+            }
 
             if (_sr != null)
             {

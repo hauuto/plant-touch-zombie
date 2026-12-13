@@ -139,6 +139,8 @@ def convert(name, key, path):
     new = dest/(name+'.asset')
     yaml = yaml.split('  motion:')[0]+'  motion: {fileID: 4900000, guid: '+guid(text)+', type: 3}\n  parts:\n'
     yaml += ''.join('  - '+v+'\n' for v in refs.values())
+    if name == 'BossShroomGargantuar':
+        yaml += '  headArt: {fileID: 11400000, guid: '+guid(rigs/'HeadArt/Classic.asset')+', type: 2}\n'
     yaml += '  headSprite:'+ (rigs/(name+'.asset')).read_text().split('  headSprite:')[1]
     new.write_text(yaml,newline='\n')
     meta(new,'NativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 11400000')

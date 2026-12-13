@@ -146,7 +146,7 @@ namespace PlantTouchZombie.Editor
                 maxHp: 5, speed: 0.5f, terrain: ZombieMovementTerrain.Land, biteDps: 1f, score: 250, smash: null, throwImps: false);
 
             UpsertZombie("BossShroomGargantuar", ZombieType.BossShroomGargantuar, "Guarantula Nấm", garg,
-                maxHp: 14, speed: 0.2f, terrain: ZombieMovementTerrain.Land, biteDps: 2f, score: 1200, smash: new[] { 0.75f, 0.4f }, throwImps: false);
+                maxHp: 14, speed: 0.2f, terrain: ZombieMovementTerrain.Land, biteDps: 2f, score: 1200, smash: new[] { 0.75f, 0.4f }, throwImps: true);
             UpsertZombie("BossShark", ZombieType.BossShark, "Cá Mập Zombie", garg,
                 maxHp: 20, speed: 0.2f, terrain: ZombieMovementTerrain.Water, biteDps: 2f, score: 1500, smash: new[] { 0.6f }, throwImps: false);
             UpsertZombie("BossFogGargantuar", ZombieType.BossFogGargantuar, "Guarantula Sương", garg,
@@ -221,6 +221,11 @@ namespace PlantTouchZombie.Editor
             asset.smashPhases = smash ?? new float[0];
             asset.smashWindupSeconds = 4.5f;
             asset.canThrowImps = throwImps;
+            if (asset.zombieType == ZombieType.BossShroomGargantuar)
+            {
+                asset.throwHpThreshold = 5;
+                asset.throwImpCount = 1;
+            }
 
             if (visualSource != null)
             {

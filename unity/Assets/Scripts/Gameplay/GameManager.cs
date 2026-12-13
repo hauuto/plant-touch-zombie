@@ -1039,6 +1039,11 @@ namespace PlantTouchZombie.Gameplay
             if (boss.Data.zombieType == ZombieType.BossShroomGargantuar)
             {
                 _symbolVisibility.HideAllFor(SymbolVisibility.ShroomBossSporeSeconds, "spores");
+                // A successful parry never raises OnBossSmashExecuted.
+                if (IsPlaying)
+                    foreach (var plant in _heroPlants)
+                        if (plant && plant.TryGetComponent<SupportPlant>(out var slot))
+                            slot.ApplySporePoison();
             }
             else if (boss.Data.zombieType == ZombieType.BossFogGargantuar)
             {

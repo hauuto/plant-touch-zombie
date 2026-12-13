@@ -427,14 +427,21 @@ namespace PlantTouchZombie.Gameplay
                 AudioManager.Instance.PlaySfx(boss.Data.specialSfx);
             }
 
+            Vector3 release = boss.transform.position + Vector3.up * 1.4f;
+            bool fromShroom = boss.Data != null && boss.Data.zombieType == ZombieType.BossShroomGargantuar;
+            if (fromShroom &&
+                boss.TryGetComponent<RigZombieView>(out var carrier) && carrier.Part("passenger_body") is SpriteRenderer seat)
+                release = seat.transform.position;
             for (int i = 0; i < count; i++)
             {
                 int lane = (boss.LaneIndex + i) % LaneLayout.LaneCount;
                 float throwX = Mathf.Max(_laneLayout.loseLineX + 1.8f, boss.transform.position.x - 1.2f - i * 0.45f);
+                if (fromShroom)
+                    throwX = Mathf.Max(_laneLayout.plantX + .35f, boss.transform.position.x - 1.2f);
                 Vector3 pos = new Vector3(throwX, _laneLayout.GetLaneY(lane), 0f);
                 var imp = SpawnZombie(_impData, lane, pos);
                 if (imp != null && imp.TryGetComponent<RigZombieView>(out var view))
-                    view.LaunchFrom(boss.transform.position + Vector3.up * 1.4f, boss.transform.position);
+                    view.LaunchFrom(release, boss.transform.position, fromShroom);
             }
         }
 

@@ -27,10 +27,65 @@ namespace PlantTouchZombie.EditorTools
             return z;
         }
 
+        static IEnumerator CheckShroomSpores(MethodInfo spawn)
+        {
+            var data = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/BossShroomGargantuar.asset");
+            var ws = game.waveSpawner;
+            int previousRate = Time.captureFramerate;
+            try
+            {
+                Time.captureFramerate = 30;
+                StartCheckedLevel(11);
+                game.StopAllCoroutines();
+                int n = 0;
+                SymbolEntry Next(ZombieController _) => game.symbolDatabase.GetById(n++ % 2 == 0 ? "circle" : "wave");
+                ws.StartLevel(game.levels[11], game.laneLayout, game.impZombieData, Next);
+                ws.StopSpawning();
+                ws.ClearAllZombies();
+                yield return null;
+                var heroes = SupportPlant.All.Where(p=>p.Kind==SupportPlantKind.Hero).OrderBy(p=>p.Lane).ToArray();
+                Require(heroes.Length == 2,"Expected two mushrooms");
+                foreach (bool parry in new[]{true,false})
+                {
+                    var pos = new Vector3(game.laneLayout.plantX+5,game.laneLayout.GetLaneY(1),0);
+                    var boss = (ZombieController)spawn.Invoke(ws,new object[]{data,1,pos});
+                    boss.TakeDamage(4,Next);
+                    Require(boss.IsWindingUp && boss.GetSymbolChainIds().Length==3,"Shroom guard chain");
+                    if (parry)
+                    {
+                        for (int i=0;i<3;i++) boss.TakeDamage(2,Next);
+                        yield return null;
+                        Require(!boss.IsWindingUp && boss.IsSymbolVisible &&
+                            heroes.All(p=>!p.IsPoisoned && p.Hp==p.MaxHp),"Parry caused spores");
+                        ws.ClearAllZombies();
+                        yield return null;
+                        continue;
+                    }
+                    float start = Time.time;
+                    while (boss.IsWindingUp && Time.time-start<7f) yield return null;
+                    Require(Mathf.Abs(Time.time-start-6.5f)<.1f && heroes.All(p=>p.IsPoisoned),"Shroom windup or poison");
+                    float release = Time.time;
+                    while (Time.time-release<.4f) yield return null;
+                    Require(!boss.IsSymbolVisible && heroes.All(p=>p.Hp==p.MaxHp && p.GetComponent<PlantController>().CanShootNow),"Immediate damage or disabled plant");
+                    game.OnSymbolRecognized(boss.CurrentSymbol.id);
+                    while (Time.time-release<1.15f) yield return null;
+                    Require(boss.CurrentHp==8 && heroes.All(p=>p.Hp==p.MaxHp-1),"Poison blocked shot or first tick");
+                    game.OnSymbolRecognized("three");
+                    while (Time.time-release<2.15f) yield return null;
+                    Require(heroes[0].Lane==2 && !boss.IsSymbolVisible && heroes.All(p=>p.Hp==p.MaxHp-2),"Lane change or second tick");
+                    while (Time.time-release<2.65f) yield return null;
+                    Require(boss.IsSymbolVisible && heroes.All(p=>p.IsPoisoned),"Blind and poison durations");
+                    while (Time.time-release<3.3f) yield return null;
+                    Require(heroes.All(p=>!p.IsPoisoned && p.Hp==p.MaxHp-3),"Spore recovery");
+                }
+            }
+            finally { Time.captureFramerate=previousRate; ws.ClearAllZombies(); }
+        }
+
         static IEnumerator CheckMovingPlantBites(MethodInfo spawn, ZombieData basic)
         {
             var ws = game.waveSpawner;
-            game.StartLevel(8); // 2-3, mushrooms in lanes 2 and 4
+            StartCheckedLevel(8); // 2-3, mushrooms in lanes 2 and 4
             game.StopAllCoroutines();
             ws.StartLevel(game.levels[8], game.laneLayout, game.impZombieData, _ => game.symbolDatabase.GetById("circle"));
             ws.StopSpawning();

@@ -56,6 +56,10 @@ namespace PlantTouchZombie.Gameplay
         public bool IsTargetable => IsAlive && !IsPendingDeath && !IsSubmerged && !PastDefense && !CombatClosed;
         public bool IsSlowed => _slowTimer > 0f;
         public bool IsEating { get; private set; }
+        internal const float ShroomReachSeconds = .34f;
+        internal const float ChompSeconds = .55f;
+        internal float ShroomBiteTime { get; private set; }
+        internal float ShroomTargetX { get; private set; }
         public float VisualWalkSpeed => CombatClosed ? 1.1f * HouseEntry.Pace : _baseWalkSpeed * EffectiveSpeedMultiplier * _slowMultiplier;
         public bool IsWindingUp => _windupTimer > 0f;
         public bool IsNewspaperBroken => _newspaperBroken;
@@ -816,6 +820,7 @@ namespace PlantTouchZombie.Gameplay
         {
             if (!IsAlive || CombatClosed) return;
             if (PastDefense && !IsPendingDeath) { CheckLoseLine(); return; }
+            if (!IsEating) ShroomBiteTime = 0f;
             IsEating = false;
             if (_faceView != null) _faceView.SetWalking(false);
 
@@ -836,6 +841,8 @@ namespace PlantTouchZombie.Gameplay
 
             StepSpecialTimersForTest(Time.deltaTime);
             if (_dropTimer > 0f) return;
+            // The Imp's controller sits at its landing spot while the rig draws the flight.
+            if (_faceView is RigZombieView imp && imp.IsShroomImpAirborne) return;
 
             UpdateBadgeAnim();
 
@@ -890,11 +897,25 @@ namespace PlantTouchZombie.Gameplay
                     _vaultToX = blocker.transform.position.x - 0.55f;
                     return;
                 }
-                blocker.TakeBite(Data.biteDps * Time.deltaTime, this);
+                float biteTime = Time.deltaTime;
+                if (Data.zombieType == ZombieType.BossShroomGargantuar)
+                {
+                    IsEating = true;
+                    ShroomTargetX = transform.InverseTransformPoint(blocker.transform.position).x;
+                    ShroomBiteTime += biteTime;
+                    biteTime = Mathf.Min(biteTime, ShroomBiteTime - ShroomReachSeconds);
+                    if (biteTime <= 0f) { _chompTimer = 0; return; }
+                }
+                blocker.TakeBite(Data.biteDps * biteTime, this);
                 if (CombatClosed) return;
                 IsEating = true;
-                _chompTimer -= Time.deltaTime;
-                if (_chompTimer <= 0f) { _chompTimer = 0.55f; blocker.PlayChomp(); }
+                _chompTimer -= biteTime;
+                if (_chompTimer <= 0f)
+                {
+                    _chompTimer = Data.zombieType == ZombieType.BossShroomGargantuar
+                        ? _chompTimer + ChompSeconds : ChompSeconds;
+                    blocker.PlayChomp();
+                }
                 transform.localRotation = _faceView is AnimatedZombieView || _faceView is RigZombieView ? Quaternion.identity
                     : Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 14f) * 4f);
                 return;
