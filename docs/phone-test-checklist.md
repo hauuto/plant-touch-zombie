@@ -1,6 +1,6 @@
 # Checklist kiểm thử trên điện thoại Android (dành cho Khôi)
 
-Dùng checklist này cho bản APK build từ vòng **AG-23** (`plant-touch-zombie-2026-12-14-ag23.apk`, nhánh `antigravity/ag23-settings-stats`).
+Dùng checklist này cho bản APK build từ vòng **AG-24** (`plant-touch-zombie-2026-12-14-ag24.apk`, nhánh `antigravity/ag24-stats-ui`).
 
 ## 0. Chuẩn bị trước khi test
 - [ ] Cài đặt APK lên điện thoại Android (ghi lại: Mẫu máy, phiên bản Android, RAM, tần số quét màn hình).

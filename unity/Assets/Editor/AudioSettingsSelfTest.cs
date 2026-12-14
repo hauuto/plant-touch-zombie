@@ -188,6 +188,28 @@ namespace PlantTouchZombie.Editor
                 {
                     UnityEngine.Object.DestroyImmediate(apiGo);
                 }
+
+                // C8: PlayerStatsPopup formatting, divide-by-zero safety, and row capping (4 best / 5 symbols)
+                bool pctZero = PlayerStatsPopup.FormatPercent(0, 0) == "--";
+                bool pctVal = PlayerStatsPopup.FormatPercent(224, 303) == "73.9%";
+                string truncName = PlayerStatsPopup.FormatDisplaySymbolName("superlongsymbolname");
+                bool nameOk = PlayerStatsPopup.FormatDisplaySymbolName("hexagon") == "Hexagon" && truncName.Length <= 12;
+
+                var bestSrc = new System.Collections.Generic.List<LevelProgressEntry>();
+                for (int i = 1; i <= 6; i++)
+                    bestSrc.Add(new LevelProgressEntry { map = 1, stage = i, score = i * 500, stars = 2 });
+                var top4 = PlayerStatsPopup.SelectTopBest(bestSrc, 4);
+                bool bestOk = top4.Count == 4 && top4[0].score == 3000 && top4[3].score == 1500;
+
+                var symSrc = new System.Collections.Generic.List<SymbolStatEntry>();
+                for (int i = 0; i < 7; i++)
+                    symSrc.Add(new SymbolStatEntry { symbol_id = $"sym{i}", correct = i, wrong = 10 - i });
+                symSrc.Add(new SymbolStatEntry { symbol_id = "zero", correct = 0, wrong = 0 });
+                var low5 = PlayerStatsPopup.SelectLowestSymbols(symSrc, 5);
+                bool symOk = low5.Count == 5 && low5[0].symbol_id == "sym0" && low5[4].symbol_id == "sym4";
+
+                Check("C8_PlayerStatsFormattingAndRowCaps", pctZero && pctVal && nameOk && bestOk && symOk,
+                    $"pctZero={pctZero}, pctVal={pctVal}, nameOk={nameOk} ({truncName}), bestOk={bestOk}, symOk={symOk}");
             }
             finally
             {
