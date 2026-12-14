@@ -11,6 +11,7 @@ namespace PlantTouchZombie.Gameplay
         ZombieController owner;
         SpriteRenderer oval;
         float width, deathAge;
+        int groundOrder;
         RigZombieView imp;
 
         internal static void Attach(ZombieController zombie, int sortingOrder)
@@ -32,7 +33,8 @@ namespace PlantTouchZombie.Gameplay
             };
             shadow.oval = child.AddComponent<SpriteRenderer>();
             shadow.oval.sprite = DropMotion.SoftOval();
-            shadow.oval.sortingOrder = sortingOrder - 2;
+            shadow.groundOrder = sortingOrder - 2;
+            shadow.oval.sortingOrder = shadow.groundOrder;
             shadow.LateUpdate();
         }
 
@@ -50,7 +52,8 @@ namespace PlantTouchZombie.Gameplay
 
             var host = owner.transform;
             var pos = host.position;
-            float ground = owner.GroundY;
+            float ground = owner.GroundY + owner.PadHeight;
+            oval.sortingOrder = groundOrder + (owner.OnLilyPad ? 1 : 0);
             float lift = Mathf.Clamp01((pos.y - owner.GroundY) / 1.4f);
             if (imp && imp.Playing == "thrown")
             {

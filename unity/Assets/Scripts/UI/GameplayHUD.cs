@@ -443,24 +443,18 @@ namespace PlantTouchZombie.UI
 
         private void GoToNextLevel()
         {
+            if (SceneLoader.IsLoading || gameManager.CurrentLevelIndex + 1 >= gameManager.levels.Count) return;
             if (AudioManager.Instance != null) AudioManager.Instance.PlayButtonClick();
             _runReported = false;
             Time.timeScale = 1f;
             HideAllPopups();
-            int nextIdx = Mathf.Min(gameManager.CurrentLevelIndex + 1, gameManager.levels.Count - 1);
-            if (nextIdx >= 0 && nextIdx < gameManager.levels.Count && gameManager.levels[nextIdx] != null)
+            int nextIdx = gameManager.CurrentLevelIndex + 1;
+            if (GameSession.PrepareNextStage(nextIdx, gameManager.levels[nextIdx]))
             {
-                var nextLv = gameManager.levels[nextIdx];
-                GameSession.SelectedMapIndex = nextLv.mapIndex > 0 ? nextLv.mapIndex : 1;
-                GameSession.SelectedStageIndex = nextLv.stageIndex > 0 ? nextLv.stageIndex : (nextIdx + 1);
+                gameManager.StopAmbientAudio();
+                SceneLoader.LoadScene("MainMenu");
+                return;
             }
-            else
-            {
-                GameSession.SelectedMapIndex = nextIdx / MapProgress.StagesPerMap + 1;
-                GameSession.SelectedStageIndex = nextIdx % MapProgress.StagesPerMap + 1;
-            }
-            GameSession.SelectedLevelIndex = nextIdx;
-            GameSession.HasExplicitSelection = true;
             gameManager.StartLevel(nextIdx);
             RefreshHeader();
         }

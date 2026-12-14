@@ -190,6 +190,9 @@ namespace PlantTouchZombie.Gameplay
 
         void SampleSupplement(float dt)
         {
+            // Keep the nose and wake in the pool without moving the gameplay defense line.
+            if (kind == ZombieType.BossShark && zombie.IsInPool)
+                root.localPosition = Vector3.right * ((zombie.PoolLandingX - transform.position.x) / transform.lossyScale.x);
             if (!dead) UpdateCues(dt);
             // Lift the shark so its hull, not its belly fin, sits on the pool row.
             if (!dead && kind == ZombieType.BossShark)
@@ -259,11 +262,50 @@ namespace PlantTouchZombie.Gameplay
                 layer.transform.SetLocalPositionAndRotation(position,Quaternion.Euler(0,0,Mathf.LerpAngle(from.r,to.r,blend)));
                 layer.transform.localScale = new Vector3(sx,sy,1);
                 var tint = color;
+                // Match the grey face to the rider's olive hands while retaining the red hood.
+                if (kind == ZombieType.BossShark && i == motion.head)
+                    tint *= new Color(.97f, 1f, .74f);
                 tint.a *= Mathf.Lerp(from.a,to.a,blend);
                 layer.color = tint;
             }
+            if (kind == ZombieType.BossShark) PoseSharkMouth(key, dt);
             if (kind == ZombieType.BossShroomGargantuar) PoseShroomBite(dt);
             if (rig.headArt) FitAuthoredHead(color);
+        }
+
+        float sharkWake;
+
+        void PoseSharkMouth(string key, float dt)
+        {
+            // Both jaw sprites already contain teeth. The separate tooth hangs through the chin.
+            Part("tooth").enabled = false;
+            var fish = Part("fish");
+            var ripple = Part("water_ripple");
+            // Leave the full wake around the dorsal fin while submerged.
+            sharkWake = fish.enabled ? 1f : Mathf.MoveTowards(sharkWake, 0f, dt * 6f);
+            if (ripple.enabled)
+            {
+                ripple.transform.localPosition += new Vector3(.33f, -.064f) * sharkWake;
+                ripple.transform.localScale = Vector3.Scale(ripple.transform.localScale,
+                    new Vector3(1f - .33f * sharkWake, 1f - .35f * sharkWake, 1f));
+                ripple.color *= new Color(1f, 1f, 1f, 1f - .36f * sharkWake);
+            }
+
+            if (!fish.enabled) return;
+            var upper = Part("jaw_upper");
+            var lower = Part("jaw_lower");
+            var body = fish.transform;
+            var turn = body.localRotation;
+            // Reuse the bite clip's opening angle, rotating the chin about a fixed hinge.
+            float open = key == "bite" ? Mathf.Max(0f, Mathf.DeltaAngle(body.localEulerAngles.z,
+                lower.transform.localEulerAngles.z)) : 0f;
+            var hinge = body.localPosition + turn * new Vector3(-.045f, -.226f);
+            upper.sortingOrder = fish.sortingOrder - 1;
+            lower.sortingOrder = fish.sortingOrder - 2;
+            upper.transform.SetLocalPositionAndRotation(body.localPosition + turn * new Vector3(-.282f, -.157f),
+                turn * Quaternion.Euler(0, 0, -12f));
+            var jawTurn = turn * Quaternion.Euler(0, 0, open - 12f);
+            lower.transform.SetLocalPositionAndRotation(hinge + jawTurn * new Vector3(-.204f, -.031f), jawTurn);
         }
 
         float shroomReach, shroomPhase;

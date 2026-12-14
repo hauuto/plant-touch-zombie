@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace PlantTouchZombie.Gameplay
 {
+    [DefaultExecutionOrder(-20)]
     public sealed class PoolLilyPad : MonoBehaviour
     {
         static Sprite softShadow, ripple;
@@ -9,14 +10,20 @@ namespace PlantTouchZombie.Gameplay
         Vector3 anchor;
         Transform shadow;
         int lane;
+        WaveSpawner spawner;
+        float pressure;
+        internal float Offset => Lift(lane) - pressure;
+        internal float RightEdge { get; private set; }
 
         // Sample the same wave for the pad and its occupant, independent of update order.
         internal static float Lift(int row) => .019f * Mathf.Sin(Time.time * 2.4f + row * 1.7f);
 
-        internal void Initialize(int row, int order)
+        internal void Initialize(int row, int order, WaveSpawner waves)
         {
             lane = row;
+            spawner = waves;
             anchor = transform.position;
+            RightEdge = GetComponent<SpriteRenderer>().bounds.max.x;
             if (!softShadow)
             {
                 var texture = JuiceManager.CreateSoftCircleTexture();
@@ -44,7 +51,19 @@ namespace PlantTouchZombie.Gameplay
 
         void Update()
         {
-            transform.position = anchor + Vector3.up * Lift(lane);
+            float load = 0;
+            if (spawner)
+            {
+                var zombies = spawner.ActiveZombies;
+                for (int i = 0; i < zombies.Count; i++)
+                {
+                    var z = zombies[i];
+                    if (!z || !z.IsAlive || z.LaneIndex != lane || !z.OnLilyPad) continue;
+                    load = Mathf.Max(load, .055f * z.PadWeight);
+                }
+            }
+            pressure = Mathf.MoveTowards(pressure, load, Time.deltaTime * (load > 0 ? .24f : .13f));
+            transform.position = anchor + Vector3.up * Offset;
             shadow.position = anchor + new Vector3(.02f, -.085f);
             for (int i = 0; i < rings.Length; i++)
             {
