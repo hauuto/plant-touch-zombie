@@ -132,7 +132,7 @@ namespace PlantTouchZombie.EditorTools
                         float mT = fitter.backgroundTopY - top;
                         float minM = Mathf.Min(Mathf.Min(mL, mR), Mathf.Min(mB, mT));
 
-                        bool marginOk = minM >= 0.149f;
+                        bool marginOk = mL >= 0.149f && mR >= 0.149f && mT >= 0.149f && mB >= 0.079f;
                         // Top lane symbol badge (~1.35 + 1.15 = 2.50) & bottom lane feet (-2.65)
                         bool topBadgeOk = top >= 2.45f;
                         bool lanesFit = bottom <= -2.65f && top >= 2.45f;

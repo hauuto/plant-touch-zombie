@@ -29,8 +29,10 @@ namespace PlantTouchZombie.Gameplay
         public float backgroundTopY = 3.0f;
 
         [Header("Edge Safety Margin & Defensive Fill")]
-        [Tooltip("Minimum inset from each background edge (world units) so phone rounding/cutouts never expose void.")]
+        [Tooltip("Minimum inset from left/right/top background edges (world units) so phone rounding/cutouts never expose void.")]
         public float edgeMargin = 0.15f;
+        [Tooltip("Bottom edge inset (world units), slightly smaller than edgeMargin so bottom-lane feet keep >=0.20 clearance on all 5 maps.")]
+        public float bottomEdgeMargin = 0.08f;
         [Tooltip("Optional explicit background SpriteRenderer; auto-bound from GameManager at runtime.")]
         public SpriteRenderer backgroundRenderer;
 
@@ -42,7 +44,7 @@ namespace PlantTouchZombie.Gameplay
         public Vector3 BasePosition => new Vector3(_currentCenterX, _centerY, -10f);
         public float EffectiveMinX => backgroundMinX + Mathf.Max(0f, edgeMargin);
         public float EffectiveMaxX => backgroundMaxX - Mathf.Max(0f, edgeMargin);
-        public float EffectiveMinY => backgroundMinY + Mathf.Max(0f, edgeMargin);
+        public float EffectiveMinY => backgroundMinY + Mathf.Max(0f, bottomEdgeMargin);
         public float EffectiveMaxY => backgroundTopY - Mathf.Max(0f, edgeMargin);
 
         private Camera _cam;
@@ -134,9 +136,10 @@ namespace PlantTouchZombie.Gameplay
             float safeAspect = Mathf.Max(0.5f, aspect);
 
             float margin = Mathf.Max(0f, edgeMargin);
+            float botMargin = Mathf.Max(0f, bottomEdgeMargin);
             float effMinX = backgroundMinX + margin;
             float effMaxX = backgroundMaxX - margin;
-            float effMinY = backgroundMinY + margin;
+            float effMinY = backgroundMinY + botMargin;
             float effMaxY = backgroundTopY - margin;
 
             // Fall back cleanly if someone sets an oversized margin on a tiny synthetic test bound.
@@ -145,20 +148,23 @@ namespace PlantTouchZombie.Gameplay
 
             float bgHalfW = Mathf.Max(0.5f, (effMaxX - effMinX) * 0.5f);
             float bgHalfH = Mathf.Max(0.5f, (effMaxY - effMinY) * 0.5f);
+            float maxVerticalOrtho = Mathf.Min(bgHalfH, (backgroundTopY - backgroundMinY) * 0.5f - margin);
+            if (maxVerticalOrtho < 1.5f) maxVerticalOrtho = bgHalfH;
             float maxSafeWidthSize = bgHalfW / safeAspect;
-            float maxSafeSize = Mathf.Min(bgHalfH, maxSafeWidthSize);
+            float maxSafeSize = Mathf.Min(maxVerticalOrtho, maxSafeWidthSize);
 
-            // Frame ~60% of map width cleanly on mobile Landscape, zooming in gently if needed to keep >= edgeMargin on all 4 sides.
+            // Frame ~60% of map width cleanly on mobile Landscape, zooming in gently if needed to keep >= edgeMargin on left/right/top.
             float halfW = playableWorldWidth * 0.5f;
             float sizeByWidth = halfW / safeAspect;
             float desiredSize = Mathf.Max(Mathf.Min(targetWorldHeight * 0.5f, sizeByWidth), minFrameSize);
-            _cam.orthographicSize = Mathf.Min(Mathf.Clamp(desiredSize, 1.5f, bgHalfH), maxSafeSize);
+            _cam.orthographicSize = Mathf.Min(Mathf.Clamp(desiredSize, 1.5f, maxVerticalOrtho), maxSafeSize);
 
             float camHalfW = _cam.orthographicSize * safeAspect;
             _currentCenterX = ClampCenterX(playableCenter.x, camHalfW);
 
-            // Raise the view so its top edge sits at effMaxY while staying strictly within vertical safe bounds.
-            float desiredY = Mathf.Max(playableCenter.y, effMaxY - _cam.orthographicSize);
+            // Center vertically near playableCenter.y (-0.05) so bottom-lane feet keep >=0.20 clearance on all 5 maps
+            // while top edge still clears the top-lane zombie + symbol badge and stays >= edgeMargin inside backgroundTopY.
+            float desiredY = playableCenter.y;
             float minY = effMinY + _cam.orthographicSize;
             float maxY = effMaxY - _cam.orthographicSize;
             _centerY = (minY <= maxY) ? Mathf.Clamp(desiredY, minY, maxY) : (effMinY + effMaxY) * 0.5f;

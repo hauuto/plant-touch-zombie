@@ -347,6 +347,7 @@ namespace PlantTouchZombie.Gameplay
                     pc.SetMapScaleMultiplier(PlantController.PoolMapLargePlantScaleMultiplier);
                 }
                 pc.SetLane(lane, water);
+                pc.FitVisualToWaterLane(laneLayout, lane, water);
                 var heroSlot = plantObj.AddComponent<SupportPlant>();
                 heroSlot.Init(SupportPlantKind.Hero, lane, 0, 0, _plantCtx);
                 heroSlot.OnDied += slot => {
@@ -752,6 +753,7 @@ namespace PlantTouchZombie.Gameplay
                 bool water = GetLaneTerrain(lane) == LaneTerrain.Water;
                 plant.SlideToLane(lane, laneLayout.GetHeroY(lane, water), plan.slideDuration,
                     laneLayout.GetSortingOrderForLane(lane, 5), water);
+                plant.FitVisualToWaterLane(laneLayout, lane, water);
             }
             if (AudioManager.Instance != null) AudioManager.Instance.PlayLaneCommandSfx();
         }

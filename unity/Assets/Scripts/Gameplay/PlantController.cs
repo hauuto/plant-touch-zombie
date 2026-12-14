@@ -45,7 +45,9 @@ namespace PlantTouchZombie.Gameplay
             return p;
         }
 
+        public SpriteRenderer MainRenderer => _sr;
         private SpriteRenderer _sr;
+        private Transform _visualPivot;
         private CabbageThrow _cabbage;
         private GameObject _animatedVisual;
         private Animator _animator;
@@ -117,6 +119,68 @@ namespace PlantTouchZombie.Gameplay
             CurrentLane = lane;
             _waterY = transform.position.y;
             UpdateSurface(onWaterLane);
+        }
+
+        /// <summary>
+        /// Fits tall/asymmetric hero plants (e.g., MelonPult, LobShroom) strictly inside their own
+        /// water lane Y band and pool left X bound on Maps 3 and 4 without disturbing smaller plants
+        /// that already fit or moving the plant's logical transform off the lily pad.
+        /// </summary>
+        public void FitVisualToWaterLane(LaneLayout layout, int lane, bool onWaterLane)
+        {
+            if (_visualPivot == null) return;
+            _visualPivot.localPosition = Vector3.zero;
+            _visualPivot.localScale = Vector3.one;
+
+            if (!onWaterLane || layout == null || (lane != 2 && lane != 3) || _sr == null || _sr.sprite == null)
+                return;
+
+            // Measure at clean baseline scale (no breathing squash/sway)
+            Vector3 savedScale = transform.localScale;
+            Quaternion savedRot = transform.localRotation;
+            Vector3 savedPos = transform.position;
+            transform.localScale = Vector3.one * heroScale;
+            transform.localRotation = Quaternion.identity;
+            transform.position = new Vector3(layout.plantX, layout.GetHeroY(lane, true), 0f);
+
+            LaneLayout.GetWaterLaneBoundsY(lane, out float laneMinY, out float laneMaxY);
+            const float margin = 0.03f;
+            const float bobHeadroom = 0.045f; // PoolLilyPad.Lift amplitude 0.019 + breathing + sway
+            float safeMinY = laneMinY + margin + bobHeadroom;
+            float safeMaxY = laneMaxY - margin - bobHeadroom;
+            float availH = Mathf.Max(0.2f, safeMaxY - safeMinY);
+
+            float padCenterX = layout.plantX;
+            float minLeftX = layout.poolLeftX + margin + 0.025f; // >= poolLeftX + 0.03 even with sway
+            float maxHalfW = Mathf.Max(0.15f, padCenterX - minLeftX);
+            float availW = maxHalfW * 2f;
+
+            Bounds b = _sr.bounds;
+            float breathPad = 1.06f;
+            float scaleY = (b.size.y * breathPad > availH) ? (availH / (b.size.y * breathPad)) : 1f;
+            float scaleX = (b.size.x * breathPad > availW) ? (availW / (b.size.x * breathPad)) : 1f;
+            float fitScale = Mathf.Min(1f, Mathf.Min(scaleX, scaleY));
+
+            _visualPivot.localScale = Vector3.one * fitScale;
+            b = _sr.bounds;
+
+            // Align visual center X to padCenterX (within <=0.05) and keep minX >= minLeftX
+            float targetCenterX = padCenterX;
+            float minAllowedCenterX = minLeftX + b.extents.x;
+            if (targetCenterX < minAllowedCenterX)
+                targetCenterX = Mathf.Min(padCenterX + 0.045f, minAllowedCenterX);
+            float dx = targetCenterX - b.center.x;
+
+            // Center vertically inside [safeMinY, safeMaxY] biased slightly toward bottom (+0.06) so top never clips
+            float targetMinY = Mathf.Clamp(laneMinY + 0.06f, safeMinY, Mathf.Max(safeMinY, safeMaxY - b.size.y));
+            float dy = targetMinY - b.min.y;
+
+            float invScale = heroScale > 1e-4f ? 1f / heroScale : 1f;
+            _visualPivot.localPosition = new Vector3(dx * invScale, dy * invScale, 0f);
+
+            transform.localScale = savedScale;
+            transform.localRotation = savedRot;
+            transform.position = savedPos;
         }
 
         public void SlideToLane(int targetLane, float targetY, float duration, int sortingOrder, bool targetOnWaterLane)
@@ -226,22 +290,35 @@ namespace PlantTouchZombie.Gameplay
             Data = data;
             transform.localScale = Vector3.one * heroScale;
 
-            // Keep clip-driven transforms independent of gameplay movement and sway.
-            var visual = gameObject;
+            // Keep clip-driven transforms and water-lane visual fitting independent of gameplay movement and sway.
+            if (_visualPivot == null)
+            {
+                var pivotGo = new GameObject("VisualPivot");
+                pivotGo.transform.SetParent(transform, false);
+                _visualPivot = pivotGo.transform;
+            }
+            var visual = _visualPivot.gameObject;
             if (data.animateVisualTransform && data.animatorController != null)
             {
                 if (_animatedVisual == null)
                 {
                     _animatedVisual = new GameObject("AnimatedVisual");
-                    _animatedVisual.transform.SetParent(transform, false);
+                    _animatedVisual.transform.SetParent(_visualPivot, false);
+                }
+                else
+                {
+                    _animatedVisual.transform.SetParent(_visualPivot, false);
                 }
                 visual = _animatedVisual;
             }
             if (_animatedVisual != null) _animatedVisual.SetActive(visual == _animatedVisual);
             var rootRenderer = GetComponent<SpriteRenderer>();
-            if (rootRenderer != null) rootRenderer.enabled = visual == gameObject;
+            if (rootRenderer != null) rootRenderer.enabled = false;
+            var pivotRenderer = _visualPivot.GetComponent<SpriteRenderer>();
+            if (pivotRenderer != null) pivotRenderer.enabled = visual == _visualPivot.gameObject;
             _sr = visual.GetComponent<SpriteRenderer>();
             if (_sr == null) _sr = visual.AddComponent<SpriteRenderer>();
+            _sr.enabled = true;
             _sr.sprite = data.defaultSprite;
             _sr.color = data.tintColor;
             _sr.sortingOrder = sortingOrder;

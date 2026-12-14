@@ -85,7 +85,7 @@ namespace PlantTouchZombie.UI
             var safe = Screen.safeArea;
             var layout = game.laneLayout;
             float dp = Screen.dpi > 0f ? Screen.dpi / 160f : 1f;
-            float size = 48f * dp;
+            float size = Mathf.Min(Mathf.Max(48f * dp, 0.045f * Screen.height), 0.10f * Screen.height);
             float half = size * .5f;
             float left = safe.xMin + half + 4f * dp;
             float top = safe.yMax - half;

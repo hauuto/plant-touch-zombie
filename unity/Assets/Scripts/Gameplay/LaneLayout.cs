@@ -15,9 +15,9 @@ namespace PlantTouchZombie.Gameplay
         /// Row 0 grass [1.37..2.36]->1.50, Row 1 grass [0.37..1.37]->0.55 (0.19 wu above top stone rim [0.02..0.36]),
         /// Row 2 water [-0.82..-0.01]->-0.72 (keeps DuckyTube ring fully inside water),
         /// Row 3 water [-1.63..-0.82]->-1.47 (0.75 spacing, fully inside lower water band),
-        /// Row 4 grass [-2.97..-1.69]->-2.18 (clear of bottom pool edge and >=0.72 above 2.222:1 camera bottom).
+        /// Row 4 grass [-2.97..-1.69]->-2.50 (minimizes torso overlap on water and stays >=0.35 above 2.222:1 camera bottom).
         /// </summary>
-        public static readonly float[] PoolMapLaneFeetY = { 1.50f, 0.55f, -0.70f, -1.50f, -2.18f };
+        public static readonly float[] PoolMapLaneFeetY = { 1.50f, 0.55f, -0.70f, -1.50f, -2.50f };
 
         /// <summary>
         /// Roof-calibrated 5-lane feet Y at col 0 (x=-4.05) for Map 5 (03_Roof_Day / 04_Roof_Night 1400x600 @ 100 PPU).
@@ -93,6 +93,13 @@ namespace PlantTouchZombie.Gameplay
         {
             if (!water || (lane != 2 && lane != 3)) return GetLaneFeetY(lane, plantX);
             return Mathf.Lerp(PoolWaterWorldMaxY, PoolWaterWorldMinY, lane == 2 ? 0.25f : 0.75f);
+        }
+
+        public static void GetWaterLaneBoundsY(int lane, out float minY, out float maxY)
+        {
+            float midY = (PoolWaterWorldMinY + PoolWaterWorldMaxY) * 0.5f;
+            if (lane == 2) { minY = midY; maxY = PoolWaterWorldMaxY; }
+            else { minY = PoolWaterWorldMinY; maxY = midY; }
         }
 
         [Header("Baseline Speed (Design: x1.0 pace across 60% playable lawn)")]

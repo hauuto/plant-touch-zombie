@@ -262,10 +262,9 @@ namespace PlantTouchZombie.UI
 
         private System.Collections.IEnumerator OfflineHealthRetryCoroutine()
         {
-            const int maxRetries = 5;
-            for (int i = 0; i < maxRetries; i++)
+            while (gameObject.activeInHierarchy)
             {
-                yield return new WaitForSecondsRealtime(15f);
+                yield return new WaitForSecondsRealtime(30f);
                 if (ApiClient.Instance == null || ApiClient.Instance.IsOnline) break;
                 ApiClient.Instance.CheckHealthIfStale(0f);
             }
