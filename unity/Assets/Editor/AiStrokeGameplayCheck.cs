@@ -279,6 +279,13 @@ namespace PlantTouchZombie.EditorTools
         private static IEnumerator CheckDigits()
         {
             game.StartLevel(6); // Map 2-1: one lane-bound mushroom, no symbol-I enemy targets.
+            var guide = UnityEngine.Object.FindAnyObjectByType<PlantTouchZombie.UI.FirstLevelGuide>();
+            if (guide != null)
+            {
+                var nextBtn = guide.transform.Find("Next")?.GetComponent<UnityEngine.UI.Button>();
+                for (int g = 0; g < 4 && guide != null && guide.isActiveAndEnabled && nextBtn != null; g++)
+                    nextBtn.onClick.Invoke();
+            }
             game.StopAllCoroutines();
             game.waveSpawner.StopSpawning(); game.waveSpawner.ClearAllZombies();
             yield return null;
