@@ -5,7 +5,7 @@
 | Hình cây mới | Nấm cầu vẫn cần tạo hình cuối. Xem [tình trạng tài nguyên từng cây](assets-import-manifest.md). |
 | Hình ảnh zombie | Snorkel còn đọc một ảnh lặn qua `BakedZombieVisuals` trong `unity/Assets/ZombieAnimation/Special/`. `RigZombieView.StateName` phụ thuộc `BakedZombieView.SelectState`. Cần tách hàm chọn trạng thái và cập nhật các chỗ gọi trước khi xoá `BakedZombieView`. Hai texture đầu zombie cắt theo pixel-Rect (`Classic/olive.png` và `DuckyTube.png`) đã được PR #49 giữ `maxTextureSize=512` trên Android và xác nhận hiển thị đúng trên cả Windows lẫn Android ở AG-20 ([AG-20 evidence](evidence/ag20/README.md)); quét `693` texture không còn trường hợp lệch kích thước thực tế. |
 | Vị trí hàng ký hiệu | QueueOffset của 17 rig được đặt cứng (0, 1.95) trong RigZombieView, của Basic (0, 1.9) trong AnimatedZombieView. ZombieData.symbolOffset không áp dụng cho chúng. symbolOffset cũ của Zomboss (0,2.05), Snorkel (0,1.48), Balloon (0,1.38), Bungee (0,1.05) được đặt cho sprite baked cũ nên không dùng lại khi chưa đo bằng mắt trong Unity. |
-| Lệnh làn | Khi có cây laneBound, I và chữ số 2–6 (mô hình 20 lớp CX-17) là lệnh đổi làn và bị loại khỏi bể ký hiệu zombie; số "1 có cờ" được nhận dạng hình học (`FlaggedOneDetector`). Lớp "6" mới chỉ có nét ngón tay thật của một người nên 6 nút chọn làn là phương án dự phòng bắt buộc. [Tài liệu AI](ai-recognition.md), [model-20-update.md](model-20-update.md), [test plan](test-plan.md). |
+| Lệnh làn | Khi có cây laneBound, I và chữ số 2–6 (mô hình 20 lớp CX-19 `final20_v5_dinov2s_lr.joblib`) là lệnh đổi làn và bị loại khỏi bể ký hiệu zombie; số "1 có cờ" được nhận dạng hình học (`FlaggedOneDetector`). Lớp "6" và mẫu vòng tròn ngón tay mới chỉ có nét thật của một người vẽ (người ngoài: NOT RUN), nên 6 nút chọn làn là phương án dự phòng bắt buộc. [Tài liệu AI](ai-recognition.md), [model-20-update.md](model-20-update.md), [test plan](test-plan.md). |
 | Nền hồ | Nền Map 3–4 đã kiểm chứng bằng mắt trong Unity 6000.5.8f1 với tọa độ chân năm làn AG-18 (`1,35 / 0,46 / −0,42 / −1,22 / −2,05`) và 2 lá sen cố định trong hồ. [AG-19 evidence](evidence/ag19/README.md). |
 | Sương map 4 | Gameplay fog áp dụng ở 4-4 và 4-6 (`+80.2` chênh sáng vùng phải); các màn map 4 còn lại dùng sương trang trí (`+38.5`, nằm dưới zombie/ký hiệu). [AG-19 evidence](evidence/ag19/README.md). |
 | APK release có ký | THIẾU quy trình APK production đã ký. [Checklist release](release-checklist.md). |
@@ -27,7 +27,7 @@ Mười một controller trong `unity/Assets/Animations/` hiện không có tham
 
 ## Hồ bơi 6 làn (CD-01 / AG-31)
 
-- Làn 6 chọn được bằng cả nút làn 6, phím `6` trong Editor và vẽ số `6` (mô hình 20 lớp CX-17); tuy nhiên lớp `6` hiện chỉ có nét ngón tay thật của một người nên nút 6 vẫn là phương án dự phòng.
+- Làn 6 chọn được bằng cả nút làn 6, phím `6` trong Editor và vẽ số `6` (mô hình 20 lớp CX-19); tuy nhiên lớp `6` hiện chỉ có nét ngón tay thật của một người nên nút 6 vẫn là phương án dự phòng.
 - Nền hàng cỏ thứ hai phía dưới hồ bơi (cho 6 làn) là phần do nhóm tự dựng/mở rộng từ nền gốc.
 - Kích thước và độ lệch thị giác của Melon-pult / Nấm trên lá sen ở chế độ 6 làn hiện giữ theo nền CD-01/Vỹ (đợi Hậu quyết định riêng).
 - Zombie ở làn 5 đè lên mép hồ khoảng 0,5–0,65 đơn vị, vì hàng cỏ (0,82) thấp hơn thân zombie (khoảng 1,4). Mục tiêu ≤0,1 chưa đạt.
