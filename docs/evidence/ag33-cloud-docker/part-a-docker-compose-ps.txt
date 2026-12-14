@@ -1,0 +1,8 @@
+﻿# AG-33 Part A.a - docker compose ps (Azure VM)
+Timestamp_UTC: 2026-12-14 19:13:11 UTC
+Timestamp_VN:  2026-12-15 02:13:11 UTC+7
+Command: cd /home/hau/plant-touch-zombie/infra && sudo docker compose ps
+
+NAME              IMAGE           COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+infra-backend-1   infra-backend   "uvicorn main:app --…"   backend   15 hours ago   Up 15 hours (healthy)   8000/tcp
+infra-caddy-1     caddy:2         "caddy run --config …"   caddy     3 days ago     Up 3 days               0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
