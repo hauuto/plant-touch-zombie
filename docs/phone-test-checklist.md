@@ -1,6 +1,6 @@
 # Checklist kiểm thử trên điện thoại Android (dành cho Khôi)
 
-Dùng checklist này cho bản APK build từ vòng **AG-27** (`plant-touch-zombie-2026-12-14-ag27.apk`, nhánh `antigravity/ag27-calib-fixes`, hiệu chỉnh hồ bơi/mái nhà/viền trái + gộp `codex/cx14-frost-lane-ui`).
+Dùng checklist này cho bản APK build từ vòng **AG-28** (`plant-touch-zombie-2026-12-14-ag28.apk`, nhánh `antigravity/ag28-pool-visual`, sửa hiển thị cây làn nước gọn trong 1 lá sen, hạ zombie làn 4 và hoàn thiện nút làn/camera/cloud/audio).
 
 ## 0. Chuẩn bị trước khi test
 - [ ] Cài đặt APK lên điện thoại Android (ghi lại: Mẫu máy, phiên bản Android, RAM, tần số quét màn hình).
@@ -49,7 +49,7 @@ Vẽ từng ký hiệu 3 lần trên màn có **Nấm thẳng / Nấm cầu** (v
 
 ## 6. Kiểm tra hiệu chỉnh AG-27 + gộp Codex (mới ở AG-27)
 - [ ] **Viền trái trên điện thoại màn hình dài (2.222:1 / ~20:9)**: Vào màn `1-1`, `3-1`, `4-1`, `5-1` (kể cả lúc intro pan) → kiểm tra cực trái không còn dải 15–20 px bị kéo giãn hay hở viền; (tùy chọn) lấy dòng log `[Camera]` từ `adb logcat -s Unity` để gửi lại.
-- [ ] **Hồ bơi (màn 3-1, 3-2, 4-1)**: Vịt (`DuckyTube`) bơi trọn trong băng nước (không đè viền đá trên); zombie làn 4 đứng giữa hàng cỏ dưới hồ; cây và lá sen ở làn 2–3 thẳng tâm nhau.
+- [ ] **Hồ bơi (màn 3-1, 3-2, 4-1)**: Vịt (`DuckyTube`) bơi trọn trong băng nước (không đè viền đá trên); **Dưa Hấu (`3-1`, `3-2`) và Nấm Cầu (`4-1`) nằm gọn hoàn toàn trong đúng 1 lá sen** (không trông như 2 cây, không đè ra ngoài viền đá trái của hồ); **zombie làn 4** đứng trọn trên hàng cỏ dưới hồ, thân không đè sâu lên nước và chân không bị cắt ở đáy màn hình.
 - [ ] **Nóc nhà (màn 5-1, 5-5)**: Cả 5 hàng ngói đều có làn zombie đi bám sát đáy ngói (hàng ngói dưới cùng không còn bỏ trống).
 - [ ] **Hiệu ứng băng trên Rig zombie**: Dùng Đậu băng ở màn hồ (`3-2`) → `DuckyTube` / `Football` (dạng Rig) phủ xanh rõ kèm bông tuyết và sương dưới chân.
 - [ ] **5 nút chọn làn ở màn có nấm (`2-1`, `4-1`)**: Hiện đủ 5 nút `1..5` dọc mép trái khi đang chơi (ẩn khi tạm dừng hoặc màn không có nấm); bấm từng nút di chuyển cây Nấm sang đúng làn tương ứng.
