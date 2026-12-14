@@ -61,6 +61,8 @@ namespace PlantTouchZombie.Gameplay
         private float _slideTargetY;
         private float _freezeRemaining;
         private GameObject _shadowVisual;
+        private bool _onWater;
+        private float _waterY;
         private GameObject _iceVisual;
         private SpriteRenderer[] _sporeSmoke;
         private static Sprite _sporePuff;
@@ -113,14 +115,16 @@ namespace PlantTouchZombie.Gameplay
         public void SetLane(int lane, bool onWaterLane)
         {
             CurrentLane = lane;
-            UpdateRaftVisual(onWaterLane);
+            _waterY = transform.position.y;
+            UpdateSurface(onWaterLane);
         }
 
         public void SlideToLane(int targetLane, float targetY, float duration, int sortingOrder, bool targetOnWaterLane)
         {
             CurrentLane = targetLane;
             if (_sr != null) _sr.sortingOrder = sortingOrder;
-            UpdateRaftVisual(targetOnWaterLane);
+            _waterY = targetY;
+            UpdateSurface(targetOnWaterLane);
 
             if (duration <= 0.001f)
             {
@@ -150,7 +154,7 @@ namespace PlantTouchZombie.Gameplay
                 _slideRemaining = Mathf.Max(0f, _slideRemaining - dt);
                 float u = _slideDuration > 0f ? 1f - (_slideRemaining / _slideDuration) : 1f;
                 var p = transform.position;
-                p.y = Mathf.Lerp(_slideStartY, _slideTargetY, u);
+                p.y = Mathf.Lerp(_slideStartY, _slideTargetY + (_onWater ? PoolLilyPad.Lift(CurrentLane) : 0f), u);
                 transform.position = p;
             }
             if (_freezeRemaining > 0f)
@@ -160,17 +164,11 @@ namespace PlantTouchZombie.Gameplay
             }
         }
 
-        private void UpdateRaftVisual(bool show)
+        private void UpdateSurface(bool water)
         {
-            // Fixed LilyPads now live on the pool water lanes in GameManager (AG-15 A2);
-            // plants no longer carry a moving raft when sliding between lanes.
-            UpdateShadowVisual(!show);
-        }
-
-        private void UpdateShadowVisual(bool show)
-        {
+            _onWater = water;
             var assets = PvZWaterAssets.Instance;
-            if (!show || assets == null || assets.plantShadow == null)
+            if (assets == null || assets.plantShadow == null)
             {
                 if (_shadowVisual != null) _shadowVisual.SetActive(false);
                 return;
@@ -179,18 +177,14 @@ namespace PlantTouchZombie.Gameplay
             {
                 _shadowVisual = new GameObject("PlantShadow");
                 _shadowVisual.transform.SetParent(transform, false);
-                _shadowVisual.transform.localPosition = new Vector3(0f, -0.02f, 0f);
-                _shadowVisual.transform.localScale = new Vector3(0.72f, 0.72f, 1f);
                 var ssr = _shadowVisual.AddComponent<SpriteRenderer>();
                 ssr.sprite = assets.plantShadow;
-                ssr.color = new Color(1f, 1f, 1f, 0.75f);
-                ssr.sortingOrder = _sr != null ? _sr.sortingOrder - 2 : 18;
             }
-            else if (_sr != null)
-            {
-                var ssr = _shadowVisual.GetComponent<SpriteRenderer>();
-                if (ssr != null) ssr.sortingOrder = _sr.sortingOrder - 2;
-            }
+            var shadow = _shadowVisual.GetComponent<SpriteRenderer>();
+            shadow.sortingOrder = _sr != null ? _sr.sortingOrder - 2 : 18;
+            shadow.color = new Color(1f, 1f, 1f, water ? .65f : .75f);
+            _shadowVisual.transform.localPosition = new Vector3(water ? .1f : 0f, water ? -.05f : -.02f, 0);
+            _shadowVisual.transform.localScale = water ? new Vector3(.66f, .44f, 1) : new Vector3(.72f, .72f, 1);
             _shadowVisual.SetActive(true);
         }
 
@@ -300,6 +294,12 @@ namespace PlantTouchZombie.Gameplay
             _aimAngle = Mathf.Lerp(_aimAngle, 0f, Time.deltaTime * 6f);
 
             StepTimersForTest(Time.deltaTime);
+            if (_onWater && !IsSliding)
+            {
+                var p = transform.position;
+                p.y = _waterY + PoolLilyPad.Lift(CurrentLane);
+                transform.position = p;
+            }
 
             float dazeWobble = 0f;
             if (IsDazed)

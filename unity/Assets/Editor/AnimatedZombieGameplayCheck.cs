@@ -449,14 +449,23 @@ namespace PlantTouchZombie.EditorTools
                 finally { Time.captureFramerate = fps; }
                 game.waveSpawner.ClearAllZombies();
                 yield return null;
-                foreach (var v in new[]{At(3.35f,2),At(1.55f,3)})
+                var edge = At(game.laneLayout.poolRightX + .214f, 3);
+                Require(edge.Playing == "walk", "Duck must walk until its feet reach the water");
+                foreach (var v in new[]{At(3.35f,2),At(1.55f,3),edge})
                 {
                     var z=v.GetComponent<ZombieController>();
                     z.TakeDamage(2,null);
                     z.TakeDamage(1,null);
+                    bool sinks = v == edge || z.IsInPool;
+                    Require((v.GetComponentInChildren<SpriteMask>() != null) == sinks, "Duck death waterline");
                     Require(!z.IsAlive && z.GetComponent<ZombieBreakParts>().Emitted.SequenceEqual(
                         new[]{"front_arm","patch","deflated_ring"}),"Duck one-shot");
                 }
+                float splashAt = Time.time + .46f;
+                while (Time.time < splashAt) yield return null;
+                Require(edge.Body.transform.position.x < game.laneLayout.poolRightX &&
+                    !edge.transform.Find("Ground shadow").GetComponent<SpriteRenderer>().enabled,
+                    "Fatal hit beside the pool must carry the duck into the water");
                 game.waveSpawner.ClearAllZombies();
                 yield return null;
             }

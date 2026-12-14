@@ -39,7 +39,8 @@ namespace PlantTouchZombie.Gameplay
             return piece;
         }
 
-        public static FallingZombieHead Snapshot(SpriteRenderer face, SpriteRenderer sign, string id, float floor, int order, bool water = false)
+        float waterTravel = .48f;
+        public static FallingZombieHead Snapshot(SpriteRenderer face, SpriteRenderer sign, string id, float floor, int order, bool water = false, float? landingX = null)
         {
             if (!Application.isPlaying || !face.enabled) return null;
             var piece = new GameObject("FallingHead_" + id).AddComponent<FallingZombieHead>();
@@ -47,6 +48,7 @@ namespace PlantTouchZombie.Gameplay
             piece.transform.position = face.transform.position;
             piece.groundY = floor;
             piece.water = water;
+            if (landingX.HasValue) piece.waterTravel = landingX.Value - piece.transform.position.x;
             piece.Copy(face, order).color = face.color;
             if (sign.enabled && sign.sprite != null) piece.Copy(sign, order + 1);
             return piece;
@@ -76,7 +78,7 @@ namespace PlantTouchZombie.Gameplay
             if (Finished) return;
             age += Mathf.Max(0f, dt);
             if (motion == null)
-                motion = new DropMotion(transform,renderers,groundY,"head",water ? .48f : .68f,-126f,cropped,water);
+                motion = new DropMotion(transform,renderers,groundY,"head",water ? waterTravel : .68f,-126f,cropped,water);
             if (motion.Sample(age))
             {
                 Finished = true;

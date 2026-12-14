@@ -232,19 +232,32 @@ namespace PlantTouchZombie.Gameplay
                 if (kind!=ZombieType.Conehead && kind!=ZombieType.Buckethead) center += new Vector3(.02f,-.035f);
                 art.Pose(neckSkin,art.neck,center,turn,scale,tint);
             }
-            var style = art.faceStyle;
+            // BombCart shares the Football source sheet but keeps its original driver.
+            var style = kind == ZombieType.BombCart ? null : art.faceStyle;
             if (style)
             {
                 var layer = style.Selected;
                 float height = art.skull.Height * scale;
                 float unit = height / layer.Height;
+                bool football = kind == ZombieType.Football;
+                bool helmet = football && gearFront.enabled;
+                var skullCenter = center;
+                if (football)
+                {
+                    // Seat the jaw behind the guard and leave the back of the skull against the collar.
+                    skullCenter += turn * new Vector3(-12, 5) * scale;
+                    neckSkin.color = tint * style.SkinTint;
+                }
                 face.sprite = layer.Image;
                 face.color = tint * style.SkinTint;
-                face.transform.SetLocalPositionAndRotation(center, turn);
+                face.transform.SetLocalPositionAndRotation(skullCenter, turn);
                 face.transform.localScale = Vector3.one * height;
-                Sign.transform.localPosition = center + turn * (Vector3)((style.MarkCenter - layer.offset) * unit);
+                Sign.transform.localPosition = helmet
+                    ? center + turn * (Vector3)(art.sign * scale)
+                    : skullCenter + turn * (Vector3)((style.MarkCenter - layer.offset) * unit);
                 Sign.transform.rotation = Quaternion.identity;
-                Sign.transform.localScale = Vector3.one * (style.Ink(markIndex, style.safeRadius) * unit);
+                float radius = helmet ? art.safeRadius * scale / unit : style.safeRadius;
+                Sign.transform.localScale = Vector3.one * (style.Ink(markIndex, radius) * unit);
                 return;
             }
             art.Pose(face,art.skull,center,turn,scale,tint);

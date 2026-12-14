@@ -39,6 +39,11 @@ namespace PlantTouchZombie.Gameplay
         void LateUpdate()
         {
             if (!owner.IsAlive) deathAge += Time.deltaTime;
+            if ((!owner.IsAlive || owner.IsPendingDeath) && owner.FallsInPool)
+            {
+                oval.enabled = false;
+                return;
+            }
             float fade = 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.27f, 2f, deathAge));
             oval.enabled = !owner.IsSubmerged && fade > 0;
             if (!oval.enabled) return;
