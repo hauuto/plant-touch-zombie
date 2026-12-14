@@ -32,17 +32,25 @@ namespace PlantTouchZombie.Editor
                 else Debug.LogError(line);
             }
 
-            // C1: All 5 plant placeholder sprites match tiered world height (Peashooter = 0.60 wu):
+            // C1: Plant sprites match tiered world height (Peashooter = 0.60 wu):
             //     StraightShroom/LobShroom ~1.00x (0.60), Repeater ~1.10x (0.66), CabbagePult ~1.45x (0.87), MelonPult ~1.60x (0.96).
             {
                 const float peaVisH = 0.60f;
-                var rep = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Plants/Repeater/PvZPlaceholder/Repeater_placeholder.png");
+                var rep = AssetDatabase.LoadAssetAtPath<PlantData>("Assets/Data/Plants/Repeater.asset").defaultSprite;
                 var cab = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Plants/CabbagePult/PvZPlaceholder/CabbagePult_placeholder.png");
                 var mel = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Plants/MelonPult/PvZPlaceholder/MelonPult_placeholder.png");
                 var str = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Plants/StraightShroom/PvZPlaceholder/StraightShroom_placeholder.png");
                 var lob = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Plants/LobShroom/PvZPlaceholder/LobShroom_placeholder.png");
 
-                float repH = rep != null ? rep.bounds.size.y : 0f;
+                // Measure the tight mesh, excluding transparent room for recoil.
+                var visible = new Bounds();
+                if (rep)
+                {
+                    var vertices = rep.vertices;
+                    visible = new Bounds(vertices[0],Vector3.zero);
+                    foreach (var v in vertices) visible.Encapsulate(v);
+                }
+                float repH = visible.size.y;
                 float cabH = cab != null ? cab.bounds.size.y : 0f;
                 float melH = mel != null ? mel.bounds.size.y : 0f;
                 float strH = str != null ? str.bounds.size.y : 0f;

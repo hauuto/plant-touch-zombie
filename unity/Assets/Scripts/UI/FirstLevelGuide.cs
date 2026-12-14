@@ -26,6 +26,11 @@ namespace PlantTouchZombie.UI
 
         public static bool Supports(Data.LevelData level)
         {
+            if (level.mapIndex == 4 && level.stageIndex == 1)
+                return level.heroPlants?.Count == 2 && level.heroPlants[1]
+                    && level.heroPlants[1].plantType == Data.PlantType.LobShroom;
+            if (level.mapIndex == 3 && level.stageIndex == 3)
+                return level.PrimaryPlant && level.PrimaryPlant.plantType == Data.PlantType.FirePeashooter;
             if (level.mapIndex == 3 && level.stageIndex == 1)
                 return level.heroPlants?.Count == 2 && level.heroPlants[0] && level.heroPlants[1]
                     && level.heroPlants[0].plantType == Data.PlantType.Threepeater
@@ -124,7 +129,9 @@ namespace PlantTouchZombie.UI
             if (introducePlant)
             {
                 var plant = level.PrimaryPlant;
-                if (level.mapIndex == 3) ShowMelonPult(frame, level.heroPlants[1]);
+                if (plant.plantType == Data.PlantType.FirePeashooter) ShowFirePea(plant);
+                else if (level.mapIndex == 4) ShowLobShroom(frame, level.heroPlants[1]);
+                else if (level.mapIndex == 3) ShowMelonPult(frame, level.heroPlants[1]);
                 else if (pair) ShowShroomPair(frame);
                 else if (plant.plantType == Data.PlantType.StraightShroom) ShowStraightShroom(frame, plant);
                 else if (plant.plantType == Data.PlantType.Threepeater) ShowThreepeater(plant);
@@ -159,6 +166,18 @@ namespace PlantTouchZombie.UI
             Show(0);
         }
 
+        void ShowFirePea(Data.PlantData plant)
+        {
+            picture.texture = Resources.Load<Texture2D>("FirstLevelGuide/FirePeashooter");
+            title.text = "Đậu Lửa";
+            title.color = new Color32(165, 53, 16, 255);
+            instructions.fontSize = 40;
+            instructions.text = $"Vẽ ký hiệu trên mặt zombie, ví dụ hình tròn trong ảnh. Đậu Lửa bắn thẳng, khiến nó mất {plant.damage} máu.";
+            var radius = plant.fireRadiusTiles.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+            tip.fontSize = 36;
+            tip.text = $"Zombie gần nhất trong bán kính {radius} ô cũng mất {plant.splashDamage} máu dù khác ký hiệu.";
+        }
+
         void ShowMelonPult(RectTransform frame, Data.PlantData plant)
         {
             picture.texture = Resources.Load<Texture2D>("FirstLevelGuide/MelonPult");
@@ -176,6 +195,27 @@ namespace PlantTouchZombie.UI
                 float y = Mathf.Lerp(1, 15, t) + 380 * t * (1 - t);
                 if (i == 8) Box(frame, "Melon", x, y, 55, 48, Color.white, plant.projectileSprite);
                 else if (Mathf.Abs(i - 8) > 2) Box(frame, "Arc", x, y, 9, 9, Cream, dot);
+            }
+        }
+
+        void ShowLobShroom(RectTransform frame, Data.PlantData plant)
+        {
+            picture.texture = Resources.Load<Texture2D>("FirstLevelGuide/LobShroom");
+            title.color = new Color32(73, 48, 129, 255);
+            title.text = "Nấm Cầu";
+            instructions.fontSize = 40;
+            instructions.text = "Vẽ số hàng để chuyển nấm. Vẽ ký hiệu của zombie cùng hàng (như hình tròn trong ảnh) để bắn vòng cầu.";
+            tip.fontSize = 36;
+            tip.text = $"Mục tiêu mất {plant.damage} máu. Zombie ở hai hàng kề bên có thể mất {plant.adjacentLaneSplash} máu.";
+
+            var dot = PvZHudSkin.Rounded("guideDot",32,16,0,Color.white,Color.white,Color.clear,0,false);
+            for (int i = 0; i <= 14; i++)
+            {
+                float t = i / 14f;
+                float x = Mathf.Lerp(-128, 138, t);
+                float y = Mathf.Lerp(-21, 15, t) + 430 * t * (1 - t);
+                if (i == 7) Box(frame, "Spore", x, y, 43, 35, Color.white, plant.projectileSprite);
+                else if (Mathf.Abs(i - 7) > 1) Box(frame, "Arc", x, y, 9, 9, Cream, dot);
             }
         }
 

@@ -5,7 +5,7 @@ Nguồn trực tiếp của sáu PNG là `pvz-placeholders.zip` do Hậu cung c�
 
 | Hạng mục | Nguồn tham chiếu trong PvZ_Assets | Tệp đích trong repo | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| Đậu đôi | `reanim/PeaShooter.reanim` và nhóm PNG PeaShooter | `unity/Assets/Art/Plants/Repeater/PvZPlaceholder/Repeater_placeholder.png` | BẢN TẠM (đã gắn) | Đã gắn vào `Repeater.asset` (AG-11); chờ Vỹ thay. |
+| Đậu đôi | `PvZ_Complete_Assets_v3.zip`, `PeaShooter.reanim` và các PNG đi kèm | `unity/Assets/Art/Plants/Repeater/Frames/` | Đã tích hợp | 24 khung chờ, 2 nhịp bắn cách nhau 0,15 giây. Mỗi viên trúng gây 1 sát thương. |
 | Dưa hấu | `reanim/Melonpult.reanim` và nhóm PNG Melonpult | `unity/Assets/Art/Plants/MelonPult/PvZPlaceholder/MelonPult_placeholder.png` | BẢN TẠM (đã gắn) | Đã gắn vào `MelonPult.asset` (AG-11). |
 | Nấm thẳng | `reanim/FumeShroom.reanim` và nhóm PNG FumeShroom | `unity/Assets/Art/Plants/StraightShroom/PvZPlaceholder/StraightShroom_placeholder.png` | BẢN TẠM (đã gắn) | Đã gắn vào `StraightShroom.asset` (AG-11). |
 | Nấm cầu | `reanim/PuffShroom.reanim` và nhóm PNG PuffShroom | `unity/Assets/Art/Plants/LobShroom/PvZPlaceholder/LobShroom_placeholder.png` | BẢN TẠM (đã gắn) | Đã gắn vào `LobShroom.asset` (AG-11); chờ Vỹ thiết kế lại. |

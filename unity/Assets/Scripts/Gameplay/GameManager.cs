@@ -120,6 +120,7 @@ namespace PlantTouchZombie.Gameplay
                 if (_poolLilyPads[i] != null) Destroy(_poolLilyPads[i]);
             }
             _poolLilyPads.Clear();
+            if (laneLayout) System.Array.Clear(laneLayout.Pads, 0, laneLayout.Pads.Length);
 
             if (_currentLevel == null || laneLayout == null) return;
             if (_currentLevel.mapIndex != 3 && _currentLevel.mapIndex != 4) return;
@@ -135,8 +136,13 @@ namespace PlantTouchZombie.Gameplay
                 pad.transform.localScale = new Vector3(0.78f, 0.78f, 1f);
                 var sr = pad.AddComponent<SpriteRenderer>();
                 sr.sprite = padSprite;
-                sr.sortingOrder = laneLayout.GetSortingOrderForLane(l, 1);
-                if (padSprite) pad.AddComponent<PoolLilyPad>().Initialize(l, sr.sortingOrder);
+                sr.sortingOrder = laneLayout.GetSortingOrderForLane(l);
+                if (padSprite)
+                {
+                    var surface = pad.AddComponent<PoolLilyPad>();
+                    surface.Initialize(l, sr.sortingOrder, waveSpawner);
+                    laneLayout.Pads[l] = surface;
+                }
                 _poolLilyPads.Add(pad);
             }
         }
@@ -206,6 +212,12 @@ namespace PlantTouchZombie.Gameplay
                 }
                 if (PlantPickerRules.ValidateSelection(level.mapIndex, level.stageIndex, resolved))
                 {
+                    // Pool slots are ordered bank first, lily pad second, regardless of click order.
+                    if (resolved.Count == 2 && resolved[0].projectileStyle == ProjectileStyle.Lob
+                        && resolved[1].projectileStyle == ProjectileStyle.Straight)
+                    {
+                        resolved.Reverse();
+                    }
                     return resolved;
                 }
             }
@@ -341,6 +353,7 @@ namespace PlantTouchZombie.Gameplay
                 bool water = GetLaneTerrain(lane) == LaneTerrain.Water;
                 plantObj.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetHeroY(lane, water), 0f);
                 var pc = plantObj.AddComponent<PlantController>();
+                pc.Board = laneLayout;
                 pc.Initialize(pd, laneLayout.GetSortingOrderForLane(lane, 5));
                 if ((_currentLevel.mapIndex == 3 || _currentLevel.mapIndex == 4) && PlantController.IsLargePlantType(pd.plantType))
                 {
@@ -784,9 +797,10 @@ namespace PlantTouchZombie.Gameplay
 
         private void HandleProjectileImpact(Projectile proj, ZombieController primaryTarget, PlantData plantData)
         {
+            int damage = proj ? proj.Damage : (plantData ? plantData.damage : 0);
             if (primaryTarget != null && plantData != null)
             {
-                primaryTarget.ClearPendingDamage(plantData.damage);
+                primaryTarget.ClearPendingDamage(damage);
             }
 
             if (!IsPlaying || plantData == null)
@@ -818,7 +832,7 @@ namespace PlantTouchZombie.Gameplay
 
             Vector3 impactPos = primaryTarget.HitPoint;
             int impactLane = primaryTarget.LaneIndex;
-            bool killedPrimary = primaryTarget.TakeDamage(plantData.damage, PickSymbolForZombie);
+            bool killedPrimary = primaryTarget.TakeDamage(damage, PickSymbolForZombie);
 
             // Impact Juice: particle burst, micro-shake, brief hit-stop on kill
             if (JuiceManager.Instance != null)
@@ -1172,7 +1186,7 @@ namespace PlantTouchZombie.Gameplay
                 if (zombie && zombie.IsAlive) zombie.EndCombat(zombie == z);
             foreach (var plant in SupportPlant.All)
                 if (plant && plant.gameObject.scene == gameObject.scene) plant.enabled = false;
-            if (z && backgroundRenderer && backgroundRenderer.sprite && Camera.main)
+            if (z && z.Data.zombieType != ZombieType.BossShark && backgroundRenderer && backgroundRenderer.sprite && Camera.main)
             {
                 EnteringHouse = true;
                 _entry = new HouseEntry(backgroundRenderer, Camera.main, CurrentMapIndex);
