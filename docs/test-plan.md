@@ -6,10 +6,10 @@
 
 | Môi trường | Cần ghi trước khi chạy |
 |---|---|
-| Unity Editor | Phiên bản theo tài liệu: 6000.5.8f1. Phiên bản thực tế, máy, commit và model đang dùng: THIẾU. |
-| Android thật | Mẫu máy, phiên bản Android, SHA build, APK, cấu hình đồ họa và tần số quét: THIẾU. |
-| Backend Azure | Phiên bản đã triển khai, endpoint HTTPS và hồ sơ thử riêng: THIẾU. Kiểm tra `GET /health` trước khi thử tích hợp. |
-| Người thử và ngày | Người thử, ngày giờ và múi giờ của mỗi lượt: THIẾU. |
+| Unity Editor | Phiên bản 6000.5.8f1 theo báo cáo AG-22/AG-23. Cây `unity/` tại các commit build AG-22 và AG-23 lần lượt là `29852bf8af0c65c00a00290fa533805951219219` và `674eb5861cd3a3acf6c0fc157030aecea3e1989c`. SHA-256 của ONNX `7c1ddf3cc85a7fad034fa3c25b6fdd425c23165823ec973fb1fd37e5660d1675`. Máy thử: THIẾU. |
+| Android thật | Đã có hai bản APK ARM64. SHA-256 AG-22 là `DD3D4FB3C86520975E150C777C5027EA88ACA42316FDD30F5CBA380421F7AE28`. SHA-256 AG-23 là `D6155878875C0204AC2B4CAB6153E8284EFE35521916A6148921AB0BFD09E5B5`. Kết quả chạy, mẫu máy, phiên bản Android, cấu hình đồ họa và tần số quét: THIẾU. |
+| Backend Azure | Đã triển khai qua HTTPS trên VM `vm-memory-sweeper` (`eastasia`). Hồ sơ thử riêng: THIẾU. Kiểm tra `GET /health` trước khi thử tích hợp. |
+| Người thử và ngày | Khôi thử điện thoại, dự kiến 14/12/2026. Người thử và thời điểm thực tế của các lượt còn lại: THIẾU. |
 
 Khi cơ chế hoặc thiết bị chưa sẵn sàng, ghi `THIẾU` kèm điều kiện còn thiếu vào ghi chú lúc thực thi. Với placeholder, tách kết quả chức năng khỏi kiểm tra tạo hình. Chỉ điền kết quả sau khi thực hiện ca thử và đối chiếu bằng chứng.
 
