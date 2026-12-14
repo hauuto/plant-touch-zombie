@@ -114,8 +114,8 @@ Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point v�
 
 | Nhóm | Mục đích | Giá trị -executeMethod | Kết quả lần chạy gần nhất |
 |---|---|---|---|
-| `AiStrokeGameplayCheck` | Replay nét vẽ và luồng nhận dạng | `PlantTouchZombie.EditorTools.AiStrokeGameplayCheck.Run` | **PASS** (AG-21, GPU D3D12, ONNX `7c1ddf...1675`, 13/15 chuẩn, `laneCmd=5`, `tapRej=True`) |
-| `AnimatedZombieGameplayCheck` | Kiểm tra 30 màn rig, `GargantuarThrow`, `HouseEntry`, `FireSplash` | `PlantTouchZombie.EditorTools.AnimatedZombieGameplayCheck.Run` | **PASS** (AG-21, sau sửa fallback lazy catalog) |
+| `AiStrokeGameplayCheck` | Replay nét vẽ và luồng nhận dạng | `PlantTouchZombie.EditorTools.AiStrokeGameplayCheck.Run` | **PASS** (AG-22, GPU D3D12, ONNX `7c1ddf...1675`, 13/15 chuẩn, `laneCmd=5`, `tapRej=True`, sau cập nhật đóng guide màn 2-1) |
+| `AnimatedZombieGameplayCheck` | Kiểm tra 30 màn rig, `GargantuarThrow`, `HouseEntry`, `FireSplash` | `PlantTouchZombie.EditorTools.AnimatedZombieGameplayCheck.Run` | **PASS** (AG-22) |
 | `ArmorDropSelfTest` | Rớt giáp và giữ ký hiệu cho 5 loại giáp + Basic | `PlantTouchZombie.Editor.ArmorDropSelfTest.Run` | **5/5 PASS** (AG-19) |
 | `AudioSelectionSelfTest` | Chọn nhạc và âm thanh môi trường | `PlantTouchZombie.Editor.AudioSelectionSelfTest.Run` | **6/6 PASS** (AG-19) |
 | `BakedZombieIntegrationCheck` | Kiểm tra 30 màn với zombie baked và rơi đầu | `PlantTouchZombie.EditorTools.BakedZombieIntegrationCheck.Run` | **NGỪNG DÙNG** (thư mục `Assets/PvZBakedSymbols` đã gỡ ở PR #44/#47) |
@@ -131,7 +131,7 @@ Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point v�
 | `PartAPlantPickerSelfTest` | Quy tắc chọn cây | `PlantTouchZombie.Editor.PartAPlantPickerSelfTest.Run` | **6/6 PASS** (AG-19) |
 | `PartBZombiesSelfTest` | Hành vi zombie đặc biệt | `PlantTouchZombie.Editor.PartBZombiesSelfTest.Run` | **10/10 PASS** (AG-19) |
 | `PartCBossFogSelfTest` | Pha boss và sương | `PlantTouchZombie.Editor.PartCBossFogSelfTest.Run` | **8/8 PASS** (AG-19) |
-| `PlantPickerLayoutSelfTest` | Bố cục màn chọn cây (16:9 & 20:9) | `PlantTouchZombie.Editor.PlantPickerLayoutSelfTest.Run` | **9/9 PASS** (AG-19) |
+| `PlantPickerLayoutSelfTest` | Bố cục màn chọn cây (16:9 & 20:9) | `PlantTouchZombie.Editor.PlantPickerLayoutSelfTest.Run` | **11/11 PASS** (AG-22) |
 | `PlantScaleAndTrajectorySelfTest` | Kích thước cây và quỹ đạo đạn | `PlantTouchZombie.Editor.PlantScaleAndTrajectorySelfTest.Run` | **3/3 PASS** (AG-19) |
 | `PlantStatsTextSelfTest` | Nội dung thông số cây | `PlantTouchZombie.Editor.PlantStatsTextSelfTest.Run` | **9/9 PASS** (AG-19) |
 | `PvZBakedZombieImportCheck` | Kiểm tra asset zombie baked | `PlantTouchZombie.EditorTools.PvZBakedZombieImportCheck.Run` | **NGỪNG DÙNG** (`Assets/PvZBakedSymbols` đã gỡ) |
