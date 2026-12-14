@@ -78,7 +78,7 @@ namespace PlantTouchZombie.Gameplay
             var pick = go.AddComponent<SunPickup>();
             float landY = fromPlant
                 ? from.y - 0.55f
-                : _layout.GetTileCenterY(UnityEngine.Random.Range(0, LaneLayout.LaneCount));
+                : _layout.GetTileCenterY(UnityEngine.Random.Range(0, _layout.ActiveLaneCount));
             pick.Init(this, landY, fromPlant, sunLifetime);
             _suns.Add(pick);
         }

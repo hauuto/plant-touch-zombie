@@ -38,13 +38,13 @@ namespace PlantTouchZombie.Editor
                 for (int m = 1; m <= 5; m++)
                 {
                     float[] ys = LaneLayout.GetLaneFeetYForMap(m);
-                    if (ys == null || ys.Length != LaneLayout.LaneCount) { allMono = false; break; }
+                    if (ys == null || ys.Length != LaneLayout.GetLaneCountForMap(m)) { allMono = false; break; }
                     for (int i = 0; i < ys.Length - 1; i++)
                     {
                         if (ys[i] <= ys[i + 1]) allMono = false;
                     }
                 }
-                Check("C1_AllMapsMonotonicLaneY", allMono, "Maps 1..5 strictly decreasing Y from lane 0 to lane 4");
+                Check("C1_AllMapsMonotonicLaneY", allMono, "Maps 1..5 strictly decreasing Y; 6 lanes on maps 3/4, 5 elsewhere");
             }
 
             // C2: Map 3 and Map 4 water lanes (indices 2 and 3) sit strictly inside water rectangle [-1.44, +0.15]; land lanes (0,1,4) sit outside
@@ -57,7 +57,7 @@ namespace PlantTouchZombie.Editor
                     bool water3In = ys[3] > LaneLayout.PoolWaterWorldMinY && ys[3] < LaneLayout.PoolWaterWorldMaxY;
                     bool land0Out = ys[0] > LaneLayout.PoolWaterWorldMaxY;
                     bool land1Out = ys[1] > LaneLayout.PoolWaterWorldMaxY;
-                    bool land4Out = ys[4] < LaneLayout.PoolWaterWorldMinY;
+                    bool land4Out = ys[4] < LaneLayout.PoolWaterWorldMinY && ys[5] < LaneLayout.PoolWaterWorldMinY;
                     if (!(water2In && water3In && land0Out && land1Out && land4Out)) ok = false;
                 }
                 float[] p = LaneLayout.PoolMapLaneFeetY;
@@ -73,14 +73,14 @@ namespace PlantTouchZombie.Editor
                     var layout = go.AddComponent<LaneLayout>();
                     layout.ApplyForMap(3);
                     bool same = true;
-                    for (int l = 0; l < LaneLayout.LaneCount; l++)
+                    for (int l = 0; l < layout.ActiveLaneCount; l++)
                     {
                         float plantY = layout.GetLaneY(l);
                         float spawnY = layout.GetSpawnPosition(l).y;
                         float cellY = layout.GetCellPosition(l, 0).y;
                         if (!Mathf.Approximately(plantY, spawnY) || !Mathf.Approximately(plantY, cellY)) same = false;
                     }
-                    Check("C3_PlantAndZombieShareLaneY", same, "GetLaneY == GetSpawnPosition.y == GetCellPosition.y for all 5 lanes");
+                    Check("C3_PlantAndZombieShareLaneY", same, "GetLaneY == GetSpawnPosition.y == GetCellPosition.y for all 6 pool lanes");
                 }
                 finally
                 {
@@ -170,7 +170,7 @@ namespace PlantTouchZombie.Editor
                     int W = tex.width;
                     int H = tex.height;
                     const float ppu = 100f;
-                    for (int l = 0; l < LaneLayout.LaneCount; l++)
+                    for (int l = 0; l < LaneLayout.StandardLaneCount; l++)
                     {
                         for (int col = 0; col < 9; col++)
                         {

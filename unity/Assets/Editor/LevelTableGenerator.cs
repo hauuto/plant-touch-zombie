@@ -302,8 +302,9 @@ namespace PlantTouchZombie.Editor
                         ? new List<int>(row.activeLanes)
                         : new List<int>();
 
-                    asset.laneTerrain = new LaneTerrain[5];
-                    for (int lane = 0; lane < 5; lane++)
+                    int laneCount = PlantTouchZombie.Gameplay.LaneLayout.GetLaneCountForMap(asset.mapIndex);
+                    asset.laneTerrain = new LaneTerrain[laneCount];
+                    for (int lane = 0; lane < laneCount; lane++)
                     {
                         string tName = (row.laneTerrain != null && lane < row.laneTerrain.Count)
                             ? row.laneTerrain[lane]

@@ -89,3 +89,7 @@ Các số liệu phản ánh thời điểm chụp và sẽ thay đổi.
 ## Kết quả backend pytest
 
 Chạy `python -m pytest -q` trong `backend/` ngày 14/12/2026, kết thúc lúc 11:38:32 (UTC+7), với Python 3.12.16 tại commit `f06dbcd0b5475ac4df5720cc6c35286b6025f1f8`. Kết quả 50 passed, 0 failed và một cảnh báo deprecation từ Starlette.
+
+## CD-01 (2026-12-14)
+
+Hồ bơi 6 làn, căn cây trên lá sen, nhận "1 có cờ". Bằng chứng: [evidence/cd01/](evidence/cd01/). Đã kiểm tra trong Unity Editor; chưa build APK, chưa thử trên điện thoại.

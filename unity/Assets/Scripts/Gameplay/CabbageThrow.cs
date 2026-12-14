@@ -18,7 +18,7 @@ namespace PlantTouchZombie.Gameplay
         Material basketMaterial;
         Color basketTint;
         LineRenderer outline, stalk;
-        Transform cup;
+        Transform cup, arm;
         PlantData data;
         float ppu, phase;
         Vector2 pivot;
@@ -36,7 +36,7 @@ namespace PlantTouchZombie.Gameplay
         LineRenderer Stem(string label, float width)
         {
             var line = new GameObject(label).AddComponent<LineRenderer>();
-            line.transform.SetParent(transform, false);
+            line.transform.SetParent(arm, false);
             line.useWorldSpace = false;
             line.positionCount = Samples + 1;
             line.widthMultiplier = width / ppu;
@@ -48,6 +48,9 @@ namespace PlantTouchZombie.Gameplay
         public void Bind(SpriteRenderer renderer, PlantData plant)
         {
             body = renderer;
+            // The arm follows the body so water-lane fitting moves and scales the whole catapult.
+            arm = new GameObject("CatapultArm").transform;
+            arm.SetParent(body.transform, false);
             data = plant;
             var source = data.defaultSprite;
             ppu = source.pixelsPerUnit;
@@ -63,9 +66,9 @@ namespace PlantTouchZombie.Gameplay
             body.sprite = Cut(71,53,104,91,new Vector2((pivot.x-71)/104, pivot.y/91));
             outline = Stem("Stem outline", 8);
             stalk = Stem("Stem", 4);
-            leaf = Layer("Leaf",transform,Cut(104,22,32,29,new Vector2(.18f,.08f)));
+            leaf = Layer("Leaf",arm,Cut(104,22,32,29,new Vector2(.18f,.08f)));
             cup = new GameObject("Basket").transform;
-            cup.SetParent(transform,false);
+            cup.SetParent(arm,false);
             // Trace the curved lip so the ball sits inside the basket and can leave it empty.
             Vector2[] edge = {new(0,31),new(8,32),new(14,38),new(24,42),new(38,43),
                 new(49,40),new(57,38),new(64,31),new(69,29)};
@@ -130,7 +133,7 @@ namespace PlantTouchZombie.Gameplay
             }
             if (!throwing)
             {
-                if (basketTint != body.color || front.sortingOrder != body.sortingOrder+3) Pose(0,1);
+                if (basketTint != body.color || front.sortingOrder != body.sortingOrder+3 || arm.hasChanged) { arm.hasChanged = false; Pose(0,1); }
                 return;
             }
             phase += Time.deltaTime;
@@ -186,6 +189,10 @@ namespace PlantTouchZombie.Gameplay
                 stalk.SetPosition(i,point);
             }
             leaf.transform.SetLocalPositionAndRotation(Curve(.36f),Quaternion.Euler(0,0,angle*.78f));
+            // LineRenderer width ignores transform scale, so follow the water-lane fit explicitly.
+            float fit = arm.lossyScale.x / Mathf.Max(.0001f, transform.lossyScale.x);
+            outline.widthMultiplier = 8 / ppu * fit;
+            stalk.widthMultiplier = 4 / ppu * fit;
             int order = body.sortingOrder;
             outline.sortingOrder = order-3;
             stalk.sortingOrder = order-2;

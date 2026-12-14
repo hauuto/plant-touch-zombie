@@ -324,7 +324,7 @@ namespace PlantTouchZombie.Gameplay
                     if (_zombossImpTimer <= 0f)
                     {
                         _zombossImpTimer += ZombossImpDropIntervalSeconds;
-                        int impLane = UnityEngine.Random.Range(0, LaneLayout.LaneCount);
+                        int impLane = UnityEngine.Random.Range(0, _laneLayout != null ? _laneLayout.ActiveLaneCount : LaneLayout.StandardLaneCount);
                         OnZombossBungeeImp?.Invoke(this, impLane);
                     }
 
@@ -332,7 +332,7 @@ namespace PlantTouchZombie.Gameplay
                     if (_zombossIceballTimer <= 0f)
                     {
                         _zombossIceballTimer += ZombossIceballIntervalSeconds;
-                        int freezeLane = UnityEngine.Random.Range(0, LaneLayout.LaneCount);
+                        int freezeLane = UnityEngine.Random.Range(0, _laneLayout != null ? _laneLayout.ActiveLaneCount : LaneLayout.StandardLaneCount);
                         OnZombossIceball?.Invoke(this, freezeLane);
                     }
                 }

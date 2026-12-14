@@ -13,7 +13,7 @@ namespace PlantTouchZombie.Editor
     ///       and straight/lob projectiles hit zombies on Map 5 at left/mid/right X positions.
     /// - L5: Map 3/4 pool wall-climb trajectory starts at baseLaneY + PoolWallClimbHeight, ends at exact baseLaneY,
     ///       is continuous, levels tilt to 0 deg, and Maps 1/2/5 do not climb.
-    /// - L6: Pool map lane alignment & PoolMapLargePlantScaleMultiplier keep overlap <= 35% and preserve size ordering.
+    /// - L6: Pool map lane alignment & normal plant sizes preserve size ordering.
     /// Run via: -executeMethod PlantTouchZombie.Editor.RoofWallAndGridSelfTest.Run
     /// </summary>
     public static class RoofWallAndGridSelfTest
@@ -45,7 +45,7 @@ namespace PlantTouchZombie.Editor
                     int W = tex.width, H = tex.height;
                     for (float wx = -4.05f; wx <= 3.96f; wx += 0.40f)
                     {
-                        for (int l = 0; l < LaneLayout.LaneCount; l++)
+                        for (int l = 0; l < LaneLayout.StandardLaneCount; l++)
                         {
                             float wy = LaneLayout.GetLaneFeetYForMap(5, l, wx);
                             if (l > 0)
@@ -75,7 +75,7 @@ namespace PlantTouchZombie.Editor
                 bool maps1To4Flat = true;
                 for (int m = 1; m <= 4; m++)
                 {
-                    for (int l = 0; l < LaneLayout.LaneCount; l++)
+                    for (int l = 0; l < LaneLayout.GetLaneCountForMap(m); l++)
                     {
                         float yL = LaneLayout.GetLaneFeetYForMap(m, l, -4.05f);
                         float yR = LaneLayout.GetLaneFeetYForMap(m, l, 3.95f);
@@ -111,7 +111,7 @@ namespace PlantTouchZombie.Editor
                     $"y0={y0:F2}, yMid={yMid:F2}, y1={y1:F2}, tilt0={t0:F1}, tilt1={t1:F1}, continuous={continuous}");
             }
 
-            // C3: Pool map lane alignment & large plant scale factor (overlap <= 35% & size ordering preserved)
+            // C3: Pool map lane alignment & plant size ordering (normal size on pool maps)
             {
                 float[] poolY = LaneLayout.PoolMapLaneFeetY;
                 float waterSpacing = poolY[2] - poolY[3]; // -0.42 - (-1.22) = 0.80
@@ -126,15 +126,15 @@ namespace PlantTouchZombie.Editor
                 const float baseScale = 1.28f;
                 float hPea = pea.defaultSprite.bounds.size.y * baseScale;
                 float hRep = rep.defaultSprite.bounds.size.y * baseScale;
-                float hCab = cab.defaultSprite.bounds.size.y * baseScale * PlantController.PoolMapLargePlantScaleMultiplier;
-                float hMel = mel.defaultSprite.bounds.size.y * baseScale * PlantController.PoolMapLargePlantScaleMultiplier;
+                float hCab = cab.defaultSprite.bounds.size.y * baseScale;
+                float hMel = mel.defaultSprite.bounds.size.y * baseScale;
 
-                float overlapRatio = Mathf.Max(0f, hMel - waterSpacing) / Mathf.Max(0.01f, hCab);
+                // CD-01 (requested by Hau): pool plants keep their normal size, so the old <=35% overlap limit is gone.
                 // Note: Peashooter_Idle.png includes transparent top/bottom canvas padding (visible height 0.60 wu, verified in PlantScaleAndTrajectorySelfTest).
                 bool orderOk = hMel > hCab && hCab > hRep;
-                bool ok = lane1OffRim && waterInside && waterSpacing >= 0.79f && overlapRatio <= 0.35f && orderOk;
+                bool ok = lane1OffRim && waterInside && waterSpacing >= 0.79f && orderOk;
                 Check("C3_PoolLaneAlignmentAndScaleOverlap", ok,
-                    $"waterSpacing={waterSpacing:F2}, lane1Y={poolY[1]:F2}, hMel={hMel:F3}, hCab={hCab:F3}, hRep={hRep:F3}, hPea={hPea:F3}, overlap={overlapRatio:P1}");
+                    $"waterSpacing={waterSpacing:F2}, lane1Y={poolY[1]:F2}, hMel={hMel:F3}, hCab={hCab:F3}, hRep={hRep:F3}, hPea={hPea:F3}");
             }
 
             // C4: Straight & Lob projectiles hit zombies along Map 5 curved roof at left, mid, and right X

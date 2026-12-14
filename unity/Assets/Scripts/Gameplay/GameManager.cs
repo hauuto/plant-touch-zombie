@@ -127,12 +127,12 @@ namespace PlantTouchZombie.Gameplay
             var waterAssets = PvZWaterAssets.Instance;
             Sprite padSprite = waterAssets != null ? waterAssets.lilyPad : null;
 
-            for (int l = 0; l < LaneLayout.LaneCount; l++)
+            for (int l = 0; l < laneLayout.ActiveLaneCount; l++)
             {
                 if (GetLaneTerrain(l) != LaneTerrain.Water) continue;
                 var pad = new GameObject($"PoolLilyPad_Lane{l}");
-                pad.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetHeroY(l, true) - 0.02f, 0f);
-                pad.transform.localScale = new Vector3(0.78f, 0.78f, 1f);
+                pad.transform.position = laneLayout.GetLilyPadPosition(l);
+                pad.transform.localScale = new Vector3(LaneLayout.LilyPadScale, LaneLayout.LilyPadScale, 1f);
                 var sr = pad.AddComponent<SpriteRenderer>();
                 sr.sprite = padSprite;
                 sr.sortingOrder = laneLayout.GetSortingOrderForLane(l, 1);
@@ -304,9 +304,26 @@ namespace PlantTouchZombie.Gameplay
                 else
                     backgroundRenderer.sprite = _currentLevel.isNight ? nightBackground : dayBackground;
 
+                // Keep the top edge fixed so art rows map to the same world Y; taller art grows downwards.
+                if (backgroundRenderer.sprite != null)
+                {
+                    var bgTransform = backgroundRenderer.transform;
+                    var bgPos = bgTransform.position;
+                    bgPos.y = LaneLayout.BackgroundTopWorldY
+                        - backgroundRenderer.sprite.bounds.max.y * bgTransform.lossyScale.y;
+                    bgTransform.position = bgPos;
+                }
+
                 var cam = Camera.main;
                 var fitter = cam != null ? cam.GetComponent<CameraFitter2D>() : null;
-                if (fitter != null) fitter.BindBackground(backgroundRenderer);
+                if (fitter != null)
+                {
+                    bool sixLanes = LaneLayout.GetLaneCountForMap(_currentLevel.mapIndex) == LaneLayout.PoolLaneCount;
+                    fitter.SetRequiredVerticalRange(
+                        sixLanes ? LaneLayout.PoolViewMinY : float.NaN,
+                        sixLanes ? LaneLayout.PoolViewMaxY : float.NaN);
+                    fitter.BindBackground(backgroundRenderer);
+                }
             }
 
             // Reset lawn plants & economy
@@ -342,10 +359,6 @@ namespace PlantTouchZombie.Gameplay
                 plantObj.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetHeroY(lane, water), 0f);
                 var pc = plantObj.AddComponent<PlantController>();
                 pc.Initialize(pd, laneLayout.GetSortingOrderForLane(lane, 5));
-                if ((_currentLevel.mapIndex == 3 || _currentLevel.mapIndex == 4) && PlantController.IsLargePlantType(pd.plantType))
-                {
-                    pc.SetMapScaleMultiplier(PlantController.PoolMapLargePlantScaleMultiplier);
-                }
                 pc.SetLane(lane, water);
                 pc.FitVisualToWaterLane(laneLayout, lane, water);
                 var heroSlot = plantObj.AddComponent<SupportPlant>();
@@ -526,7 +539,15 @@ namespace PlantTouchZombie.Gameplay
                 return;
             }
 
-            // Lane-move commands on mushroom stages (digits 1..5 -> lanes 0..4; do NOT affect combo or symbol_stats)
+            // "six" is a button/Editor command only; on 5-lane maps it is ignored (never a wrong stroke).
+            if (HasLaneBoundHero && symbolId == "six" && laneLayout != null
+                && laneLayout.ActiveLaneCount < LaneLayout.MaxLaneCount)
+            {
+                GameplayTrace.Record(new GameplayTrace.Entry { kind = "cast_ignored", castId = traceCastId, detail = "lane_not_on_map" });
+                return;
+            }
+
+            // Lane-move commands on mushroom stages (digits 1..6 -> lanes 0..5; do NOT affect combo or symbol_stats)
             if (HasLaneBoundHero && LaneCommandInput.TryParseLaneCommand(symbolId, true, out int targetLane))
             {
                 _strokesTotal++;
@@ -726,7 +747,8 @@ namespace PlantTouchZombie.Gameplay
             {
                 lanes.Add(_heroPlants[i] != null ? _heroPlants[i].CurrentLane : 0);
             }
-            LaneMovePlan plan = LaneCommandInput.PlanLaneMove(lanes, targetLane);
+            LaneMovePlan plan = LaneCommandInput.PlanLaneMove(lanes, targetLane,
+                laneLayout != null ? laneLayout.ActiveLaneCount : LaneLayout.StandardLaneCount);
             if (plan.isNoOp || plan.movedPlantIndex < 0 || _heroPlants[plan.movedPlantIndex] == null
                 || (plan.swappedPlantIndex >= 0 && _heroPlants[plan.swappedPlantIndex] == null))
             {

@@ -415,6 +415,14 @@ namespace PlantTouchZombie.Input
             if (gesture == _spec) _spec = null;
             _feedbackGesture = gesture;
             _feedbackHandled = false;
+            if (gameManager != null && gameManager.HasLaneBoundHero
+                && LaneRule.TryFlaggedOne(res.isValid ? res.symbolId : null, gesture.strokes, Screen.height))
+            {
+                Debug.Log($"[LaneRule] flagged-one -> I (AI={(res.isValid ? res.symbolId : "<rejected>")})");
+                res.isValid = true;
+                res.symbolId = LaneRule.LaneOneSymbol;
+                res.rejectReason = null;
+            }
             GameplayTrace.Record(new GameplayTrace.Entry
             {
                 kind = "recognition_result", gestureId = gesture.traceId, symbol = res.symbolId,
@@ -509,7 +517,9 @@ namespace PlantTouchZombie.Input
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha3)) gameManager.OnSymbolRecognized("three");
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha4)) gameManager.OnSymbolRecognized("four");
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha5)) gameManager.OnSymbolRecognized("five");
-                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha6)) gameManager.OnSymbolRecognized("L");
+                // Key 6 is lane 6 on 6-lane maps; on 5-lane maps it keeps drawing "L".
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha6)) gameManager.OnSymbolRecognized(
+                    gameManager.laneLayout != null && gameManager.laneLayout.ActiveLaneCount >= 6 ? "six" : "L");
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha7)) gameManager.OnSymbolRecognized("heart");
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha8)) gameManager.OnSymbolRecognized("triangle");
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha9)) gameManager.OnSymbolRecognized("N");

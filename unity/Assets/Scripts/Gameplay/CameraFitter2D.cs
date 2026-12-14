@@ -47,6 +47,8 @@ namespace PlantTouchZombie.Gameplay
         public float EffectiveMinY => backgroundMinY + Mathf.Max(0f, bottomEdgeMargin);
         public float EffectiveMaxY => backgroundTopY - Mathf.Max(0f, edgeMargin);
 
+        private float _requiredMinY = float.NaN;
+        private float _requiredMaxY = float.NaN;
         private Camera _cam;
         private int _lastW;
         private int _lastH;
@@ -122,6 +124,13 @@ namespace PlantTouchZombie.Gameplay
             LogDiagnosticOnce();
         }
 
+        /// <summary>World Y range that must stay visible (6-lane maps). Pass NaN to restore the default framing.</summary>
+        public void SetRequiredVerticalRange(float minY, float maxY)
+        {
+            _requiredMinY = minY;
+            _requiredMaxY = maxY;
+        }
+
         public void ApplyFit()
         {
             _lastW = Screen.width;
@@ -157,6 +166,8 @@ namespace PlantTouchZombie.Gameplay
             float halfW = playableWorldWidth * 0.5f;
             float sizeByWidth = halfW / safeAspect;
             float desiredSize = Mathf.Max(Mathf.Min(targetWorldHeight * 0.5f, sizeByWidth), minFrameSize);
+            bool hasRange = !float.IsNaN(_requiredMinY) && !float.IsNaN(_requiredMaxY);
+            if (hasRange) desiredSize = Mathf.Max(desiredSize, (_requiredMaxY - _requiredMinY) * 0.5f);
             _cam.orthographicSize = Mathf.Min(Mathf.Clamp(desiredSize, 1.5f, maxVerticalOrtho), maxSafeSize);
 
             float camHalfW = _cam.orthographicSize * safeAspect;
@@ -164,7 +175,7 @@ namespace PlantTouchZombie.Gameplay
 
             // Center vertically near playableCenter.y (-0.05) so bottom-lane feet keep >=0.20 clearance on all 5 maps
             // while top edge still clears the top-lane zombie + symbol badge and stays >= edgeMargin inside backgroundTopY.
-            float desiredY = playableCenter.y;
+            float desiredY = hasRange ? (_requiredMinY + _requiredMaxY) * 0.5f : playableCenter.y;
             float minY = effMinY + _cam.orthographicSize;
             float maxY = effMaxY - _cam.orthographicSize;
             _centerY = (minY <= maxY) ? Mathf.Clamp(desiredY, minY, maxY) : (effMinY + effMaxY) * 0.5f;

@@ -70,3 +70,10 @@ Khi gặp lỗi hoặc sau khi test xong từng phần, gửi lại theo mẫu n
 - Kết quả: <Đạt / Lỗi — mô tả ngắn thực tế thấy gì>
 - Ảnh / video: <đính kèm ảnh chụp màn hình hoặc clip ngắn>
 ```
+
+## CD-01 — kiểm tra trên điện thoại (chưa thực hiện)
+
+1. Map 3 và 4: đủ 6 làn trong khung hình, không có viền đen.
+2. Map 4: đủ 6 nút làn, bấm được, không che HUD.
+3. Map 2 và 4: vẽ số 1 có cờ, nấm chuyển về làn 1.
+4. Cây trên lá sen: kích thước như màn thường, gốc cây nằm trên lá.

@@ -24,3 +24,12 @@ Scene phát hành tắt trồng cây phụ. Khi bật và zombie gặp cây ch�
 Ba atlas UI, đạn và ký hiệu cần được tạo trong Unity theo [quy ước asset](asset-conventions.md).
 
 Mười một controller trong `unity/Assets/Animations/` hiện không có tham chiếu asset. Nhóm zombie gồm `Basic`, `Conehead`, `Buckethead`, `Football`, `Gargantuar`, `Imp` và `Pogo`, được giữ lại vì có thể cần cho video so sánh cũ và mới trong báo cáo đồ án. Nhóm cây gồm `Sun`, `SunFlower`, `WallNut` và `CherryBomb`, được giữ cùng asset của hệ trồng cây phụ đang tắt.
+
+## Hồ bơi 6 làn (CD-01)
+
+- Làn 6 chỉ chọn được bằng nút làn (hoặc phím 6 trong Editor). Mô hình nhận dạng không có lớp "6".
+- Zombie ở làn 5 đè lên mép hồ khoảng 0,5–0,65 đơn vị, vì hàng cỏ (0,82) thấp hơn thân zombie (khoảng 1,4). Mục tiêu ≤0,1 chưa đạt.
+- Ở làn 1, đỉnh đầu zombie chạm sát mép trên khung hình.
+- Thanh tiến độ ở góc dưới phải có thể che zombie làn 6 lúc mới xuất hiện.
+- Nhận "1 có cờ" cần nét có ít nhất 12 điểm; nét vẽ quá nhanh có thể bị bỏ qua.
+- Cân bằng gameplay với 6 làn chưa được chơi thử.

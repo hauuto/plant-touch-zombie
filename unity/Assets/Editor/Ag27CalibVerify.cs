@@ -64,7 +64,7 @@ namespace PlantTouchZombie.EditorTools
                     bool lanesOk = py[0] > 1.37f && py[1] > 0.36f
                         && py[2] < LaneLayout.PoolWaterWorldMaxY && py[2] > LaneLayout.PoolWaterWorldMinY
                         && py[3] < LaneLayout.PoolWaterWorldMaxY && py[3] > LaneLayout.PoolWaterWorldMinY
-                        && py[4] < -1.69f && py[4] >= -2.65f;
+                        && py[4] < -1.69f && py[5] < py[4] && py[5] >= -3.25f;
                     bool heroOk = Mathf.Abs(h2 - expectedH2) < 0.001f && Mathf.Abs(h3 - expectedH3) < 0.001f;
                     Check("C1_PoolWaterAndLaneBounds", waterOk && lanesOk && heroOk,
                         $"water=[{LaneLayout.PoolWaterWorldMinY:F2},{LaneLayout.PoolWaterWorldMaxY:F2}] poolY=[{string.Join(",", py.Select(v => v.ToString("F2")))}] heroY=({h2:F3},{h3:F3})");
@@ -335,7 +335,7 @@ namespace PlantTouchZombie.EditorTools
             yield return WaitReal(0.25f);
             fitter.ApplyFitForAspect(16f / 9f);
             var laneCanvas = GameObject.Find("Lane selection");
-            int btnCount = laneCanvas != null ? laneCanvas.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length : 0;
+            int btnCount = laneCanvas != null ? laneCanvas.GetComponentsInChildren<UnityEngine.UI.Button>(false).Length /* CD-01: 6th button exists but is hidden on 5-lane maps */ : 0;
             var btn4 = laneCanvas != null ? laneCanvas.transform.Find("Lane 4")?.GetComponent<UnityEngine.UI.Button>() : null;
             if (btn4 != null) btn4.onClick.Invoke();
             yield return WaitReal(0.45f);
@@ -365,7 +365,7 @@ namespace PlantTouchZombie.EditorTools
                     var pad = pads.FirstOrDefault(g => g != null && g.name == $"PoolLilyPad_Lane{p.CurrentLane}");
                     if (pad != null)
                     {
-                        float dx = p.transform.position.x - pad.transform.position.x;
+                        float dx = p.transform.position.x + LaneLayout.LilyPadOffsetX - pad.transform.position.x; // CD-01: pad sits LilyPadOffsetX right of the plant
                         float dy = p.transform.position.y - pad.transform.position.y;
                         Debug.Log($"[AG27_PAD_ALIGN] {prefix} plant={p.Data?.plantType} lane={p.CurrentLane} dx={dx:F3} dy={dy:F3}");
                         if (Mathf.Abs(dx) > 0.051f)
@@ -413,7 +413,7 @@ namespace PlantTouchZombie.EditorTools
 
             var basic = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/Basic.asset");
             float[] xs = { -3.25f, 0.35f, 3.35f };
-            for (int l = 0; l < LaneLayout.LaneCount; l++)
+            for (int l = 0; l < gm.laneLayout.ActiveLaneCount; l++)
             {
                 float x = xs[l % xs.Length];
                 gm.waveSpawner.SpawnExtraZombie(basic, l, new Vector3(x, gm.laneLayout.GetLaneFeetY(l, x), 0f));
@@ -455,7 +455,7 @@ namespace PlantTouchZombie.EditorTools
                 lr.useWorldSpace = true;
             }
 
-            for (int l = 0; l < LaneLayout.LaneCount; l++)
+            for (int l = 0; l < layout.ActiveLaneCount; l++)
             {
                 if (isRoof)
                 {

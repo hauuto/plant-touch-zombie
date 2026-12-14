@@ -176,7 +176,7 @@ namespace PlantTouchZombie.Gameplay
             // A projectile can arrive on the first surfaced frame, before LateUpdate poses the gear.
             if (kind == ZombieType.Snorkel && !zombie.IsSubmerged && !face.enabled) Sample(0);
             bool wet = zombie.WaterImpact || zombie.IsInPool;
-            FallingZombieHead.Snapshot(face, Sign, CurrentId, transform.position.y + (wet ? .24f : .025f),
+            FallingZombieHead.Snapshot(face, Sign, CurrentId, transform.position.y + (wet ? .24f - SwimDrop : .025f),
                 order + 1, wet, wet ? zombie.PoolLandingX + .16f : (float?)null);
             hit = .28f;
             if (motion.authored && actionLeft <= 0) Cue(zombie.IsBungeeDropping && kind == ZombieType.Bungee ? "airborne_hit" : "hit");
@@ -198,6 +198,9 @@ namespace PlantTouchZombie.Gameplay
         float contact, drift;
         Transform waterline;
         static Sprite maskSprite;
+
+        float SwimDrop => zombie.IsInPool && (kind == ZombieType.DuckyTube || kind == ZombieType.Snorkel)
+            ? LaneLayout.WaterSwimmerDrop : 0f;
 
         void BeginSinking()
         {
@@ -230,11 +233,11 @@ namespace PlantTouchZombie.Gameplay
             if (!splashed && age >= contact)
             {
                 splashed = true;
-                WaterSplashEffect.PlayEntry(transform.position + new Vector3(drift, .19f), order + 3);
+                WaterSplashEffect.PlayEntry(transform.position + new Vector3(drift, .19f - SwimDrop), order + 3);
             }
             if (motion.authored)
             {
-                root.localPosition = new Vector3(drift * reach / transform.lossyScale.x, 0);
+                root.localPosition = new Vector3(drift * reach / transform.lossyScale.x, -SwimDrop / transform.lossyScale.y);
                 return;
             }
             root.localPosition += new Vector3(drift * reach / transform.lossyScale.x,
@@ -243,7 +246,7 @@ namespace PlantTouchZombie.Gameplay
                 root.localRotation *= Quaternion.Euler(0, 0, 32 * reach + 22 * depth);
             float surface = Mathf.Lerp(-.28f, .19f, reach);
             waterline.SetPositionAndRotation(transform.position +
-                Vector3.up * (surface - 3 * transform.lossyScale.y), Quaternion.identity);
+                Vector3.up * (surface - SwimDrop - 3 * transform.lossyScale.y), Quaternion.identity);
         }
 
         internal Vector3 ThrowOrigin { get; private set; }
@@ -330,7 +333,7 @@ namespace PlantTouchZombie.Gameplay
                 if (!floating && zombie.IsInPool)
                 {
                     dive = .34f;
-                    WaterSplashEffect.PlayEntry(transform.TransformPoint(-.24f, .32f, 0), order + 3);
+                    WaterSplashEffect.PlayEntry(transform.TransformPoint(-.24f, .32f, 0) + Vector3.down * SwimDrop, order + 3);
                 }
                 floating = zombie.IsInPool;
             }
@@ -393,6 +396,7 @@ namespace PlantTouchZombie.Gameplay
                 angle += 9 * fall;
                 if (kind == ZombieType.BombCart) offset.y -= .24f * fall;
             }
+            offset.y -= SwimDrop / Mathf.Max(.01f, Mathf.Abs(transform.lossyScale.y));
             root.localPosition = offset;
             root.localRotation = Quaternion.Euler(0,0,angle);
             Color tint = dead ? Color.white : PoseTint;

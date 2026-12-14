@@ -42,7 +42,7 @@ Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng
 |---|---|---|
 | Map 1 (Vườn ngày) | `Assets/PvZSymbolZombies/Art/Maps/01_Lawn_Day.jpg` | Nền thật |
 | Map 2 (Vườn đêm) | `Assets/PvZSymbolZombies/Art/Maps/02_Lawn_Night.jpg` | Nền thật |
-| Map 3 (Sông) | `Assets/Art/Backgrounds/map3_pool_day.jpg` | Nền dẫn xuất từ `background3.jpg` và `pool.jpg`. Mép nước tại y=298 và 464 px, theo ranh giới giữa làn đất và làn nước của lưới năm làn. [Ảnh đối chiếu](evidence/map3-pool-lanes.jpg). |
+| Map 3 (Sông) | `Assets/Art/Backgrounds/map3_pool_day.jpg` | Nền dẫn xuất từ `background3.jpg` và `pool.jpg`. Từ CD-01: nền 1560×650, lưới sáu làn (xem mục "Hồ bơi 6 làn"). Mép nước tại y=300 và 464 px. [Ảnh đối chiếu](evidence/map3-pool-lanes.jpg). |
 | Map 4 (Sông tối) | `Assets/Art/Backgrounds/map4_pool_night.jpg` | Nền dẫn xuất từ `background4.jpg` và `pool_night.jpg`, cùng ranh giới nước với Map 3. [Ảnh đối chiếu](evidence/map4-pool-lanes.jpg). |
 | Map 5 (Nóc nhà) | `Assets/PvZSymbolZombies/Art/Maps/03_Roof_Day.jpg` | Nền thật |
 
@@ -59,9 +59,24 @@ Tất cả 11 zombie/boss mới đã có **asset dữ liệu `ZombieData` riêng
   - **Màn 1-6**: chọn 1 trong 3 cây (`Peashooter`, `SnowPea`, `Threepeater`).
   - **Màn 3-5, 3-6**: chọn cặp gồm 1 cây đạn thẳng (`SnowPea`, `Threepeater`, `FirePeashooter`, `Repeater`) và 1 cây đạn vòng cầu (`CabbagePult`, `MelonPult`).
   - **Màn 5-5, 5-6**: chọn 1 trong 8 cây (`Peashooter`, `SnowPea`, `Threepeater`, `FirePeashooter`, `Repeater`, `CabbagePult`, `MelonPult`, `StraightShroom` — tất cả trừ `LobShroom`).
-- **Hai làn nước ở Map 3 & Map 4**: Sân có 5 làn (chỉ số 0..4), tài liệu ghi "Hai làn giữa là nước" nhưng không chỉ rõ cặp làn nào. Mặc định đặt ở làn 3 và 4 tính từ trên xuống — chỉ số `2` và `3` (`[Land, Land, Water, Water, Land]`), định nghĩa tại hằng số `LevelData.DefaultWaterMapLaneTerrain`.
+- **Hai làn nước ở Map 3 & Map 4**: Lúc lập tài liệu, sân có 5 làn (từ CD-01 map 3 và 4 có 6 làn, `[Land, Land, Water, Water, Land, Land]`), tài liệu ghi "Hai làn giữa là nước" nhưng không chỉ rõ cặp làn nào. Mặc định đặt ở làn 3 và 4 tính từ trên xuống — chỉ số `2` và `3` (`[Land, Land, Water, Water, Land]`), định nghĩa tại hằng số `LevelData.DefaultWaterMapLaneTerrain`.
 - **Tốc độ `Bungee` (Nhảy dù)**: Tài liệu ghi tốc độ `—` (vì rơi vào giữa sân); tạm đặt `speedMultiplier = 0.7` cho tới khi cài cơ chế rơi giữa sân.
 
 ## Ảnh thay thế đã có trong repo
 
 Gói Hậu cung cấp có sprite tạm cho `Repeater`, `MelonPult`, `StraightShroom`, `LobShroom` và sprite đạn bắp cải, dưa hấu. Sprite cây Bắp cải: **THIẾU**. Đây là các tệp thay thế dự kiến cho tham chiếu Peashooter/FirePeashooter ở trên. Chúng chưa gắn vào game cho tới khi AG-11 chạy. Đường dẫn từng PNG nằm trong [manifest](assets-import-manifest.md).
+
+## Hồ bơi 6 làn (CD-01, 2026-12-14)
+
+Áp dụng cho map 3 và 4. Map 1, 2 và 5 giữ 5 làn. Số đo theo pixel của ảnh nền 1560×650, 100 pixel/đơn vị, mép trên ở world Y = 3.
+
+| Làn | Loại | Dải ảnh (y, px) | Chân/tâm làn (world Y) |
+| --- | --- | --- | --- |
+| 1 | Cỏ | 66–170 | 1,42 |
+| 2 | Cỏ | 170–263 | 0,50 |
+| 3 | Nước | 300–381 | −0,70 |
+| 4 | Nước | 381–463 | −1,50 |
+| 5 | Cỏ | 466–547 | −2,35 |
+| 6 | Cỏ | 547–636 | −3,15 |
+
+Thành hồ: 264–299 px. Mép dưới: từ 637 px. Lá sen dùng scale 0,90 và lệch phải cây 0,13 đơn vị. Cây trên lá sen giữ kích thước như trên cạn, gốc cây đặt trên lá; lá và tay ném được phép chìa ra ngoài.

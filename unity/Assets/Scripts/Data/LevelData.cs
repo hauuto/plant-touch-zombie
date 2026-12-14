@@ -66,7 +66,7 @@ namespace PlantTouchZombie.Data
         public List<PlantData> heroPlants = new List<PlantData>();
         public bool playerPicksPlants = false;
         public LaneTerrain[] laneTerrain = new LaneTerrain[5];
-        [Tooltip("Optional subset of lanes (0..4) allowed to spawn zombies. Empty = all 5 lanes.")]
+        [Tooltip("Optional subset of lanes (0..4, or 0..5 on maps 3/4) allowed to spawn zombies. Empty = all lanes.")]
         public List<int> activeLanes = new List<int>();
         public bool fogEnabled = false;
         public List<string> excludedSymbols = new List<string>();

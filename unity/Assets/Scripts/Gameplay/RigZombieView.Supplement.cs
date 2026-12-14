@@ -191,6 +191,9 @@ namespace PlantTouchZombie.Gameplay
         void SampleSupplement(float dt)
         {
             if (!dead) UpdateCues(dt);
+            // Lift the shark so its hull, not its belly fin, sits on the pool row.
+            if (!dead && kind == ZombieType.BossShark)
+                root.localPosition = new Vector3(0, zombie.IsInPool ? .09f / Mathf.Max(.01f, Mathf.Abs(transform.lossyScale.y)) : 0);
             var key = SupplementClip();
             if (key != clip.name) { clip = motion.Find(key); frame = 0; }
             int count = clip.poses.Length / parts.Length;

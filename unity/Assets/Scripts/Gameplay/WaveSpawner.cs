@@ -243,9 +243,12 @@ namespace PlantTouchZombie.Gameplay
             ZombieMovementTerrain zombieTerrain,
             IReadOnlyList<int> activeLanes = null)
         {
-            var valid = new List<int>(LaneLayout.LaneCount);
+            // The level data carries one terrain entry per lane (5 or 6).
+            int laneCount = laneTerrain != null && laneTerrain.Length > 0
+                ? laneTerrain.Length : LaneLayout.StandardLaneCount;
+            var valid = new List<int>(laneCount);
             bool hasActiveFilter = activeLanes != null && activeLanes.Count > 0;
-            for (int l = 0; l < LaneLayout.LaneCount; l++)
+            for (int l = 0; l < laneCount; l++)
             {
                 if (hasActiveFilter)
                 {
@@ -272,7 +275,7 @@ namespace PlantTouchZombie.Gameplay
             }
             if (valid.Count == 0)
             {
-                for (int l = 0; l < LaneLayout.LaneCount; l++) valid.Add(l);
+                for (int l = 0; l < laneCount; l++) valid.Add(l);
             }
             return valid;
         }
@@ -434,7 +437,7 @@ namespace PlantTouchZombie.Gameplay
                 release = seat.transform.position;
             for (int i = 0; i < count; i++)
             {
-                int lane = (boss.LaneIndex + i) % LaneLayout.LaneCount;
+                int lane = (boss.LaneIndex + i) % _laneLayout.ActiveLaneCount;
                 float throwX = Mathf.Max(_laneLayout.loseLineX + 1.8f, boss.transform.position.x - 1.2f - i * 0.45f);
                 if (fromShroom)
                     throwX = Mathf.Max(_laneLayout.plantX + .35f, boss.transform.position.x - 1.2f);

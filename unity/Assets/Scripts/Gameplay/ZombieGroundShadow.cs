@@ -72,6 +72,8 @@ namespace PlantTouchZombie.Gameplay
             alpha *= 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(.04f,.35f,owner.EntryProgress));
             var scale = host.lossyScale;
             pos.y = ground + (water ? .055f : .015f);
+            if (water && (owner.Data.zombieType == ZombieType.DuckyTube || owner.Data.zombieType == ZombieType.Snorkel))
+                pos.y -= LaneLayout.WaterSwimmerDrop;
             transform.SetPositionAndRotation(pos, Quaternion.identity);
             transform.localScale = new Vector3(spread / Mathf.Max(.01f, Mathf.Abs(scale.x)),
                 Mathf.Min(.47f, spread * .315f) / Mathf.Max(.01f, Mathf.Abs(scale.y)), 1);

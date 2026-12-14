@@ -48,6 +48,14 @@ namespace PlantTouchZombie.EditorTools
                 }
             };
         }
+        // The catapult arm lives under the plant visual, so search the whole hierarchy.
+        static Transform FindLoadedCabbage(Transform plant)
+        {
+            foreach (var part in plant.GetComponentsInChildren<SpriteRenderer>(true))
+                if (part.name == "Loaded cabbage") return part.transform;
+            return null;
+        }
+
         [MenuItem("PlantTouchZombie/Check Animated Zombie Gameplay")]
         public static void Run()
         {
@@ -104,7 +112,7 @@ namespace PlantTouchZombie.EditorTools
                 .Single(p => p.Data.plantType == PlantType.CabbagePult);
             var raft = game.PoolLilyPads.Single(p => p.name == "PoolLilyPad_Lane3").transform;
             var victim = Target(cone,1,2);
-            var loaded = cabbage.transform.Find("Basket/Loaded cabbage");
+            var loaded = FindLoadedCabbage(cabbage.transform);
             Require(loaded && loaded.GetComponent<SpriteRenderer>().enabled,"Missing loaded cabbage");
             int fps = Time.captureFramerate;
             try
@@ -122,7 +130,7 @@ namespace PlantTouchZombie.EditorTools
                     Capture($"cabbage/{i:D3}.png");
                     if (i == 3) Require(loaded.parent && victim.CurrentHp==3,"Cabbage left early");
                     if (i == 10) Require(!loaded.parent && loaded.GetComponent<Projectile>() && victim.CurrentHp==3,"Basket release");
-                    if (i == 21) Require(cabbage.transform.Find("Basket/Loaded cabbage") && victim.CurrentHp==3,"Reload / early hit");
+                    if (i == 21) Require(FindLoadedCabbage(cabbage.transform) && victim.CurrentHp==3,"Reload / early hit");
                     yield return null;
                 }
                 Require(impacts==1 && victim.CurrentHp==2,"Cabbage impact");
@@ -351,7 +359,7 @@ namespace PlantTouchZombie.EditorTools
                     {
                         float expectedPadY = game.laneLayout.GetHeroY(row, true) - 0.02f;
                         Require(pad && pad.activeInHierarchy && Mathf.Abs(hero.transform.position.y - pad.transform.position.y) < .05f &&
-                            Mathf.Abs(hero.transform.position.x - pad.transform.position.x) <= .05f &&
+                            Mathf.Abs(pad.transform.position.x - hero.transform.position.x - LaneLayout.LilyPadOffsetX) <= .05f &&
                             Mathf.Abs(pad.transform.position.y - expectedPadY) < .06f &&
                             pad.transform.position.y > LaneLayout.PoolWaterWorldMinY &&
                             pad.transform.position.y < LaneLayout.PoolWaterWorldMaxY, "Pool placement " + index + "/" + row);
