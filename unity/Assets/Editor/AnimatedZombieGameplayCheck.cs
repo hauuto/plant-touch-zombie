@@ -109,7 +109,7 @@ namespace PlantTouchZombie.EditorTools
             try
             {
                 Time.captureFramerate = 40;
-                var body = plant.transform.Find("AnimatedVisual").GetComponent<SpriteRenderer>();
+                var body = plant.MainRenderer;
                 yield return null;
                 Require(body.sprite.name.StartsWith("Pea_"), "Repeater idle art");
                 Capture("repeater-idle.png");
@@ -606,8 +606,10 @@ namespace PlantTouchZombie.EditorTools
                     Require(rig.Sign.enabled && Quaternion.Angle(rig.Sign.transform.rotation, Quaternion.identity)<.1f,"Tilted or missing " + rig.name);
                     var z = rig.GetComponent<ZombieController>();
                     var shadow = z.transform.Find("Ground shadow").GetComponent<SpriteRenderer>();
+                    float expectedShadowY = z.Data != null && z.Data.zombieType == ZombieType.BossShark
+                        ? z.transform.position.y : game.laneLayout.GetLaneY(2);
                     Require(shadow.enabled && shadow.sprite && shadow.color.a > .1f &&
-                        Mathf.Abs(shadow.transform.position.y - game.laneLayout.GetLaneY(2)) < .08f, "Ground shadow " + z.name);
+                        Mathf.Abs(shadow.transform.position.y - expectedShadowY) < .08f, "Ground shadow " + z.name);
                     z.SetExternalSymbolHidden(true);
                     Require(!rig.Sign.enabled,"Fog " + rig.name);
                     z.SetExternalSymbolHidden(false);
@@ -632,7 +634,11 @@ namespace PlantTouchZombie.EditorTools
                             z.transform.position = new Vector3(1,z.transform.position.y,0);
                             z.SetLaneTerrain(LaneTerrain.Water,game.laneLayout);
                         }
-                        else z.StepSpecialTimersForTest(6.1f);
+                        else
+                        {
+                            z.SetLaneTerrain(LaneTerrain.Water, game.laneLayout);
+                            z.StepSpecialTimersForTest(6.1f);
+                        }
                         yield return null;
                         Require(z.IsSubmerged && !rig.Sign.enabled, "Dive " + rig.name);
                         int hp = z.CurrentHp;

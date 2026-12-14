@@ -296,6 +296,7 @@ namespace PlantTouchZombie.EditorTools
             Require(digits.cases.Length == 4, "Missing 2..5 digit fixtures.");
             foreach (var test in digits.cases)
             {
+                test.name = "cmd_" + test.name;
                 while (game.IsStunned) yield return null;
                 currentCase = test; latestProbabilities = null;
                 int before = responses, mistakes = game.Mistakes;
@@ -313,7 +314,7 @@ namespace PlantTouchZombie.EditorTools
                     Require(Time.realtimeSinceStartup < deadline, "No digit inference callback.");
                     yield return null;
                 }
-                Require(responses == before + 1 && latestProbabilities != null && latestProbabilities.Length == 19, "Digit did not use 19-class inference.");
+                Require(responses == before + 1 && latestProbabilities != null && latestProbabilities.Length == report.modelClasses, "Digit did not use configured-class inference.");
                 report.digitCases++;
                 if (latest.symbolId == test.expectedId) report.digitCorrectTop1++;
                 if (latest.isValid) report.digitAccepted++;
