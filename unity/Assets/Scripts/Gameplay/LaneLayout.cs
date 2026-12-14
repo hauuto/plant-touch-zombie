@@ -84,7 +84,12 @@ namespace PlantTouchZombie.Gameplay
 
         // Water surface in the day/night backgrounds (pixels 254..958 at 100 PPU).
         public float poolLeftX = -4.46f;
+        internal readonly PoolLilyPad[] Pads = new PoolLilyPad[LaneCount];
         public float poolRightX = 2.58f;
+
+        // Authored shark poses extend farther behind the rider (tail) than in front (splash).
+        public float SharkCenterX(float x, float scale) =>
+            Mathf.Clamp(x, poolLeftX + 1.55f * scale, poolRightX - 1.68f * scale);
         // The lily pad pivots at its centre. Split the visible water (rows 294..443)
         // into two equal lanes instead of anchoring the pad at lawn foot height.
         public float GetHeroY(int lane, bool water)

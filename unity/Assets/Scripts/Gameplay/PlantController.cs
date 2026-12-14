@@ -63,6 +63,8 @@ namespace PlantTouchZombie.Gameplay
         private GameObject _shadowVisual;
         private bool _onWater;
         private float _waterY;
+        internal LaneLayout Board { get; set; }
+        float PadLift => Board && Board.Pads[CurrentLane] ? Board.Pads[CurrentLane].Offset : PoolLilyPad.Lift(CurrentLane);
         private GameObject _iceVisual;
         private SpriteRenderer[] _sporeSmoke;
         private static Sprite _sporePuff;
@@ -154,7 +156,7 @@ namespace PlantTouchZombie.Gameplay
                 _slideRemaining = Mathf.Max(0f, _slideRemaining - dt);
                 float u = _slideDuration > 0f ? 1f - (_slideRemaining / _slideDuration) : 1f;
                 var p = transform.position;
-                p.y = Mathf.Lerp(_slideStartY, _slideTargetY + (_onWater ? PoolLilyPad.Lift(CurrentLane) : 0f), u);
+                p.y = Mathf.Lerp(_slideStartY, _slideTargetY + (_onWater ? PadLift : 0f), u);
                 transform.position = p;
             }
             if (_freezeRemaining > 0f)
@@ -297,7 +299,7 @@ namespace PlantTouchZombie.Gameplay
             if (_onWater && !IsSliding)
             {
                 var p = transform.position;
-                p.y = _waterY + PoolLilyPad.Lift(CurrentLane);
+                p.y = _waterY + PadLift;
                 transform.position = p;
             }
 
@@ -336,6 +338,16 @@ namespace PlantTouchZombie.Gameplay
             {
                 foreach (var target in targets)
                     if (target != null && target.IsTargetable) _cabbage.Enqueue(target, onProjectileImpact, traceCastId);
+                return;
+            }
+
+            if (Data.plantType == PlantType.Repeater && Data.damage >= 2)
+            {
+                var target = targets.Find(z => z && z.IsTargetable);
+                if (_animator && _animator.runtimeAnimatorController) _animator.Play("Shoot", 0, 0f);
+                int first = Data.damage / 2;
+                ShootPea(target, onProjectileImpact, traceCastId, first);
+                StartCoroutine(SecondPea(target, onProjectileImpact, traceCastId, Data.damage - first));
                 return;
             }
 
@@ -378,6 +390,41 @@ namespace PlantTouchZombie.Gameplay
                 var proj = projObj.AddComponent<Projectile>();
                 proj.Launch(Data, target, onProjectileImpact, traceCastId);
             }
+        }
+
+        // The cast reserves the entire burst. Release the second half if the plant
+        // disappears or the original target becomes unavailable before launch.
+        private readonly List<(ZombieController target, int damage)> _queuedPeas = new();
+        private IEnumerator SecondPea(ZombieController target, Action<Projectile, ZombieController, PlantData> impact,
+            int cast, int damage)
+        {
+            _queuedPeas.Add((target, damage));
+            yield return new WaitForSeconds(.15f);
+            if (!_queuedPeas.Remove((target, damage)) || !target) yield break;
+            if (!target.IsTargetable || !CanShootNow)
+            {
+                target.ClearPendingDamage(damage);
+                yield break;
+            }
+            ShootPea(target, impact, cast, damage);
+        }
+
+        private void OnDisable()
+        {
+            foreach (var shot in _queuedPeas)
+                if (shot.target) shot.target.ClearPendingDamage(shot.damage);
+            _queuedPeas.Clear();
+        }
+
+        private void ShootPea(ZombieController target, Action<Projectile, ZombieController, PlantData> impact,
+            int cast, int damage)
+        {
+            var muzzle = MuzzlePosition;
+            if (JuiceManager.Instance) JuiceManager.Instance.SpawnMuzzleFlash(muzzle, new Color(.58f,1,.38f,.95f));
+            if (AudioManager.Instance && Data.shootSfx) AudioManager.Instance.PlaySfx(Data.shootSfx);
+            var pea = new GameObject("Projectile_Repeater").AddComponent<Projectile>();
+            pea.transform.position = muzzle;
+            pea.Launch(Data, target, impact, cast, damage);
         }
     }
 }

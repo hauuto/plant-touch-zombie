@@ -55,6 +55,24 @@ namespace PlantTouchZombie.Editor
                     $"2Straight={twoStraight}, 2Lob={twoLob}, validPair={validPair}", pass);
             }
 
+            foreach (int stage in new[] { 5, 6 })
+            {
+                var level = catalog.FindLevel(3, stage);
+                var candidates = PlantPickerRules.GetRule(3, stage).candidates.Select(t => catalog.FindPlant(t)).ToArray();
+                int passed = 0;
+                foreach (var straight in candidates.Where(p => p.projectileStyle == ProjectileStyle.Straight))
+                foreach (var lob in candidates.Where(p => p.projectileStyle == ProjectileStyle.Lob))
+                {
+                    foreach (var picks in new[] { new[] { straight.plantType, lob.plantType }, new[] { lob.plantType, straight.plantType } })
+                    {
+                        var plants = GameManager.ResolveHeroPlantsForLevel(level, picks, catalog);
+                        if (plants.Count == 2 && plants[0] == straight && plants[1] == lob) passed++;
+                    }
+                }
+                Record($"Pool 3-{stage} bank first, lily pad second", $"{passed}/16 orders",
+                    passed == 16 && level.laneTerrain[1] != LaneTerrain.Water && level.laneTerrain[3] == LaneTerrain.Water);
+            }
+
             // 3. GameManager.ResolveHeroPlantsForLevel uses player's session override
             {
                 var lv16 = catalog.FindLevel(1, 6);

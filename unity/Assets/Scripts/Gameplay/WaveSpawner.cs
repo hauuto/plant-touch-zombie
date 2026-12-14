@@ -302,6 +302,12 @@ namespace PlantTouchZombie.Gameplay
 
         private ZombieController SpawnZombie(ZombieData data, int laneIndex, Vector3 worldPos)
         {
+            if (data.zombieType == ZombieType.BossShark)
+            {
+                worldPos.x = _laneLayout.SharkCenterX(worldPos.x, data.visualScale);
+                // The rig pivots at the water surface, not at a walker's feet.
+                worldPos.y = _laneLayout.GetHeroY(laneIndex, true);
+            }
             var go = data.motionRig == null && data.animatedVisualPrefab == null && data.bakedVisuals == null && data.faceVisualPrefab != null
                 ? Instantiate(data.faceVisualPrefab, worldPos, Quaternion.identity)
                 : new GameObject();
@@ -329,7 +335,7 @@ namespace PlantTouchZombie.Gameplay
             if (_levelData != null
                 && (_levelData.mapIndex == 3 || _levelData.mapIndex == 4)
                 && Mathf.Abs(worldPos.x - _laneLayout.spawnX) < 0.6f
-                && data.movementTerrain != ZombieMovementTerrain.Flying)
+                && data.movementTerrain != ZombieMovementTerrain.Flying && data.zombieType != ZombieType.BossShark)
             {
                 zombie.StartPoolWallClimb();
             }

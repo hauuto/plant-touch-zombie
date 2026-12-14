@@ -6,11 +6,10 @@ namespace PlantTouchZombie.Editor
 {
     /// <summary>
     /// AG-11: Configures Sprite/Audio import settings for newly imported PvZ placeholder art & SFX
-    /// and wires them into the 5 new PlantData ScriptableObjects without modifying any combat stats or scenes.
+    /// and wires the remaining placeholders without replacing the animated Repeater.
     /// </summary>
     public static class Ag11PlaceholderWiring
     {
-        private const string RepeaterSpritePath = "Assets/Art/Plants/Repeater/PvZPlaceholder/Repeater_placeholder.png";
         private const string CabbageSpritePath = "Assets/Art/Plants/CabbagePult/PvZPlaceholder/CabbagePult_placeholder.png";
         private const string MelonSpritePath = "Assets/Art/Plants/MelonPult/PvZPlaceholder/MelonPult_placeholder.png";
         private const string StraightShroomSpritePath = "Assets/Art/Plants/StraightShroom/PvZPlaceholder/StraightShroom_placeholder.png";
@@ -22,10 +21,9 @@ namespace PlantTouchZombie.Editor
         [MenuItem("PlantTouchZombie/Wire AG-11 Placeholder Art & SFX")]
         public static void Run()
         {
-            // 1. Configure all 5 plant sprites with tiered sizes relative to Peashooter_Idle visible height (0.60 wu; 0.768 wu at 1.28 scale):
+            // 1. Configure plant sprites relative to Peashooter_Idle visible height (0.60 wu; 0.768 wu at 1.28 scale):
             //    StraightShroom (162px)->PPU 270 (1.00x), LobShroom (140px)->PPU 233 (1.00x),
-            //    Repeater (120px)->PPU 182 (~1.10x), CabbagePult (142px)->PPU 163 (~1.45x), MelonPult (178px)->PPU 185 (~1.60x).
-            ConfigureSprite(RepeaterSpritePath, new Vector2(0.5f, 0.08f), 182f);
+            //    CabbagePult (142px)->PPU 163 (~1.45x), MelonPult (178px)->PPU 185 (~1.60x).
             ConfigureSprite(CabbageSpritePath, new Vector2(0.5f, 0.08f), 163f);
             ConfigureSprite(MelonSpritePath, new Vector2(0.5f, 0.08f), 185f);
             ConfigureSprite(StraightShroomSpritePath, new Vector2(0.5f, 0.08f), 270f);
@@ -45,7 +43,6 @@ namespace PlantTouchZombie.Editor
             AssetDatabase.Refresh();
 
             // 4. Load sprites & SFX
-            var repeaterSprite = AssetDatabase.LoadAssetAtPath<Sprite>(RepeaterSpritePath);
             var cabbageSprite = AssetDatabase.LoadAssetAtPath<Sprite>(CabbageSpritePath);
             var melonSprite = AssetDatabase.LoadAssetAtPath<Sprite>(MelonSpritePath);
             var straightShroomSprite = AssetDatabase.LoadAssetAtPath<Sprite>(StraightShroomSpritePath);
@@ -61,9 +58,6 @@ namespace PlantTouchZombie.Editor
             var fumeSfx = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/fume.ogg");
 
             // 5. Wire into PlantData ScriptableObjects (combat stats untouched)
-            WirePlant("Assets/Data/Plants/Repeater.asset", repeaterSprite, clearPlantAnimator: true,
-                projectileSprite: null, clearProjAnimator: false, shootSfx: null, impactSfx: null);
-
             // CabbagePult: wire supplied CabbagePult_placeholder.png + projectile + SFX
             WirePlant("Assets/Data/Plants/CabbagePult.asset", cabbageSprite, clearPlantAnimator: true,
                 projectileSprite: cabbageProj, clearProjAnimator: true, shootSfx: throwSfx, impactSfx: splatSfx);

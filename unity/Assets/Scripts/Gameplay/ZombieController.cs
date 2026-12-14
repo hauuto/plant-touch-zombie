@@ -197,6 +197,7 @@ namespace PlantTouchZombie.Gameplay
         private SubmergeCycle _submergeCycle;
         internal string LastBreathSymbol { get; private set; }
         public float BreathTimeLeft => _submergeCycle?.TimeLeft ?? 0;
+        internal bool SurfacingAtPad => LanePad && IsInPool && transform.position.x <= LanePad.RightEdge + .20f;
         private float _dropTimer;
         private float _dropStartY;
         private bool _bungeeDroppedImp;
@@ -216,16 +217,37 @@ namespace PlantTouchZombie.Gameplay
             _smashWindupOverride = seconds;
         }
 
+        PoolLilyPad LanePad => _laneTerrain == LaneTerrain.Water && _laneLayout && Data &&
+            (Data.zombieType == ZombieType.DuckyTube || Data.zombieType == ZombieType.Snorkel)
+            ? _laneLayout.Pads[LaneIndex] : null;
+        // Use the leading foot on approach. The pad meets the bank on its left side.
+        internal bool OnLilyPad => LanePad && transform.position.x >= _laneLayout.poolLeftX &&
+            transform.position.x <= LanePad.RightEdge + .08f;
+        internal float PadWeight
+        {
+            get
+            {
+                var pad = LanePad;
+                if (!pad) return 0;
+                float x = transform.position.x;
+                float bank = Mathf.InverseLerp(_laneLayout.poolLeftX, _laneLayout.poolLeftX + .23f, x);
+                float rim = Mathf.InverseLerp(pad.RightEdge + .08f, pad.RightEdge - .05f, x);
+                return Mathf.SmoothStep(0,1,Mathf.Min(bank,rim));
+            }
+        }
+        internal float PadHeight => OnLilyPad ? PadWeight * (LanePad.transform.position.y - _laneLayout.GetLaneY(LaneIndex)) : 0;
         public bool IsInPool => _laneTerrain == LaneTerrain.Water && _laneLayout != null &&
-            transform.position.x >= _laneLayout.poolLeftX && transform.position.x <= _laneLayout.poolRightX;
+            transform.position.x >= _laneLayout.poolLeftX && transform.position.x <= _laneLayout.poolRightX && !OnLilyPad;
 
         // Walking uses the feet. A fatal forward fall can reach the water before the feet do.
         internal bool FallsInPool => _laneTerrain == LaneTerrain.Water && _laneLayout &&
             (RuntimeMovementTerrain == ZombieMovementTerrain.Water || Data.zombieType == ZombieType.Balloon) &&
-            transform.position.x >= _laneLayout.poolLeftX &&
+            transform.position.x >= _laneLayout.poolLeftX && !OnLilyPad &&
             transform.position.x <= _laneLayout.poolRightX + .56f * Data.visualScale;
         internal bool WaterImpact { get; private set; }
-        internal float PoolLandingX => Mathf.Clamp(transform.position.x,
+        internal float PoolLandingX => Data && Data.zombieType == ZombieType.BossShark && _laneLayout
+            ? _laneLayout.SharkCenterX(transform.position.x, Data.visualScale)
+            : Mathf.Clamp(transform.position.x,
             _laneLayout.poolLeftX + .26f, _laneLayout.poolRightX - .34f);
 
         public void SetLaneTerrain(LaneTerrain terrain, LaneLayout layout = null)
@@ -237,10 +259,17 @@ namespace PlantTouchZombie.Gameplay
 
         private void SyncSnorkelWater()
         {
-            if (Data == null || Data.zombieType != ZombieType.Snorkel ||
-                IsInPool == (_submergeCycle != null)) return;
-            _submergeCycle = IsInPool ? new SubmergeCycle(SubmergeCycle.SnorkelSubmergeSeconds,
+            if (Data == null || Data.zombieType != ZombieType.Snorkel) return;
+            bool canDive = IsInPool && !SurfacingAtPad;
+            if (canDive == (_submergeCycle != null)) return;
+            bool rising = IsSubmerged && (SurfacingAtPad || OnLilyPad);
+            _submergeCycle = canDive ? new SubmergeCycle(SubmergeCycle.SnorkelSubmergeSeconds,
                 SubmergeCycle.SnorkelSurfaceSeconds, startSubmerged:true) : null;
+            if (rising)
+            {
+                ChangeBreathSymbol();
+                OnSurfaced?.Invoke(this);
+            }
             UpdateSymbolVisibility();
         }
 
@@ -286,7 +315,7 @@ namespace PlantTouchZombie.Gameplay
         {
             if (!IsAlive) return;
             SyncSnorkelWater();
-            if (_submergeCycle != null)
+            if (_submergeCycle != null && (Data.zombieType != ZombieType.BossShark || !_laneLayout || IsInPool))
             {
                 bool prevSub = _submergeCycle.IsSubmerged;
                 _submergeCycle.Step(dt, out bool justSurfaced);
@@ -805,7 +834,10 @@ namespace PlantTouchZombie.Gameplay
         {
             _windupTimer = 0f;
             _stunTimer = 1.6f;
-            transform.position += Vector3.right * 0.5f;
+            var pushed = transform.position + Vector3.right * 0.5f;
+            if (Data.zombieType == ZombieType.BossShark && _laneLayout)
+                pushed.x = Mathf.Min(pushed.x, _laneLayout.SharkCenterX(_laneLayout.poolRightX, Data.visualScale));
+            transform.position = pushed;
             if (_countdownText != null) _countdownText.gameObject.SetActive(false);
             if (JuiceManager.Instance != null)
             {

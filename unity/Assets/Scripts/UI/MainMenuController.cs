@@ -42,13 +42,10 @@ namespace PlantTouchZombie.UI
         private LevelCatalog _selectedMapCatalog;
         private GameObject _plantPickerPanel;
         private Text _pickerTitleText;
-        private Text _pickerStatsText;
         private Button _pickerStartButton;
         private RectTransform _pickerGridRoot;
-        private GameObject _pickerStatsPanel;
         private int _pickerMap;
         private int _pickerStage;
-        private PlantType _focusedPickerPlant;
         private readonly List<PlantType> _pickerSelected = new List<PlantType>();
         private readonly Dictionary<PlantType, Button> _pickerButtons = new Dictionary<PlantType, Button>();
         private readonly Dictionary<PlantType, GameObject> _pickerGlows = new Dictionary<PlantType, GameObject>();
@@ -91,6 +88,11 @@ namespace PlantTouchZombie.UI
             }
 
             RefreshCloudAndLevels();
+            if (GameSession.ConsumePickerRequest())
+            {
+                OpenLevelSelect();
+                OpenPlantPicker(_selectedMap, GameSession.SelectedStageIndex);
+            }
         }
 
         private void BuildMapSelectorBar()
@@ -464,40 +466,6 @@ namespace PlantTouchZombie.UI
             contentRt.offsetMax = Vector2.zero;
             _pickerGridRoot = contentRt;
 
-            // Plant Picker detail stats strip (between action buttons and card grid)
-            var statsGo = new GameObject("PlantStatsPanel", typeof(RectTransform), typeof(Image));
-            _pickerStatsPanel = statsGo;
-            statsGo.transform.SetParent(boardRt, false);
-            var statsRt = (RectTransform)statsGo.transform;
-            statsRt.anchorMin = new Vector2(PlantPickerLayout.StatsAnchorMinX, PlantPickerLayout.StatsAnchorMinY);
-            statsRt.anchorMax = new Vector2(PlantPickerLayout.StatsAnchorMaxX, PlantPickerLayout.StatsAnchorMaxY);
-            statsRt.offsetMin = Vector2.zero;
-            statsRt.offsetMax = Vector2.zero;
-            var statsBg = statsGo.GetComponent<Image>();
-            statsBg.sprite = PvZHudSkin.Rounded("pickerDetails", 64, 14, 2,
-                new Color32(255,244,203,255), new Color32(255,232,173,255), new Color32(190,140,74,255), 0f, false);
-            statsBg.type = Image.Type.Sliced;
-            statsBg.raycastTarget = false;
-
-            var statsTxtGo = new GameObject("StatsText", typeof(RectTransform), typeof(Text));
-            statsTxtGo.transform.SetParent(statsRt, false);
-            var stRt = (RectTransform)statsTxtGo.transform;
-            stRt.anchorMin = Vector2.zero;
-            stRt.anchorMax = Vector2.one;
-            stRt.offsetMin = new Vector2(18f, 8f);
-            stRt.offsetMax = new Vector2(-18f, -8f);
-            _pickerStatsText = statsTxtGo.GetComponent<Text>();
-            _pickerStatsText.font = font;
-            _pickerStatsText.fontSize = 32;
-            _pickerStatsText.resizeTextForBestFit = true;
-            _pickerStatsText.resizeTextMinSize = 15;
-            _pickerStatsText.resizeTextMaxSize = 32;
-            _pickerStatsText.alignment = TextAnchor.MiddleCenter;
-            _pickerStatsText.color = new Color32(69, 37, 16, 255);
-            _pickerStatsText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            _pickerStatsText.verticalOverflow = VerticalWrapMode.Truncate;
-            _pickerStatsText.raycastTarget = false;
-
             _pickerStartButton = CreatePickerActionButton(boardRt, "StartPickedButton", "BẮT ĐẦU", new Vector2(218f, PlantPickerLayout.BottomButtonsY), font, ConfirmPlantPicker, true);
             CreatePickerActionButton(boardRt, "BackFromPickerButton", "QUAY LẠI", new Vector2(-218f, PlantPickerLayout.BottomButtonsY), font, ClosePlantPicker, false);
 
@@ -539,11 +507,6 @@ namespace PlantTouchZombie.UI
             if (rule == null) { StartGameplayScene(map, stage); return; }
 
             if (_pickerTitleText != null) _pickerTitleText.text = rule.promptVi;
-            bool showStats = PlantPickerLayout.ShowStats(map, stage);
-            _pickerStatsPanel.SetActive(showStats);
-            _pickerGridRoot.anchorMin = new Vector2(PlantPickerLayout.ContentAnchorMinX,
-                PlantPickerLayout.ContentBottom(showStats));
-
             _pickerSelected.Clear();
             var saved = MapProgress.LoadPickedPlants(map, stage);
             var savedData = ResolvePlantDatas(saved);
@@ -626,7 +589,6 @@ namespace PlantTouchZombie.UI
             }
 
             if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
-            _focusedPickerPlant = _pickerSelected.Count > 0 ? _pickerSelected[0] : rule.candidates[0];
             _plantPickerPanel.SetActive(true);
             RefreshPickerVisuals();
         }
@@ -641,7 +603,7 @@ namespace PlantTouchZombie.UI
             var hdrTxt = hdrGo.GetComponent<Text>();
             hdrTxt.font = font;
             hdrTxt.text = headerText;
-            hdrTxt.fontSize = 26;
+            hdrTxt.fontSize = 31;
             hdrTxt.fontStyle = FontStyle.Bold;
             hdrTxt.alignment = TextAnchor.MiddleCenter;
             hdrTxt.color = new Color32(59, 57, 18, 255);
@@ -794,7 +756,6 @@ namespace PlantTouchZombie.UI
                 _pickerSelected.Clear();
                 _pickerSelected.Add(type);
             }
-            _focusedPickerPlant = type;
             RefreshPickerVisuals();
         }
 
@@ -817,15 +778,6 @@ namespace PlantTouchZombie.UI
                 {
                     badge.SetActive(isSel);
                 }
-            }
-            if (_pickerStatsText != null && _pickerStatsPanel.activeSelf && _catalog != null)
-            {
-                PlantData focusedData = _catalog.FindPlant(_focusedPickerPlant);
-                if (focusedData == null && _pickerSelected.Count > 0)
-                {
-                    focusedData = _catalog.FindPlant(_pickerSelected[0]);
-                }
-                _pickerStatsText.text = PlantStatsFormatter.FormatFullPanelText(focusedData);
             }
             if (_pickerStartButton != null)
             {

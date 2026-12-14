@@ -48,20 +48,14 @@ namespace PlantTouchZombie.Editor
                 bool boardFits = Contains(canvasRect, board);
                 Check($"BoardFits_{c.label}", boardFits, $"board={Fmt(board)} inside canvas={Fmt(canvasRect)}");
 
-                Rect statsRect = PlantPickerLayout.GetStatsPanelRect(board);
                 Rect buttonsRect = PlantPickerLayout.GetBottomButtonsBandRect(board);
-                bool statsClean = Contains(board, statsRect)
-                    && !statsRect.Overlaps(content)
-                    && !statsRect.Overlaps(buttonsRect);
-                Check($"StatsPanelClean_{c.label}", statsClean,
-                    $"stats={Fmt(statsRect)}, overlapsContent={statsRect.Overlaps(content)}, overlapsButtons={statsRect.Overlaps(buttonsRect)}");
+                Check($"ContentClear_{c.label}", Contains(board, content) && !content.Overlaps(buttonsRect),
+                    $"content={Fmt(content)}, buttons={Fmt(buttonsRect)}");
 
-                bool showStats = PlantPickerLayout.ShowStats(1, 6);
-                var trioContent = PlantPickerLayout.GetContentRect(board, showStats);
-                var trio = PlantPickerLayout.ComputeGridLayout(c.w, c.h, 3, selectedIndex: 2, showStats: showStats);
+                var trio = PlantPickerLayout.ComputeGridLayout(c.w, c.h, 3, selectedIndex: 2);
                 int trioOverlaps = CountOverlaps(trio, out string trioOverlapDetail);
-                bool trioInside = AllInside(trioContent, trio, out string trioOutDetail);
-                Check($"Grid_1_6_{c.label}", !showStats && !trioContent.Overlaps(buttonsRect)
+                bool trioInside = AllInside(content, trio, out string trioOutDetail);
+                Check($"Grid_1_6_{c.label}", !content.Overlaps(buttonsRect)
                     && trio.Count == 3 && trioOverlaps == 0 && trioInside,
                     $"rects={trio.Count}, overlaps={trioOverlaps} {trioOverlapDetail}, inside={trioInside} {trioOutDetail}");
 

@@ -13,6 +13,28 @@ namespace PlantTouchZombie.Gameplay
         public static bool HasExplicitSelection = false;
         public static readonly List<PlantType> SelectedHeroPlantTypes = new List<PlantType>();
 
+        // Next requests the same picker used by the menu, once per transition.
+        private static bool _pickerPending;
+
+        public static bool PrepareNextStage(int index, LevelData level)
+        {
+            SelectedLevelIndex = index;
+            SelectedMapIndex = level != null && level.mapIndex > 0 ? level.mapIndex : index / MapProgress.StagesPerMap + 1;
+            SelectedStageIndex = level != null && level.stageIndex > 0 ? level.stageIndex : index % MapProgress.StagesPerMap + 1;
+            HasExplicitSelection = true;
+            ClearSelectedHeroPlants();
+            _pickerPending = level != null ? PlantPickerRules.ShouldShowPicker(level)
+                : PlantPickerRules.GetRule(SelectedMapIndex, SelectedStageIndex) != null;
+            return _pickerPending;
+        }
+
+        public static bool ConsumePickerRequest()
+        {
+            bool pending = _pickerPending;
+            _pickerPending = false;
+            return pending;
+        }
+
         public static void ClearSelectedHeroPlants()
         {
             SelectedHeroPlantTypes.Clear();

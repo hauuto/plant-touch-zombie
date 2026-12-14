@@ -231,7 +231,7 @@ namespace PlantTouchZombie.Gameplay
             }
             if (motion.authored)
             {
-                root.localPosition = new Vector3(drift * reach / transform.lossyScale.x, 0);
+                root.localPosition = new Vector3(drift / transform.lossyScale.x, 0);
                 return;
             }
             root.localPosition += new Vector3(drift * reach / transform.lossyScale.x,
@@ -304,6 +304,8 @@ namespace PlantTouchZombie.Gameplay
             return eat ? "eat" : "walk";
         }
 
+        float climb;
+
         void LateUpdate()
         {
             Sample(Time.deltaTime);
@@ -328,6 +330,11 @@ namespace PlantTouchZombie.Gameplay
                 {
                     dive = .34f;
                     WaterSplashEffect.PlayEntry(transform.TransformPoint(-.24f, .32f, 0), order + 3);
+                }
+                if (floating && zombie.OnLilyPad)
+                {
+                    climb = .34f;
+                    WaterSplashEffect.PlayEntry(transform.TransformPoint(-.12f,.12f,0), order + 1);
                 }
                 floating = zombie.IsInPool;
             }
@@ -357,7 +364,7 @@ namespace PlantTouchZombie.Gameplay
             if (kind == ZombieType.Snorkel && !dead && zombie.IsInPool && !zombie.IsSubmerged)
             {
                 float up = Mathf.Clamp01((SubmergeCycle.SnorkelSurfaceSeconds - zombie.BreathTimeLeft)/.17f);
-                float down = Mathf.Clamp01(zombie.BreathTimeLeft/.13f);
+                float down = zombie.SurfacingAtPad ? 1 : Mathf.Clamp01(zombie.BreathTimeLeft/.13f);
                 offset.y += .045f*Mathf.Sin(6*elapsed) - .28f*(1 - Mathf.SmoothStep(0,1,Mathf.Min(up,down)));
             }
             if (kind == ZombieType.DuckyTube && dive > 0)
@@ -389,6 +396,29 @@ namespace PlantTouchZombie.Gameplay
                 offset.y += .12f * Mathf.Sin(fall * Mathf.PI);
                 angle += 9 * fall;
                 if (kind == ZombieType.BombCart) offset.y -= .24f * fall;
+            }
+            // The flipper walk has its sole above the rig origin, unlike the duck.
+            if (kind == ZombieType.Snorkel && name == "walk" && !dead)
+                offset.y -= .32f;
+            if (zombie.OnLilyPad)
+            {
+                offset.y += zombie.PadHeight / Mathf.Max(.01f, transform.lossyScale.y);
+                if (kind == ZombieType.DuckyTube)
+                    offset.x -= .14f * zombie.PadWeight;
+                if (!dead && climb > 0)
+                {
+                    climb = Mathf.Max(0,climb-dt);
+                    float step = 1 - climb/.34f;
+                    offset.y += .14f * Mathf.Sin(Mathf.PI*step) - .16f*(1-step);
+                    angle += 8 * Mathf.Sin(Mathf.PI*step);
+                }
+                if (!dead && kind == ZombieType.Snorkel && zombie.IsEating)
+                {
+                    // The submerged bite clip has no legs. Keep the flippers planted.
+                    float lean = .5f + .5f * Mathf.Sin(elapsed * 8);
+                    angle += 11 + 7 * lean;
+                    offset.y -= .05f * lean;
+                }
             }
             root.localPosition = offset;
             root.localRotation = Quaternion.Euler(0,0,angle);
