@@ -23,23 +23,23 @@
     "tron",
     "vuong"
   ],
-  "temperature": 0.72904912541863,
+  "temperature": 0.7884703535111477,
   "knn": 5,
   "reject": {
-    "temperature": 0.72904912541863,
-    "prob_thr": 0.9799374341964722,
-    "dist_thr": 0.20655541121959686,
+    "temperature": 0.7884703535111477,
+    "prob_thr": 0.9703434109687805,
+    "dist_thr": 0.2062949687242508,
     "min_ink_pixels": 40,
-    "coverage": 0.9417293233082706,
+    "coverage": 0.9473684210526315,
     "accepted_errors": 0,
     "accepted_accuracy": 1.0,
     "acc_accepted": 1.0,
-    "acc_all": 0.9906015037593985,
-    "wrong_total": 5,
-    "wrong_rejected": 5,
-    "correct_rejected": 26,
-    "ece_before": 0.011737130067460038,
-    "ece_after": 0.009682868450297035
+    "acc_all": 0.9887218045112782,
+    "wrong_total": 6,
+    "wrong_rejected": 6,
+    "correct_rejected": 22,
+    "ece_before": 0.009023756802600029,
+    "ece_after": 0.01032935880320222
   },
   "preprocess": {
     "enabled": true,
@@ -47,8 +47,8 @@
   },
   "min_ink_pixels": 40,
   "backbone_revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
-  "checkpoint_sha256": "8770f25455297b1f3bfde0d41cb46246e226599c04b2addeea90515a13960fc3",
-  "onnx_sha256": "c4dca6a6fe0cfab44fe2055b3105a62efbbad2fbf56532622761f4010d90da4e",
+  "checkpoint_sha256": "733c647322ec0659be3771ac499bc1a30e02f0f6c62c03ab23424ef3741e39b4",
+  "onnx_sha256": "2d717edf680248d73073eaee6e2e5966ce30faa8eed9eba58300a9d83e72130e",
   "export_versions": {
     "torch": "2.15.0+cpu",
     "torchvision": "0.29.2+cpu",
@@ -58,8 +58,8 @@
     "onnxruntime": "1.32.0"
   },
   "fp32_export_smoke": {
-    "max_prob_diff": 2.384185791015625e-07,
-    "dist_diff": 2.086162567138672e-07,
+    "max_prob_diff": 2.980232238769531e-07,
+    "dist_diff": 2.384185791015625e-07,
     "input": "single all-white tensor"
   },
   "fixed_position_embeddings": {
