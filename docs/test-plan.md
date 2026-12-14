@@ -118,7 +118,7 @@ Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point v�
 | `AnimatedZombieGameplayCheck` | Kiểm tra 30 màn rig, `GargantuarThrow`, `HouseEntry`, `FireSplash` | `PlantTouchZombie.EditorTools.AnimatedZombieGameplayCheck.Run` | **PASS** (AG-23) |
 | `ArmorDropSelfTest` | Rớt giáp và giữ ký hiệu cho 5 loại giáp + Basic | `PlantTouchZombie.Editor.ArmorDropSelfTest.Run` | **5/5 PASS** (AG-23) |
 | `AudioSelectionSelfTest` | Chọn nhạc và âm thanh môi trường | `PlantTouchZombie.Editor.AudioSelectionSelfTest.Run` | **6/6 PASS** (AG-23) |
-| `AudioSettingsSelfTest` | Đồng bộ tắt tiếng, âm lượng PlayerPrefs, crossfade, parse `/stats` | `PlantTouchZombie.Editor.AudioSettingsSelfTest.Run` | **7/7 PASS** (AG-23) |
+| `AudioSettingsSelfTest` | Đồng bộ tắt tiếng, âm lượng PlayerPrefs, crossfade, parse `/stats`, format UI Thống kê | `PlantTouchZombie.Editor.AudioSettingsSelfTest.Run` | **8/8 PASS** (AG-24) |
 | `BakedZombieIntegrationCheck` | Kiểm tra 30 màn với zombie baked và rơi đầu | `PlantTouchZombie.EditorTools.BakedZombieIntegrationCheck.Run` | **NGỪNG DÙNG** (thư mục `Assets/PvZBakedSymbols` đã gỡ ở PR #44/#47) |
 | `DeferredHitSelfTest` | Sát thương khi đạn chạm | `PlantTouchZombie.Editor.DeferredHitSelfTest.Run` | **5/5 PASS** (AG-19) |
 | `FogTargetingSelfTest` | Chặn bắn zombie ẩn ký hiệu trong sương vùng | `PlantTouchZombie.Editor.FogTargetingSelfTest.Run` | **4/4 PASS** (AG-21, sau cập nhật fixture xóa `_dazeUntil`) |
