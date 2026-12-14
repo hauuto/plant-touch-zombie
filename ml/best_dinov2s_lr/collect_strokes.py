@@ -13,7 +13,10 @@ import threading
 import time
 import zlib
 
-TARGETS = {"6": 60, "1_flag": 30, "2": 20, "3": 20, "4": 20, "5": 20, "I": 20, "gach": 20}
+CIRCLE_TARGETS = {"tron": 40, "tron_open": 40, "9": 20, "hexagon": 15, "sao": 10, "tim": 10,
+                  "sam": 10, "tam_giac": 10, "vuong": 10}
+TARGETS = {**CIRCLE_TARGETS, "6": 60, "1_flag": 30, "2": 20, "3": 20, "4": 20, "5": 20,
+           "I": 20, "gach": 20}
 SIZE = 224
 MAX_BODY = 512_000
 DISK = [(dx, dy) for dx in range(-3, 4) for dy in range(-3, 4) if dx*dx + dy*dy <= 9]
@@ -41,13 +44,17 @@ border:1px solid #b4b7a8;border-radius:12px;overscroll-behavior:contain}
 <p id="status" role="status" aria-live="polite"></p></main>
 <script>
 const el=id=>document.getElementById(id), canvas=el('drawing'), ctx=canvas.getContext('2d');
-const names={'6':'6','1_flag':'1 có cờ','2':'2','3':'3','4':'4','5':'5','I':'I · dọc','gach':'Gạch ngang'};
-const order=['6','1_flag','2','3','4','5','I','gach'];
-let state, label='6', strokes=[], active=null, dims=null, busy=false, done=false;
+const names={tron:'Tròn',tron_open:'Tròn hở/méo','9':'9',hexagon:'Lục giác',sao:'Sao',tim:'Tim',
+  sam:'Sấm',tam_giac:'Tam giác',vuong:'Vuông','6':'6','1_flag':'1 có cờ',
+  '2':'2','3':'3','4':'4','5':'5','I':'I · dọc','gach':'Gạch ngang'};
+const hints={tron:'Vẽ vòng tròn bình thường, nhanh như lúc chơi.',
+  tron_open:'Thử nét hở, chồng đầu cuối, méo trứng hoặc nghiêng. Đổi điểm bắt đầu và chiều vẽ.',
+  '9':'Vẽ số 9 để kiểm tra nhận dạng.'};
+let state, label='tron', strokes=[], active=null, dims=null, busy=false, done=false;
 const status=message=>el('status').textContent=message;
 function render(){
   if(!state)return;
-  el('classes').replaceChildren(...order.map(key=>{
+  el('classes').replaceChildren(...state.order.map(key=>{
     const b=document.createElement('button'), n=document.createElement('small');
     b.type='button'; b.setAttribute('aria-pressed',key===label); b.textContent=names[key];
     n.textContent=state.counts[key]+'/'+state.targets[key]; b.append(n);
@@ -56,7 +63,7 @@ function render(){
       if(key!==label){strokes=[];dims=null;label=key;paint();render();}
     };return b;
   }));
-  el('hint').textContent='Vẽ '+names[label]+' rồi bấm Lưu mẫu. Có thể vẽ nhiều nét.';
+  el('hint').textContent=(hints[label]||'Vẽ '+names[label]+'.')+' Bấm Lưu mẫu sau mỗi hình.';
   el('save').disabled=busy||done||active!==null||!strokes.some(s=>s.length>1);
   el('clear').disabled=el('undo').disabled=busy||done||active!==null||!strokes.length;
   el('finish').disabled=busy||done||active!==null;
@@ -236,7 +243,7 @@ class Collector(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def status(self):
-        return {"targets": TARGETS, "counts": {
+        return {"targets": TARGETS, "order": list(TARGETS), "counts": {
             label: sum((self.server.out / "strokes" / label / (p.stem + ".json")).is_file()
                        for p in (self.server.out / label).glob("*.png") if p.stem.isdecimal())
             for label in TARGETS}}
@@ -277,7 +284,7 @@ class Collector(BaseHTTPRequestHandler):
             known = [int(p.stem) for folder, extension in ((images, "*.png"), (raw, "*.json"))
                      for p in folder.glob(extension) if p.stem.isdecimal()]
             sample = f"{max(known, default=0)+1:03}"
-            metadata = dict(person="hau", label=label, canvas=canvas, coordinate_origin="top-left",
+            metadata = dict(person=self.server.person, label=label, canvas=canvas, coordinate_origin="top-left",
                             captured_at_unix_ms=time.time_ns()//1_000_000, strokes=strokes)
             raw_tmp, png_tmp = raw / (sample + ".tmp"), images / (sample + ".tmp")
             raw_tmp.write_text(json.dumps(metadata, ensure_ascii=False), encoding="utf-8")
@@ -295,10 +302,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--port", type=int, default=18200)
+    parser.add_argument("--person", help="ID người vẽ, mặc định lấy từ thư mục ptz-ext-<tên> hoặc dùng hau")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     with HTTPServer(("0.0.0.0", args.port), Collector) as server:
         server.out = args.out
+        server.person = args.person or (args.out.name.removeprefix("ptz-ext-")
+                                        if args.out.name.startswith("ptz-ext-") else "hau")
         port = server.server_port
         for address in dict.fromkeys(lan_addresses()):
             print(f"Điện thoại cùng Wi-Fi: http://{address}:{port}", flush=True)

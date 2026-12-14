@@ -30,6 +30,9 @@ from reject import MIN_INK_PX, ece, fit_temperature, ink_pixels, knn_dist, l2n, 
 HERE = Path(__file__).resolve().parent
 REVISION = "ed25f3a31f01632728cabb09d1542f84ab7b0056"
 CLASSES = "2 3 4 5 E I L M N V gach gon_song hexagon sam sao tam_giac tim tron vuong".split()
+PHONE_LEGACY = ("6", "1_flag", "2", "3", "4", "5", "I", "gach")
+PHONE_CIRCLE = ("tron", "tron_open", "9", "hexagon", "sao", "tim", "sam", "tam_giac", "vuong")
+PHONE_MAP = {"1_flag": "I", "tron_open": "tron"}
 ALIASES = {label.lower().replace("_", "-"): label for label in CLASSES}
 ALIASES.update({label.lower(): label for label in CLASSES})
 
@@ -214,11 +217,12 @@ def calibrate(logits, truth, labels, distances, ink):
                 ece_before=float(ece(softmax_T(logits), target)), ece_after=float(ece(calibrated, target)))
 
 
-def phone_report(clf, reference, reject, phone_test):
+def phone_report(clf, reference, reject, phone_test, model_classes=None):
     x, y, ink, original_labels = phone_test
-    labels = sorted(set(clf.classes_) | set(y))
+    class_order = np.asarray(clf.classes_ if model_classes is None else model_classes, dtype=str)
+    labels = sorted(set(class_order) | set(y))
     probabilities = softmax_T(clf.decision_function(x), reject["temperature"])
-    pred = clf.classes_[probabilities.argmax(1)]
+    pred = class_order[probabilities.argmax(1)]
     distance = knn_dist(l2n(x), l2n(reference), 5)
     accepted = ((ink >= MIN_INK_PX) & (distance <= reject["dist_thr"]) &
                 (probabilities.max(1) >= reject["prob_thr"]))
@@ -232,7 +236,9 @@ def phone_report(clf, reference, reject, phone_test):
                 recall_with_reject={
                     str(c): float((accepted_pred[original_labels == c] == y[original_labels == c]).mean())
                     for c in sorted(set(original_labels))},
-                by_source={str(c): dict(Counter(pred[original_labels == c])) for c in set(original_labels)})
+                by_source={str(c): dict(Counter(pred[original_labels == c])) for c in set(original_labels)},
+                accepted_by_source={str(c): dict(Counter(accepted_pred[original_labels == c]))
+                                    for c in set(original_labels)})
 
 
 def evaluate(real, y, ink, folds, extra, extra_y, extra_weights, probe_features, probe_rows,
@@ -294,6 +300,8 @@ def evaluate(real, y, ink, folds, extra, extra_y, extra_weights, probe_features,
     if phone is not None:
         result["phone_holdout"] = phone_report(clf, ref, reject, phone["test"])
         result["phone_aux_lopo"] = phone_report(*auxiliary, reject, phone["test"])
+        result["external"] = {person: phone_report(clf, ref, reject, test)
+                              for person, test in phone["external"].items()}
         if phone_cv_seed is not None:
             result["phone_training_cv"] = phone_training_cv(real, y, phone, train, phone_cv_seed)
     return result, clf, l2n(ref) if normalize_reference else ref
@@ -302,7 +310,11 @@ def evaluate(real, y, ink, folds, extra, extra_y, extra_weights, probe_features,
 def append_phone(x, y, phone, include_flag):
     use = (phone["source"] != "1_flag") | include_flag
     views = phone["train"][use]
-    labels = np.where(phone["source"][use] == "1_flag", "I", phone["source"][use])
+    source = phone["source"][use]
+    labels = np.asarray([PHONE_MAP.get(label, label) for label in source])
+    if phone["circle_repeat"] > 1:
+        repeat = np.where(labels == "tron", phone["circle_repeat"], 1)
+        views, labels = np.repeat(views, repeat, axis=0), np.repeat(labels, repeat)
     return np.concatenate([x, views.reshape(-1, x.shape[1])]), np.r_[y, np.repeat(labels, views.shape[1])]
 
 
@@ -322,12 +334,18 @@ def phone_training_cv(real, y, phone, fit, seed):
     for train_idx, test_idx in folds.split(views[eligible], source[eligible]):
         idx = np.r_[eligible[train_idx], sparse]
         x = np.concatenate([old, views[idx].reshape(-1, old.shape[1])])
-        labels = np.r_[old_y, np.repeat(source[idx], views.shape[1])]
+        mapped = [PHONE_MAP.get(label, label) for label in source[idx]]
+        labels = np.r_[old_y, np.repeat(mapped, views.shape[1])]
         clf, _ = fit(x, labels, np.ones(len(x)))
         predicted[test_idx] = clf.predict(views[eligible[test_idx], 0])
-    truth = source[eligible]
+    truth = np.asarray([PHONE_MAP.get(label, label) for label in source[eligible]])
     return {"n": len(truth), "recall": {str(c): float((predicted[truth == c] == c).mean())
                                          for c in sorted(set(truth))}}
+
+
+def phone_paths(root, label):
+    return [p for p in sorted((root / label).glob("*.png"))
+            if p.stem.isdecimal() and (root / "strokes" / label / (p.stem + ".json")).is_file()]
 
 
 def phone_data(args, cfg, groups, encode_images):
@@ -335,9 +353,8 @@ def phone_data(args, cfg, groups, encode_images):
         raise ValueError("--self-data cần đúng bốn ID người vẽ cho LOPO")
     rng = np.random.default_rng(args.seed)
     train, test, train_y, test_y, counts = [], [], [], [], {}
-    for label in ("6", "1_flag", "2", "3", "4", "5", "I", "gach"):
-        paths = [p for p in sorted((args.self_data / label).glob("*.png"))
-                 if p.stem.isdecimal() and (args.self_data / "strokes" / label / (p.stem + ".json")).is_file()]
+    for label in PHONE_LEGACY + (PHONE_CIRCLE if args.circle else ()):
+        paths = phone_paths(args.self_data, label)
         if len(paths) < 2:
             if label == "6":
                 raise ValueError("Cần ít nhất hai mẫu số 6 hoàn chỉnh để chia tập kiểm")
@@ -346,21 +363,33 @@ def phone_data(args, cfg, groups, encode_images):
         split = math.ceil(len(paths) * .2)
         shuffled = rng.permutation(len(paths))
         test.extend(read_image(paths[i]) for i in shuffled[:split])
-        train.extend(read_image(paths[i]) for i in shuffled[split:])
         test_y.extend([label] * split)
-        train_y.extend([label] * (len(paths) - split))
-        counts[label] = dict(train=len(paths) - split, test=split)
+        if label != "9":
+            train.extend(read_image(paths[i]) for i in shuffled[split:])
+            train_y.extend([label] * (len(paths) - split))
+        counts[label] = dict(train=0 if label == "9" else len(paths) - split, test=split,
+                             skipped=len(paths) - split if label == "9" else 0)
     phone_cfg = {**cfg, "preprocess": {"enabled": False}}
     inference = build_transforms(phone_cfg, False)
     augment = build_transforms(phone_cfg, True)
     features = [encode_images(train, inference)]
     for _ in range(args.aug_copies):
         features.append(encode_images(train, augment))
-    test_y = np.asarray(test_y)
+    def test_set(images, labels):
+        return (encode_images(images, inference), np.asarray([PHONE_MAP.get(c, c) for c in labels]),
+                np.asarray([ink_pixels(image) for image in images]), np.asarray(labels))
+    external = {}
+    for root in args.external_data:
+        if root.resolve() == args.self_data.resolve() or root.name in external:
+            raise ValueError(f"Thư mục tập kiểm ngoài trùng: {root}")
+        external_paths = [(label, path) for label in ("tron", "tron_open", "6", "9")
+                          for path in phone_paths(root, label)]
+        if external_paths:
+            external[root.name] = test_set([read_image(path) for _, path in external_paths],
+                                           [label for label, _ in external_paths])
     return dict(groups=groups, source=np.asarray(train_y), train=np.stack(features, axis=1),
                 counts=counts, images=test, transform=inference,
-                test=(encode_images(test, inference), np.where(test_y == "1_flag", "I", test_y),
-                      np.asarray([ink_pixels(image) for image in test]), test_y))
+                test=test_set(test, test_y), external=external, circle_repeat=args.circle_repeat)
 
 
 def phone_gate(result, baseline):
@@ -376,6 +405,34 @@ def phone_gate(result, baseline):
         "f. Hiệu chuẩn lại nhiệt độ và ngưỡng": all(math.isfinite(result["reject"][key])
                                                    for key in ("temperature", "prob_thr", "dist_thr")),
     }
+
+
+def circle_gate(result, baseline):
+    common = list(phone_gate(result, baseline).values())
+    phone = result["phone_holdout"]
+
+    def circle_counts(table, labels):
+        rows = [table["by_source"].get(label, {}) for label in labels]
+        return sum(row.get("6", 0) for row in rows), sum(sum(row.values()) for row in rows)
+
+    normal_bad, normal_n = circle_counts(phone, ["tron"])
+    open_bad, open_n = circle_counts(phone, ["tron_open"])
+    other_bad, _ = circle_counts(phone, set(PHONE_LEGACY + PHONE_CIRCLE) -
+                                 {"6", "1_flag", "9", "tron", "tron_open"})
+    gate = {
+        "1. LOPO tổng và từng lớp": common[0] and common[1],
+        "2. Recall 6 ≥80%": common[2],
+        "3. tron ≥90%, nhầm 6 ≤10%": bool(normal_n and phone["recall"]["tron"] >= .9 and normal_bad / normal_n <= .1),
+        "4. tron_open ≥80%, nhầm 6 ≤15%": bool(open_n and phone["recall"]["tron_open"] >= .8 and open_bad / open_n <= .15),
+        "5. Các lớp khác nhầm 6 ≤2": other_bad <= 2,
+        "6. LOPO sai được chấp nhận = 0": common[4],
+        "7. Hiệu chuẩn và ONNX 200/200": False,
+    }
+    if result["external"]:
+        counts = [circle_counts(table, ["tron", "tron_open"]) for table in result["external"].values()]
+        bad, total = map(sum, zip(*counts))
+        gate["8. Vòng tròn người ngoài nhầm 6 ≤15%"] = bool(total and bad / total <= .15)
+    return gate
 
 
 def gate(result, baseline):
@@ -430,6 +487,9 @@ def arguments():
     parser.add_argument("--self-flag-sweep", action="store_true", help="Đo riêng lượt bổ sung 1_flag vào I")
     parser.add_argument("--self-5fold", action="store_true", help="5-fold trên phần 80% phát triển của Hậu")
     parser.add_argument("--previous-candidate", type=Path, default=HERE / "final20_v4_mnist_only.joblib")
+    parser.add_argument("--circle", action="store_true", help="Đánh giá và huấn luyện CX-19")
+    parser.add_argument("--circle-repeat", type=int, choices=[1, 2], default=1)
+    parser.add_argument("--external-data", type=Path, action="append", default=[])
     parser.add_argument("--mnist-per-class", type=int, default=150)
     parser.add_argument("--mnist-weight", type=float, default=.5)
     parser.add_argument("--one-per-class", type=int, default=0)
@@ -448,6 +508,9 @@ def arguments():
         parser.error("--data bắt buộc khi chạy thật")
     if (args.self_flag_sweep or args.self_5fold) and not args.self_data:
         parser.error("--self-flag-sweep và --self-5fold cần --self-data")
+    if args.circle and (not args.self_data or (not args.dry_run and
+                       (not args.previous_candidate.is_file() or not args.export_onnx))):
+        parser.error("--circle cần --self-data, checkpoint CX-17 và --export-onnx")
     if args.mnist_per_class < 1 or args.mnist_weight <= 0 or args.aug_copies < 0 or args.batch_size < 1:
         parser.error("Số mẫu, trọng số và batch phải hợp lệ")
     return args
@@ -583,6 +646,18 @@ def main():
                   baseline=baseline, runs=runs)
     if phone is not None:
         report["self_counts"] = phone["counts"]
+        if args.circle and not args.dry_run:
+            report["circle_repeat"] = args.circle_repeat
+            report["external_people"] = list(phone["external"])
+            report["before"] = {}
+            for name, model in (("baseline19", old), ("cx17", joblib.load(args.previous_candidate))):
+                summarize = lambda split: phone_report(
+                    model["clf"], model["train_feats"], model["reject"], split, model["classes"])
+                report["before"][name] = dict(phone_holdout=summarize(phone["test"]),
+                                              external={person: summarize(test)
+                                                        for person, test in phone["external"].items()})
+            (args.out / "before_cx19.json").write_text(
+                json.dumps(report["before"], ensure_ascii=False, indent=2), encoding="utf-8")
         if args.previous_candidate.is_file():
             previous = joblib.load(args.previous_candidate)
             old_predictions = previous["clf"].predict(probe_features)
@@ -628,11 +703,15 @@ def main():
                                           np.full(len(x), args.mnist_weight), probe_features,
                                           probe_rows, tests, normalize_reference, true_six, phone, phone_flag,
                                           args.seed if args.self_5fold and not phone_flag and not ones else None)
-        result["gate"] = phone_gate(result, baseline) if phone is not None else gate(result, baseline)
+        if args.circle:
+            result["gate"] = circle_gate(result, baseline)
+        else:
+            result["gate"] = phone_gate(result, baseline) if phone is not None else gate(result, baseline)
         result["sample_counts"] = {label: len(array) for label, array in samples.items()}
         runs[key] = result
         verdict = "PASS" if all(result["gate"].values()) else "FAIL"
-        print(key, verdict, f"LOPO={result['accuracy']:.2%}", result["gate"], flush=True)
+        print(key, "Tạm thời" if args.circle else "", verdict, f"LOPO={result['accuracy']:.2%}",
+              result["gate"], flush=True)
         safe_one = not ones or all(result["gate"].values())
         rank = (verdict == "PASS", sum(result["gate"].values()), result["accuracy"],
                 result["digits_correct"], result["holdout"]["mnist6"]["accuracy"])
@@ -676,6 +755,12 @@ def main():
                                         parity_images, parity_features)
         except (RuntimeError, subprocess.CalledProcessError) as error:
             report["onnx"] = {"passed": False, "error": str(error)}
+        if args.circle:
+            key = "7. Hiệu chuẩn và ONNX 200/200"
+            candidate = runs[report["candidate"]]
+            calibrated = phone_gate(candidate, baseline)["f. Hiệu chuẩn lại nhiệt độ và ngưỡng"]
+            candidate["gate"][key] = calibrated and report["onnx"]["passed"]
+            print("CX-19", "PASS" if all(candidate["gate"].values()) else "FAIL", candidate["gate"], flush=True)
         report["seconds"] = time.monotonic() - started
         write_reports(args.out, report)
         if not report["onnx"]["passed"]:

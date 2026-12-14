@@ -194,3 +194,77 @@
 
 - Nét có cờ giữ lại, phân bố top-1 trước → sau: I=9, N=2 → I=11.
 - Recall LOPO trước → sau: I 100.00% → 100.00%, gach 100.00% → 100.00%, L 100.00% → 100.00%, V 100.00% → 100.00%, N 100.00% → 100.00%.
+
+## CX-19 · Vòng tròn vẽ bằng ngón tay
+
+**GIỮ 20 LỚP.** Biến thể được lưu nhân 1 lượt các đặc trưng vòng tròn trong tập học.
+
+Chia 80/20 theo nhãn gốc, seed 42 như CX-17. Mẫu `tron_open` nhập vào lớp `tron` khi huấn luyện. Số 9 chỉ đo trên phần giữ lại. Tập người ngoài được đo riêng và giữ ngoài toàn bộ huấn luyện.
+
+| Nhãn | Đã lưu | Học chính | Giữ lại |
+|---|---:|---:|---:|
+| tron | 41 | 32 | 9 |
+| tron_open | 40 | 32 | 8 |
+| 9 | 20 | 0 | 4 |
+| hexagon | 15 | 12 | 3 |
+| sao | 20 | 16 | 4 |
+| tim | 11 | 8 | 3 |
+| sam | 10 | 8 | 2 |
+| tam_giac | 10 | 8 | 2 |
+| vuong | 10 | 8 | 2 |
+| 6 | 61 | 48 | 13 |
+| 2 | 20 | 16 | 4 |
+| 3 | 20 | 16 | 4 |
+| 4 | 20 | 16 | 4 |
+| 5 | 20 | 16 | 4 |
+| I | 20 | 16 | 4 |
+| gach | 20 | 16 | 4 |
+| 1_flag | 54 | 0 | 11 |
+
+### Đo trước khi huấn luyện
+
+| Nhãn | 19 lớp top-1 | 19 lớp có từ chối | CX-17 top-1 | CX-17 có từ chối |
+|---|---|---|---|---|
+| tron | tron=9 | tron=9 | 6=1, tron=8 | rejected=1, tron=8 |
+| tron_open | tron=8 | rejected=1, tron=7 | tron=8 | rejected=3, tron=5 |
+| 9 | 5=2, N=1, tron=1 | rejected=4 | 5=1, 6=1, N=1, tron=1 | rejected=4 |
+| hexagon | hexagon=3 | hexagon=3 | hexagon=3 | hexagon=1, rejected=2 |
+| sao | sao=4 | rejected=2, sao=2 | sao=4 | rejected=2, sao=2 |
+| tim | tim=3 | tim=3 | tim=3 | tim=3 |
+| sam | sam=2 | sam=2 | sam=2 | rejected=1, sam=1 |
+| tam_giac | tam_giac=2 | tam_giac=2 | tam_giac=2 | tam_giac=2 |
+| vuong | vuong=2 | vuong=2 | vuong=2 | vuong=2 |
+| 6 | 2=3, tron=10 | rejected=7, tron=6 | 6=13 | 6=13 |
+| 2 | 2=4 | 2=4 | 2=4 | 2=4 |
+| 3 | 3=4 | 3=4 | 3=4 | 3=4 |
+| 4 | 4=3, tam_giac=1 | 4=3, rejected=1 | 4=4 | 4=4 |
+| 5 | 5=3, tron=1 | 5=2, rejected=2 | 5=4 | 5=4 |
+| I | I=4 | I=4 | I=4 | I=4 |
+| gach | gach=4 | gach=4 | gach=4 | gach=4 |
+| 1_flag | 4=1, I=8, N=2 | I=5, rejected=6 | I=9, N=2 | I=4, rejected=7 |
+
+### Các biến thể và tiêu chí
+
+#### Nhân 1 lượt mẫu vòng tròn
+
+- LOPO 98.87%, so với 99.06%. Độ phủ LOPO 94.74%. Ca sai được chấp nhận 0.
+- Thay đổi số ảnh đúng từng lớp trên LOPO: 2 +0, 3 +1, 4 +0, 5 +0, E +0, I +0, L +0, M +0, N +0, V +0, gach +0, gon_song -1, hexagon +0, sam +0, sao +0, tam_giac +0, tim +0, tron -1, vuong +0.
+- Vòng tròn, tròn hở, số 6 và số 9 trên tập giữ lại: tron: tron=9; tron_open: tron=8; 6: 6=13; 9: 2=1, tron=3.
+- Các lớp khác trên tập giữ lại: hexagon: hexagon=3; sao: sao=4; tim: tim=3; sam: sam=2; tam_giac: tam_giac=2; vuong: vuong=2; 2: 2=4; 3: 3=4; 4: 4=4; 5: 5=4; I: I=4; gach: gach=4.
+- Joblib SHA-256 `733c647322ec0659be3771ac499bc1a30e02f0f6c62c03ab23424ef3741e39b4`. ONNX SHA-256 `0a471cdabecd8a4f7a46aa66eb15b6cebbb9846443d7c95cebb49edee3f70217`, khớp 200/200, max Δp 1.32e-05.
+- T 0.78847035, ngưỡng xác suất 0.97034341, ngưỡng khoảng cách 0.20629497.
+
+- **PASS** · 1. LOPO tổng và từng lớp.
+- **PASS** · 2. Recall 6 ≥80%.
+- **PASS** · 3. tron ≥90%, nhầm 6 ≤10%.
+- **PASS** · 4. tron_open ≥80%, nhầm 6 ≤15%.
+- **PASS** · 5. Các lớp khác nhầm 6 ≤2.
+- **PASS** · 6. LOPO sai được chấp nhận = 0.
+- **PASS** · 7. Hiệu chuẩn và ONNX 200/200.
+
+### LOPO phụ và người ngoài
+
+- LOPO phụ bỏ toàn bộ ảnh Hậu: tron: tron=9; tron_open: tron=8; 6: 2=1, 6=1, tron=11; 9: N=1, tron=3.
+- **NGƯỜI NGOÀI: NOT RUN.** Chưa có số đo trực tiếp trên nét của người vẽ khác.
+
+ĐÃ CHẠY thu nét, đo trước, huấn luyện A6000 và kiểm ONNX. NOT RUN Unity, Docker và kiểm thử trong game trên điện thoại.
