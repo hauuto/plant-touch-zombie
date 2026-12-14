@@ -7,8 +7,11 @@ from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import Body, Depends, FastAPI, Header, HTTPException
+from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, field_validator, model_validator
+
+from dashboard_metrics import AzureMetadata, RequestMetrics, RequestMetricsMiddleware, system_snapshot
 
 MAX_MAP = 5
 MAX_STAGE = 6
@@ -25,6 +28,9 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+request_metrics = RequestMetrics()
+azure_metadata = AzureMetadata()
+app.add_middleware(RequestMetricsMiddleware, metrics=request_metrics)
 
 
 class CreatePlayer(BaseModel):
@@ -100,8 +106,12 @@ def require_api_key(x_api_key: Annotated[str | None, Header()] = None):
         raise HTTPException(status_code=401, detail="Invalid API key")
 
 
+def sqlite_data_dir() -> Path:
+    return Path(os.environ.get("SQLITE_DATA_DIR", "./data"))
+
+
 def database():
-    data_dir = Path(os.environ.get("SQLITE_DATA_DIR", "./data"))
+    data_dir = sqlite_data_dir()
     data_dir.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(data_dir / "game.sqlite3", check_same_thread=False)) as db:
         db.row_factory = sqlite3.Row
@@ -407,3 +417,48 @@ def stats_overview(db: Database):
         "accuracy": compute_accuracy(agg["strokes_correct"], agg["strokes_total"]),
         "symbols": symbols,
     }
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard():
+    return FileResponse(
+        Path(__file__).with_name("dashboard.html"),
+        media_type="text/html",
+        headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"},
+    )
+
+
+@app.get("/admin/system", dependencies=[Depends(require_api_key)])
+def admin_system(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return system_snapshot(
+        sqlite_data_dir(), request.headers.get("host"), request_metrics, azure_metadata,
+    )
+
+
+@app.get("/admin/levels", dependencies=[Depends(require_api_key)])
+def admin_levels(db: Database, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    rows = db.execute("""
+        SELECT map, stage, COUNT(*) AS runs, SUM(won) AS wins,
+               ROUND(AVG(duration_s), 1) AS average_duration_s
+        FROM runs
+        GROUP BY map, stage
+        ORDER BY map, stage
+    """)
+    return {"levels": [dict(row) for row in rows]}
+
+
+@app.get("/admin/runs/recent", dependencies=[Depends(require_api_key)])
+def admin_recent_runs(db: Database, response: Response, limit: Annotated[int, Query(ge=1, le=50)] = 15):
+    response.headers["Cache-Control"] = "no-store"
+    rows = db.execute("""
+        SELECT runs.created_at, players.nickname, SUBSTR(runs.player_id, 1, 8) AS player_id,
+               runs.map, runs.stage, runs.won, runs.score, runs.stars, runs.duration_s,
+               runs.strokes_correct, runs.strokes_total, runs.zombies_killed
+        FROM runs
+        JOIN players ON players.id = runs.player_id
+        ORDER BY runs.id DESC
+        LIMIT ?
+    """, (limit,))
+    return {"runs": [{**dict(row), "won": bool(row["won"])} for row in rows]}

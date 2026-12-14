@@ -31,7 +31,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Xem [triển khai Azure và yêu cầu tên miền](docs/deploy-azure.md), [hợp đồng API](docs/api.md) và [theo dõi người chơi](docs/player-tracking.md).
+Xem [triển khai Azure và yêu cầu tên miền](docs/deploy-azure.md), [hợp đồng API](docs/api.md), [Cloud Console](docs/cloud-dashboard.md) và [theo dõi người chơi](docs/player-tracking.md).
 
 ## Mở Unity và build APK
 
