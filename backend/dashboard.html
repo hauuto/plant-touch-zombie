@@ -286,7 +286,7 @@
         </div>
       </section>
       <section class="panel">
-        <div class="panel-head"><h2>Độ chính xác theo ký hiệu</h2><small>10 ký hiệu thấp nhất</small></div>
+        <div class="panel-head"><h2>Độ chính xác theo ký hiệu</h2><small>10 ký hiệu thấp nhất, không tính lệnh đổi làn 2–6</small></div>
         <div class="table-wrap" tabindex="0" aria-label="Cuộn bảng ký hiệu">
           <table><thead><tr><th scope="col">Ký hiệu</th><th scope="col">Đúng</th><th scope="col">Sai</th><th scope="col">Chính xác</th></tr></thead><tbody id="symbols"></tbody></table>
         </div>
@@ -307,6 +307,8 @@
   </div>
 </main>
 <script>
+// Lane commands intentionally do not count toward symbol accuracy in the game.
+const LANE_COMMAND_SYMBOLS = new Set(["two", "three", "four", "five", "six"]);
 "use strict";
 const byId = (id) => document.getElementById(id);
 const storageKey = "cloud-console-api-key";
@@ -498,7 +500,9 @@ function renderGame(game, levels, runs) {
     rows.push(row);
   }
   byId("levels").replaceChildren(...rows);
-  table("symbols", game.symbols.filter((item) => item.accuracy != null).slice(0, 10).map((item) => [
+  table("symbols", game.symbols.filter((item) =>
+    item.accuracy != null && !LANE_COMMAND_SYMBOLS.has(item.symbol_id.toLowerCase())
+  ).slice(0, 10).map((item) => [
     item.symbol_id, number(item.correct), number(item.wrong), percent(item.accuracy),
   ]), 4);
   table("runs", runs.map((run) => [

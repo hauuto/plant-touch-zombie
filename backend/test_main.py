@@ -521,6 +521,15 @@ def test_dashboard_is_public_and_does_not_embed_key(client):
     assert "pytest-key" not in response.text
 
 
+def test_dashboard_declares_lane_commands_excluded_from_symbol_accuracy(client):
+    with TestClient(app) as public:
+        response = public.get("/dashboard")
+    assert response.status_code == 200
+    assert 'const LANE_COMMAND_SYMBOLS = new Set(["two", "three", "four", "five", "six"]);' in response.text
+    assert "10 ký hiệu thấp nhất, không tính lệnh đổi làn 2–6" in response.text
+    assert "pytest-key" not in response.text
+
+
 @pytest.mark.parametrize("path", ["/admin/system", "/admin/levels", "/admin/runs/recent"])
 def test_admin_requires_api_key(client, path):
     with TestClient(app) as public:
