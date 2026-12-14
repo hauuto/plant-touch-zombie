@@ -22,7 +22,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-CLASSES = "2 3 4 5 E I L M N V gach gon_song hexagon sam sao tam_giac tim tron vuong".split()
+CLASSES = "2 3 4 5 6 E I L M N V gach gon_song hexagon sam sao tam_giac tim tron vuong".split()  # 20 classes, ImageFolder order
 ALIAS = {c.lower().replace("_", "-"): c for c in CLASSES}
 PEOPLE = ["dai", "hau", "khoi", "vy"]
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
@@ -55,7 +55,7 @@ def preprocess(im, pad=0.12):
     return c.resize((224, 224), Image.BILINEAR)
 
 
-def load_data(root):
+def load_data(root, six_dir=None):
     X, y, grp = [], [], []
     for gi, person in enumerate(PEOPLE):
         for cdir in sorted((root / person).iterdir()):
@@ -63,6 +63,10 @@ def load_data(root):
             for f in sorted(cdir.iterdir()):
                 if f.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".bmp"}: continue
                 X.append(preprocess(Image.open(f))); y.append(CLASSES.index(ALIAS[cdir.name.lower()])); grp.append(gi)
+    if six_dir:  # class "6" exists for one writer only: spread its images over the 4 folds so each fold tests a quarter
+        files = sorted(f for f in Path(six_dir).iterdir() if f.suffix.lower() in {".png", ".jpg", ".jpeg"})
+        for k, f in enumerate(files):
+            X.append(preprocess(Image.open(f))); y.append(CLASSES.index("6")); grp.append(k % len(PEOPLE))
     return X, np.array(y), np.array(grp)
 
 
@@ -248,10 +252,12 @@ def main():
     ap.add_argument("--out", default="/dev/shm/ptz-tiny-out")
     ap.add_argument("--aug_copies", type=int, default=5)
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--six_dir", default=str(Path.home() / "ptz-mnist/cx19-data/hau/6"))
+    ap.add_argument("--skip_dino", action="store_true")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     seed_all(0)
-    X, y, grp = load_data(Path(a.data))
+    X, y, grp = load_data(Path(a.data), a.six_dir)
     print(f"data: {len(X)} images, {len(CLASSES)} classes, per person {np.bincount(grp)}", flush=True)
     rng = random.Random(7)
     aug_bank = [[augment(x, rng) for x in X] for _ in range(a.aug_copies)]
@@ -267,14 +273,14 @@ def main():
 
     # 1) large models
     teachers = {}
-    for name, hf in [("dino_s_lr", "facebook/dinov2-small"), ("dino_b_lr", "facebook/dinov2-base")]:
+    for name, hf in ([] if a.skip_dino else [("dino_s_lr", "facebook/dinov2-small"), ("dino_b_lr", "facebook/dinov2-base")]):
         t0 = time.time(); probs, tch, faug = run_dino(hf, X, y, grp, aug_bank)
         teachers[name] = (hf, tch); record(name, probs, {"train_s": time.time() - t0, "params_M": 22.1 if "small" in hf else 86.6})
     t0 = time.time()
     probs = lopo_net(resnet18, X, y, grp, 128, False, max(1, 30 // E), 1e-3, tag="resnet18")
     record("resnet18_ft", probs, {"train_s": time.time() - t0, "params_M": 11.2})
 
-    best_large = max(["dino_s_lr", "dino_b_lr", "resnet18_ft"], key=lambda k: R[k]["acc_mean"])
+    best_large = max([k for k in ["dino_s_lr", "dino_b_lr", "resnet18_ft"] if k in R], key=lambda k: R[k]["acc_mean"])
     print("best large:", best_large, flush=True)
 
     # 2) tiny CNN scratch
