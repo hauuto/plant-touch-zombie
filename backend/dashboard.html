@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Console · Plant Touch Zombie</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a111b; --panel: #101b2b; --line: #27374e; --text: #edf4ff;
+    --muted: #a3b5cc; --blue: #81b8ff; --green: #62e1b3;
+    --amber: #ffd184; --red: #ff969f;
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header { border-bottom: 1px solid var(--line); background: #0e1928; }
+  .wrap { max-width: 1360px; margin: auto; padding: 20px clamp(14px, 4vw, 40px); }
+  header .wrap, .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(1.55rem, 3vw, 2.15rem); letter-spacing: -.04em; }
+  h2 { font-size: 1.08rem; }
+  .muted, dt, small, th { color: var(--muted); }
+  .toolbar, form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; }
+  .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .good { color: var(--green); }
+  .warn { color: var(--amber); }
+  .bad { color: var(--red); }
+  button, input { padding: 8px 12px; font: inherit; border-radius: 7px; border: 1px solid var(--line); }
+  button { cursor: pointer; background: #1c3452; color: var(--text); font-weight: 650; }
+  button:hover { background: #27486e; }
+  input { background: var(--bg); color: var(--text); min-width: 0; max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  main { display: grid; gap: 16px; }
+  #login { max-width: 490px; }
+  #login form, #login p { margin-top: 12px; }
+  #console { display: grid; gap: 16px; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .panel { min-width: 0; border: 1px solid var(--line); padding: clamp(13px, 2vw, 20px); border-radius: 12px; background: var(--panel); }
+  .panel-head { margin-bottom: 12px; }
+  dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; row-gap: 7px; margin: 0; }
+  dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; }
+  .metric { background: #0c1624; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; }
+  .metric strong { display: block; font-size: clamp(1.1rem, 2.5vw, 1.55rem); font-variant-numeric: tabular-nums; }
+  .meters { display: grid; gap: 11px; }
+  .meter-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .meter-label small { text-align: right; }
+  .track { height: 7px; background: #233247; border-radius: 8px; overflow: hidden; margin-top: 5px; }
+  .fill { height: 100%; background: var(--green); border-radius: inherit; }
+  .fill.warn { background: var(--amber); }
+  .fill.bad { background: var(--red); }
+  #traffic-chart { display: block; width: 100%; height: 115px; margin-top: 12px; }
+  .axis { display: flex; justify-content: space-between; gap: 8px; }
+  .table-wrap { overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; margin-bottom: 8px; color: var(--muted); }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 7px 9px; }
+  th { font-size: .87rem; white-space: nowrap; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  tbody td:first-child { overflow-wrap: anywhere; }
+  .wide td { white-space: nowrap; }
+  .matrix th, .matrix td { text-align: center; padding: 4px; }
+  .matrix td { border: 3px solid var(--panel); border-radius: 7px; background: #182639; min-width: 52px; }
+  .matrix td small { display: block; color: inherit; }
+  .matrix .low { background: #542c3d; }
+  .matrix .medium { background: #534027; }
+  .matrix .high { background: #1b503e; }
+  code { font: inherit; font-family: ui-monospace, monospace; }
+  @media (max-width: 800px) { .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Cloud Console</h1>
+      <p class="muted">Plant Touch Zombie</p>
+    </div>
+    <div class="toolbar">
+      <span id="health" class="status muted" role="status">Đang kiểm tra</span>
+      <button id="change-key" type="button" hidden>Đổi khóa</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel" id="login" aria-labelledby="login-title" hidden>
+    <h2 id="login-title">Kết nối với API</h2>
+    <form id="key-form" method="post">
+      <label for="key">Khóa API</label>
+      <input id="key" type="password" autocomplete="off" required>
+      <button type="submit">Kết nối</button>
+    </form>
+    <p id="login-message" class="warn" role="status" hidden></p>
+  </section>
+  <div id="console" hidden>
+    <div class="pair">
+      <section class="panel">
+        <div class="panel-head"><h2>Máy ảo Azure</h2></div>
+        <p id="azure-message" class="muted"></p>
+        <dl id="azure"></dl>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Dịch vụ API</h2><small id="updated"></small></div>
+        <dl id="service"></dl>
+      </section>
+    </div>
+    <p id="error" class="warn" role="status" hidden></p>
+    <section class="panel">
+      <div class="panel-head"><h2>Thống kê game</h2></div>
+      <div class="metrics" id="game"></div>
+    </section>
+    <div class="pair">
+      <section class="panel">
+        <div class="panel-head"><h2>Tài nguyên máy chủ</h2></div>
+        <div class="meters" id="resources"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Lưu lượng API</h2><small>30 phút gần nhất</small></div>
+        <div class="metrics" id="traffic"></div>
+        <svg id="traffic-chart" viewBox="0 0 360 110" preserveAspectRatio="none" role="img" aria-label="Số request mỗi phút trong 30 phút gần nhất"></svg>
+        <div class="axis"><small id="chart-start"></small><small id="chart-end"></small></div>
+      </section>
+    </div>
+    <div class="pair">
+      <section class="panel">
+        <div class="panel-head"><h2>Tỉ lệ thắng theo màn</h2></div>
+        <div class="table-wrap" tabindex="0" aria-label="Cuộn bảng tỉ lệ thắng">
+          <table class="matrix">
+            <caption>Dưới 40% · 40–69% · Từ 70%</caption>
+            <thead><tr><th scope="col">Map</th><th scope="col">Màn 1</th><th scope="col">Màn 2</th><th scope="col">Màn 3</th><th scope="col">Màn 4</th><th scope="col">Màn 5</th><th scope="col">Màn 6</th></tr></thead>
+            <tbody id="levels"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Độ chính xác theo ký hiệu</h2><small>10 ký hiệu thấp nhất</small></div>
+        <div class="table-wrap" tabindex="0" aria-label="Cuộn bảng ký hiệu">
+          <table><thead><tr><th scope="col">Ký hiệu</th><th scope="col">Đúng</th><th scope="col">Sai</th><th scope="col">Chính xác</th></tr></thead><tbody id="symbols"></tbody></table>
+        </div>
+      </section>
+    </div>
+    <section class="panel">
+      <div class="panel-head"><h2>Lượt chơi gần nhất</h2></div>
+      <div class="table-wrap" tabindex="0" aria-label="Cuộn bảng lượt chơi">
+        <table class="wide"><thead><tr><th scope="col">Thời gian</th><th scope="col">Biệt danh</th><th scope="col">Mã</th><th scope="col">Map / màn</th><th scope="col">Kết quả</th><th scope="col">Điểm</th><th scope="col">Sao</th><th scope="col">Thời lượng</th><th scope="col">Nét đúng / tổng</th><th scope="col">Zombie hạ</th></tr></thead><tbody id="runs"></tbody></table>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Request gần nhất</h2></div>
+      <div class="table-wrap" tabindex="0" aria-label="Cuộn bảng request">
+        <table class="wide"><thead><tr><th scope="col">Thời gian</th><th scope="col">Method</th><th scope="col">Mẫu route</th><th scope="col">HTTP</th><th scope="col">Thời gian xử lý</th></tr></thead><tbody id="requests"></tbody></table>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const byId = (id) => document.getElementById(id);
+const storageKey = "cloud-console-api-key";
+const missing = "—";
+const numberFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "medium" });
+const timeFormat = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
+let apiKey = "";
+let pending = null;
+let checkingHealth = false;
+
+try { apiKey = sessionStorage.getItem(storageKey) || ""; } catch {}
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value != null) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+function number(value) {
+  return Number.isFinite(value) ? numberFormat.format(value) : missing;
+}
+
+function percent(value) {
+  return Number.isFinite(value) ? number(value * 100) + "%" : missing;
+}
+
+function bytes(value) {
+  if (!Number.isFinite(value)) return missing;
+  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return number(value) + " " + units[unit];
+}
+
+function uptime(value) {
+  if (!Number.isFinite(value)) return missing;
+  const sec = Math.floor(value);
+  return [sec >= 86400 ? Math.floor(sec / 86400) + " ngày" : "",
+          Math.floor(sec / 3600) % 24 + " giờ", Math.floor(sec / 60) % 60 + " phút",
+          sec % 60 + " giây"].filter(Boolean).join(" ");
+}
+
+function date(value, format = dateFormat) {
+  if (!value) return missing;
+  const instant = new Date(value);
+  return Number.isNaN(instant.getTime()) ? missing : format.format(instant);
+}
+
+function ratio(used, total) {
+  return Number.isFinite(used) && total > 0 ? used / total : null;
+}
+
+function facts(id, entries) {
+  const nodes = entries.flatMap(([label, value]) => [
+    element("dt", label), element("dd", value ?? missing),
+  ]);
+  byId(id).replaceChildren(...nodes);
+}
+
+function metrics(id, entries) {
+  byId(id).replaceChildren(...entries.map(([label, value, tone]) => {
+    const card = element("div", null, "metric");
+    card.append(element("small", label), element("strong", value, tone));
+    return card;
+  }));
+}
+
+function renderSystem(system) {
+  const azure = system.azure;
+  byId("azure-message").textContent = azure.available ? "" : azure.reason ?? missing;
+  facts("azure", azure.available ? [
+    ["Tên VM", azure.name], ["Khu vực", azure.location], ["Cấu hình", azure.vmSize],
+    ["Resource group", azure.resourceGroupName], ["Hệ điều hành", azure.osType],
+    ["Vùng khả dụng", azure.zone],
+  ] : []);
+  facts("service", [
+    ["Tên miền", system.host || location.host], ["Giao thức", location.protocol.slice(0, -1)],
+    ["Hostname container", system.hostname], ["Python", system.python_version],
+    ["Thời gian chạy API", uptime(system.api_uptime_s)], ["Thời gian chạy VM", uptime(system.host_uptime_s)],
+    ["Số CPU", number(system.cpu_count)], ["Giờ máy chủ", date(system.server_time)],
+  ]);
+
+  const load = system.load_average?.[0];
+  const resources = [
+    ["CPU load · 1 phút", ratio(load, system.cpu_count), number(load) + " / " + number(system.cpu_count)],
+    ["RAM", ratio(system.memory.used, system.memory.total), bytes(system.memory.used) + " / " + bytes(system.memory.total)],
+    ["Ổ đĩa", ratio(system.disk.used, system.disk.total), bytes(system.disk.used) + " / " + bytes(system.disk.total)],
+  ];
+  const bars = resources.map(([label, share, detail]) => {
+    const meter = element("div");
+    const caption = element("div", null, "meter-label");
+    const reading = share == null ? detail : percent(share) + " · " + detail;
+    caption.append(element("span", label), element("small", reading));
+    const track = element("div", null, "track");
+    track.setAttribute("aria-hidden", "true");
+    const tone = share > .85 ? " bad" : share > .65 ? " warn" : "";
+    const fill = element("div", null, "fill" + tone);
+    fill.style.width = Math.max(0, Math.min(100, (share ?? 0) * 100)) + "%";
+    track.append(fill);
+    meter.append(caption, track);
+    return meter;
+  });
+  const sqlite = element("div", null, "meter-label");
+  sqlite.append(element("span", "SQLite"), element("small", bytes(system.sqlite_bytes)));
+  byId("resources").replaceChildren(...bars, sqlite);
+  renderTraffic(system.requests);
+}
+
+function renderTraffic(traffic) {
+  metrics("traffic", [
+    ["Tổng request", number(traffic.total)], ["2xx", number(traffic.status["2xx"]), "good"],
+    ["4xx", number(traffic.status["4xx"]), "warn"], ["5xx", number(traffic.status["5xx"]), "bad"],
+    ["Trung bình (ms)", number(traffic.average_ms)],
+  ]);
+  const buckets = traffic.per_minute;
+  const maximum = Math.max(1, ...buckets.map(({ count }) => count));
+  const svg = byId("traffic-chart");
+  const ns = "http://www.w3.org/2000/svg";
+  svg.replaceChildren(...buckets.map(({ time, count }, index) => {
+    const height = Math.max(2, (count / maximum) * 106);
+    const bar = document.createElementNS(ns, "rect");
+    bar.setAttribute("x", String(index * 12 + 1));
+    bar.setAttribute("y", String(109 - height));
+    bar.setAttribute("width", "10");
+    bar.setAttribute("height", String(height));
+    bar.setAttribute("rx", "2");
+    bar.setAttribute("fill", count ? "#81b8ff" : "#334961");
+    const title = document.createElementNS(ns, "title");
+    title.textContent = date(time, timeFormat) + " · " + number(count) + " request";
+    bar.append(title);
+    return bar;
+  }));
+  svg.setAttribute("aria-label", "Request mỗi phút trong 30 phút. Cao nhất " + Math.max(0, ...buckets.map(({ count }) => count)) + ".");
+  byId("chart-start").textContent = date(buckets[0]?.time, timeFormat);
+  byId("chart-end").textContent = date(buckets.at(-1)?.time, timeFormat);
+  table("requests", traffic.recent.map((item) => [
+    date(item.time), item.method, element("code", item.route), item.status, number(item.ms) + " ms",
+  ]), 5);
+}
+
+function table(id, rows, columns) {
+  if (!rows.length) {
+    const row = element("tr");
+    const cell = element("td", "Chưa có dữ liệu", "muted");
+    cell.colSpan = columns;
+    row.append(cell);
+    byId(id).replaceChildren(row);
+    return;
+  }
+  byId(id).replaceChildren(...rows.map((values) => {
+    const row = element("tr");
+    row.append(...values.map((value) => {
+      const cell = element("td");
+      if (value instanceof Node) cell.append(value);
+      else cell.textContent = value ?? missing;
+      return cell;
+    }));
+    return row;
+  }));
+}
+
+function renderGame(game, levels, runs) {
+  metrics("game", [
+    ["Người chơi", number(game.players)], ["Lượt chơi", number(game.runs)],
+    ["Lượt thắng", number(game.wins)], ["Tỉ lệ thắng", percent(ratio(game.wins, game.runs))],
+    ["Nét vẽ chính xác", percent(game.accuracy)],
+  ]);
+  const levelMap = new Map(levels.map((item) => [item.map + "/" + item.stage, item]));
+  const rows = [];
+  for (let map = 1; map <= 5; map++) {
+    const row = element("tr");
+    const heading = element("th", String(map));
+    heading.scope = "row";
+    row.append(heading);
+    for (let stage = 1; stage <= 6; stage++) {
+      const level = levelMap.get(map + "/" + stage);
+      const rate = level ? level.wins / level.runs : null;
+      const tone = rate == null ? "" : rate >= .7 ? "high" : rate >= .4 ? "medium" : "low";
+      const cell = element("td", percent(rate), tone);
+      cell.append(element("small", number(level?.runs ?? 0) + " lượt"));
+      if (level) cell.title = "Thời lượng trung bình " + number(level.average_duration_s) + " giây";
+      row.append(cell);
+    }
+    rows.push(row);
+  }
+  byId("levels").replaceChildren(...rows);
+  table("symbols", game.symbols.filter((item) => item.accuracy != null).slice(0, 10).map((item) => [
+    item.symbol_id, number(item.correct), number(item.wrong), percent(item.accuracy),
+  ]), 4);
+  table("runs", runs.map((run) => [
+    date(run.created_at?.replace(" ", "T") + "Z"), run.nickname, element("code", run.player_id),
+    run.map + " / " + run.stage, element("span", run.won ? "Thắng" : "Thua", run.won ? "good" : "bad"),
+    number(run.score), run.stars, number(run.duration_s) + " s",
+    number(run.strokes_correct) + " / " + number(run.strokes_total), number(run.zombies_killed),
+  ]), 10);
+}
+
+function lock(message = "") {
+  pending?.abort();
+  pending = null;
+  apiKey = "";
+  try { sessionStorage.removeItem(storageKey); } catch {}
+  byId("console").hidden = true;
+  byId("change-key").hidden = true;
+  byId("login").hidden = false;
+  byId("login-message").textContent = message;
+  byId("login-message").hidden = !message;
+  for (const id of ["azure", "service", "game", "resources", "traffic", "traffic-chart",
+                    "levels", "symbols", "runs", "requests", "azure-message", "updated", "chart-start", "chart-end"]) {
+    byId(id).replaceChildren();
+  }
+  byId("key").focus();
+}
+
+async function checkHealth() {
+  if (checkingHealth) return;
+  checkingHealth = true;
+  const start = performance.now();
+  const status = byId("health");
+  try {
+    const response = await fetch("/health", { cache: "no-store", signal: AbortSignal.timeout(4000) });
+    if (!response.ok || (await response.json()).status !== "ok") throw new Error();
+    status.textContent = "Online · " + number(Math.round(performance.now() - start)) + " ms";
+    status.className = "status good";
+  } catch {
+    status.textContent = "Offline";
+    status.className = "status bad";
+  } finally {
+    checkingHealth = false;
+  }
+}
+
+async function refresh() {
+  void checkHealth();
+  if (!apiKey || pending) return;
+  const request = new AbortController();
+  pending = request;
+  const timeout = setTimeout(() => request.abort(), 4500);
+  const headers = { "X-API-Key": apiKey };
+  const error = byId("error");
+  try {
+    const results = await Promise.allSettled([
+      "/admin/system", "/stats/overview", "/admin/levels", "/admin/runs/recent",
+    ].map(async (path) => {
+      const response = await fetch(path, { headers, signal: request.signal, cache: "no-store" });
+      if (response.status === 401 && pending === request) lock("Khóa API không hợp lệ. Vui lòng nhập lại.");
+      if (!response.ok) throw new Error();
+      return response.json();
+    }));
+    if (pending !== request) return;
+    if (results.some((result) => result.status === "rejected")) throw new Error();
+    const [system, game, levels, runs] = results.map((result) => result.value);
+    renderSystem(system);
+    renderGame(game, levels.levels, runs.runs);
+    byId("updated").textContent = "Cập nhật " + date(new Date());
+    error.hidden = true;
+  } catch {
+    if (pending !== request) return;
+    error.textContent = "Không tải được dữ liệu mới. Trang sẽ tự thử lại.";
+    error.hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    request.abort();
+    if (pending === request) pending = null;
+  }
+}
+
+function openConsole() {
+  byId("console").hidden = false;
+  byId("error").hidden = true;
+  byId("login").hidden = true;
+  byId("change-key").hidden = false;
+  void refresh();
+}
+
+byId("change-key").addEventListener("click", () => lock());
+byId("key-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = byId("key");
+  if (!input.value.trim()) return;
+  apiKey = input.value.trim();
+  input.value = "";
+  try { sessionStorage.setItem(storageKey, apiKey); } catch {}
+  openConsole();
+});
+if (apiKey) openConsole();
+else {
+  lock();
+  void checkHealth();
+}
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

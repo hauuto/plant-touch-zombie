@@ -4,6 +4,7 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
+from dashboard_metrics import AzureMetadata
 from main import MAX_INT32, MAX_RUN_DURATION_S, app
 
 
@@ -507,3 +508,119 @@ def test_empty_database_overview(client):
     assert response.json() == {
         "players": 0, "runs": 0, "wins": 0, "accuracy": None, "symbols": [],
     }
+
+
+def test_dashboard_is_public_and_does_not_embed_key(client):
+    with TestClient(app) as public:
+        response = public.get("/dashboard")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-robots-tag"] == "noindex"
+    assert "Cloud Console" in response.text
+    assert "pytest-key" not in response.text
+
+
+@pytest.mark.parametrize("path", ["/admin/system", "/admin/levels", "/admin/runs/recent"])
+def test_admin_requires_api_key(client, path):
+    with TestClient(app) as public:
+        assert public.get(path).status_code == 401
+
+
+def test_admin_system(monkeypatch, client):
+    monkeypatch.setenv("AZURE_IMDS", "0")
+    monkeypatch.setattr("main.azure_metadata", AzureMetadata())
+    response = client.get("/admin/system", headers={"Host": "cloud.example.test"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["host"] == "cloud.example.test"
+    assert data["azure"]["available"] is False
+    assert "AZURE_IMDS=0" in data["azure"]["reason"]
+    assert set(data["disk"]) == {"total", "used", "free"}
+    assert data["sqlite_bytes"] > 0
+    assert len(data["requests"]["per_minute"]) == 30
+    assert set(data["requests"]["status"]) == {"2xx", "4xx", "5xx"}
+
+
+def test_admin_game_data_and_request_privacy(monkeypatch, client):
+    monkeypatch.setenv("AZURE_IMDS", "0")
+    monkeypatch.setattr("main.azure_metadata", AzureMetadata())
+    # The middleware already holds its metrics instance. Evict earlier recent entries
+    # through ordinary traffic to exercise the same fixed bound used in production.
+    pid = client.post("/players", json={"nickname": "<b>Hậu</b>"}).json()["player_id"]
+    payload = {
+        "map": 3, "stage": 5, "won": True, "score": 150, "stars": 2,
+        "duration_s": 42.56, "strokes_total": 10, "strokes_correct": 6,
+        "mistakes": 4, "zombies_killed": 5,
+    }
+    query_marker = "sensitive-query-marker"
+    for _ in range(26):
+        assert client.get(f"/unmatched/{pid}?q={query_marker}").status_code == 404
+    assert client.post(f"/players/{pid}/runs?q={query_marker}", json=payload).status_code == 201
+    assert client.get("/health").status_code == 200
+    assert client.get("/dashboard").status_code == 200
+
+    response = client.get("/admin/levels")
+    assert response.status_code == 200
+    assert response.json() == {"levels": [
+        {"map": 3, "stage": 5, "runs": 1, "wins": 1, "average_duration_s": 42.6},
+    ]}
+    response = client.get("/admin/runs/recent", params={"limit": 1})
+    assert response.status_code == 200
+    run, = response.json()["runs"]
+    assert run == {
+        "created_at": run["created_at"], "nickname": "<b>Hậu</b>", "player_id": pid[:8],
+        "map": 3, "stage": 5, "won": True, "score": 150, "stars": 2, "duration_s": 42.56,
+        "strokes_correct": 6, "strokes_total": 10, "zombies_killed": 5,
+    }
+    assert client.get("/admin/runs/recent").json() == response.json()
+    assert client.get("/admin/runs/recent?limit=0").status_code == 422
+    assert client.get("/admin/runs/recent?limit=51").status_code == 422
+
+    response = client.get("/admin/system")
+    assert response.status_code == 200
+    assert pid not in response.text
+    assert query_marker not in response.text
+    assert "pytest-key" not in response.text
+    metrics = response.json()["requests"]
+    assert len(metrics["recent"]) == 25
+    assert metrics["recent"][0]["route"] == "/players/{player_id}/runs"
+    assert metrics["recent"][0]["status"] == 201
+    assert all(entry["route"] == "(không khớp)" for entry in metrics["recent"][1:])
+    assert metrics["status"]["4xx"] >= 28
+    assert any(item["route"] == "(không khớp)" for item in metrics["top_routes"])
+
+
+def test_azure_metadata_filters_and_caches(monkeypatch):
+    monkeypatch.delenv("AZURE_IMDS", raising=False)
+    calls = []
+
+    class FakeResponse:
+        status = 200
+
+        def read(self, size):
+            return b'{"name":"game","zone":"1","vmId":"private","subscriptionId":"private","ip":"private"}'
+
+    class FakeConnection:
+        def __init__(self, host, timeout):
+            calls.append((host, timeout))
+
+        def request(self, method, path, headers):
+            calls.append((method, path, headers))
+
+        def getresponse(self):
+            return FakeResponse()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr("dashboard_metrics.HTTPConnection", FakeConnection)
+    azure = AzureMetadata()
+    assert azure.get() == {"available": True, "name": "game", "zone": "1"}
+    assert azure.get() == {"available": True, "name": "game", "zone": "1"}
+    monkeypatch.setenv("AZURE_IMDS", "0")
+    assert azure.get()["available"] is False
+    assert calls == [
+        ("169.254.169.254", 1.5),
+        ("GET", "/metadata/instance/compute?api-version=2021-02-01&format=json", {"Metadata": "true"}),
+    ]
