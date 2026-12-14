@@ -323,6 +323,55 @@ namespace PlantTouchZombie.Network
             StartCoroutine(FetchProgressCoroutine(onDone));
         }
 
+        public void FetchPlayerStats(Action<PlayerStatsResponse> onDone)
+        {
+            if (string.IsNullOrEmpty(PlayerId))
+            {
+                onDone?.Invoke(null);
+                return;
+            }
+            StartCoroutine(FetchPlayerStatsCoroutine(onDone));
+        }
+
+        public static PlayerStatsResponse ParsePlayerStatsJson(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return null;
+            try
+            {
+                var parsed = JsonUtility.FromJson<PlayerStatsResponse>(json);
+                if (parsed == null) return null;
+                if (parsed.best == null) parsed.best = new List<LevelProgressEntry>();
+                if (parsed.symbols == null) parsed.symbols = new List<SymbolStatEntry>();
+                parsed.has_accuracy = parsed.strokes_total > 0;
+                parsed.accuracy = parsed.has_accuracy
+                    ? Mathf.Clamp01((float)parsed.strokes_correct / parsed.strokes_total)
+                    : 0f;
+                for (int i = 0; i < parsed.best.Count; i++)
+                {
+                    var b = parsed.best[i];
+                    if (b == null) continue;
+                    var (m, s) = ResolveMapStage(b.map, b.stage, b.level);
+                    b.map = m;
+                    b.stage = s;
+                    b.level = MapProgress.ToFlatStage(m, s);
+                }
+                for (int i = 0; i < parsed.symbols.Count; i++)
+                {
+                    var sym = parsed.symbols[i];
+                    if (sym == null) continue;
+                    int tot = sym.correct + sym.wrong;
+                    sym.has_accuracy = tot > 0;
+                    sym.accuracy = sym.has_accuracy ? Mathf.Clamp01((float)sym.correct / tot) : 0f;
+                }
+                return parsed;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[ApiClient] Failed to parse /stats JSON: {ex.Message}");
+                return null;
+            }
+        }
+
         private void LoadPendingQueue()
         {
             _pendingQueue.Clear();
@@ -646,5 +695,59 @@ namespace PlantTouchZombie.Network
 
             onDone?.Invoke(merged);
         }
+
+        private IEnumerator FetchPlayerStatsCoroutine(Action<PlayerStatsResponse> onDone)
+        {
+            if (string.IsNullOrEmpty(PlayerId) || string.IsNullOrEmpty(baseUrl))
+            {
+                onDone?.Invoke(null);
+                yield break;
+            }
+
+            string url = $"{baseUrl.TrimEnd('/')}/players/{PlayerId}/stats";
+            using (var req = UnityWebRequest.Get(url))
+            {
+                req.SetRequestHeader("X-API-Key", apiKey);
+                req.timeout = timeoutSeconds;
+                yield return req.SendWebRequest();
+
+                if (req.result == UnityWebRequest.Result.Success)
+                {
+                    IsOnline = true;
+                    onDone?.Invoke(ParsePlayerStatsJson(req.downloadHandler.text));
+                }
+                else
+                {
+                    onDone?.Invoke(null);
+                }
+            }
+        }
+    }
+
+    [Serializable]
+    public class SymbolStatEntry
+    {
+        public string symbol_id;
+        public int correct;
+        public int wrong;
+        public float accuracy;
+        [NonSerialized] public bool has_accuracy;
+    }
+
+    [Serializable]
+    public class PlayerStatsResponse
+    {
+        public string player_id;
+        public string nickname;
+        public int total_runs;
+        public int wins;
+        public float total_playtime_s;
+        public int strokes_total;
+        public int strokes_correct;
+        public float accuracy;
+        [NonSerialized] public bool has_accuracy;
+        public int zombies_killed;
+        public List<LevelProgressEntry> best = new List<LevelProgressEntry>();
+        public List<SymbolStatEntry> symbols = new List<SymbolStatEntry>();
     }
 }

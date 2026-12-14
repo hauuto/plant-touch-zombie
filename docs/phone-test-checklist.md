@@ -1,6 +1,6 @@
 # Checklist kiểm thử trên điện thoại Android (dành cho Khôi)
 
-Dùng checklist này cho bản APK build từ vòng **AG-22** (`plant-touch-zombie-2026-12-14.apk`, commit `d14aad96b275554eeba6fe7aa1e61b8c9da3b3f9`, `tree 9413592a3b3245404b704283e93a1459fc35355c`).
+Dùng checklist này cho bản APK build từ vòng **AG-23** (`plant-touch-zombie-2026-12-14-ag23.apk`, nhánh `antigravity/ag23-settings-stats`).
 
 ## 0. Chuẩn bị trước khi test
 - [ ] Cài đặt APK lên điện thoại Android (ghi lại: Mẫu máy, phiên bản Android, RAM, tần số quét màn hình).
@@ -30,12 +30,17 @@ Vẽ từng ký hiệu 3 lần trên màn có **Nấm thẳng / Nấm cầu** (v
 | **Lệnh làn** | `I` (làn 1), `2`, `3`, `4`, `5` | | | `I` chỉ làm lệnh làn 1 ở màn có nấm; nấm đổi làn không bị kẹt va chạm |
 | **15 ký hiệu chuẩn** | `dash`, `circle`, `wave`, `V`, `L`, `heart`, `triangle`, `N`, `lightning`, `M`, `square`, `E`, `star`, `hexagon`, `I` (màn thường) | | | Chú ý các cặp dễ nhầm: `L/I`, `M/V`, `3/E`, `5/lightning`, `4/triangle`, `2/wave` |
 
-## 3. Kiểm tra đồng bộ server Azure
+## 3. Kiểm tra cài đặt âm thanh & màn Thống kê (mới ở AG-23)
+- [ ] **Đồng bộ nút tắt tiếng**: Tắt tiếng ở Menu (`ÂM THANH: TẮT`) → vào màn `1-2`, nút góc phải trên phải hiện ngay `Tắt loa` và game im tiếng → bật lại trong màn chơi (`Loa: Bật`) → quay về Menu phải hiện ngay `ÂM THANH: BẬT`.
+- [ ] **Thanh trượt & lưu trạng thái**: Mở `CÀI ĐẶT` (cả ở Menu và trong màn `1-2`), kéo `Nhạc nền` và `Hiệu ứng`, nghe thấy âm lượng đổi ngay; tắt hẳn app rồi mở lại, xác nhận mức âm lượng và trạng thái tắt tiếng vẫn giữ nguyên; đóng `CÀI ĐẶT` trong màn chơi phải tiếp tục chơi & vẽ bắn được ngay.
+- [ ] **Màn Thống kê (Online / Offline)**: Bấm `THỐNG KÊ` ở Menu khi có mạng → thấy số lượt, tỉ lệ thắng, độ chính xác nét, zombie đã hạ, điểm cao nhất và 5 ký hiệu thấp nhất; tắt mạng mở lại `THỐNG KÊ` → thấy thông báo offline + dữ liệu sao/màn trên máy, nút `ĐÓNG` hoạt động bình thường.
+
+## 4. Kiểm tra đồng bộ server Azure
 - [ ] Chơi xong ít nhất 1 lượt thắng và 1 lượt thua.
 - [ ] Nhờ Hậu chạy kiểm tra `/stats/overview` trên Azure VM để xác nhận `runs`, `wins`, và thống kê ký hiệu (`symbols`) đã tăng đúng số lượt vừa chơi.
 - [ ] *(Lưu ý bảo mật)*: Bản APK thử nghiệm có nhúng `api_config.json`, **chỉ chia sẻ nội bộ trong nhóm (gửi riêng cho Khôi)**, tuyệt đối không đăng lên GitHub hay nhóm chung.
 
-## 4. Cách báo kết quả
+## 5. Cách báo kết quả
 
 Khi gặp lỗi hoặc sau khi test xong từng phần, gửi lại theo mẫu ngắn sau:
 

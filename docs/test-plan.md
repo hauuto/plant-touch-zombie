@@ -114,10 +114,11 @@ Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point v�
 
 | Nhóm | Mục đích | Giá trị -executeMethod | Kết quả lần chạy gần nhất |
 |---|---|---|---|
-| `AiStrokeGameplayCheck` | Replay nét vẽ và luồng nhận dạng | `PlantTouchZombie.EditorTools.AiStrokeGameplayCheck.Run` | **PASS** (AG-22, GPU D3D12, ONNX `7c1ddf...1675`, 13/15 chuẩn, `laneCmd=5`, `tapRej=True`, sau cập nhật đóng guide màn 2-1) |
-| `AnimatedZombieGameplayCheck` | Kiểm tra 30 màn rig, `GargantuarThrow`, `HouseEntry`, `FireSplash` | `PlantTouchZombie.EditorTools.AnimatedZombieGameplayCheck.Run` | **PASS** (AG-22) |
-| `ArmorDropSelfTest` | Rớt giáp và giữ ký hiệu cho 5 loại giáp + Basic | `PlantTouchZombie.Editor.ArmorDropSelfTest.Run` | **5/5 PASS** (AG-19) |
-| `AudioSelectionSelfTest` | Chọn nhạc và âm thanh môi trường | `PlantTouchZombie.Editor.AudioSelectionSelfTest.Run` | **6/6 PASS** (AG-19) |
+| `AiStrokeGameplayCheck` | Replay nét vẽ và luồng nhận dạng | `PlantTouchZombie.EditorTools.AiStrokeGameplayCheck.Run` | **PASS** (AG-23, GPU D3D12, ONNX `7c1ddf...1675`, 13/15 chuẩn, `laneCmd=5`, `tapRej=True`) |
+| `AnimatedZombieGameplayCheck` | Kiểm tra 30 màn rig, `GargantuarThrow`, `HouseEntry`, `FireSplash` | `PlantTouchZombie.EditorTools.AnimatedZombieGameplayCheck.Run` | **PASS** (AG-23) |
+| `ArmorDropSelfTest` | Rớt giáp và giữ ký hiệu cho 5 loại giáp + Basic | `PlantTouchZombie.Editor.ArmorDropSelfTest.Run` | **5/5 PASS** (AG-23) |
+| `AudioSelectionSelfTest` | Chọn nhạc và âm thanh môi trường | `PlantTouchZombie.Editor.AudioSelectionSelfTest.Run` | **6/6 PASS** (AG-23) |
+| `AudioSettingsSelfTest` | Đồng bộ tắt tiếng, âm lượng PlayerPrefs, crossfade, parse `/stats` | `PlantTouchZombie.Editor.AudioSettingsSelfTest.Run` | **7/7 PASS** (AG-23) |
 | `BakedZombieIntegrationCheck` | Kiểm tra 30 màn với zombie baked và rơi đầu | `PlantTouchZombie.EditorTools.BakedZombieIntegrationCheck.Run` | **NGỪNG DÙNG** (thư mục `Assets/PvZBakedSymbols` đã gỡ ở PR #44/#47) |
 | `DeferredHitSelfTest` | Sát thương khi đạn chạm | `PlantTouchZombie.Editor.DeferredHitSelfTest.Run` | **5/5 PASS** (AG-19) |
 | `FogTargetingSelfTest` | Chặn bắn zombie ẩn ký hiệu trong sương vùng | `PlantTouchZombie.Editor.FogTargetingSelfTest.Run` | **4/4 PASS** (AG-21, sau cập nhật fixture xóa `_dazeUntil`) |

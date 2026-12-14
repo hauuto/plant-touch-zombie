@@ -31,6 +31,9 @@ namespace PlantTouchZombie.Gameplay
         private AudioSource _bgmSource;
         private AudioSource _sfxSource;
         private Coroutine _bgmFadeRoutine;
+        private float _fadeMultiplier = 1f;
+
+        public float EffectiveBgmVolume => bgmVolume * GameAudioSettings.MusicVolume * _fadeMultiplier;
 
         private void Awake()
         {
@@ -42,13 +45,31 @@ namespace PlantTouchZombie.Gameplay
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
+            GameAudioSettings.EnsureLoaded();
+            GameAudioSettings.Changed += ApplyAudioSettings;
+
             _bgmSource = gameObject.AddComponent<AudioSource>();
             _bgmSource.loop = true;
-            _bgmSource.volume = bgmVolume;
+            _bgmSource.volume = EffectiveBgmVolume;
 
             _sfxSource = gameObject.AddComponent<AudioSource>();
             _sfxSource.loop = false;
-            _sfxSource.volume = sfxVolume;
+            _sfxSource.volume = 1f;
+        }
+
+        private void OnDestroy()
+        {
+            GameAudioSettings.Changed -= ApplyAudioSettings;
+            if (Instance == this) Instance = null;
+        }
+
+        private void ApplyAudioSettings()
+        {
+            GameAudioSettings.ApplyListenerVolume();
+            if (_bgmSource != null)
+            {
+                _bgmSource.volume = EffectiveBgmVolume;
+            }
         }
 
         /// <summary>
@@ -103,8 +124,9 @@ namespace PlantTouchZombie.Gameplay
             }
             else
             {
+                _fadeMultiplier = 1f;
                 _bgmSource.clip = clip;
-                _bgmSource.volume = bgmVolume;
+                _bgmSource.volume = EffectiveBgmVolume;
                 _bgmSource.Play();
             }
         }
@@ -112,17 +134,19 @@ namespace PlantTouchZombie.Gameplay
         private IEnumerator CrossfadeBgmRoutine(AudioClip nextClip, float duration)
         {
             float half = Mathf.Max(0.05f, duration * 0.5f);
-            float startVol = _bgmSource.volume;
+            float startMult = _fadeMultiplier;
             float t = 0f;
             while (t < half)
             {
                 t += Time.unscaledDeltaTime;
-                _bgmSource.volume = Mathf.Lerp(startVol, 0f, Mathf.Clamp01(t / half));
+                _fadeMultiplier = Mathf.Lerp(startMult, 0f, Mathf.Clamp01(t / half));
+                _bgmSource.volume = EffectiveBgmVolume;
                 yield return null;
             }
 
             _bgmSource.Stop();
             _bgmSource.clip = nextClip;
+            _fadeMultiplier = 0f;
             _bgmSource.volume = 0f;
             _bgmSource.Play();
 
@@ -130,10 +154,12 @@ namespace PlantTouchZombie.Gameplay
             while (t < half)
             {
                 t += Time.unscaledDeltaTime;
-                _bgmSource.volume = Mathf.Lerp(0f, bgmVolume, Mathf.Clamp01(t / half));
+                _fadeMultiplier = Mathf.Lerp(0f, 1f, Mathf.Clamp01(t / half));
+                _bgmSource.volume = EffectiveBgmVolume;
                 yield return null;
             }
-            _bgmSource.volume = bgmVolume;
+            _fadeMultiplier = 1f;
+            _bgmSource.volume = EffectiveBgmVolume;
             _bgmFadeRoutine = null;
         }
 
@@ -154,7 +180,7 @@ namespace PlantTouchZombie.Gameplay
         public void PlaySfx(AudioClip clip, float volumeScale = 1f)
         {
             if (clip == null || _sfxSource == null) return;
-            _sfxSource.PlayOneShot(clip, sfxVolume * volumeScale);
+            _sfxSource.PlayOneShot(clip, sfxVolume * GameAudioSettings.SfxVolume * volumeScale);
         }
 
         public void PlayButtonClick() => PlaySfx(buttonClickSfx);

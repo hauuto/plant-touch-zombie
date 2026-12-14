@@ -24,6 +24,29 @@ namespace PlantTouchZombie.Gameplay
         private WaveSpawner _spawner;
         private bool _active;
 
+        private const float BaseRainVolume = 0.14f;
+        private const float BaseGroanVolume = 0.18f;
+        private const float BaseThunderVolume = 0.28f;
+
+        private void OnEnable()
+        {
+            GameAudioSettings.Changed += ApplyVolume;
+            ApplyVolume();
+        }
+
+        private void OnDisable()
+        {
+            GameAudioSettings.Changed -= ApplyVolume;
+        }
+
+        private void ApplyVolume()
+        {
+            if (_rainSource != null)
+            {
+                _rainSource.volume = BaseRainVolume * GameAudioSettings.SfxVolume;
+            }
+        }
+
         private void EnsureSources()
         {
             if (_rainSource == null)
@@ -31,7 +54,7 @@ namespace PlantTouchZombie.Gameplay
                 _rainSource = gameObject.AddComponent<AudioSource>();
                 _rainSource.loop = true;
                 _rainSource.playOnAwake = false;
-                _rainSource.volume = 0.14f;
+                _rainSource.volume = BaseRainVolume * GameAudioSettings.SfxVolume;
             }
             if (_ambientSfxSource == null)
             {
@@ -76,7 +99,7 @@ namespace PlantTouchZombie.Gameplay
                 if (assets.rainLoop != null)
                 {
                     _rainSource.clip = assets.rainLoop;
-                    _rainSource.volume = 0.14f;
+                    _rainSource.volume = BaseRainVolume * GameAudioSettings.SfxVolume;
                     _rainSource.Play();
                 }
                 if (assets.thunderSfx != null)
@@ -124,7 +147,7 @@ namespace PlantTouchZombie.Gameplay
                     var clip = clips[Random.Range(0, clips.Length)];
                     if (clip != null)
                     {
-                        _ambientSfxSource.PlayOneShot(clip, 0.18f);
+                        _ambientSfxSource.PlayOneShot(clip, BaseGroanVolume * GameAudioSettings.SfxVolume);
                     }
                 }
             }
@@ -139,7 +162,7 @@ namespace PlantTouchZombie.Gameplay
                 if (!_active) yield break;
                 if (thunder != null && _ambientSfxSource != null)
                 {
-                    _ambientSfxSource.PlayOneShot(thunder, 0.28f);
+                    _ambientSfxSource.PlayOneShot(thunder, BaseThunderVolume * GameAudioSettings.SfxVolume);
                 }
             }
         }
