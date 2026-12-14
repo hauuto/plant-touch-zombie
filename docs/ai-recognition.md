@@ -1,10 +1,21 @@
 # Nhận dạng nét vẽ trong Gameplay
 
-**Model hiện tại đã đổi sang bản 19 lớp người dùng bàn giao** (15 ký hiệu + số 2–5). Xem [hướng dẫn model mới](model-19-update.md) cho hash, metadata, ngưỡng và kết quả kiểm tra. Các mục xuất model và số liệu 15 lớp phía dưới là mốc cũ, không mô tả model mới đang cài. Không chạy lại lệnh xuất từ checkpoint cũ để cài bản 19 lớp.
+**Model hiện tại đã nâng cấp lên bản 20 lớp (CX-17 / AG-31)**: 15 ký hiệu zombie + 5 chữ số lệnh làn `2–6` (cộng bộ phát hiện hình học `FlaggedOneDetector` cho số `1 có cờ`). Xem chi tiết huấn luyện và đánh giá tại [model-20-update.md](model-20-update.md).
 
-Để kiểm tra lỗi trong chính lượt chơi bằng chuột, xem [ghi và đọc luồng xử lý trong Editor](gameplay-tracing.md): log nối nét vẽ, kết quả AI, mục tiêu, đạn và máu/ký hiệu trước/sau.
+## Mô hình 20 lớp hiện tại (CX-17 / tích hợp AG-31)
 
-## Mô hình 19 lớp hiện tại (tích hợp AG-8)
+- **Checkpoint**: `ml/best_dinov2s_lr/final20_dinov2s_lr.joblib` (SHA-256 `8770f25455297b1f3bfde0d41cb46246e226599c04b2addeea90515a13960fc3`).
+- **ONNX xuất trên máy build AG-31** (`unity/Assets/Models/symbol_dinov2s.onnx`, ngoài Git): `106.349.375` byte, SHA-256 `c4dca6a6fe0cfab44fe2055b3105a62efbbad2fbf56532622761f4010d90da4e` (opset 15, `0` node `Resize`, input `"image"` `[1,3,224,224]` trong `[0,1]`, output `"probs"` `[1,20]`, `"knn_dist"` `[1]`, `"feats"` `[1,768]`; tham chiếu Codex CX-17: `5bbd4eb1ccdaf4fb9f58ac1ac484508c8c68e25d7bc22220918b5210e9fcea27`).
+- **Kiểm chứng parity (`audit_unity_recognition.py` — Unity Sentis GPUCompute vs ONNX Runtime)**: `passed=true`, `input_pixels_exact=true`, `all_top1_match=true`, `max_probability_diff = 1.153e-5` (`< 1e-4`), `max_distance_diff = 5.215e-7` (`< 1e-4`).
+- **Thứ tự 20 lớp (ASCII, chữ số đứng đầu)**: `2, 3, 4, 5, 6, E, I, L, M, N, V, gach, gon_song, hexagon, sam, sao, tam_giac, tim, tron, vuong`.
+  - Ánh xạ chữ số sang ID chữ cái (`^[A-Za-z]{1,16}$`): `2 → two`, `3 → three`, `4 → four`, `5 → five`, `6 → six`.
+  - **Chữ số chỉ là lệnh chuyển làn** (`LaneCommandInput` ở các màn có nấm), **không** đưa vào pool ký hiệu zombie hay `shared/symbols.json`; trên map 5 làn, lệnh `six` bị bỏ qua hoàn toàn.
+- **Thông số hiệu chuẩn CX-17 (`symbol_dinov2s.meta.json`)**: `img_size = 224`, `temperature = 0.72904913`, `prob_thr = 0.97993743`, `dist_thr = 0.20655541`, `knn = 5`, `min_ink_pixels = 40`.
+- **Kết quả `AiStrokeGameplayCheck` (20 lớp, 24 ca mô phỏng)**: `PASSED`, `canonicalCases=15`, `correctTop1=13/15`, `acceptedCanonical=14` (`accepted_and_correct=13`), `digitCorrectTop1=3/4` (tăng từ `0/4` ở bản 19 lớp), `laneCommandsVerified=5`.
+
+---
+
+## Lịch sử: Mô hình 19 lớp trước đó (AG-8)
 
 - **Checkpoint mặc định**: `ml/best_dinov2s_lr/final19_dinov2s_lr.joblib` (`9.943.474` byte, SHA-256 `03f883492571ca54f361101f6ba8e9a123e0a772f5e789014b82905af0216934`).
 - **ONNX đang dùng** (`unity/Assets/Models/symbol_dinov2s.onnx`, nằm ngoài Git): `96.492.175` byte, SHA-256 `7c1ddf3cc85a7fad034fa3c25b6fdd425c23165823ec973fb1fd37e5660d1675` (opset 17, không có node `Resize`, input `"image"` `[1,3,224,224]` trong `[0,1]`, output `"probs"` `[1,19]`, `"knn_dist"` `[1]`, `"feats"` `[1,768]`; đã kiểm chứng tương đương số học với `final19_dinov2s_lr.joblib` trên 6 đầu vào: `max_prob_diff = 3.129e-6`, `max_dist_diff = 6.557e-7`).

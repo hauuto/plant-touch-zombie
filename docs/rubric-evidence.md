@@ -30,6 +30,7 @@ Theo báo cáo AG-22 và AG-23, Unity 6000.5.8f1 đóng gói bản Development B
 | AG-26 | `plant-touch-zombie-2026-12-14-ag26.apk` | 202.959.859 | `4B5142338069F0C3D6891DDB3C0B69A7C8411A7D7CE32BD09352653305073B03` | `042f6eec0eeb384c282f5f980876472104e8a9cb` | `7c407de950d61b0a042c28817258ccacec932165` |
 | AG-27 | `plant-touch-zombie-2026-12-14-ag27.apk` | 202.974.719 | `38CC52ABA714739E1DAC74E6F2346ABBB30C1B50D8070B612DF059EA87FCC873` | `2dff7dd88fadc4b16947fe8c9bc1f74037a4ff1c` | `3a2d289a21492528844ff33069aaa5877fdba1bd` |
 | AG-28 | `plant-touch-zombie-2026-12-14-ag28.apk` | 202.980.263 | `3E14B608558808B4233F3CF609C50D9AB34E7F093FFAF4CFEE734BD8E7B9E332` | `2019d19864da286f5151574825fb46cf052ff468` | `15d6800d75ba2bc54c0f7523d50fb269d5e4a3e8` |
+| AG-31 | `plant-touch-zombie-2026-12-14-ag31.apk` | 214.953.815 | `170232B1F867EA9815B26FAD67F6D8968F9F5DD6B138A9BED33ADC0887CE6034` | `84f65423acce811c9dce95b37aee5d4506da8404` | `13f066a71e550776f8ce85aef998d4d013616e67` |
 
 Commit squash của PR #58 trên `main` là `f06dbcd0b5475ac4df5720cc6c35286b6025f1f8` và có cùng cây `unity/` với bản build AG-23.
 
@@ -42,6 +43,8 @@ Bản AG-26 (`plant-touch-zombie-2026-12-14-ag26.apk`, 202.959.859 byte, SHA-256
 Bản AG-27 (`plant-touch-zombie-2026-12-14-ag27.apk`, 202.974.719 byte, SHA-256 `38CC52ABA714739E1DAC74E6F2346ABBB30C1B50D8070B612DF059EA87FCC873`) là Development Build ARM64, package `com.hauuto.planttouchzombie`, build từ commit `2dff7dd88fadc4b16947fe8c9bc1f74037a4ff1c` (cây `unity/` `3a2d289a21492528844ff33069aaa5877fdba1bd`, hiệu chỉnh làn hồ bơi Map 3–4, mái nhà Map 5, biên an toàn camera `0.15` + lấp viền phòng thủ và gộp `origin/codex/cx14-frost-lane-ui`). Theo báo cáo AG-27: 0 lỗi biên dịch, 24/24 suite EditMode PASS, `C5_ZombieTextureAndroidOverrides` 694/694, `AUDIT_FAILURES=0`, `AiStrokeGameplayCheck` 13/15 (`laneCommandsVerified=5`), `AnimatedZombieGameplayCheck`, `Ag26VyxVerify` và `Ag27CalibVerify` PASS; đo trên điện thoại: THIẾU.
 
 Bản AG-28 (`plant-touch-zombie-2026-12-14-ag28.apk`, 202.980.263 byte, SHA-256 `3E14B608558808B4233F3CF609C50D9AB34E7F093FFAF4CFEE734BD8E7B9E332`) là Development Build ARM64, package `com.hauuto.planttouchzombie`, build từ commit `2019d19864da286f5151574825fb46cf052ff468` (cây `unity/` `15d6800d75ba2bc54c0f7523d50fb269d5e4a3e8`, căn bounds cây làn nước `MelonPult`/`LobShroom` gọn trong 1 lá sen, hạ `PoolMapLaneFeetY[4]=-2.50`, tối ưu nút làn, khoảng cách đáy 5 map, retry Cloud 30s vô hạn và `AudioSettingsPopup.OnDestroy`). Theo báo cáo AG-28: 0 lỗi biên dịch, 25/25 suite EditMode PASS, `C5_ZombieTextureAndroidOverrides` 694/694, `AUDIT_FAILURES=0`, `AiStrokeGameplayCheck` 13/15 (`laneCommandsVerified=5`), `AnimatedZombieGameplayCheck`, `Ag26VyxVerify` và `Ag28PoolVisualVerify` PASS; đo trên điện thoại: THIẾU.
+
+Bản AG-31 (`plant-touch-zombie-2026-12-14-ag31.apk`, 214.953.815 byte, SHA-256 `170232B1F867EA9815B26FAD67F6D8968F9F5DD6B138A9BED33ADC0887CE6034`) là Development Build ARM64, package `com.hauuto.planttouchzombie`, build từ commit `84f65423acce811c9dce95b37aee5d4506da8404` (cây `unity/` `13f066a71e550776f8ce85aef998d4d013616e67`, gộp `origin/vyx` `49213fb` vào nền hồ bơi 6 làn CD-01 + AG-30 và tích hợp mô hình ONNX 20 lớp CX-17 `c4dca6a6...`). Theo báo cáo AG-31: 0 lỗi biên dịch, 25/25 suite EditMode PASS, `Ag31Verify.RunNextButtonSelfTest` 2/2 PASS (30/30 màn), `FlaggedOneDetectorSelfTest` 55/55, `Cd01Verify` 0 failures, `AUDIT_FAILURES=0`, `AnimatedZombieGameplayCheck` PASS, `AiStrokeGameplayCheck` (20 lớp) 13/15 (`acceptedCanonical=14`, `digitCorrectTop1=3/4`, `laneCommandsVerified=5`), `audit_unity_recognition.py` parity PASS (`max_prob_diff=1.153e-5`, `max_dist_diff=5.215e-7`); đo trên điện thoại: THIẾU.
 
 ## Kết quả Unity Editor theo báo cáo AG-23
 
@@ -75,6 +78,7 @@ Các số liệu phản ánh thời điểm chụp và sẽ thay đổi.
 | AG-26 | [evidence/ag26/](evidence/ag26/) |
 | AG-27 | [evidence/ag27/](evidence/ag27/) |
 | AG-28 | [evidence/ag28/](evidence/ag28/) |
+| AG-31 | [evidence/ag31/](evidence/ag31/) |
 | Cloud Console | [cloud-dashboard.md](cloud-dashboard.md) |
 | Checklist điện thoại | [phone-test-checklist.md](phone-test-checklist.md) |
 | Kịch bản demo | [demo-script.md](demo-script.md) |
