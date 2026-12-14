@@ -170,8 +170,11 @@ namespace PlantTouchZombie.Gameplay
         public override void DropHead()
         {
             if (dead) return;
-            bool wet = (kind == ZombieType.DuckyTube || kind == ZombieType.Snorkel) && zombie.IsInPool;
-            FallingZombieHead.Snapshot(face, Sign, CurrentId, transform.position.y + (wet ? .24f : .025f), order + 1, wet);
+            // A projectile can arrive on the first surfaced frame, before LateUpdate poses the gear.
+            if (kind == ZombieType.Snorkel && !zombie.IsSubmerged && !face.enabled) Sample(0);
+            bool wet = zombie.WaterImpact || zombie.IsInPool;
+            FallingZombieHead.Snapshot(face, Sign, CurrentId, transform.position.y + (wet ? .24f : .025f),
+                order + 1, wet, wet ? zombie.PoolLandingX + .16f : (float?)null);
             hit = .28f;
             if (motion.authored && actionLeft <= 0) Cue(zombie.IsBungeeDropping && kind == ZombieType.Bungee ? "airborne_hit" : "hit");
         }
@@ -180,10 +183,64 @@ namespace PlantTouchZombie.Gameplay
         {
             if (dead) return;
             dead = true;
+            if (zombie.FallsInPool) BeginSinking();
             face.enabled = false;
             SetSymbolVisibility(false);
             actionLeft = 0;
             Sample(0);
+            if (sinking) Sink();
+        }
+
+        bool sinking, splashed;
+        float contact, drift;
+        Transform waterline;
+        static Sprite maskSprite;
+
+        void BeginSinking()
+        {
+            sinking = true;
+            contact = zombie.IsInPool ? .08f : .35f;
+            drift = zombie.PoolLandingX - transform.position.x;
+            // The shark already has an authored sink with bubbles.
+            if (motion.authored) return;
+            if (!maskSprite)
+            {
+                maskSprite = Sprite.Create(Texture2D.whiteTexture,
+                    new Rect(0, 0, Texture2D.whiteTexture.width, Texture2D.whiteTexture.height),
+                    Vector2.one * .5f, Texture2D.whiteTexture.width, 0, SpriteMeshType.FullRect);
+                maskSprite.hideFlags = HideFlags.HideAndDontSave;
+            }
+            // Keep the mask inside this rig's SortingGroup so adjacent swimmers are unaffected.
+            var mask = new GameObject("Waterline").AddComponent<SpriteMask>();
+            waterline = mask.transform;
+            waterline.SetParent(root, false);
+            waterline.localScale = Vector3.one * 6;
+            mask.sprite = maskSprite;
+            foreach (var layer in root.GetComponentsInChildren<SpriteRenderer>(true))
+                layer.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
+        }
+
+        void Sink()
+        {
+            float reach = Mathf.SmoothStep(0, 1, age / contact);
+            float depth = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(contact, contact + .78f, age));
+            if (!splashed && age >= contact)
+            {
+                splashed = true;
+                WaterSplashEffect.PlayEntry(transform.position + new Vector3(drift, .19f), order + 3);
+            }
+            if (motion.authored)
+            {
+                root.localPosition = new Vector3(drift * reach / transform.lossyScale.x, 0);
+                return;
+            }
+            root.localPosition += new Vector3(drift * reach / transform.lossyScale.x,
+                .055f * Mathf.Sin(reach * Mathf.PI) - 1.55f * depth);
+            if (kind != ZombieType.DuckyTube || !zombie.IsInPool)
+                root.localRotation *= Quaternion.Euler(0, 0, 32 * reach + 22 * depth);
+            float surface = Mathf.Lerp(-.28f, .19f, reach);
+            waterline.SetPositionAndRotation(transform.position +
+                Vector3.up * (surface - 3 * transform.lossyScale.y), Quaternion.identity);
         }
 
         internal Vector3 ThrowOrigin { get; private set; }
@@ -210,6 +267,7 @@ namespace PlantTouchZombie.Gameplay
         {
             if (dead)
             {
+                if (sinking && (kind != ZombieType.DuckyTube || !zombie.IsInPool)) return clip.name;
                 switch (kind)
                 {
                     case ZombieType.Bungee:
@@ -246,7 +304,11 @@ namespace PlantTouchZombie.Gameplay
             return eat ? "eat" : "walk";
         }
 
-        void LateUpdate() => Sample(Time.deltaTime);
+        void LateUpdate()
+        {
+            Sample(Time.deltaTime);
+            if (sinking) Sink();
+        }
         void Sample(float dt)
         {
             elapsed += dt;
@@ -273,7 +335,8 @@ namespace PlantTouchZombie.Gameplay
             int count = clip.poses.Length / parts.Length;
             float u = actionLeft > 0 ? 1 - actionLeft / actionLength : 0;
             float fall = Mathf.Clamp01(age / 1.05f);
-            if (dead) frame = fall * (count - 1);
+            if (dead && sinking && name != "waterdeath") frame = Mathf.Min(frame, count - 1);
+            else if (dead) frame = fall * (count - 1);
             else if (actionLeft > 0) frame = u * (count - 1);
             else if (name == "pogo") frame = zombie.HopPhase * count;
             else if (walking || zombie.IsEating || zombie.IsSubmerged)
@@ -331,8 +394,8 @@ namespace PlantTouchZombie.Gameplay
             root.localRotation = Quaternion.Euler(0,0,angle);
             Color tint = dead ? Color.white : Body.color;
             tint.a = 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.33f,2.02f,age));
-            if (name == "waterdeath")
-                tint.a *= 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(.52f,.9f,age));
+            if (sinking)
+                tint.a *= 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(contact + .32f, contact + .78f, age));
             for (int i = 0; i < parts.Length; i++)
             {
                 var a = clip.poses[first * parts.Length + i];
