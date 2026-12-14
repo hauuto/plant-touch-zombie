@@ -20,6 +20,10 @@ namespace PlantTouchZombie.Gameplay
         [Header("Vertical Framing")]
         [Tooltip("Minimum ortho size so all 5 lanes (top lane zombie + symbol badge down to bottom lane feet) fit.")]
         public float minFrameSize = 2.95f;
+        [Header("Background World Bounds (1400x600 @ 100 PPU)")]
+        public float backgroundMinX = -7.0f;
+        public float backgroundMaxX = 7.0f;
+        public float backgroundMinY = -3.0f;
         [Tooltip("World Y of the background's top edge. Camera is pushed up until its top touches this, revealing the top lane.")]
         public float backgroundTopY = 3.0f;
 
@@ -55,23 +59,46 @@ namespace PlantTouchZombie.Gameplay
 
         public void ApplyFit()
         {
-            if (_cam == null) _cam = GetComponent<Camera>();
             _lastW = Screen.width;
             _lastH = Screen.height;
-
             float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
-            // Frame ~60% of map width cleanly on mobile Landscape (16:9..20:9), clamped so background never shows black bars
-            float halfW = playableWorldWidth * 0.5f;
-            float sizeByWidth = halfW / Mathf.Max(0.5f, aspect);
-            float maxSafeHeightSize = 3.0f; // background height is 6.0 -> max orthoSize = 3.0
-            float size = Mathf.Max(Mathf.Min(targetWorldHeight * 0.5f, sizeByWidth), minFrameSize);
-            _cam.orthographicSize = Mathf.Clamp(size, 2.35f, maxSafeHeightSize);
+            ApplyFitForAspect(aspect);
+        }
 
-            // Raise the view so its top edge sits at the background top: the top lane's zombies
-            // and symbol badges are fully visible instead of being clipped like before.
-            _centerY = Mathf.Max(playableCenter.y, backgroundTopY - _cam.orthographicSize);
+        public void ApplyFitForAspect(float aspect)
+        {
+            if (_cam == null) _cam = GetComponent<Camera>();
+            float safeAspect = Mathf.Max(0.5f, aspect);
+
+            float bgHalfW = Mathf.Max(1f, (backgroundMaxX - backgroundMinX) * 0.5f);
+            float bgHalfH = Mathf.Max(1f, (backgroundTopY - backgroundMinY) * 0.5f);
+            float maxSafeWidthSize = bgHalfW / safeAspect;
+            float maxSafeSize = Mathf.Min(bgHalfH, maxSafeWidthSize);
+
+            // Frame ~60% of map width cleanly on mobile Landscape, never exceeding background bounds on either axis.
+            float halfW = playableWorldWidth * 0.5f;
+            float sizeByWidth = halfW / safeAspect;
+            float desiredSize = Mathf.Max(Mathf.Min(targetWorldHeight * 0.5f, sizeByWidth), minFrameSize);
+            _cam.orthographicSize = Mathf.Min(Mathf.Clamp(desiredSize, 2.0f, bgHalfH), maxSafeSize);
+
+            float camHalfW = _cam.orthographicSize * safeAspect;
+            _currentCenterX = ClampCenterX(playableCenter.x, camHalfW);
+
+            // Raise the view so its top edge sits at the background top while staying strictly within vertical bounds.
+            float desiredY = Mathf.Max(playableCenter.y, backgroundTopY - _cam.orthographicSize);
+            float minY = backgroundMinY + _cam.orthographicSize;
+            float maxY = backgroundTopY - _cam.orthographicSize;
+            _centerY = (minY <= maxY) ? Mathf.Clamp(desiredY, minY, maxY) : (backgroundMinY + backgroundTopY) * 0.5f;
 
             transform.position = BasePosition;
+        }
+
+        private float ClampCenterX(float desiredX, float camHalfW)
+        {
+            float minX = backgroundMinX + camHalfW;
+            float maxX = backgroundMaxX - camHalfW;
+            if (minX <= maxX) return Mathf.Clamp(desiredX, minX, maxX);
+            return (backgroundMinX + backgroundMaxX) * 0.5f;
         }
 
         public void PlayIntroPan(Action onComplete)
@@ -82,11 +109,11 @@ namespace PlantTouchZombie.Gameplay
 
         private IEnumerator IntroPanCoroutine(Action onComplete)
         {
-            // Clamp introStartX so the right edge of the 14-unit background never exposes black void
+            // Clamp both startX and endX so neither edge of the 14-unit background ever exposes void.
             float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
             float camHalfW = _cam.orthographicSize * aspect;
-            float maxX = Mathf.Max(playableCenter.x, 7.0f - camHalfW - 0.05f);
-            float startX = Mathf.Min(introStartX, maxX);
+            float endX = ClampCenterX(playableCenter.x, camHalfW);
+            float startX = ClampCenterX(introStartX, camHalfW);
 
             _currentCenterX = startX;
             transform.position = BasePosition;
@@ -98,11 +125,11 @@ namespace PlantTouchZombie.Gameplay
 
             yield return Ease.Tween(introPanSeconds, u =>
             {
-                _currentCenterX = Mathf.Lerp(startX, playableCenter.x, u);
+                _currentCenterX = Mathf.Lerp(startX, endX, u);
                 transform.position = BasePosition;
             }, Ease.OutCubic, unscaled: false);
 
-            _currentCenterX = playableCenter.x;
+            _currentCenterX = endX;
             transform.position = BasePosition;
             _panRoutine = null;
             onComplete?.Invoke();

@@ -74,6 +74,10 @@ namespace PlantTouchZombie.Network
 
         public string PlayerId { get; private set; }
         public bool IsOnline { get; private set; }
+        public bool HealthChecked { get; private set; }
+        public event Action<bool> OnOnlineStateChanged;
+
+        private float _lastHealthCheckTime = -999f;
 
         private const string KeyPlayerId = "ptz_player_id";
         private const string KeyPendingQueue = "ptz_pending_queue";
@@ -286,6 +290,56 @@ namespace PlantTouchZombie.Network
             MapProgress.RecordVictory(m, s, score, stars);
         }
 
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (hasFocus && HealthChecked)
+            {
+                CheckHealthIfStale(0f);
+            }
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused && HealthChecked)
+            {
+                CheckHealthIfStale(0f);
+            }
+        }
+
+        public void CheckHealthIfStale(float staleSeconds = 10f, Action<bool> onDone = null)
+        {
+            float elapsed = Time.realtimeSinceStartup - _lastHealthCheckTime;
+            if (!HealthChecked || !IsOnline || elapsed >= staleSeconds)
+            {
+                StartCoroutine(EnsurePlayerCoroutine(onDone));
+            }
+            else
+            {
+                onDone?.Invoke(IsOnline && !string.IsNullOrEmpty(PlayerId));
+            }
+        }
+
+        public void SetOnlineStateForTest(bool online, bool healthChecked = true)
+        {
+            SetOnlineState(online, healthChecked);
+        }
+
+        private void SetOnlineState(bool online, bool markChecked = true)
+        {
+            bool prevChecked = HealthChecked;
+            bool prevOnline = IsOnline;
+            if (markChecked)
+            {
+                HealthChecked = true;
+                _lastHealthCheckTime = Time.realtimeSinceStartup;
+            }
+            IsOnline = online;
+            if (prevOnline != IsOnline || (markChecked && !prevChecked))
+            {
+                OnOnlineStateChanged?.Invoke(IsOnline);
+            }
+        }
+
         public void EnsurePlayer(Action<bool> onDone = null)
         {
             StartCoroutine(EnsurePlayerCoroutine(onDone));
@@ -463,12 +517,14 @@ namespace PlantTouchZombie.Network
             try
             {
                 // Health check first
+                bool healthOk = false;
                 using (var healthReq = UnityWebRequest.Get(baseUrl.TrimEnd('/') + "/health"))
                 {
                     healthReq.timeout = timeoutSeconds;
                     yield return healthReq.SendWebRequest();
-                    IsOnline = (healthReq.result == UnityWebRequest.Result.Success);
+                    healthOk = (healthReq.result == UnityWebRequest.Result.Success);
                 }
+                SetOnlineState(healthOk, markChecked: true);
 
                 if (IsOnline)
                 {
@@ -627,7 +683,7 @@ namespace PlantTouchZombie.Network
                     {
                         Debug.LogWarning($"[ApiClient] Request '{type}' returned HTTP {req.responseCode}; API key may be invalid or changed. Queuing for retry.");
                     }
-                    IsOnline = false;
+                    SetOnlineState(false, markChecked: true);
                     EnqueuePending(type, jsonBody);
                     onDone?.Invoke(false);
                 }
@@ -636,7 +692,7 @@ namespace PlantTouchZombie.Network
 
         private IEnumerator FetchProgressCoroutine(Action<List<LevelProgressEntry>> onDone)
         {
-            if (string.IsNullOrEmpty(PlayerId))
+            if (string.IsNullOrEmpty(PlayerId) || !HealthChecked)
             {
                 yield return EnsurePlayerCoroutine(null);
             }
@@ -713,7 +769,7 @@ namespace PlantTouchZombie.Network
 
                 if (req.result == UnityWebRequest.Result.Success)
                 {
-                    IsOnline = true;
+                    SetOnlineState(true, markChecked: true);
                     onDone?.Invoke(ParsePlayerStatsJson(req.downloadHandler.text));
                 }
                 else

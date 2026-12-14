@@ -480,6 +480,21 @@ namespace PlantTouchZombie.Gameplay
             waveSpawner.StartLevel(_currentLevel, laneLayout, impZombieData, PickSymbolForZombie);
         }
 
+        /// <summary>True if a targetable, symbol-visible zombie currently shows this symbol at the front of its chain.</summary>
+        public bool HasTargetFor(string symbolId)
+        {
+            if (!IsPlaying || waveSpawner == null || string.IsNullOrEmpty(symbolId)) return false;
+            var zs = waveSpawner.ActiveZombies;
+            for (int i = 0; i < zs.Count; i++)
+            {
+                var z = zs[i];
+                if (z == null || !z.IsTargetable) continue;
+                if (!z.IsSymbolVisible && !_symbolVisibility.IsAllHidden) continue;
+                if (z.CurrentSymbol != null && z.CurrentSymbol.id == symbolId) return true;
+            }
+            return false;
+        }
+
         public void OnSymbolRecognized(string symbolId)
         {
             OnSymbolRecognized(symbolId, 0);

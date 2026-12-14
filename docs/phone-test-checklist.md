@@ -1,6 +1,6 @@
 # Checklist kiểm thử trên điện thoại Android (dành cho Khôi)
 
-Dùng checklist này cho bản APK build từ vòng **AG-24** (`plant-touch-zombie-2026-12-14-ag24.apk`, nhánh `antigravity/ag24-stats-ui`).
+Dùng checklist này cho bản APK build từ vòng **AG-25** (`plant-touch-zombie-2026-12-14-ag25.apk`, nhánh `antigravity/ag25-phone-fixes`).
 
 ## 0. Chuẩn bị trước khi test
 - [ ] Cài đặt APK lên điện thoại Android (ghi lại: Mẫu máy, phiên bản Android, RAM, tần số quét màn hình).
@@ -35,12 +35,17 @@ Vẽ từng ký hiệu 3 lần trên màn có **Nấm thẳng / Nấm cầu** (v
 - [ ] **Thanh trượt & lưu trạng thái**: Mở `CÀI ĐẶT` (cả ở Menu và trong màn `1-2`), kéo `Nhạc nền` và `Hiệu ứng`, nghe thấy âm lượng đổi ngay; tắt hẳn app rồi mở lại, xác nhận mức âm lượng và trạng thái tắt tiếng vẫn giữ nguyên; đóng `CÀI ĐẶT` trong màn chơi phải tiếp tục chơi & vẽ bắn được ngay.
 - [ ] **Màn Thống kê (Online / Offline)**: Bấm `THỐNG KÊ` ở Menu khi có mạng → thấy số lượt, tỉ lệ thắng, độ chính xác nét, zombie đã hạ, điểm cao nhất và 5 ký hiệu thấp nhất; tắt mạng mở lại `THỐNG KÊ` → thấy thông báo offline + dữ liệu sao/màn trên máy, nút `ĐÓNG` hoạt động bình thường.
 
-## 4. Kiểm tra đồng bộ server Azure
+## 4. Kiểm tra 3 bản sửa lỗi điện thoại thật (mới ở AG-25)
+- [ ] **Trạng thái Cloud khi mở app lần 2**: Tắt hẳn app rồi mở lại khi có mạng → dòng góc trái dưới chuyển từ `Cloud: Đang kết nối...` sang `Cloud Azure: Kết nối (...)`, KHÔNG bị kẹt `Offline`. Tắt mạng → hiện `Offline`; bật mạng lại và đứng yên ở Menu ~15 giây → tự chuyển lại `Kết nối`.
+- [ ] **Mép trái màn hình trên máy màn hình dài**: Mở Menu chính, màn `1-1` và `5-1` → kiểm tra 4 cạnh (đặc biệt mép trái) phủ kín nền, không lộ dải tối/skybox; cây, 5 làn và nút trên cùng không bị cắt.
+- [ ] **Độ trễ bắn sau khi nhấc tay**: Vẽ ký hiệu 1 nét (như `circle`, `V`, `triangle`) trúng zombie đang hiện → cây bắn gần như ngay sau khi nhấc tay; vẽ ký hiệu 2 nét (`E`, `star`, số `4`/`5`) → nét 1 không làm bắn sớm hoặc hỏng nét 2; (tùy chọn) ghi dòng `[Sentis] ...ms over N frames` và `backend=...` từ `adb logcat`.
+
+## 5. Kiểm tra đồng bộ server Azure
 - [ ] Chơi xong ít nhất 1 lượt thắng và 1 lượt thua.
 - [ ] Nhờ Hậu chạy kiểm tra `/stats/overview` trên Azure VM để xác nhận `runs`, `wins`, và thống kê ký hiệu (`symbols`) đã tăng đúng số lượt vừa chơi.
 - [ ] *(Lưu ý bảo mật)*: Bản APK thử nghiệm có nhúng `api_config.json`, **chỉ chia sẻ nội bộ trong nhóm (gửi riêng cho Khôi)**, tuyệt đối không đăng lên GitHub hay nhóm chung.
 
-## 5. Cách báo kết quả
+## 6. Cách báo kết quả
 
 Khi gặp lỗi hoặc sau khi test xong từng phần, gửi lại theo mẫu ngắn sau:
 
