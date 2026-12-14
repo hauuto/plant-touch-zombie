@@ -39,7 +39,8 @@ namespace PlantTouchZombie.UI
         public Button retryButton;
         public Button gameOverMenuButton;
 
-        private bool _isMuted;
+        private AudioSettingsPopup _settingsPopup;
+        private Button _settingsButton;
         private bool _runReported;
         private int _displayedScore;
         private Coroutine _scoreTween;
@@ -59,6 +60,9 @@ namespace PlantTouchZombie.UI
 
         private void OnEnable()
         {
+            GameAudioSettings.Changed -= RefreshMuteLabel;
+            GameAudioSettings.Changed += RefreshMuteLabel;
+            RefreshMuteLabel();
             if (gameManager == null) return;
             gameManager.OnProgressChanged += UpdateProgress;
             UpdateProgress(gameManager.WaveProgress);
@@ -74,6 +78,7 @@ namespace PlantTouchZombie.UI
 
         private void OnDisable()
         {
+            GameAudioSettings.Changed -= RefreshMuteLabel;
             if (gameManager == null) return;
             gameManager.OnProgressChanged -= UpdateProgress;
             gameManager.OnScoreChanged -= UpdateScore;
@@ -107,6 +112,9 @@ namespace PlantTouchZombie.UI
             if (scoreText != null) scoreText.gameObject.SetActive(false);
             if (castFeedbackText != null) castFeedbackText.gameObject.SetActive(false);
             PvZHudSkin.Apply(this);
+            BuildGameplaySettingsUi();
+            GameAudioSettings.EnsureLoaded();
+            RefreshMuteLabel();
             if (gameOverPanel)
             {
                 var placeholder = gameOverPanel.transform.Find("ZombiesWon");
@@ -356,11 +364,71 @@ namespace PlantTouchZombie.UI
             Time.timeScale = 1f;
         }
 
+        private void BuildGameplaySettingsUi()
+        {
+            var rootCanvas = GetComponentInParent<Canvas>();
+            Transform canvasRoot = rootCanvas != null ? rootCanvas.rootCanvas.transform : transform;
+            if (_settingsPopup == null)
+            {
+                _settingsPopup = AudioSettingsPopup.Create(canvasRoot, HudFont, pauseOnOpen: true);
+            }
+
+            if (muteButton == null || _settingsButton != null) return;
+            var muteRt = muteButton.GetComponent<RectTransform>();
+            if (muteRt == null) return;
+
+            float w = Mathf.Max(130f, muteRt.sizeDelta.x > 10f ? muteRt.sizeDelta.x : 150f);
+            float h = Mathf.Max(56f, muteRt.sizeDelta.y > 10f ? muteRt.sizeDelta.y : 60f);
+
+            var go = new GameObject("SettingsButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(muteRt.parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = muteRt.anchorMin;
+            rt.anchorMax = muteRt.anchorMax;
+            rt.pivot = muteRt.pivot;
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = new Vector2(muteRt.anchoredPosition.x - w - 12f, muteRt.anchoredPosition.y);
+
+            var img = go.GetComponent<Image>();
+            img.sprite = PvZHudSkin.Wood();
+            img.type = Image.Type.Sliced;
+
+            _settingsButton = go.GetComponent<Button>();
+            _settingsButton.targetGraphic = img;
+            _settingsButton.onClick.AddListener(OpenSettings);
+
+            var lblGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            lblGo.transform.SetParent(rt, false);
+            var lblRt = (RectTransform)lblGo.transform;
+            lblRt.anchorMin = Vector2.zero;
+            lblRt.anchorMax = Vector2.one;
+            lblRt.offsetMin = new Vector2(6f, 2f);
+            lblRt.offsetMax = new Vector2(-6f, -2f);
+            var txt = lblGo.GetComponent<Text>();
+            txt.font = HudFont;
+            txt.fontSize = muteButtonLabel != null ? muteButtonLabel.fontSize : 24;
+            txt.fontStyle = FontStyle.Bold;
+            txt.color = new Color32(255, 249, 218, 255);
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.text = "Cài đặt";
+            txt.raycastTarget = false;
+        }
+
+        public void OpenSettings()
+        {
+            if (gameManager != null && gameManager.EnteringHouse) return;
+            _settingsPopup?.Open();
+        }
+
+        private void RefreshMuteLabel()
+        {
+            if (muteButtonLabel != null)
+                muteButtonLabel.text = GameAudioSettings.Muted ? "Tắt loa" : "Loa: Bật";
+        }
+
         private void ToggleMute()
         {
-            _isMuted = !_isMuted;
-            AudioListener.volume = _isMuted ? 0f : 1f;
-            if (muteButtonLabel != null) muteButtonLabel.text = _isMuted ? "Tắt loa" : "Loa: Bật";
+            GameAudioSettings.ToggleMute();
         }
 
         private void RetryLevel()
