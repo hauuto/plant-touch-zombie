@@ -1,17 +1,17 @@
 # Nhận dạng nét vẽ trong Gameplay
 
-**Model hiện tại đã nâng cấp lên bản 20 lớp (CX-17 / AG-31)**: 15 ký hiệu zombie + 5 chữ số lệnh làn `2–6` (cộng bộ phát hiện hình học `FlaggedOneDetector` cho số `1 có cờ`). Xem chi tiết huấn luyện và đánh giá tại [model-20-update.md](model-20-update.md).
+**Model hiện tại đã nâng cấp lên bản 20 lớp CX-19 (AG-32)**: 15 ký hiệu zombie + 5 chữ số lệnh làn `2–6` (cộng bộ phát hiện hình học `FlaggedOneDetector` cho số `1 có cờ`), bổ sung mẫu vòng tròn & vòng tròn hở vẽ bằng ngón tay (PASS 7/7 tiêu chí). Xem chi tiết huấn luyện và đánh giá tại [model-20-update.md](model-20-update.md).
 
-## Mô hình 20 lớp hiện tại (CX-17 / tích hợp AG-31)
+## Mô hình 20 lớp hiện tại (CX-19 / tích hợp AG-32)
 
-- **Checkpoint**: `ml/best_dinov2s_lr/final20_dinov2s_lr.joblib` (SHA-256 `8770f25455297b1f3bfde0d41cb46246e226599c04b2addeea90515a13960fc3`).
-- **ONNX xuất trên máy build AG-31** (`unity/Assets/Models/symbol_dinov2s.onnx`, ngoài Git): `106.349.375` byte, SHA-256 `c4dca6a6fe0cfab44fe2055b3105a62efbbad2fbf56532622761f4010d90da4e` (opset 15, `0` node `Resize`, input `"image"` `[1,3,224,224]` trong `[0,1]`, output `"probs"` `[1,20]`, `"knn_dist"` `[1]`, `"feats"` `[1,768]`; tham chiếu Codex CX-17: `5bbd4eb1ccdaf4fb9f58ac1ac484508c8c68e25d7bc22220918b5210e9fcea27`).
-- **Kiểm chứng parity (`audit_unity_recognition.py` — Unity Sentis GPUCompute vs ONNX Runtime)**: `passed=true`, `input_pixels_exact=true`, `all_top1_match=true`, `max_probability_diff = 1.153e-5` (`< 1e-4`), `max_distance_diff = 5.215e-7` (`< 1e-4`).
+- **Checkpoint**: `ml/best_dinov2s_lr/final20_v5_dinov2s_lr.joblib` (SHA-256 `733c647322ec0659be3771ac499bc1a30e02f0f6c62c03ab23424ef3741e39b4`).
+- **ONNX xuất trên máy build AG-32** (`unity/Assets/Models/symbol_dinov2s.onnx`, ngoài Git): `108.634.943` byte, SHA-256 `2d717edf680248d73073eaee6e2e5966ce30faa8eed9eba58300a9d83e72130e` (opset 15, `0` node `Resize`, input `"image"` `[1,3,224,224]` trong `[0,1]`, output `"probs"` `[1,20]`, `"knn_dist"` `[1]`, `"feats"` `[1,768]`; tham chiếu Codex A6000 CX-19: `0a471cdabecd8a4f7a46aa66eb15b6cebbb9846443d7c95cebb49edee3f70217`).
+- **Kiểm chứng parity (`audit_unity_recognition.py` — Unity Sentis GPUCompute vs ONNX Runtime)**: `passed=true`, `input_pixels_exact=true`, `all_top1_match=true`, `max_probability_diff = 9.239e-6` (`< 1e-4`), `max_distance_diff = 5.215e-7` (`< 1e-4`).
 - **Thứ tự 20 lớp (ASCII, chữ số đứng đầu)**: `2, 3, 4, 5, 6, E, I, L, M, N, V, gach, gon_song, hexagon, sam, sao, tam_giac, tim, tron, vuong`.
   - Ánh xạ chữ số sang ID chữ cái (`^[A-Za-z]{1,16}$`): `2 → two`, `3 → three`, `4 → four`, `5 → five`, `6 → six`.
   - **Chữ số chỉ là lệnh chuyển làn** (`LaneCommandInput` ở các màn có nấm), **không** đưa vào pool ký hiệu zombie hay `shared/symbols.json`; trên map 5 làn, lệnh `six` bị bỏ qua hoàn toàn.
-- **Thông số hiệu chuẩn CX-17 (`symbol_dinov2s.meta.json`)**: `img_size = 224`, `temperature = 0.72904913`, `prob_thr = 0.97993743`, `dist_thr = 0.20655541`, `knn = 5`, `min_ink_pixels = 40`.
-- **Kết quả `AiStrokeGameplayCheck` (20 lớp, 24 ca mô phỏng)**: `PASSED`, `canonicalCases=15`, `correctTop1=13/15`, `acceptedCanonical=14` (`accepted_and_correct=13`), `digitCorrectTop1=3/4` (tăng từ `0/4` ở bản 19 lớp), `laneCommandsVerified=5`.
+- **Thông số hiệu chuẩn CX-19 (`symbol_dinov2s.meta.json`)**: `img_size = 224`, `temperature = 0.78847035`, `prob_thr = 0.97034341`, `dist_thr = 0.20629497`, `knn = 5`, `min_ink_pixels = 40`.
+- **Kết quả `AiStrokeGameplayCheck` (20 lớp CX-19, 24 ca mô phỏng)**: `PASSED`, `canonicalCases=15`, `correctTop1=13/15`, `acceptedCanonical=13` (`accepted_and_correct=13`, `accepted_wrong=[]`), `digitCorrectTop1=2/4`, `digitAccepted=2/4`, `laneCommandsVerified=5`.
 
 ---
 

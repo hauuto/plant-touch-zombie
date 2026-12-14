@@ -1,6 +1,6 @@
 # Checklist kiểm thử trên điện thoại Android (dành cho Khôi)
 
-Dùng checklist này cho bản APK build từ vòng **AG-31** (`plant-touch-zombie-2026-12-14-ag31.apk`, nhánh `antigravity/ag31-merge-vyx-apk`, gộp `origin/vyx` + hồ bơi 6 làn CD-01 + mô hình ONNX 20 lớp CX-17).
+Dùng checklist này cho bản APK build từ vòng **AG-32** (`plant-touch-zombie-2026-12-15-ag32.apk`, nhánh `antigravity/ag32-model-swap-apk`, nền `main` `604bad4e` + mô hình 20 lớp **CX-19** cải thiện vòng tròn vẽ bằng ngón tay).
 
 ## 0. Chuẩn bị trước khi test
 - [ ] Cài đặt APK lên điện thoại Android (ghi lại: Mẫu máy, phiên bản Android, RAM, tần số quét màn hình).
@@ -57,7 +57,8 @@ Vẽ từng ký hiệu 3 lần trên màn có **Nấm thẳng / Nấm cầu** (v
 ## 7. Kiểm tra gộp Vỹ + 6 làn + mô hình 20 lớp (mới ở AG-31)
 - [ ] **Nút Next/Tiếp**: Thắng màn `1-5` rồi bấm **Tiếp/Next** → phải mở màn **chọn cây** cho màn `1-6` (tương tự trước `3-5`, `3-6`, `5-5`, `5-6`); bấm **Tiếp/Next** sang màn không chọn cây (ví dụ `1-1` → `1-2`) thì vào thẳng gameplay.
 - [ ] **Hồ bơi 6 làn (Map 3 & Map 4)**: Màn `3-1` và `4-1` đủ 6 làn (2 cỏ trên, 2 nước, 2 cỏ dưới); màn `4-1` hiện đủ **6 nút chọn làn `1..6`** dọc mép trái.
-- [ ] **Lệnh làn bằng nét vẽ (20 lớp + 1 có cờ)**: Ở màn nấm `4-1`, thử vẽ **`1` có cờ, `2`, `3`, `4`, `5`, `6`** để đổi làn (6 nút làn làm phương án dự phòng); ở màn nấm 5 làn `2-1`, vẽ **`6`** phải **không làm gì** (không đổi điểm, combo, lỗi hay di chuyển nấm).
+- [ ] **Vòng tròn nhanh / hở / méo (CX-19 / AG-32)**: Trên màn có zombie mang ký hiệu tròn (`circle`), vẽ vòng tròn thật nhanh, hở nhẹ, hơi méo theo **cả hai chiều** (thuận & ngược chiều kim đồng hồ) → phải nhận là **tròn** và bắn trúng, KHÔNG bị nhầm sang số `6`.
+- [ ] **Lệnh làn bằng nét vẽ (20 lớp CX-19 + 1 có cờ)**: Ở màn nấm `4-1`, thử vẽ **`1` có cờ, `2`, `3`, `4`, `5`, `6`** để đổi làn (đặc biệt vẽ `6` chọn làn 6; 6 nút làn làm phương án dự phòng); ở màn nấm 5 làn `2-1`, vẽ **`6`** phải **không làm gì** (không đổi điểm, combo, lỗi hay di chuyển nấm).
 - [ ] **Zombie vịt & ống thở trên lá sen / dưới nước**: Quan sát `DuckyTube` và `Snorkel` bơi giữa hồ (làn 3–4) và leo lên lá sen (`OnLilyPad`) không bị lệch độ cao hay chìm bất thường.
 - [ ] **Màn Boss Cá Mập (`3-6`)**: Quan sát `BossShark` bơi, lặn và nổi đúng băng nước hồ.
 

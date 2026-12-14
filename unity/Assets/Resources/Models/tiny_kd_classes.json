@@ -1,0 +1,27 @@
+{
+  "classes": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "E",
+    "I",
+    "L",
+    "M",
+    "N",
+    "V",
+    "gach",
+    "gon_song",
+    "hexagon",
+    "sam",
+    "sao",
+    "tam_giac",
+    "tim",
+    "tron",
+    "vuong"
+  ],
+  "input": "[1,1,64,64] float, ink=1 background=0 (1 - gray/255), same crop+pad 0.12 preprocessing",
+  "output": "logits[1,19] (softmax for probs)",
+  "teacher": "resnet18_ft"
+}

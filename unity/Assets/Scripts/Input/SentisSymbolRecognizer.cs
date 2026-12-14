@@ -29,6 +29,12 @@ namespace PlantTouchZombie.Input
         public event Action<float[]> OnDiagnosticInput;
         public event Action<float[], float> OnDiagnosticOutput;
 #endif
+        /// <summary>Optional: only these canonical symbol ids may win (set by the two-tier recognizer).</summary>
+        public Func<string, bool> CandidateFilter { get; set; }
+        [Tooltip("On-screen filter is ignored when the model's unfiltered top-1 is an off-screen symbol at least this sure.")]
+        [Range(0.2f, 0.95f)] public float filterOverrideMaxProb = 0.5f;
+        [Tooltip("An on-screen symbol can only win through the filter if the model already gave it at least this probability.")]
+        [Range(0.01f, 0.5f)] public float filterMinCandidateProb = 0.2f;
         public string InitializationError { get; private set; }
         public string ActiveBackend { get; private set; }
         private string[] _modelClassSlugs;
@@ -308,6 +314,41 @@ namespace PlantTouchZombie.Input
                         bestProb = probsOut[i];
                         bestIdx = i;
                     }
+                }
+
+                // Two-tier mode: the on-screen filter may only break ties between plausible readings.
+                // It must never overturn a clear prediction: with a single zombie on screen, renormalising
+                // over one candidate makes ANY stroke 100% (a straight dash used to fire at a wave zombie).
+                var filter = CandidateFilter;
+                if (filter != null)
+                {
+                    float total = 0f;
+                    for (int i = 0; i < probsOut.count; i++) total += probsOut[i];
+                    float rawTopProb = total > 1e-6f ? bestProb / total : bestProb;
+                    string rawTopId = SymbolSlugMapper.FromModelClassIndex(bestIdx, _modelClassSlugs);
+                    bool rawOnScreen = !string.IsNullOrEmpty(rawTopId) && filter(rawTopId);
+
+                    int cIdx = -1; float cBest = -1f, cSum = 0f;
+                    for (int i = 0; i < probsOut.count; i++)
+                    {
+                        string id = SymbolSlugMapper.FromModelClassIndex(i, _modelClassSlugs);
+                        if (string.IsNullOrEmpty(id) || !filter(id)) continue;
+                        cSum += probsOut[i];
+                        if (probsOut[i] > cBest) { cBest = probsOut[i]; cIdx = i; }
+                    }
+
+                    if (rawOnScreen)
+                    {
+                        // model already agrees with the screen: renormalise to sharpen against off-screen noise
+                        if (cSum > 1e-6f) bestProb = probsOut[bestIdx] / cSum;
+                    }
+                    else if (rawTopProb < filterOverrideMaxProb && cIdx >= 0
+                             && (total > 1e-6f ? cBest / total : cBest) >= filterMinCandidateProb && cSum > 1e-6f)
+                    {
+                        // unsure between symbols, and an on-screen one is a real contender: pick it
+                        bestIdx = cIdx; bestProb = cBest / cSum;
+                    }
+                    // else: the stroke is clearly an off-screen symbol -> keep it; it hits nothing (a miss).
                 }
 
                 float knnDist = distOut[0];
