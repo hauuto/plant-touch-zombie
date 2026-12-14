@@ -17,14 +17,14 @@ namespace PlantTouchZombie.Gameplay
         /// Row 3 water [-1.63..-0.82]->-1.47 (0.75 spacing, fully inside lower water band),
         /// Row 4 grass [-2.97..-1.69]->-2.18 (clear of bottom pool edge and >=0.72 above 2.222:1 camera bottom).
         /// </summary>
-        public static readonly float[] PoolMapLaneFeetY = { 1.50f, 0.55f, -0.72f, -1.47f, -2.18f };
+        public static readonly float[] PoolMapLaneFeetY = { 1.50f, 0.55f, -0.70f, -1.50f, -2.18f };
 
         /// <summary>
         /// Roof-calibrated 5-lane feet Y at col 0 (x=-4.05) for Map 5 (03_Roof_Day / 04_Roof_Night 1400x600 @ 100 PPU).
         /// Tile bottoms at col 0 measure ~{0.27, -0.55, -1.37, -2.19, -2.95}; feet sit ~0.18..0.24 above each seam.
         /// Use GetLaneFeetY(lane, worldX) for X-dependent roof slope elevation across the roof surface.
         /// </summary>
-        public static readonly float[] RoofMapLaneFeetY = { 0.45f, -0.35f, -1.15f, -1.95f, -2.75f };
+        public static readonly float[] RoofMapLaneFeetY = { 0.50f, -0.30f, -1.10f, -1.90f, -2.70f };
 
         public const float PoolWaterWorldMinY = -1.63f;
         public const float PoolWaterWorldMaxY = -0.01f;

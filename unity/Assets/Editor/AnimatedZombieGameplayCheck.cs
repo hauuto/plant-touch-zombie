@@ -116,7 +116,8 @@ namespace PlantTouchZombie.EditorTools
                     (p,z,d) => { impacts++; impact.Invoke(game,new object[]{p,z,d}); });
                 for (int i=0;i<36;i++)
                 {
-                    Require(raft && raft.gameObject.activeInHierarchy && Mathf.Abs(raft.position.y + 1.06f) < .08f,
+                    float expectedRaftY = game.laneLayout.GetHeroY(3, true) - 0.02f;
+                    Require(raft && raft.gameObject.activeInHierarchy && Mathf.Abs(raft.position.y - expectedRaftY) < .08f,
                         "Lower lily pad left the water during throw");
                     Capture($"cabbage/{i:D3}.png");
                     if (i == 3) Require(loaded.parent && victim.CurrentHp==3,"Cabbage left early");

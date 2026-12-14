@@ -155,12 +155,34 @@ namespace PlantTouchZombie.EditorTools
             if (pass != total && Application.isBatchMode) EditorApplication.Exit(1);
         }
 
+        public static void RunAllEditModeSuites()
+        {
+            PlantTouchZombie.Editor.SpeculativeRecognitionSelfTest.Run();
+            PlantTouchZombie.Editor.AudioSettingsSelfTest.Run();
+            PlantTouchZombie.Editor.FrostLaneSelfTest.Run();
+            RunSelfTest();
+            Ag20DiagnosticsAndCapture.RunAllSelfTestsAndInspect();
+            Debug.Log("[AG27_ALL_EDITMODE_DONE]");
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        public static void RunCodexVisualCheck()
+        {
+            Directory.CreateDirectory(OutDir);
+            EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity", OpenSceneMode.Single);
+            SessionState.SetBool(RunningKey, true);
+            SessionState.SetBool("PTZ_AG27_CodexOnly", true);
+            SessionState.SetString(StartedKey, DateTime.UtcNow.ToString("O"));
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+
         public static void RunCapture()
         {
             Directory.CreateDirectory(OutDir);
             RunSelfTest();
             EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity", OpenSceneMode.Single);
             SessionState.SetBool(RunningKey, true);
+            SessionState.SetBool("PTZ_AG27_CodexOnly", false);
             SessionState.SetString(StartedKey, DateTime.UtcNow.ToString("O"));
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -261,6 +283,12 @@ namespace PlantTouchZombie.EditorTools
 
         private static IEnumerator RunAllCaptures()
         {
+            if (SessionState.GetBool("PTZ_AG27_CodexOnly", false))
+            {
+                yield return CaptureCodexFeatures();
+                yield break;
+            }
+
             // 1. Map 3-1 (Day Pool) at 16:9, 2800x1260 (2.222:1), 4:3 + verify LilyPad/Melon alignment
             yield return CapturePoolStage(3, 1, 12, "map3_1", allThreeRatios: true);
 
@@ -272,6 +300,51 @@ namespace PlantTouchZombie.EditorTools
 
             // 4. Map 5-1 (Roof) at 16:9, 2800x1260, 4:3
             yield return CaptureRoofStage(5, 1, 24, "map5_1");
+
+            // 5. Codex features (Rig frost in pool + Shroom 5 lane select buttons)
+            yield return CaptureCodexFeatures();
+        }
+
+        private static IEnumerator CaptureCodexFeatures()
+        {
+            // (A) Pool Rig zombie frost (DuckyTube + Buckethead in Map 3-2 with ApplySlow)
+            yield return LoadStage(3, 2, 13);
+            var gm = UnityEngine.Object.FindAnyObjectByType<GameManager>();
+            var fitter = UnityEngine.Object.FindAnyObjectByType<CameraFitter2D>();
+            gm.waveSpawner.StopSpawning();
+            gm.waveSpawner.ClearAllZombies();
+            var duck = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/DuckyTube.asset");
+            var football = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/Football.asset");
+            var zDuck = gm.waveSpawner.SpawnExtraZombie(duck, 2, new Vector3(0.4f, gm.laneLayout.GetLaneY(2), 0f));
+            var zFoot = gm.waveSpawner.SpawnExtraZombie(football, 1, new Vector3(1.2f, gm.laneLayout.GetLaneY(1), 0f));
+            yield return WaitReal(0.2f);
+            zDuck.ApplySlow(0.5f, 5f);
+            zFoot.ApplySlow(0.5f, 5f);
+            yield return WaitReal(0.25f);
+            fitter.ApplyFitForAspect(16f / 9f);
+            SaveCameraWithUI(Path.Combine(OutDir, "codex_pool_rig_frost.jpg"), 1920, 1080, 82);
+            bool duckFrosted = zDuck.transform.Find("Frost") != null && zDuck.transform.Find("Frost").gameObject.activeSelf;
+            Debug.Log($"[AG27_CODEX_FROST] duckFrosted={duckFrosted} footFrosted={zFoot.transform.Find("Frost")?.gameObject.activeSelf}");
+
+            // (B) Mushroom stage 5 lane buttons (Map 2-1): verify 5 buttons visible & clicking Lane 4 moves plant to lane 3
+            yield return LoadStage(2, 1, 6);
+            gm = UnityEngine.Object.FindAnyObjectByType<GameManager>();
+            fitter = UnityEngine.Object.FindAnyObjectByType<CameraFitter2D>();
+            gm.waveSpawner.StopSpawning();
+            gm.waveSpawner.ClearAllZombies();
+            yield return WaitReal(0.25f);
+            fitter.ApplyFitForAspect(16f / 9f);
+            var laneCanvas = GameObject.Find("Lane selection");
+            int btnCount = laneCanvas != null ? laneCanvas.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length : 0;
+            var btn4 = laneCanvas != null ? laneCanvas.transform.Find("Lane 4")?.GetComponent<UnityEngine.UI.Button>() : null;
+            if (btn4 != null) btn4.onClick.Invoke();
+            yield return WaitReal(0.45f);
+            var hero = UnityEngine.Object.FindAnyObjectByType<PlantController>();
+            int movedLane = hero != null ? hero.CurrentLane : -1;
+            SaveCameraWithUI(Path.Combine(OutDir, "codex_shroom_lane_buttons.jpg"), 1920, 1080, 82);
+            Debug.Log($"[AG27_CODEX_LANES] btnCount={btnCount} movedLane={movedLane} (expected 3 for Lane 4)");
+            if (btnCount != 5 || movedLane != 3)
+                Debug.LogError($"[AG27_FAIL] Codex lane buttons check failed: btnCount={btnCount}, movedLane={movedLane}");
         }
 
         private static IEnumerator CapturePoolStage(int map, int stage, int levelIdx, string prefix, bool allThreeRatios)
