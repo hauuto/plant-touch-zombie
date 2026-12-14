@@ -28,6 +28,7 @@ Theo báo cáo AG-22 và AG-23, Unity 6000.5.8f1 đóng gói bản Development B
 | AG-24 | `plant-touch-zombie-2026-12-14-ag24.apk` | 201.362.985 | `B060AE51BCDC11DCE99B162D47472BFF1F1B28CE6D50DD8DCB22FD30FBE3730A` | `1031ea2d89ca34cac39df4852f7170121df4871a` | `6aef48e9cfd0f39c55f8fc0409be64fff69f9c2f` |
 | AG-25 | `plant-touch-zombie-2026-12-14-ag25.apk` | 201.365.469 | `627262A53D07E830F686A7316021965CFA26F96C12F654B60EB67842C77B2D57` | `6a265f81dbedc138085c03c6c20507350345464e` | `11b87e33e31324820de56027c534d7ac200e5e1c` |
 | AG-26 | `plant-touch-zombie-2026-12-14-ag26.apk` | 202.959.859 | `4B5142338069F0C3D6891DDB3C0B69A7C8411A7D7CE32BD09352653305073B03` | `042f6eec0eeb384c282f5f980876472104e8a9cb` | `7c407de950d61b0a042c28817258ccacec932165` |
+| AG-27 | `plant-touch-zombie-2026-12-14-ag27.apk` | 202.974.719 | `38CC52ABA714739E1DAC74E6F2346ABBB30C1B50D8070B612DF059EA87FCC873` | `2dff7dd88fadc4b16947fe8c9bc1f74037a4ff1c` | `3a2d289a21492528844ff33069aaa5877fdba1bd` |
 
 Commit squash của PR #58 trên `main` là `f06dbcd0b5475ac4df5720cc6c35286b6025f1f8` và có cùng cây `unity/` với bản build AG-23.
 
@@ -36,6 +37,8 @@ Bản AG-24 là Development Build ARM64, package com.hauuto.planttouchzombie. C�
 Bản AG-25 (`plant-touch-zombie-2026-12-14-ag25.apk`, 201.365.469 byte, SHA-256 `627262A53D07E830F686A7316021965CFA26F96C12F654B60EB67842C77B2D57`) là Development Build ARM64, package `com.hauuto.planttouchzombie`, build từ commit `6a265f81dbedc138085c03c6c20507350345464e` (cây `unity/` `11b87e33e31324820de56027c534d7ac200e5e1c`). Theo báo cáo AG-25: 0 lỗi biên dịch, self-test 157/157 trên 22 suite, `AUDIT_FAILURES=0`, `AiStrokeGameplayCheck` 13/15, độ trễ ký hiệu 1 nét trong Editor giảm từ khoảng 524 ms xuống khoảng 120 đến 161 ms; đo trên điện thoại: THIẾU.
 
 Bản AG-26 (`plant-touch-zombie-2026-12-14-ag26.apk`, 202.959.859 byte, SHA-256 `4B5142338069F0C3D6891DDB3C0B69A7C8411A7D7CE32BD09352653305073B03`) là Development Build ARM64, package `com.hauuto.planttouchzombie`, build từ commit `042f6eec0eeb384c282f5f980876472104e8a9cb` (cây `unity/` `7c407de950d61b0a042c28817258ccacec932165`, gộp `origin/vyx` `6a66bea9dba2f41538fb15cbf1a42a951b2c773f` vào nền AG-25). Theo báo cáo AG-26: 0 lỗi biên dịch, self-test 157/157 trên 22 suite, `C5_ZombieTextureAndroidOverrides` 694/694, `AUDIT_FAILURES=0`, `AiStrokeGameplayCheck` 13/15 (`laneCommandsVerified=5`), `AnimatedZombieGameplayCheck`, `Ag23SettingsStatsVerify` và `Ag26VyxVerify` PASS; đo trên điện thoại: THIẾU.
+
+Bản AG-27 (`plant-touch-zombie-2026-12-14-ag27.apk`, 202.974.719 byte, SHA-256 `38CC52ABA714739E1DAC74E6F2346ABBB30C1B50D8070B612DF059EA87FCC873`) là Development Build ARM64, package `com.hauuto.planttouchzombie`, build từ commit `2dff7dd88fadc4b16947fe8c9bc1f74037a4ff1c` (cây `unity/` `3a2d289a21492528844ff33069aaa5877fdba1bd`, hiệu chỉnh làn hồ bơi Map 3–4, mái nhà Map 5, biên an toàn camera `0.15` + lấp viền phòng thủ và gộp `origin/codex/cx14-frost-lane-ui`). Theo báo cáo AG-27: 0 lỗi biên dịch, 24/24 suite EditMode PASS, `C5_ZombieTextureAndroidOverrides` 694/694, `AUDIT_FAILURES=0`, `AiStrokeGameplayCheck` 13/15 (`laneCommandsVerified=5`), `AnimatedZombieGameplayCheck`, `Ag26VyxVerify` và `Ag27CalibVerify` PASS; đo trên điện thoại: THIẾU.
 
 ## Kết quả Unity Editor theo báo cáo AG-23
 
@@ -67,6 +70,7 @@ Các số liệu phản ánh thời điểm chụp và sẽ thay đổi.
 | AG-24 | [evidence/ag24/](evidence/ag24/) |
 | AG-25 | [evidence/ag25/](evidence/ag25/) |
 | AG-26 | [evidence/ag26/](evidence/ag26/) |
+| AG-27 | [evidence/ag27/](evidence/ag27/) |
 | Cloud Console | [cloud-dashboard.md](cloud-dashboard.md) |
 | Checklist điện thoại | [phone-test-checklist.md](phone-test-checklist.md) |
 | Kịch bản demo | [demo-script.md](demo-script.md) |
