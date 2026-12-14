@@ -25,8 +25,11 @@ Theo báo cáo AG-22 và AG-23, Unity 6000.5.8f1 đóng gói bản Development B
 |---|---|---:|---|---|---|
 | AG-22 | `plant-touch-zombie-2026-12-14.apk` | 201.320.013 | `DD3D4FB3C86520975E150C777C5027EA88ACA42316FDD30F5CBA380421F7AE28` | `d14aad96b275554eeba6fe7aa1e61b8c9da3b3f9` | `29852bf8af0c65c00a00290fa533805951219219` |
 | AG-23 | `plant-touch-zombie-2026-12-14-ag23.apk` | 201.356.285 | `D6155878875C0204AC2B4CAB6153E8284EFE35521916A6148921AB0BFD09E5B5` | `ec6382b31dfa145d317c8de9c9e9758f70fb3d26` | `674eb5861cd3a3acf6c0fc157030aecea3e1989c` |
+| AG-24 | `plant-touch-zombie-2026-12-14-ag24.apk` | 201.362.985 | `B060AE51BCDC11DCE99B162D47472BFF1F1B28CE6D50DD8DCB22FD30FBE3730A` | `1031ea2d89ca34cac39df4852f7170121df4871a` | `6aef48e9cfd0f39c55f8fc0409be64fff69f9c2f` |
 
 Commit squash của PR #58 trên `main` là `f06dbcd0b5475ac4df5720cc6c35286b6025f1f8` và có cùng cây `unity/` với bản build AG-23.
+
+Bản AG-24 là Development Build ARM64, package com.hauuto.planttouchzombie. Cây unity/ của bản build khớp main sau PR #60. Thay đổi chức năng so với AG-23 chỉ nằm ở giao diện màn Thống kê. Theo báo cáo AG-24, Antigravity ghi nhận 0 lỗi biên dịch, self-test 151/151 trên 21 suite và AUDIT_FAILURES=0. Codex không chạy lại các phép thử này.
 
 ## Kết quả Unity Editor theo báo cáo AG-23
 
@@ -55,6 +58,7 @@ Các số liệu phản ánh thời điểm chụp và sẽ thay đổi.
 | AG-21 | [evidence/ag21/](evidence/ag21/) |
 | AG-22 | [evidence/ag22/](evidence/ag22/) |
 | AG-23 | [evidence/ag23/](evidence/ag23/) |
+| AG-24 | [evidence/ag24/](evidence/ag24/) |
 | Cloud Console | [cloud-dashboard.md](cloud-dashboard.md) |
 | Checklist điện thoại | [phone-test-checklist.md](phone-test-checklist.md) |
 | Kịch bản demo | [demo-script.md](demo-script.md) |
