@@ -26,6 +26,10 @@ namespace PlantTouchZombie.UI
 
         public static bool Supports(Data.LevelData level)
         {
+            if (level.mapIndex == 3 && level.stageIndex == 1)
+                return level.heroPlants?.Count == 2 && level.heroPlants[0] && level.heroPlants[1]
+                    && level.heroPlants[0].plantType == Data.PlantType.Threepeater
+                    && level.heroPlants[1].plantType == Data.PlantType.MelonPult;
             if (level.mapIndex == 2)
             {
                 if (!level.PrimaryPlant || level.PrimaryPlant.plantType != Data.PlantType.StraightShroom) return false;
@@ -120,7 +124,8 @@ namespace PlantTouchZombie.UI
             if (introducePlant)
             {
                 var plant = level.PrimaryPlant;
-                if (pair) ShowShroomPair(frame);
+                if (level.mapIndex == 3) ShowMelonPult(frame, level.heroPlants[1]);
+                else if (pair) ShowShroomPair(frame);
                 else if (plant.plantType == Data.PlantType.StraightShroom) ShowStraightShroom(frame, plant);
                 else if (plant.plantType == Data.PlantType.Threepeater) ShowThreepeater(plant);
                 else ShowSnowPea(frame, plant);
@@ -152,6 +157,26 @@ namespace PlantTouchZombie.UI
                 dots[i] = Box(transform,"Step",(i-1)*42,-267,24,24,Ink,dot);
             counter = Label(transform,"Page",0,-315,280,60,34,Ink,true);
             Show(0);
+        }
+
+        void ShowMelonPult(RectTransform frame, Data.PlantData plant)
+        {
+            picture.texture = Resources.Load<Texture2D>("FirstLevelGuide/MelonPult");
+            title.text = "Dưa Hấu";
+            instructions.fontSize = 40;
+            instructions.text = $"Vẽ ký hiệu của zombie dưới nước (ví dụ: hình tròn). Dưa Hấu ném trúng khiến nó mất {plant.damage} máu.";
+            tip.fontSize = 36;
+            tip.text = $"Tối đa {plant.extraSplashTargets} zombie gần đó mất {plant.splashDamage} máu mỗi con, kể cả khi khác ký hiệu.";
+
+            var dot = PvZHudSkin.Rounded("guideDot",32,16,0,Color.white,Color.white,Color.clear,0,false);
+            for (int i = 0; i <= 14; i++)
+            {
+                float t = i / 14f;
+                float x = Mathf.Lerp(-180, 8, t);
+                float y = Mathf.Lerp(1, 15, t) + 380 * t * (1 - t);
+                if (i == 8) Box(frame, "Melon", x, y, 55, 48, Color.white, plant.projectileSprite);
+                else if (Mathf.Abs(i - 8) > 2) Box(frame, "Arc", x, y, 9, 9, Cream, dot);
+            }
         }
 
         void ShowShroomPair(RectTransform frame)

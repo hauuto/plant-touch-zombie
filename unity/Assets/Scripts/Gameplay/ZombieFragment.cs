@@ -38,6 +38,7 @@ namespace PlantTouchZombie.Gameplay
             if (ringSlice) Destroy(ringSlice);
         }
         bool sinks, water;
+        float? waterLandingX;
         public string Effect { get; private set; }
         public string ProfileName => motion?.name;
 
@@ -61,7 +62,7 @@ namespace PlantTouchZombie.Gameplay
                 }
         }
 
-        public void Init(TextAsset source,string effect,string profile,Vector3 anchor,float floor,int order,int index,float width=1,bool water=false)
+        public void Init(TextAsset source,string effect,string profile,Vector3 anchor,float floor,int order,int index,float width=1,bool water=false,float? landingX=null)
         {
             if (!source) throw new InvalidOperationException("Missing DropMotions.json for " + effect);
             if (loaded != source)
@@ -74,10 +75,11 @@ namespace PlantTouchZombie.Gameplay
             Effect = effect;
             start = transform.position = anchor;
             this.water = water;
+            waterLandingX = landingX;
             this.floor = floor + (water ? .24f : .025f);
             direction = index % 2 == 0 ? 1 : -1;
             spread = width;
-            sinks = profile == "sink" || profile == "bubbles" || profile == "pop";
+            sinks = (profile == "sink" && effect == "deflated_ring") || profile == "bubbles" || profile == "pop";
             gameObject.AddComponent<SortingGroup>().sortingOrder = order;
         }
 
@@ -114,6 +116,8 @@ namespace PlantTouchZombie.Gameplay
                     // Keep authored travel and spin. Leave room for the head on the right.
                     float dxEnd = motion.name == "arm" ? -.62f : end.x*direction*spread*.68f;
                     if (ringSlice) dxEnd = -.38f;
+                    if (waterLandingX.HasValue)
+                        dxEnd = waterLandingX.Value - start.x + Mathf.Clamp(dxEnd,-.2f,.12f);
                     drop = new DropMotion(transform,layers,floor,motion.name,dxEnd,ringSlice ? -15f : end.angle*direction*.74f,water:water);
                 }
                 if (drop.Sample(age)) Destroy(gameObject);
@@ -131,6 +135,7 @@ namespace PlantTouchZombie.Gameplay
             float angle = direction*Mathf.Lerp(a.angle,b.angle,u);
             if (water && ringSlice)
             {
+                dx = Mathf.Clamp(dx, -.14f, .14f);
                 dy = -.11f * Mathf.SmoothStep(0,1,age/motion.duration) + .035f*Mathf.Sin(9*age);
                 angle *= .14f;
             }

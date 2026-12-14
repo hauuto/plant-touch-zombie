@@ -54,7 +54,7 @@ for key,name in [('06_football','Football'),('07_gargantuar','Gargantuar'),('10_
   swimOffset: {delta(swim.get('neck_base_body_local_px',[0,0]))}
   swimTilt: {-swim.get('extra_neck_rotation_cw_deg',0)}
 """
-    if name == 'Gargantuar':
+    if name in ('Football', 'Gargantuar'):
         text+='  faceStyle: {fileID: 11400000, guid: '+guid(out/'Classic.asset')+', type: 2}\n'
     for file in spec['back_to_front']:
         field={'head_blank':'skull','neck':'neck','helmet_front':'front','helmet_back':'back',

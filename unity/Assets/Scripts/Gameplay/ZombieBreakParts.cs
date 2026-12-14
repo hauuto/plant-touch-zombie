@@ -33,7 +33,7 @@ namespace PlantTouchZombie.Gameplay
                 if (rule.effect == "remaining_paper" && Has("paper_burst") ||
                     rule.effect == "remaining_rope" && Has("balloon_rope") ||
                     rule.effect == "pogo_stick" && !z.IsOnPogo) continue;
-                Detach(rule,view,data.zombieType == ZombieType.DuckyTube && z.IsInPool);
+                Detach(rule,view,z.WaterImpact ? z.PoolLandingX : (float?)null, after == z.Data.maxHp);
             }
         }
 
@@ -79,8 +79,9 @@ namespace PlantTouchZombie.Gameplay
             }
         }
 
-        void Detach(ZombieData.BreakPart rule,ZombieVisualView view,bool inPool)
+        void Detach(ZombieData.BreakPart rule,ZombieVisualView view,float? landingX,bool lethal)
         {
+            bool inPool = landingX.HasValue;
             var rig = view as RigZombieView;
             var socket = rig?.Part(Attachment(rule.effect));
             if (rule.stateOnly)
@@ -144,10 +145,10 @@ namespace PlantTouchZombie.Gameplay
             var group = view.Body.GetComponentInParent<UnityEngine.Rendering.SortingGroup>();
             int order = group ? group.sortingOrder : view.Body.sortingOrder;
             bool ring = rule.effect == "deflated_ring";
-            if (ring && inPool) origin.y = transform.position.y + .34f;
-            string profile = ring && !inPool ? "heavy" : rule.profile;
-            piece.Init(data.dropMotions,rule.effect,profile,origin,transform.position.y,order+1,processed.Count,water:inPool);
-            if (inPool && rule.effect == "front_arm")
+            if (ring && inPool) origin = new Vector3(landingX.Value, transform.position.y + .34f);
+            string profile = rule.profile == "sink" && !inPool ? "heavy" : rule.profile;
+            piece.Init(data.dropMotions,rule.effect,profile,origin,transform.position.y,order+1,processed.Count,water:inPool,landingX:landingX);
+            if (inPool && !lethal && rule.effect == "front_arm")
                 WaterSplashEffect.Spawn(transform.TransformPoint(-.32f,.34f,0),order+2,.39f);
             if (ring && rule.fragment)
             {
@@ -156,7 +157,7 @@ namespace PlantTouchZombie.Gameplay
                 if (inPool && data.extraDebris)
                 {
                     var foam = new GameObject("Duck bubbles").AddComponent<ZombieFragment>();
-                    var surface = transform.TransformPoint(-.1f,.35f,0);
+                    var surface = origin;
                     foam.Init(data.dropMotions,"bubbles","bubbles",surface,transform.position.y,order+2,0);
                     foam.Add(data.extraDebris,surface,Quaternion.identity,
                         Vector3.one*(.36f/data.extraDebris.bounds.size.x),0);

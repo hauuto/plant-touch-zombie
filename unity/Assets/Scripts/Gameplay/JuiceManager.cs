@@ -144,36 +144,75 @@ namespace PlantTouchZombie.Gameplay
             // Intentionally no-op: freezing Time.timeScale during rapid touch-casting feels like lag.
         }
 
-        // Use the existing world-space particle pool. Only draw a flame trail for an actual secondary hit.
-        public void SpawnFireBlast(Vector3 center, Vector3 secondary)
+        private ParticleSystem _firePs;
+
+        // Fire has a separate budget so hit sparks cannot evict the trail halfway through.
+        public void SpawnFireBlast(Vector3 center, Vector3? secondary)
         {
-            if (_burstPs == null) return;
-            var gold = new Color(1f, .82f, .17f);
-            var flame = new Color(1f, .22f, .025f);
-            void Puff(Vector3 at, Vector3 velocity, float size, float life, Color color)
+            if (!_burstPs) return;
+            if (!_firePs)
             {
-                _burstPs.Emit(new ParticleSystem.EmitParams {
-                    position = at, velocity = velocity, startSize = size,
-                    startColor = color, startLifetime = life
-                }, 1);
+                _firePs = Instantiate(_burstPs, transform);
+                _firePs.name = "Fire blast";
+                _firePs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = _firePs.main;
+                main.maxParticles = 192;
+                main.gravityModifier = .18f;
+                var shape = _firePs.shape;
+                shape.enabled = false;
+                var renderer = _firePs.GetComponent<ParticleSystemRenderer>();
+                renderer.sortingOrder = 321;
+                renderer.sortMode = ParticleSystemSortMode.OldestInFront;
             }
-            Puff(center, Vector3.up * .8f, .94f, .21f, flame);
-            Puff(center, Vector3.up * .8f, .59f, .16f, new Color(1f, .96f, .62f));
-            for (int i = 0; i < 10; i++)
+            Ignite(center, 1f);
+            if (secondary.HasValue) StartCoroutine(SpreadFlame(center, secondary.Value));
+        }
+
+        private void Ember(Vector3 point, Vector3 velocity, float size, float life, Color color)
+        {
+            _firePs.Emit(new ParticleSystem.EmitParams {
+                position = point, velocity = velocity, startSize = size,
+                startColor = color, startLifetime = life
+            }, 1);
+        }
+
+        private static readonly Color FireEdge = new Color(1f, .18f, .015f);
+        private static readonly Color FireCore = new Color(1f, .91f, .36f);
+
+        private void Ignite(Vector3 center, float scale)
+        {
+            Ember(center, Vector3.up * .35f, .66f * scale, .25f, Color.white);
+            Ember(center, Vector3.up * .53f, 1.05f * scale, .38f, FireCore);
+            Ember(center, Vector3.up * .55f, 1.46f * scale, .48f, FireEdge);
+            for (int i = 0; i < 12; i++)
             {
-                float angle = i * Mathf.PI * .2f;
-                var direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle));
-                bool hot = i % 2 == 0;
-                Puff(center, direction * (hot ? 2.6f : 1.8f) + Vector3.up * 1.45f,
-                    hot ? .24f : .42f, hot ? .31f : .26f, hot ? gold : flame);
+                float angle = i * Mathf.PI / 6f + .14f * Mathf.Sin(i * 2.3f);
+                var dir = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle));
+                float variation = .5f + .5f * Mathf.Sin(i * 4.7f + .4f);
+                float speed = (.72f + .54f * variation) * scale;
+                var velocity = dir * speed + Vector3.up * (.34f + .48f * variation);
+                Ember(center, velocity * .75f, .38f * scale, .32f + .14f * variation, FireCore);
+                Ember(center, velocity, .62f * scale, .39f + .18f * variation, FireEdge);
+                Ember(center, dir * (1.55f * speed) + Vector3.up * .78f, .135f * scale, .61f, FireCore);
             }
-            if (secondary == center) return;
-            for (int i = 1; i <= 8; i++)
+        }
+
+        private IEnumerator SpreadFlame(Vector3 from, Vector3 to)
+        {
+            // Damage resolves on impact. Only the visual pulse travels to the splash victim.
+            const float travel = .16f;
+            int steps = Mathf.Clamp(Mathf.CeilToInt(Vector3.Distance(from, to) / .065f), 1, 28);
+            float start = Time.time;
+            for (int i = 1; i <= steps; i++)
             {
-                float t = i / 8f;
-                Vector3 arc = Vector3.Lerp(center, secondary, t) + Vector3.up * (.11f * Mathf.Sin(t * Mathf.PI));
-                Puff(arc, Vector3.up * (1f + .5f * t), .28f - .1f * t, .15f + .12f * t, Color.Lerp(flame, gold, t));
+                float t = (float)i / steps;
+                while (Time.time - start < travel * t) yield return null;
+                float bend = Mathf.Abs(to.y - from.y) > .3f ? -.2f : .1f;
+                var point = Vector3.Lerp(from, to, t) + Vector3.up * (bend * Mathf.Sin(t * Mathf.PI));
+                Ember(point, Vector3.up * .24f, .2f, .21f, FireCore);
+                Ember(point, Vector3.up * .31f, .31f, .29f, FireEdge);
             }
+            Ignite(to, .67f);
         }
 
         public void SpawnHitBurst(Vector3 worldPos, Color color, int count = 4, Sprite customSprite = null)

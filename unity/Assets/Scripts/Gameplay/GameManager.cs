@@ -136,6 +136,7 @@ namespace PlantTouchZombie.Gameplay
                 var sr = pad.AddComponent<SpriteRenderer>();
                 sr.sprite = padSprite;
                 sr.sortingOrder = laneLayout.GetSortingOrderForLane(l, 1);
+                if (padSprite) pad.AddComponent<PoolLilyPad>().Initialize(l, sr.sortingOrder);
                 _poolLilyPads.Add(pad);
             }
         }
@@ -837,7 +838,7 @@ namespace PlantTouchZombie.Gameplay
             {
                 var extraTargets = SplashTargets(plantData, primaryTarget, impactPos);
                 if (plantData.plantType == PlantType.FirePeashooter && JuiceManager.Instance != null)
-                    JuiceManager.Instance.SpawnFireBlast(impactPos, extraTargets.Count > 0 ? extraTargets[0].HitPoint : impactPos);
+                    JuiceManager.Instance.SpawnFireBlast(impactPos, extraTargets.Count > 0 ? extraTargets[0].HitPoint : (Vector3?)null);
                 for (int i = 0; i < extraTargets.Count; i++)
                 {
                     extraTargets[i].TakeDamage(Mathf.Max(0, plantData.splashDamage), null);
