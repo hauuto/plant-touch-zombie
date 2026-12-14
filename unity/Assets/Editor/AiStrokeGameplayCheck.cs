@@ -205,7 +205,7 @@ namespace PlantTouchZombie.EditorTools
             };
             sentis.OnDiagnosticOutput += (probabilities, _) => latestProbabilities = probabilities;
             var cases = JsonUtility.FromJson<Cases>(File.ReadAllText("Assets/Editor/Fixtures/ai-stroke-cases.json"));
-            Require(cases.kind == "synthetic_pointer_replay" && cases.cases.Length == 23, "Unexpected replay fixture set.");
+            Require(cases.kind == "synthetic_pointer_replay" && (cases.cases.Length == 23 || cases.cases.Length == 24), "Unexpected replay fixture set.");
             foreach (var test in cases.cases)
             {
                 currentCase = test;
@@ -248,7 +248,7 @@ namespace PlantTouchZombie.EditorTools
                 int expectedDamage = latest.isValid && latest.symbolId == test.targetId ? plantDmg : 0;
                 Require(target.CurrentHp == hp - expectedDamage, "Recognition and projectile damage disagree for " + test.name);
                 Require(target.GetComponent<ZombieVisualView>().CurrentId == target.CurrentSymbol.id, "Face did not follow the symbol changed by the projectile.");
-                int expectedMistakes = latest.isValid && latest.symbolId != test.targetId ? 1 : 0;
+                int expectedMistakes = latest.isValid && latest.symbolId != test.targetId && latest.symbolId != "six" ? 1 : 0;
                 Require(game.Mistakes - mistakes == expectedMistakes, "Rejected/incorrect recognition affected mistakes incorrectly.");
                 var observation = new Observation
                 {
@@ -273,7 +273,7 @@ namespace PlantTouchZombie.EditorTools
                 Debug.Log($"[AI replay] {test.name}: {latest.symbolId}, accepted={latest.isValid}, p={latest.confidence:F4}, distance={latest.oodDistance:F4}, model={latest.inferenceMs:F0}ms");
             }
             Require(report.canonicalCases == 15 && report.tapRejected && report.multiStrokeSingleResponse && report.wrongTargetPunished, "Incomplete AI pipeline coverage.");
-            if (sentis.ConfiguredClassCount == 19) yield return CheckDigits();
+            if (sentis.ConfiguredClassCount >= 19) yield return CheckDigits();
         }
 
         private static IEnumerator CheckDigits()

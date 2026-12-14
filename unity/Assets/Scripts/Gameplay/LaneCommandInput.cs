@@ -16,7 +16,7 @@ namespace PlantTouchZombie.Gameplay
     /// <summary>
     /// Maps recognized digit slugs to target lanes (0..5) on mushroom stages and computes
     /// deterministic single-slide or swap plans per Design Section 3.
-    /// Digits 2..5 come from the 19-class model via SymbolSlugMapper; Editor keys also issue these commands.
+    /// Digits 2..5 (19-class) or 2..6 (20-class) come from the model via SymbolSlugMapper; Editor keys also issue these commands.
     /// </summary>
     public static class LaneCommandInput
     {
@@ -30,14 +30,18 @@ namespace PlantTouchZombie.Gameplay
             { "three", 2 },  // Lane 3
             { "four", 3 },   // Lane 4
             { "five", 4 },   // Lane 5
-            { "six", 5 }     // Lane 6 (6-lane maps; buttons/Editor only, the model has no "6" class)
+            { "six", 5 }     // Lane 6 (6-lane maps; buttons, Editor key 6, or 20-class model)
         };
 
-        public static bool TryParseLaneCommand(string symbolId, bool isMushroomStage, out int targetLaneIndex)
+        public static bool TryParseLaneCommand(string symbolId, bool isMushroomStage, out int targetLaneIndex,
+            int activeLaneCount = LaneLayout.MaxLaneCount)
         {
             targetLaneIndex = -1;
             if (!isMushroomStage || string.IsNullOrEmpty(symbolId)) return false;
-            return SlugToLaneIndex.TryGetValue(symbolId, out targetLaneIndex);
+            if (!SlugToLaneIndex.TryGetValue(symbolId, out int lane)) return false;
+            if (lane < 0 || lane >= activeLaneCount) return false;
+            targetLaneIndex = lane;
+            return true;
         }
 
         public static LaneMovePlan PlanLaneMove(IReadOnlyList<int> currentLanes, int targetLane,

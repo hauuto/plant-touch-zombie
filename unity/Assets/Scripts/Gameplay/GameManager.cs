@@ -547,8 +547,15 @@ namespace PlantTouchZombie.Gameplay
                 return;
             }
 
+            int activeLanes = laneLayout != null ? laneLayout.ActiveLaneCount : LaneLayout.StandardLaneCount;
+            // On 5-lane maps, lane-6 command ("six") is ignored completely (no score, combo, mistakes, or plant change).
+            if (string.Equals(symbolId, "six", StringComparison.OrdinalIgnoreCase) && activeLanes < LaneLayout.MaxLaneCount)
+            {
+                return;
+            }
+
             // Lane-move commands on mushroom stages (digits 1..6 -> lanes 0..5; do NOT affect combo or symbol_stats)
-            if (HasLaneBoundHero && LaneCommandInput.TryParseLaneCommand(symbolId, true, out int targetLane))
+            if (HasLaneBoundHero && LaneCommandInput.TryParseLaneCommand(symbolId, true, out int targetLane, activeLanes))
             {
                 _strokesTotal++;
                 ExecuteLaneMoveCommand(targetLane);
