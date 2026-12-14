@@ -1,0 +1,29 @@
+﻿# AG-33 Part A.d - VM System & Docker Info (Azure VM)
+Timestamp_UTC: 2026-12-14 19:13:25 UTC
+Timestamp_VN:  2026-12-15 02:13:25 UTC+7
+
+## docker stats --no-stream
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+8bb66bdaced0   infra-backend-1   0.08%     34.17MiB / 3.766GiB   0.89%     10.6MB / 20.2MB   0B / 1.91MB      6
+29744d9f3014   infra-caddy-1     0.00%     65.54MiB / 3.766GiB   1.70%     29.9MB / 37.9MB   52.1MB / 143kB   10
+
+## df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        61G   13G   49G  21% /
+
+## uname -a
+Linux vm-memory-sweeper 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+
+## docker --version
+Docker version 29.10.1, build c48360f
+
+## docker compose version
+Docker Compose version v5.8.1
+
+## docker volume ls (names only)
+infra_caddy_config
+infra_caddy_data
+infra_sqlite_data
+memory-sweeper-prod_caddy_config
+memory-sweeper-prod_caddy_data
+memory-sweeper-prod_sqlite_data

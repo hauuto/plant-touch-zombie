@@ -1,0 +1,30 @@
+﻿# AG-33 Part A.e - Data Persistence Across Single Backend Restart (Azure VM)
+Timestamp_UTC: 2026-12-14 19:13:48 UTC -> 2026-12-14 19:13:50 UTC
+Timestamp_VN:  2026-12-15 02:13:48 UTC+7 -> 2026-12-15 02:13:50 UTC+7
+API_KEY_Handling: Read into local shell variable from /home/hau/plant-touch-zombie/infra/.env without printing or tracing.
+
+## 1. Variable names in infra/.env (cut -d= -f1 .env)
+API_KEY
+DOMAIN
+SQLITE_DATA_DIR
+
+## 2. Before restart — GET /stats/overview (2026-12-14 19:13:48 UTC)
+{"players":11,"runs":147,"wins":56,"accuracy":0.8344146685472497,"symbols":[{"symbol_id":"five","correct":0,"wrong":2,"accuracy":0.0},{"symbol_id":"four","correct":0,"wrong":4,"accuracy":0.0},{"symbol_id":"three","correct":0,"wrong":8,"accuracy":0.0},{"symbol_id":"two","correct":0,"wrong":4,"accuracy":0.0},{"symbol_id":"hexagon","correct":5,"wrong":7,"accuracy":0.4166666666666667},{"symbol_id":"V","correct":246,"wrong":41,"accuracy":0.8571428571428571},{"symbol_id":"star","correct":18,"wrong":3,"accuracy":0.8571428571428571},{"symbol_id":"triangle","correct":152,"wrong":25,"accuracy":0.8587570621468926},{"symbol_id":"M","correct":122,"wrong":15,"accuracy":0.8905109489051095},{"symbol_id":"N","correct":151,"wrong":17,"accuracy":0.8988095238095238},{"symbol_id":"dash","correct":391,"wrong":34,"accuracy":0.92},{"symbol_id":"I","correct":291,"wrong":24,"accuracy":0.9238095238095239},{"symbol_id":"L","correct":212,"wrong":15,"accuracy":0.933920704845815},{"symbol_id":"circle","correct":381,"wrong":25,"accuracy":0.9384236453201971},{"symbol_id":"heart","correct":230,"wrong":12,"accuracy":0.9504132231404959},{"symbol_id":"square","correct":97,"wrong":5,"accuracy":0.9509803921568627},{"symbol_id":"lightning","correct":156,"wrong":5,"accuracy":0.968944099378882},{"symbol_id":"wave","correct":374,"wrong":9,"accuracy":0.9765013054830287},{"symbol_id":"E","correct":127,"wrong":0,"accuracy":1.0}]}
+
+## 3. Single restart — sudo docker compose restart backend
+Container infra-backend-1 Restarting
+Container infra-backend-1 Started
+HEALTH_HTTP=200 after 2s body={"status":"ok"}
+
+## 4. After restart — GET /stats/overview (2026-12-14 19:13:50 UTC)
+{"players":11,"runs":147,"wins":56,"accuracy":0.8344146685472497,"symbols":[{"symbol_id":"five","correct":0,"wrong":2,"accuracy":0.0},{"symbol_id":"four","correct":0,"wrong":4,"accuracy":0.0},{"symbol_id":"three","correct":0,"wrong":8,"accuracy":0.0},{"symbol_id":"two","correct":0,"wrong":4,"accuracy":0.0},{"symbol_id":"hexagon","correct":5,"wrong":7,"accuracy":0.4166666666666667},{"symbol_id":"V","correct":246,"wrong":41,"accuracy":0.8571428571428571},{"symbol_id":"star","correct":18,"wrong":3,"accuracy":0.8571428571428571},{"symbol_id":"triangle","correct":152,"wrong":25,"accuracy":0.8587570621468926},{"symbol_id":"M","correct":122,"wrong":15,"accuracy":0.8905109489051095},{"symbol_id":"N","correct":151,"wrong":17,"accuracy":0.8988095238095238},{"symbol_id":"dash","correct":391,"wrong":34,"accuracy":0.92},{"symbol_id":"I","correct":291,"wrong":24,"accuracy":0.9238095238095239},{"symbol_id":"L","correct":212,"wrong":15,"accuracy":0.933920704845815},{"symbol_id":"circle","correct":381,"wrong":25,"accuracy":0.9384236453201971},{"symbol_id":"heart","correct":230,"wrong":12,"accuracy":0.9504132231404959},{"symbol_id":"square","correct":97,"wrong":5,"accuracy":0.9509803921568627},{"symbol_id":"lightning","correct":156,"wrong":5,"accuracy":0.968944099378882},{"symbol_id":"wave","correct":374,"wrong":9,"accuracy":0.9765013054830287},{"symbol_id":"E","correct":127,"wrong":0,"accuracy":1.0}]}
+
+## 5. Comparison
+Before: players=11, runs=147, wins=56, accuracy=0.8344146685472497
+After:  players=11, runs=147, wins=56, accuracy=0.8344146685472497
+Result: IDENTICAL (100% preserved across backend restart on named volume infra_sqlite_data).
+
+## 6. Post-restart docker compose ps (2026-12-14 19:14:02 UTC)
+NAME              IMAGE           COMMAND                  SERVICE   CREATED        STATUS                    PORTS
+infra-backend-1   infra-backend   "uvicorn main:app --…"   backend   15 hours ago   Up 12 seconds (healthy)   8000/tcp
+infra-caddy-1     caddy:2         "caddy run --config …"   caddy     3 days ago     Up 3 days                 0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp

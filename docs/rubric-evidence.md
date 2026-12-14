@@ -7,8 +7,8 @@ Ngày 14/12/2026 đã có báo cáo kiểm thử Unity Editor, bản build APK, 
 | Unity 2D · 20 điểm | `unity/Assets/Scenes/{MainMenu,Gameplay}.unity`, `GameManager.cs`, `WaveSpawner.cs`, `TouchDrawCanvas.cs` và `unity/Assets/Data/Levels/Map1` đến `Map5`. Mở `unity/` bằng Unity 6000.5.8f1, chạy MainMenu và quay thao tác chọn map, stage và vẽ ký hiệu. | ĐÃ CÓ test Editor và ảnh/video minh họa trong `docs/evidence/`. |
 | Deep learning · 20 điểm | `ml/best_dinov2s_lr/`, checkpoint DINOv2-small + LR, 19 lớp và Unity Sentis. Chạy `./ml/best_dinov2s_lr/prepare_unity_model.ps1` với Python 3.12 x64. Bản ONNX cấp riêng dùng SHA-256 `7c1ddf3cc85a7fad034fa3c25b6fdd425c23165823ec973fb1fd37e5660d1675`. Dùng `Get-FileHash unity/Assets/Models/symbol_dinov2s.onnx -Algorithm SHA256` để ghi hash của bản đang thử. LOPO 97,7% ± 1,1% do Khôi báo cáo trong `lopo_summary_19.json`, chưa kiểm chứng độc lập trong phiên này. | ĐÃ CÓ ONNX 19 lớp với SHA-256 ở cột bằng chứng và kết quả AiStroke 13/15 top-1. LOPO do Khôi báo cáo, chưa kiểm chứng độc lập. |
 | Mobile deployment · 20 điểm | `unity/Assets/Editor/BuildAndroid.cs`, menu **PlantTouchZombie → Build Android APK**. Dùng Unity có Android Build Support và cấu hình local `api_config.json` nằm ngoài Git. Quay APK trên máy thật và ghi build SHA, mẫu máy và phiên bản Android. | ĐÃ BUILD APK Development ARM64. SHA-256 ở bảng bản build. Chạy điện thoại thật: THIẾU. |
-| Cloud integration · 20 điểm | `backend/main.py` và [triển khai Azure](deploy-azure.md), API HTTPS với `X-API-Key`, `/health`, `/stats/overview`. Chạy kiểm tra bên dưới rồi ghi trước/sau một lượt thử trên hồ sơ riêng. | ĐÃ TRIỂN KHAI trên Azure. Có dashboard và số liệu thật tại thời điểm chụp. |
-| Docker · 20 điểm | `infra/docker-compose.yml`, `infra/Caddyfile`, `backend/Dockerfile`, volume `sqlite_data`. Từ `infra/`, chạy `docker compose up -d --build` và `docker compose ps`; ghi trạng thái backend/Caddy và kiểm tra dữ liệu còn sau khi restart dịch vụ. | ĐÃ CÓ Compose, Caddy và Dockerfile. Dashboard ghi nhận container trên VM. Ảnh `docker compose ps`: THIẾU. |
+| Cloud integration · 20 điểm | `backend/main.py` và [triển khai Azure](deploy-azure.md), API HTTPS với `X-API-Key`, `/health`, `/stats/overview`. Chạy kiểm tra bên dưới rồi ghi trước/sau một lượt thử trên hồ sơ riêng. | ĐÃ TRIỂN KHAI trên Azure. ĐÃ CÓ bằng chứng `/health`, `/dashboard`, `/stats/overview` trước/sau restart tại [evidence/ag33-cloud-docker/](evidence/ag33-cloud-docker/). Ảnh Azure Portal: THIẾU (Hậu tự chụp). |
+| Docker · 20 điểm | `infra/docker-compose.yml`, `infra/Caddyfile`, `backend/Dockerfile`, volume `sqlite_data`. Từ `infra/`, chạy `docker compose up -d --build` và `docker compose ps`; ghi trạng thái backend/Caddy và kiểm tra dữ liệu còn sau khi restart dịch vụ. | ĐÃ CÓ Compose, Caddy, Dockerfile, log `docker compose ps`, `docker stats`, `docker volume ls`, kiểm dữ liệu bền vững sau `docker compose restart backend` trên VM và `docker build`/run cục bộ tại [evidence/ag33-cloud-docker/](evidence/ag33-cloud-docker/). |
 | Kế hoạch, kiểm thử, tích hợp, tài liệu, demo | [Test plan](test-plan.md), [thiết kế](gameplay-design-5-map-30-man.md), [hợp đồng API](api.md), [nhận dạng](ai-recognition.md), [trace](gameplay-tracing.md). Dùng mẫu test plan để gắn ảnh, video và log với commit được thử. | ĐÃ CÓ kế hoạch, tài liệu và bằng chứng kiểm thử. Video, tên người và ngày demo: THIẾU. |
 
 ```powershell
@@ -79,7 +79,7 @@ Các số liệu phản ánh thời điểm chụp và sẽ thay đổi.
 | AG-27 | [evidence/ag27/](evidence/ag27/) |
 | AG-28 | [evidence/ag28/](evidence/ag28/) |
 | AG-31 | [evidence/ag31/](evidence/ag31/) |
-| AG-33 (Docker cục bộ; phần VM chờ quyền SSH) | [evidence/ag33-cloud-docker/](evidence/ag33-cloud-docker/) |
+| AG-33 (Cloud & Docker: VM + cục bộ) | [evidence/ag33-cloud-docker/](evidence/ag33-cloud-docker/) |
 | Cloud Console | [cloud-dashboard.md](cloud-dashboard.md) |
 | Checklist điện thoại | [phone-test-checklist.md](phone-test-checklist.md) |
 | Kịch bản demo | [demo-script.md](demo-script.md) |
@@ -87,7 +87,7 @@ Các số liệu phản ánh thời điểm chụp và sẽ thay đổi.
 ## Còn THIẾU trước khi nộp
 
 - THIẾU xác nhận và ảnh chạy trên điện thoại thật, mẫu máy, phiên bản Android và FPS. Khôi đang thử.
-- THIẾU ảnh `docker compose ps` và ảnh phản hồi `/health` trên VM.
+- ~~THIẾU ảnh `docker compose ps` và ảnh phản hồi `/health` trên VM.~~ → **ĐÃ CÓ** trong [evidence/ag33-cloud-docker/](evidence/ag33-cloud-docker/) (`part-a-docker-compose-ps.txt`, `part-a-health.txt`, `part-a-restart-persistence.txt`, `part-a-dashboard.png`, `local-docker-part-b.txt`). Còn THIẾU ảnh Azure Portal (Hậu tự chụp, ẩn subscription ID/credit) và ảnh GitHub Actions `backend-tests.yml`.
 - THIẾU video demo, tên người demo và ngày demo.
 - Việc cần làm sau khi chấm là đổi khóa API.
 

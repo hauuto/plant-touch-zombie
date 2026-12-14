@@ -1,0 +1,46 @@
+﻿# AG-33 Part A.c - docker compose logs --tail=40 backend (Azure VM)
+Timestamp_UTC: 2026-12-14 19:13:11 UTC
+Timestamp_VN:  2026-12-15 02:13:11 UTC+7
+Command: cd /home/hau/plant-touch-zombie/infra && sudo docker compose logs --tail=40 backend
+Note: Public IPv4 addresses (if any) redacted as [ĐÃ ẨN].
+
+backend-1  | INFO:     172.19.0.2:47654 - "GET /stats/overview HTTP/1.1" 200 OK
+backend-1  | INFO:     127.0.0.1:33504 - "GET /health HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:47654 - "GET /health HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:47654 - "GET /admin/system HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49042 - "GET /admin/runs/recent HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49060 - "GET /admin/levels HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49044 - "GET /stats/overview HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49044 - "GET /health HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49042 - "GET /admin/system HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:47654 - "GET /admin/levels HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49060 - "GET /stats/overview HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:35036 - "GET /admin/runs/recent HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:35036 - "GET /health HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49060 - "GET /admin/system HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:47654 - "GET /stats/overview HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49044 - "GET /admin/runs/recent HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49042 - "GET /admin/levels HTTP/1.1" 200 OK
+backend-1  | INFO:     127.0.0.1:59312 - "GET /health HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49042 - "GET /health HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:47654 - "GET /admin/system HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49060 - "GET /admin/levels HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49044 - "GET /stats/overview HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49582 - "GET /admin/runs/recent HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49582 - "GET /health HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49582 - "GET /admin/system HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:47654 - "GET /admin/runs/recent HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49060 - "GET /admin/levels HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49044 - "GET /stats/overview HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49044 - "GET /health HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49060 - "GET /admin/system HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49042 - "GET /admin/runs/recent HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:47654 - "GET /stats/overview HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49582 - "GET /admin/levels HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:47654 - "GET /health HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49582 - "GET /admin/system HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49060 - "GET /admin/levels HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:49042 - "GET /stats/overview HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:47654 - "GET /admin/runs/recent HTTP/1.1" 200 OK
+backend-1  | INFO:     127.0.0.1:46588 - "GET /health HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.2:47654 - "GET /health HTTP/1.1" 200 OK
