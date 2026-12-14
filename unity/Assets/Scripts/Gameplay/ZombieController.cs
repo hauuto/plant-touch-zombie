@@ -175,7 +175,6 @@ namespace PlantTouchZombie.Gameplay
         private float _slowMultiplier = 1f;
         private float _slowTimer = 0f;
         private ZombieFrost _frost;
-        private int _frostOrder;
         private float _hitFlashTimer = 0f;
         private float _symbolPopTimer = 0f;
         private bool _hasThrownImps = false;
@@ -397,7 +396,6 @@ namespace PlantTouchZombie.Gameplay
             _symbolProvider = symbolProvider;
             IsAlive = true;
             CombatClosed = false;
-            _frostOrder = sortingOrder + 1;
             IsPendingDeath = false;
             ArmorDropped = false;
             _newspaperBroken = false;
@@ -733,8 +731,13 @@ namespace PlantTouchZombie.Gameplay
             if (!IsAlive || CombatClosed || duration <= 0f) return;
             _slowMultiplier = Mathf.Min(_slowMultiplier, speedMultiplier);
             _slowTimer = duration;
-            if (!_frost) _frost = ZombieFrost.Create(this, _frostOrder);
+            if (!_frost)
+            {
+                _frost = ZombieFrost.Create(this);
+                Debug.Log($"[Frost] created lane={LaneIndex} view={_faceView?.GetType().Name ?? "Sprite"} renderers={_frost.RendererCount} maxOrder={_frost.MaxOrder}");
+            }
             _frost.Refresh();
+            if (_faceView is RigZombieView rig) rig.FrostTint = _frost.Tick();
         }
 
         private void ClearSlow()
@@ -745,6 +748,7 @@ namespace PlantTouchZombie.Gameplay
             _frost.gameObject.SetActive(false);
             if (_bodyRenderer) _bodyRenderer.color = Color.white;
             if (_faceView is AnimatedZombieView animated) animated.Animation.FrostTint = Color.white;
+            if (_faceView is RigZombieView rig) rig.FrostTint = Color.white;
         }
 
         private void Die()
@@ -896,6 +900,12 @@ namespace PlantTouchZombie.Gameplay
                 if (_hitFlashTimer > 0f) _bodyRenderer.color = new Color(1f, 0.7f, 0.7f, 1f);
                 else if (IsWindingUp) _bodyRenderer.color = Color.Lerp(Color.white, new Color(1f, 0.55f, 0.5f), Mathf.PingPong(Time.time * 4f, 1f));
                 else _bodyRenderer.color = frostTint;
+            }
+
+            if (_faceView is RigZombieView rig)
+            {
+                rig.FrostTint = frostTint;
+                rig.UseCombatTint = _hitFlashTimer > 0f || IsWindingUp;
             }
 
             StepSpecialTimersForTest(Time.deltaTime);

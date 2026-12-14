@@ -132,7 +132,7 @@ namespace PlantTouchZombie.Gameplay
             {
                 if (GetLaneTerrain(l) != LaneTerrain.Water) continue;
                 var pad = new GameObject($"PoolLilyPad_Lane{l}");
-                pad.transform.position = new Vector3(laneLayout.plantX + 0.08f, laneLayout.GetHeroY(l, true) - 0.02f, 0f);
+                pad.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetHeroY(l, true) - 0.02f, 0f);
                 pad.transform.localScale = new Vector3(0.78f, 0.78f, 1f);
                 var sr = pad.AddComponent<SpriteRenderer>();
                 sr.sprite = padSprite;
@@ -160,6 +160,7 @@ namespace PlantTouchZombie.Gameplay
 
         private void Start()
         {
+            UI.LaneSelectButtons.Attach(this);
             _loadCatalogMaps = levels.Count == 0;
             if (_loadCatalogMaps)
             {
@@ -314,6 +315,10 @@ namespace PlantTouchZombie.Gameplay
                     backgroundRenderer.sprite = _currentLevel.mapTheme;
                 else
                     backgroundRenderer.sprite = _currentLevel.isNight ? nightBackground : dayBackground;
+
+                var cam = Camera.main;
+                var fitter = cam != null ? cam.GetComponent<CameraFitter2D>() : null;
+                if (fitter != null) fitter.BindBackground(backgroundRenderer);
             }
 
             // Reset lawn plants & economy
@@ -355,6 +360,7 @@ namespace PlantTouchZombie.Gameplay
                     pc.SetMapScaleMultiplier(PlantController.PoolMapLargePlantScaleMultiplier);
                 }
                 pc.SetLane(lane, water);
+                pc.FitVisualToWaterLane(laneLayout, lane, water);
                 var heroSlot = plantObj.AddComponent<SupportPlant>();
                 heroSlot.Init(SupportPlantKind.Hero, lane, 0, 0, _plantCtx);
                 heroSlot.OnDied += slot => {
@@ -492,6 +498,21 @@ namespace PlantTouchZombie.Gameplay
                 _planting.Begin(laneLayout, _plantCtx, SupportPlantCatalog.ForLevel(_currentLevel.levelNumber));
             }
             waveSpawner.StartLevel(_currentLevel, laneLayout, impZombieData, PickSymbolForZombie);
+        }
+
+        /// <summary>True if a targetable, symbol-visible zombie currently shows this symbol at the front of its chain.</summary>
+        public bool HasTargetFor(string symbolId)
+        {
+            if (!IsPlaying || waveSpawner == null || string.IsNullOrEmpty(symbolId)) return false;
+            var zs = waveSpawner.ActiveZombies;
+            for (int i = 0; i < zs.Count; i++)
+            {
+                var z = zs[i];
+                if (z == null || !z.IsTargetable) continue;
+                if (!z.IsSymbolVisible && !_symbolVisibility.IsAllHidden) continue;
+                if (z.CurrentSymbol != null && z.CurrentSymbol.id == symbolId) return true;
+            }
+            return false;
         }
 
         public void OnSymbolRecognized(string symbolId)
@@ -745,6 +766,7 @@ namespace PlantTouchZombie.Gameplay
                 bool water = GetLaneTerrain(lane) == LaneTerrain.Water;
                 plant.SlideToLane(lane, laneLayout.GetHeroY(lane, water), plan.slideDuration,
                     laneLayout.GetSortingOrderForLane(lane, 5), water);
+                plant.FitVisualToWaterLane(laneLayout, lane, water);
             }
             if (AudioManager.Instance != null) AudioManager.Instance.PlayLaneCommandSfx();
         }

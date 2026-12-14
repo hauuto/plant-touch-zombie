@@ -114,11 +114,11 @@ Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point v�
 
 | Nhóm | Mục đích | Giá trị -executeMethod | Kết quả lần chạy gần nhất |
 |---|---|---|---|
-| `AiStrokeGameplayCheck` | Replay nét vẽ và luồng nhận dạng | `PlantTouchZombie.EditorTools.AiStrokeGameplayCheck.Run` | **PASS** (AG-23, GPU D3D12, ONNX `7c1ddf...1675`, 13/15 chuẩn, `laneCmd=5`, `tapRej=True`) |
-| `AnimatedZombieGameplayCheck` | Kiểm tra 30 màn rig, `GargantuarThrow`, `HouseEntry`, `FireSplash` | `PlantTouchZombie.EditorTools.AnimatedZombieGameplayCheck.Run` | **PASS** (AG-23) |
-| `ArmorDropSelfTest` | Rớt giáp và giữ ký hiệu cho 5 loại giáp + Basic | `PlantTouchZombie.Editor.ArmorDropSelfTest.Run` | **5/5 PASS** (AG-23) |
-| `AudioSelectionSelfTest` | Chọn nhạc và âm thanh môi trường | `PlantTouchZombie.Editor.AudioSelectionSelfTest.Run` | **6/6 PASS** (AG-23) |
-| `AudioSettingsSelfTest` | Đồng bộ tắt tiếng, âm lượng PlayerPrefs, crossfade, parse `/stats`, format UI Thống kê | `PlantTouchZombie.Editor.AudioSettingsSelfTest.Run` | **8/8 PASS** (AG-24) |
+| `AiStrokeGameplayCheck` | Replay nét vẽ và luồng nhận dạng | `PlantTouchZombie.EditorTools.AiStrokeGameplayCheck.Run` | **PASS** (AG-25, GPU D3D12, ONNX `7c1ddf...1675`, 13/15 chuẩn, `laneCmd=5`, `tapRej=True`, `totalMs 120–161 ms`) |
+| `AnimatedZombieGameplayCheck` | Kiểm tra 30 màn rig, `GargantuarThrow`, `HouseEntry`, `FireSplash` | `PlantTouchZombie.EditorTools.AnimatedZombieGameplayCheck.Run` | **PASS** (AG-25) |
+| `ArmorDropSelfTest` | Rớt giáp và giữ ký hiệu cho 5 loại giáp + Basic | `PlantTouchZombie.Editor.ArmorDropSelfTest.Run` | **5/5 PASS** (AG-25) |
+| `AudioSelectionSelfTest` | Chọn nhạc và âm thanh môi trường | `PlantTouchZombie.Editor.AudioSelectionSelfTest.Run` | **6/6 PASS** (AG-25) |
+| `AudioSettingsSelfTest` | Đồng bộ tắt tiếng, âm lượng PlayerPrefs, crossfade, parse `/stats`, format UI Thống kê, Cloud status | `PlantTouchZombie.Editor.AudioSettingsSelfTest.Run` | **9/9 PASS** (AG-25) |
 | `BakedZombieIntegrationCheck` | Kiểm tra 30 màn với zombie baked và rơi đầu | `PlantTouchZombie.EditorTools.BakedZombieIntegrationCheck.Run` | **NGỪNG DÙNG** (thư mục `Assets/PvZBakedSymbols` đã gỡ ở PR #44/#47) |
 | `DeferredHitSelfTest` | Sát thương khi đạn chạm | `PlantTouchZombie.Editor.DeferredHitSelfTest.Run` | **5/5 PASS** (AG-19) |
 | `FogTargetingSelfTest` | Chặn bắn zombie ẩn ký hiệu trong sương vùng | `PlantTouchZombie.Editor.FogTargetingSelfTest.Run` | **4/4 PASS** (AG-21, sau cập nhật fixture xóa `_dazeUntil`) |
@@ -138,7 +138,8 @@ Dùng Unity 6000.5.8f1 và một bản sao project. Chạy từng entry point v�
 | `PvZBakedZombieImportCheck` | Kiểm tra asset zombie baked | `PlantTouchZombie.EditorTools.PvZBakedZombieImportCheck.Run` | **NGỪNG DÙNG** (`Assets/PvZBakedSymbols` đã gỡ) |
 | `RoofWallAndGridSelfTest` | Bám mái Map 5, leo tường Map 3/4, lưới & scale hồ | `PlantTouchZombie.Editor.RoofWallAndGridSelfTest.Run` | **4/4 PASS** (AG-19) |
 | `RunJsonSelfTest` | Payload lượt chơi và backend thử | `PlantTouchZombie.Editor.RunJsonSelfTest.Run` | NOT RUN ở AG-19 (cần backend cục bộ) |
-| `SymbolSlugMapperSelfTest` | Ánh xạ lớp nhận dạng | `PlantTouchZombie.Editor.SymbolSlugMapperSelfTest.Run` | **6/6 PASS** (AG-19) |
+| `SpeculativeRecognitionSelfTest` | Nhận dạng dự đoán trước, hủy nét 2, sương, cờ tắt, lệnh làn | `PlantTouchZombie.Editor.SpeculativeRecognitionSelfTest.Run` | **5/5 PASS** (AG-25) |
+| `SymbolSlugMapperSelfTest` | Ánh xạ lớp nhận dạng | `PlantTouchZombie.Editor.SymbolSlugMapperSelfTest.Run` | **6/6 PASS** (AG-25) |
 | `WaveGateSelfTest` | Điều kiện mở đợt zombie và tiến độ wave theo thời gian | `PlantTouchZombie.Editor.WaveGateSelfTest.Run` | **16/16 PASS** (AG-21) |
 | `ZombieFaceGameplayCheck` | Hiển thị ký hiệu mặt zombie trong gameplay | `PlantTouchZombie.EditorTools.ZombieFaceGameplayCheck.Run` | NOT RUN riêng (đã kiểm 18 zombie rig trong [AG-19](evidence/unity-verify/all_18_zombies_lineup.jpg)) |
 

@@ -210,6 +210,31 @@ namespace PlantTouchZombie.Editor
 
                 Check("C8_PlayerStatsFormattingAndRowCaps", pctZero && pctVal && nameOk && bestOk && symOk,
                     $"pctZero={pctZero}, pctVal={pctVal}, nameOk={nameOk} ({truncName}), bestOk={bestOk}, symOk={symOk}");
+
+                // C9: Cloud status state transitions (Connecting -> Online / Offline; saved PlayerId never causes false Offline)
+                string sConn = MainMenuController.FormatCloudStatus(hasClient: true, healthChecked: false, isOnline: false, playerId: "12345678-abcd");
+                string sOn = MainMenuController.FormatCloudStatus(hasClient: true, healthChecked: true, isOnline: true, playerId: "12345678-abcd");
+                string sOff = MainMenuController.FormatCloudStatus(hasClient: true, healthChecked: true, isOnline: false, playerId: "12345678-abcd");
+                var apiEvtGo = new GameObject("TestApiCloudEvt");
+                bool evtFiredOnline = false, evtFiredOffline = false;
+                try
+                {
+                    var apiEvt = apiEvtGo.AddComponent<ApiClient>();
+                    apiEvt.OnOnlineStateChanged += online => { if (online) evtFiredOnline = true; else evtFiredOffline = true; };
+                    bool initUnchecked = !apiEvt.HealthChecked && !apiEvt.IsOnline;
+                    apiEvt.SetOnlineStateForTest(true, true);
+                    apiEvt.SetOnlineStateForTest(false, true);
+                    bool c9 = initUnchecked && sConn == "Cloud: Đang kết nối..."
+                        && sOn == "Cloud Azure: Kết nối (12345678)"
+                        && sOff == "Cloud: Chế độ Offline (lưu trên máy)"
+                        && evtFiredOnline && evtFiredOffline;
+                    Check("C9_CloudStatusStateTransitions", c9,
+                        $"initUnchecked={initUnchecked}, conn=\"{sConn}\", on=\"{sOn}\", off=\"{sOff}\", evtOn={evtFiredOnline}, evtOff={evtFiredOffline}");
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(apiEvtGo);
+                }
             }
             finally
             {

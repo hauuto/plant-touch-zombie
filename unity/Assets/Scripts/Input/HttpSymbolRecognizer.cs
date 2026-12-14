@@ -74,12 +74,16 @@ namespace PlantTouchZombie.Input
                         yield break;
                     }
 
+                    string diagnostics = Debug.isDebugBuild
+                        ? RecognitionDiagnostics.TopThree(resp.top.Length, i => resp.top[i]?.prob ?? float.NaN, i => resp.top[i]?.cls)
+                        : null;
                     if (resp.rejected)
                     {
                         onResult?.Invoke(new RecognitionResult
                         {
                             symbolId = SymbolSlugMapper.ToCanonicalId(resp.top[0].cls),
                             confidence = resp.top[0].prob,
+                            diagnosticTopThree = diagnostics,
                             isValid = false,
                             rejectReason = resp.reason
                         });
@@ -90,6 +94,7 @@ namespace PlantTouchZombie.Input
                     {
                         symbolId = SymbolSlugMapper.ToCanonicalId(resp.top[0].cls),
                         confidence = resp.top[0].prob,
+                        diagnosticTopThree = diagnostics,
                         isValid = true
                     });
                 }

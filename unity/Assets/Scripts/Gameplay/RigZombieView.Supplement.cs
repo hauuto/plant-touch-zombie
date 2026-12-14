@@ -219,7 +219,7 @@ namespace PlantTouchZombie.Gameplay
 
             int index = (int)frame;
             float blend = frame-index;
-            Color color = dead ? Color.white : Body.color;
+            Color color = dead ? Color.white : PoseTint;
             color.a = 1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.33f,2.02f,age));
             int skin = StateName == "damage1" ? 1 : StateName == "damage2" ? 2 : 0;
             for (int i=0;i<parts.Length;i++)

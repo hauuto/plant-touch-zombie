@@ -1,35 +1,82 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace PlantTouchZombie.Gameplay
 {
     // Created on the first slow. Repeated hits reuse the same flakes and mist.
+    [DefaultExecutionOrder(60)]
     internal sealed class ZombieFrost : MonoBehaviour
     {
         const int Flakes = 8;
         const float Thaw = .3f;
         static Sprite snow, fog;
-        readonly SpriteRenderer[] particles = new SpriteRenderer[Flakes + 3];
+        readonly SpriteRenderer[] particles = new SpriteRenderer[Flakes + 5];
+        readonly List<Renderer> ownerRenderers = new();
+        SortingGroup effectsGroup;
+        internal int RendererCount { get; private set; }
+        internal int MaxOrder { get; private set; }
         ZombieController owner;
         float phase, remaining, size;
 
-        internal static ZombieFrost Create(ZombieController target, int order)
+        internal static ZombieFrost Create(ZombieController target)
         {
             var fx = new GameObject("Frost").AddComponent<ZombieFrost>();
             fx.transform.SetParent(target.transform, false);
             fx.owner = target;
+            fx.effectsGroup = fx.gameObject.AddComponent<SortingGroup>();
             fx.phase = target.TraceId * .137f;
             fx.size = target.IsBoss ? 1.55f : 1f;
             if (!snow) snow = MakeSprite(true);
             if (!fog) fog = MakeSprite(false);
             for (int i = 0; i < fx.particles.Length; i++)
             {
-                var r = new GameObject(i < Flakes ? "Snow" : "Mist").AddComponent<SpriteRenderer>();
+                var r = new GameObject(i < Flakes ? "Snow" : i < Flakes + 3 ? "Mist" : "Ice Glow").AddComponent<SpriteRenderer>();
                 r.transform.SetParent(fx.transform, false);
                 r.sprite = i < Flakes ? snow : fog;
-                r.sortingOrder = order;
                 fx.particles[i] = r;
             }
+            fx.RefreshSorting();
             return fx;
+        }
+
+        void RefreshSorting()
+        {
+            owner.GetComponentsInChildren(true, ownerRenderers);
+            int maxOrder = int.MinValue;
+            int groupOrder = int.MinValue;
+            int highestLayerValue = int.MinValue;
+            int layer = 0;
+            int count = 0;
+            foreach (var renderer in ownerRenderers)
+            {
+                if (!renderer || renderer.transform.IsChildOf(transform)) continue;
+                count++;
+                maxOrder = Mathf.Max(maxOrder, renderer.sortingOrder);
+                int order = renderer.sortingOrder;
+                int layerId = renderer.sortingLayerID;
+                // A rig's internal orders are local to its SortingGroup. Keep the overlay in
+                // the owner's lane instead of treating those orders as scene-wide orders.
+                for (var parent = renderer.transform; parent && parent != owner.transform; parent = parent.parent)
+                {
+                    if (!parent.TryGetComponent<SortingGroup>(out var group) || !group.enabled) continue;
+                    order = group.sortingOrder;
+                    layerId = group.sortingLayerID;
+                }
+                int layerValue = SortingLayer.GetLayerValueFromID(layerId);
+                if (layerValue > highestLayerValue)
+                {
+                    highestLayerValue = layerValue;
+                    layer = layerId;
+                    groupOrder = order;
+                }
+                else if (layerValue == highestLayerValue) groupOrder = Mathf.Max(groupOrder, order);
+            }
+            RendererCount = count;
+            MaxOrder = count == 0 ? 0 : maxOrder;
+            effectsGroup.sortingLayerID = layer;
+            effectsGroup.sortingOrder = count == 0 ? 1 : groupOrder + 1;
+            foreach (var particle in particles) particle.sortingOrder = MaxOrder + 1;
         }
 
         internal void Refresh()
@@ -51,12 +98,22 @@ namespace PlantTouchZombie.Gameplay
 
         void LateUpdate()
         {
+            RefreshSorting();
             phase += Time.deltaTime;
             for (int i = 0; i < particles.Length; i++)
             {
                 var r = particles[i];
-                r.enabled = !owner.IsSubmerged;
+                bool glow = i >= Flakes + 3;
+                r.enabled = !owner.IsSubmerged || glow;
                 if (!r.enabled) continue;
+                if (glow)
+                {
+                    // Two low side glows leave the sign and the centre of the face clear.
+                    r.transform.localPosition = new Vector3((i % 2 == 0 ? -.48f : .48f) * size, .42f * size);
+                    r.transform.localScale = new Vector3(.55f, .85f, 1f) * size;
+                    r.color = new Color(.24f, .75f, 1f, .36f * Mathf.Clamp01(remaining / Thaw));
+                    continue;
+                }
                 bool flake = i < Flakes;
                 float t = Mathf.Repeat(phase * (flake ? .74f : 1.1f) + i * .371f, 1f);
                 float alpha = Mathf.Sin(Mathf.PI * t) * Mathf.Clamp01(remaining / Thaw);

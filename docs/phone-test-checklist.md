@@ -1,6 +1,6 @@
 # Checklist kiểm thử trên điện thoại Android (dành cho Khôi)
 
-Dùng checklist này cho bản APK build từ vòng **AG-24** (`plant-touch-zombie-2026-12-14-ag24.apk`, nhánh `antigravity/ag24-stats-ui`).
+Dùng checklist này cho bản APK build từ vòng **AG-28** (`plant-touch-zombie-2026-12-14-ag28.apk`, nhánh `antigravity/ag28-pool-visual`, sửa hiển thị cây làn nước gọn trong 1 lá sen, hạ zombie làn 4 và hoàn thiện nút làn/camera/cloud/audio).
 
 ## 0. Chuẩn bị trước khi test
 - [ ] Cài đặt APK lên điện thoại Android (ghi lại: Mẫu máy, phiên bản Android, RAM, tần số quét màn hình).
@@ -35,12 +35,31 @@ Vẽ từng ký hiệu 3 lần trên màn có **Nấm thẳng / Nấm cầu** (v
 - [ ] **Thanh trượt & lưu trạng thái**: Mở `CÀI ĐẶT` (cả ở Menu và trong màn `1-2`), kéo `Nhạc nền` và `Hiệu ứng`, nghe thấy âm lượng đổi ngay; tắt hẳn app rồi mở lại, xác nhận mức âm lượng và trạng thái tắt tiếng vẫn giữ nguyên; đóng `CÀI ĐẶT` trong màn chơi phải tiếp tục chơi & vẽ bắn được ngay.
 - [ ] **Màn Thống kê (Online / Offline)**: Bấm `THỐNG KÊ` ở Menu khi có mạng → thấy số lượt, tỉ lệ thắng, độ chính xác nét, zombie đã hạ, điểm cao nhất và 5 ký hiệu thấp nhất; tắt mạng mở lại `THỐNG KÊ` → thấy thông báo offline + dữ liệu sao/màn trên máy, nút `ĐÓNG` hoạt động bình thường.
 
-## 4. Kiểm tra đồng bộ server Azure
+## 4. Kiểm tra 3 bản sửa lỗi điện thoại thật (AG-25)
+- [ ] **Trạng thái Cloud khi mở app lần 2**: Tắt hẳn app rồi mở lại khi có mạng → dòng góc trái dưới chuyển từ `Cloud: Đang kết nối...` sang `Cloud Azure: Kết nối (...)`, KHÔNG bị kẹt `Offline`. Tắt mạng → hiện `Offline`; bật mạng lại và đứng yên ở Menu ~15 giây → tự chuyển lại `Kết nối`.
+- [ ] **Mép trái màn hình trên máy màn hình dài**: Mở Menu chính, màn `1-1` và `5-1` → kiểm tra 4 cạnh (đặc biệt mép trái) phủ kín nền, không lộ dải tối/skybox; cây, 5 làn và nút trên cùng không bị cắt.
+- [ ] **Độ trễ bắn sau khi nhấc tay**: Vẽ ký hiệu 1 nét (như `circle`, `V`, `triangle`) trúng zombie đang hiện → cây bắn gần như ngay sau khi nhấc tay; vẽ ký hiệu 2 nét (`E`, `star`, số `4`/`5`) → nét 1 không làm bắn sớm hoặc hỏng nét 2; (tùy chọn) ghi dòng `[Sentis] ...ms over N frames` và `backend=...` từ `adb logcat`.
+
+## 5. Kiểm tra 5 tính năng mới từ nhánh `vyx` (mới ở AG-26)
+- [ ] **Hướng dẫn Dưa Hấu màn 3-1**: Vào màn `3-1`, xác nhận hiện bảng hướng dẫn **Dưa Hấu** (không bị cắt chữ trên màn hình dài), bấm **Bắt đầu chơi** đóng gọn và vẽ ký hiệu bắn bình thường.
+- [ ] **Chết trong hồ nước (màn 3-2)**: Hạ `DuckyTube` khi đang bơi trong hồ nước → có hiệu ứng bắn nước, chìm gọn xuống mặt nước, không kẹt sprite trên sân.
+- [ ] **Hiệu ứng đóng băng Đậu băng (`ZombieFrost`)**: Dùng Đậu băng hạ 1 zombie khi có zombie khác đứng gần → zombie kế bên phủ xanh, có tuyết rơi & sương dưới chân, sau vài giây tan băng trở lại bình thường; hạ zombie khi đang đóng băng không văng lỗi hay sót tuyết.
+- [ ] **Đạn lửa lan (`FirePeashooter`)**: Chơi màn có Đậu lửa (ví dụ `5-5`) khi zombie đi gần nhau → nổ lửa cam/vàng rõ và gây sát thương lan cho zombie kế bên.
+- [ ] **Căn đầu Zombie Football**: Quan sát Zombie Football khi chạy và khi trúng đạn → ký hiệu nằm gọn trong khung mũ đỏ, khi bị bắn đầu tách rơi đúng vị trí.
+
+## 6. Kiểm tra hiệu chỉnh AG-27 + gộp Codex (mới ở AG-27)
+- [ ] **Viền trái trên điện thoại màn hình dài (2.222:1 / ~20:9)**: Vào màn `1-1`, `3-1`, `4-1`, `5-1` (kể cả lúc intro pan) → kiểm tra cực trái không còn dải 15–20 px bị kéo giãn hay hở viền; (tùy chọn) lấy dòng log `[Camera]` từ `adb logcat -s Unity` để gửi lại.
+- [ ] **Hồ bơi (màn 3-1, 3-2, 4-1)**: Vịt (`DuckyTube`) bơi trọn trong băng nước (không đè viền đá trên); **Dưa Hấu (`3-1`, `3-2`) và Nấm Cầu (`4-1`) nằm gọn hoàn toàn trong đúng 1 lá sen** (không trông như 2 cây, không đè ra ngoài viền đá trái của hồ); **zombie làn 4** đứng trọn trên hàng cỏ dưới hồ, thân không đè sâu lên nước và chân không bị cắt ở đáy màn hình.
+- [ ] **Nóc nhà (màn 5-1, 5-5)**: Cả 5 hàng ngói đều có làn zombie đi bám sát đáy ngói (hàng ngói dưới cùng không còn bỏ trống).
+- [ ] **Hiệu ứng băng trên Rig zombie**: Dùng Đậu băng ở màn hồ (`3-2`) → `DuckyTube` / `Football` (dạng Rig) phủ xanh rõ kèm bông tuyết và sương dưới chân.
+- [ ] **5 nút chọn làn ở màn có nấm (`2-1`, `4-1`)**: Hiện đủ 5 nút `1..5` dọc mép trái khi đang chơi (ẩn khi tạm dừng hoặc màn không có nấm); bấm từng nút di chuyển cây Nấm sang đúng làn tương ứng.
+
+## 7. Kiểm tra đồng bộ server Azure
 - [ ] Chơi xong ít nhất 1 lượt thắng và 1 lượt thua.
 - [ ] Nhờ Hậu chạy kiểm tra `/stats/overview` trên Azure VM để xác nhận `runs`, `wins`, và thống kê ký hiệu (`symbols`) đã tăng đúng số lượt vừa chơi.
 - [ ] *(Lưu ý bảo mật)*: Bản APK thử nghiệm có nhúng `api_config.json`, **chỉ chia sẻ nội bộ trong nhóm (gửi riêng cho Khôi)**, tuyệt đối không đăng lên GitHub hay nhóm chung.
 
-## 5. Cách báo kết quả
+## 8. Cách báo kết quả
 
 Khi gặp lỗi hoặc sau khi test xong từng phần, gửi lại theo mẫu ngắn sau:
 

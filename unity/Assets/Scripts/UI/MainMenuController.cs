@@ -36,6 +36,8 @@ namespace PlantTouchZombie.UI
         private PlayerStatsPopup _statsPopup;
         private Button _settingsButton;
         private Button _statsButton;
+        private Coroutine _offlineRetryRoutine;
+        private bool _progressFetchedWhileOnline;
         private int _selectedMap = 1;
         private readonly List<Button> _mapButtons = new List<Button>();
         private LevelCatalog _catalog;
@@ -196,37 +198,100 @@ namespace PlantTouchZombie.UI
 
         private void RefreshCloudAndLevels()
         {
+            RefreshMapButtons();
+            RefreshLevelCards();
+
             if (ApiClient.Instance != null)
             {
-                ApiClient.Instance.FetchProgress(_ =>
+                ApiClient.Instance.OnOnlineStateChanged -= HandleOnlineStateChanged;
+                ApiClient.Instance.OnOnlineStateChanged += HandleOnlineStateChanged;
+                UpdateCloudStatus();
+                ApiClient.Instance.CheckHealthIfStale(10f);
+                if (ApiClient.Instance.HealthChecked && ApiClient.Instance.IsOnline)
                 {
-                    UpdateCloudStatus();
-                    RefreshMapButtons();
-                    RefreshLevelCards();
-                });
+                    FetchOnlineProgressOnce();
+                }
+                else if (ApiClient.Instance.HealthChecked && !ApiClient.Instance.IsOnline)
+                {
+                    StartOfflineRetryLoop();
+                }
             }
             else
             {
                 UpdateCloudStatus();
+            }
+        }
+
+        private void HandleOnlineStateChanged(bool isOnline)
+        {
+            UpdateCloudStatus();
+            if (isOnline)
+            {
+                StopOfflineRetryLoop();
+                FetchOnlineProgressOnce();
+            }
+            else
+            {
+                StartOfflineRetryLoop();
+            }
+        }
+
+        private void FetchOnlineProgressOnce()
+        {
+            if (_progressFetchedWhileOnline || ApiClient.Instance == null) return;
+            _progressFetchedWhileOnline = true;
+            ApiClient.Instance.FetchProgress(_ =>
+            {
                 RefreshMapButtons();
                 RefreshLevelCards();
+            });
+        }
+
+        private void StartOfflineRetryLoop()
+        {
+            if (_offlineRetryRoutine != null || !gameObject.activeInHierarchy) return;
+            _offlineRetryRoutine = StartCoroutine(OfflineHealthRetryCoroutine());
+        }
+
+        private void StopOfflineRetryLoop()
+        {
+            if (_offlineRetryRoutine != null)
+            {
+                StopCoroutine(_offlineRetryRoutine);
+                _offlineRetryRoutine = null;
             }
+        }
+
+        private System.Collections.IEnumerator OfflineHealthRetryCoroutine()
+        {
+            while (gameObject.activeInHierarchy)
+            {
+                yield return new WaitForSecondsRealtime(30f);
+                if (ApiClient.Instance == null || ApiClient.Instance.IsOnline) break;
+                ApiClient.Instance.CheckHealthIfStale(0f);
+            }
+            _offlineRetryRoutine = null;
+        }
+
+        public static string FormatCloudStatus(bool hasClient, bool healthChecked, bool isOnline, string playerId)
+        {
+            if (!hasClient) return "Cloud: Chế độ Offline (lưu trên máy)";
+            if (!healthChecked) return "Cloud: Đang kết nối...";
+            if (isOnline)
+            {
+                string shortId = !string.IsNullOrEmpty(playerId) && playerId.Length >= 8
+                    ? playerId.Substring(0, 8)
+                    : "OK";
+                return "Cloud Azure: Kết nối (" + shortId + ")";
+            }
+            return "Cloud: Chế độ Offline (lưu trên máy)";
         }
 
         private void UpdateCloudStatus()
         {
             if (cloudStatusText == null) return;
-            if (ApiClient.Instance != null && ApiClient.Instance.IsOnline)
-            {
-                string shortId = !string.IsNullOrEmpty(ApiClient.Instance.PlayerId) && ApiClient.Instance.PlayerId.Length >= 8
-                    ? ApiClient.Instance.PlayerId.Substring(0, 8)
-                    : "OK";
-                cloudStatusText.text = "Cloud Azure: Kết nối (" + shortId + ")";
-            }
-            else
-            {
-                cloudStatusText.text = "Cloud: Chế độ Offline (lưu trên máy)";
-            }
+            var api = ApiClient.Instance;
+            cloudStatusText.text = FormatCloudStatus(api != null, api != null && api.HealthChecked, api != null && api.IsOnline, api != null ? api.PlayerId : null);
         }
 
         private void RefreshLevelCards()
@@ -307,6 +372,11 @@ namespace PlantTouchZombie.UI
         private void OnDestroy()
         {
             GameAudioSettings.Changed -= RefreshMuteLabel;
+            StopOfflineRetryLoop();
+            if (ApiClient.Instance != null)
+            {
+                ApiClient.Instance.OnOnlineStateChanged -= HandleOnlineStateChanged;
+            }
         }
 
         private void BuildSettingsAndStatsUi()

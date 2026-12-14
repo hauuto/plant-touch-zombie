@@ -175,7 +175,8 @@ namespace PlantTouchZombie.EditorTools
                     (p,z,d) => { impacts++; impact.Invoke(game,new object[]{p,z,d}); });
                 for (int i=0;i<36;i++)
                 {
-                    Require(raft && raft.gameObject.activeInHierarchy && Mathf.Abs(raft.position.y + 1.06f) < .08f,
+                    float expectedRaftY = game.laneLayout.GetHeroY(3, true) - 0.02f;
+                    Require(raft && raft.gameObject.activeInHierarchy && Mathf.Abs(raft.position.y - expectedRaftY) < .08f,
                         "Lower lily pad left the water during throw");
                     Capture($"cabbage/{i:D3}.png");
                     if (i == 3) Require(loaded.parent && victim.CurrentHp==3,"Cabbage left early");
@@ -409,8 +410,12 @@ namespace PlantTouchZombie.EditorTools
                             Mathf.Abs(hero.transform.position.y - game.laneLayout.GetLaneY(row)) < .01f, "Return to grass");
                     else
                     {
+                        float expectedPadY = game.laneLayout.GetHeroY(row, true) - 0.02f;
                         Require(pad && pad.activeInHierarchy && Mathf.Abs(hero.transform.position.y - pad.transform.position.y) < .05f &&
-                            Mathf.Abs(pad.transform.position.y - (row == 2 ? -.31f : -1.06f)) < .08f, "Pool placement " + index + "/" + row);
+                            Mathf.Abs(hero.transform.position.x - pad.transform.position.x) <= .05f &&
+                            Mathf.Abs(pad.transform.position.y - expectedPadY) < .06f &&
+                            pad.transform.position.y > LaneLayout.PoolWaterWorldMinY &&
+                            pad.transform.position.y < LaneLayout.PoolWaterWorldMaxY, "Pool placement " + index + "/" + row);
                         Capture($"lily-{index}-{row}.png");
                     }
                 }

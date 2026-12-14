@@ -10,22 +10,24 @@ namespace PlantTouchZombie.Gameplay
         public static readonly float[] StandardLaneFeetY = { 1.35f, 0.35f, -0.65f, -1.65f, -2.65f };
 
         /// <summary>
-        /// Pool-calibrated 5-lane feet Y for Maps 3 and 4 (6-row PvZ pool image 1400x600 @ 100 PPU):
-        /// Water rectangle sits at y_px=285..444 -> world Y in [-1.44, +0.15].
-        /// Row 0 grass [1.10..2.05]->1.35, Row 1 grass [0.15..1.10]->0.46 (off stone rim),
-        /// Row 2 water [-0.64..0.15]->-0.42, Row 3 water [-1.44..-0.64]->-1.22 (0.80 spacing),
-        /// Row 4 grass [-2.22..-1.44]->-2.05 (Row 5 [-3.00..-2.22] unmapped in 5-lane mode).
+        /// Pool-calibrated 5-lane feet Y for Maps 3 and 4 (1400x600 @ 100 PPU, map3_pool_day / map4_pool_night):
+        /// Measured water rectangle sits at y_px=299..463 -> world Y in [-1.63, -0.01] (0.81 wu per water lane).
+        /// Row 0 grass [1.37..2.36]->1.50, Row 1 grass [0.37..1.37]->0.55 (0.19 wu above top stone rim [0.02..0.36]),
+        /// Row 2 water [-0.82..-0.01]->-0.72 (keeps DuckyTube ring fully inside water),
+        /// Row 3 water [-1.63..-0.82]->-1.47 (0.75 spacing, fully inside lower water band),
+        /// Row 4 grass [-2.97..-1.69]->-2.50 (minimizes torso overlap on water and stays >=0.35 above 2.222:1 camera bottom).
         /// </summary>
-        public static readonly float[] PoolMapLaneFeetY = { 1.35f, 0.46f, -0.42f, -1.22f, -2.05f };
+        public static readonly float[] PoolMapLaneFeetY = { 1.50f, 0.55f, -0.70f, -1.50f, -2.50f };
 
         /// <summary>
-        /// Roof-calibrated 5-lane feet Y at col 0 (x=-4.05) for Map 5 (03_Roof_Day.jpg 1400x600 @ 100 PPU).
+        /// Roof-calibrated 5-lane feet Y at col 0 (x=-4.05) for Map 5 (03_Roof_Day / 04_Roof_Night 1400x600 @ 100 PPU).
+        /// Tile bottoms at col 0 measure ~{0.27, -0.55, -1.37, -2.19, -2.95}; feet sit ~0.18..0.24 above each seam.
         /// Use GetLaneFeetY(lane, worldX) for X-dependent roof slope elevation across the roof surface.
         /// </summary>
-        public static readonly float[] RoofMapLaneFeetY = { 0.75f, -0.05f, -0.85f, -1.65f, -2.45f };
+        public static readonly float[] RoofMapLaneFeetY = { 0.50f, -0.30f, -1.10f, -1.90f, -2.70f };
 
-        public const float PoolWaterWorldMinY = -1.44f;
-        public const float PoolWaterWorldMaxY = 0.15f;
+        public const float PoolWaterWorldMinY = -1.63f;
+        public const float PoolWaterWorldMaxY = -0.01f;
 
         public int ActiveMapIndex { get; private set; } = 1;
 
@@ -35,7 +37,7 @@ namespace PlantTouchZombie.Gameplay
 
         /// <summary>
         /// Smooth elevation offset (world Y) along Map 5's pitched roof surface relative to col 0 (x = -4.05):
-        /// rises +0.90 wu from col 0 (-4.05) to the roof ridge (+0.35..+2.35), then dips gently to +0.65 wu at spawn (+3.95).
+        /// rises +0.95 wu from col 0 (-4.05) to the roof ridge (+0.35..+2.35), then dips gently to +0.65 wu at spawn (+3.95).
         /// </summary>
         public static float GetRoofElevationOffset(float worldX)
         {
@@ -43,13 +45,13 @@ namespace PlantTouchZombie.Gameplay
             if (worldX <= 0.35f)
             {
                 float t = Mathf.InverseLerp(-4.05f, 0.35f, worldX);
-                return Mathf.Lerp(0f, 0.90f, t);
+                return Mathf.Lerp(0f, 0.95f, t);
             }
-            if (worldX <= 2.35f) return 0.90f;
+            if (worldX <= 2.35f) return 0.95f;
             if (worldX <= 3.95f)
             {
                 float t = Mathf.InverseLerp(2.35f, 3.95f, worldX);
-                return Mathf.Lerp(0.90f, 0.65f, t);
+                return Mathf.Lerp(0.95f, 0.65f, t);
             }
             return 0.65f;
         }
@@ -87,15 +89,24 @@ namespace PlantTouchZombie.Gameplay
         internal readonly PoolLilyPad[] Pads = new PoolLilyPad[LaneCount];
         public float poolRightX = 2.58f;
 
+
         // Authored shark poses extend farther behind the rider (tail) than in front (splash).
         public float SharkCenterX(float x, float scale) =>
             Mathf.Clamp(x, poolLeftX + 1.55f * scale, poolRightX - 1.68f * scale);
-        // The lily pad pivots at its centre. Split the visible water (rows 294..443)
-        // into two equal lanes instead of anchoring the pad at lawn foot height.
+
+        // The lily pad pivots at its centre. Split the measured water band [PoolWaterWorldMaxY..PoolWaterWorldMinY]
+        // into two equal lanes so pads and water-lane plants sit at the exact centre of water rows 2 and 3.
         public float GetHeroY(int lane, bool water)
         {
             if (!water || (lane != 2 && lane != 3)) return GetLaneFeetY(lane, plantX);
-            return Mathf.Lerp(0.06f, -1.43f, lane == 2 ? 0.25f : 0.75f);
+            return Mathf.Lerp(PoolWaterWorldMaxY, PoolWaterWorldMinY, lane == 2 ? 0.25f : 0.75f);
+        }
+
+        public static void GetWaterLaneBoundsY(int lane, out float minY, out float maxY)
+        {
+            float midY = (PoolWaterWorldMinY + PoolWaterWorldMaxY) * 0.5f;
+            if (lane == 2) { minY = midY; maxY = PoolWaterWorldMaxY; }
+            else { minY = PoolWaterWorldMinY; maxY = midY; }
         }
 
         [Header("Baseline Speed (Design: x1.0 pace across 60% playable lawn)")]
