@@ -20,12 +20,19 @@ namespace PlantTouchZombie.Gameplay
         [Header("Vertical Framing")]
         [Tooltip("Minimum ortho size so all 5 lanes (top lane zombie + symbol badge down to bottom lane feet) fit.")]
         public float minFrameSize = 2.95f;
-        [Header("Background World Bounds (1400x600 @ 100 PPU)")]
+
+        [Header("Background World Bounds (fallback when no SpriteRenderer is bound)")]
         public float backgroundMinX = -7.0f;
         public float backgroundMaxX = 7.0f;
         public float backgroundMinY = -3.0f;
         [Tooltip("World Y of the background's top edge. Camera is pushed up until its top touches this, revealing the top lane.")]
         public float backgroundTopY = 3.0f;
+
+        [Header("Edge Safety Margin & Defensive Fill")]
+        [Tooltip("Minimum inset from each background edge (world units) so phone rounding/cutouts never expose void.")]
+        public float edgeMargin = 0.15f;
+        [Tooltip("Optional explicit background SpriteRenderer; auto-bound from GameManager at runtime.")]
+        public SpriteRenderer backgroundRenderer;
 
         [Header("PvZ Intro Camera Pan")]
         public float introStartX = 2.45f;
@@ -33,6 +40,10 @@ namespace PlantTouchZombie.Gameplay
         public float introPanSeconds = 1.05f;
 
         public Vector3 BasePosition => new Vector3(_currentCenterX, _centerY, -10f);
+        public float EffectiveMinX => backgroundMinX + Mathf.Max(0f, edgeMargin);
+        public float EffectiveMaxX => backgroundMaxX - Mathf.Max(0f, edgeMargin);
+        public float EffectiveMinY => backgroundMinY + Mathf.Max(0f, edgeMargin);
+        public float EffectiveMaxY => backgroundTopY - Mathf.Max(0f, edgeMargin);
 
         private Camera _cam;
         private int _lastW;
@@ -40,13 +51,23 @@ namespace PlantTouchZombie.Gameplay
         private float _currentCenterX;
         private float _centerY;
         private Coroutine _panRoutine;
+        private Sprite _lastFillSprite;
+        private GameObject _edgeFillGroup;
+        private bool _loggedDiagnostic;
 
         private void Awake()
         {
             _cam = GetComponent<Camera>();
             _cam.orthographic = true;
             _currentCenterX = playableCenter.x;
+            TryAutoBindBackground();
             ApplyFit();
+        }
+
+        private void Start()
+        {
+            TryAutoBindBackground();
+            LogDiagnosticOnce();
         }
 
         private void Update()
@@ -55,6 +76,48 @@ namespace PlantTouchZombie.Gameplay
             {
                 ApplyFit();
             }
+        }
+
+        private void TryAutoBindBackground()
+        {
+            if (backgroundRenderer == null)
+            {
+                var gm = FindAnyObjectByType<GameManager>();
+                if (gm != null && gm.backgroundRenderer != null)
+                    backgroundRenderer = gm.backgroundRenderer;
+            }
+            if (backgroundRenderer != null && backgroundRenderer.sprite != null)
+            {
+                BindBackground(backgroundRenderer);
+            }
+        }
+
+        /// <summary>
+        /// Syncs camera clamping bounds to the active background SpriteRenderer's real world bounds,
+        /// rebuilds defensive edge-fill sprites behind the background, and sets Camera.backgroundColor
+        /// to the average border color.
+        /// </summary>
+        public void BindBackground(SpriteRenderer bg)
+        {
+            backgroundRenderer = bg;
+            if (bg != null && bg.sprite != null)
+            {
+                Bounds b = bg.bounds;
+                if (b.size.x > 0.1f && b.size.y > 0.1f)
+                {
+                    backgroundMinX = b.min.x;
+                    backgroundMaxX = b.max.x;
+                    backgroundMinY = b.min.y;
+                    backgroundTopY = b.max.y;
+                }
+                if (Application.isPlaying && bg.sprite != _lastFillSprite)
+                {
+                    _lastFillSprite = bg.sprite;
+                    BuildDefensiveEdgeFill(bg);
+                }
+            }
+            ApplyFit();
+            LogDiagnosticOnce();
         }
 
         public void ApplyFit()
@@ -70,35 +133,48 @@ namespace PlantTouchZombie.Gameplay
             if (_cam == null) _cam = GetComponent<Camera>();
             float safeAspect = Mathf.Max(0.5f, aspect);
 
-            float bgHalfW = Mathf.Max(1f, (backgroundMaxX - backgroundMinX) * 0.5f);
-            float bgHalfH = Mathf.Max(1f, (backgroundTopY - backgroundMinY) * 0.5f);
+            float margin = Mathf.Max(0f, edgeMargin);
+            float effMinX = backgroundMinX + margin;
+            float effMaxX = backgroundMaxX - margin;
+            float effMinY = backgroundMinY + margin;
+            float effMaxY = backgroundTopY - margin;
+
+            // Fall back cleanly if someone sets an oversized margin on a tiny synthetic test bound.
+            if (effMaxX <= effMinX + 0.5f) { effMinX = backgroundMinX; effMaxX = backgroundMaxX; }
+            if (effMaxY <= effMinY + 0.5f) { effMinY = backgroundMinY; effMaxY = backgroundTopY; }
+
+            float bgHalfW = Mathf.Max(0.5f, (effMaxX - effMinX) * 0.5f);
+            float bgHalfH = Mathf.Max(0.5f, (effMaxY - effMinY) * 0.5f);
             float maxSafeWidthSize = bgHalfW / safeAspect;
             float maxSafeSize = Mathf.Min(bgHalfH, maxSafeWidthSize);
 
-            // Frame ~60% of map width cleanly on mobile Landscape, never exceeding background bounds on either axis.
+            // Frame ~60% of map width cleanly on mobile Landscape, zooming in gently if needed to keep >= edgeMargin on all 4 sides.
             float halfW = playableWorldWidth * 0.5f;
             float sizeByWidth = halfW / safeAspect;
             float desiredSize = Mathf.Max(Mathf.Min(targetWorldHeight * 0.5f, sizeByWidth), minFrameSize);
-            _cam.orthographicSize = Mathf.Min(Mathf.Clamp(desiredSize, 2.0f, bgHalfH), maxSafeSize);
+            _cam.orthographicSize = Mathf.Min(Mathf.Clamp(desiredSize, 1.5f, bgHalfH), maxSafeSize);
 
             float camHalfW = _cam.orthographicSize * safeAspect;
             _currentCenterX = ClampCenterX(playableCenter.x, camHalfW);
 
-            // Raise the view so its top edge sits at the background top while staying strictly within vertical bounds.
-            float desiredY = Mathf.Max(playableCenter.y, backgroundTopY - _cam.orthographicSize);
-            float minY = backgroundMinY + _cam.orthographicSize;
-            float maxY = backgroundTopY - _cam.orthographicSize;
-            _centerY = (minY <= maxY) ? Mathf.Clamp(desiredY, minY, maxY) : (backgroundMinY + backgroundTopY) * 0.5f;
+            // Raise the view so its top edge sits at effMaxY while staying strictly within vertical safe bounds.
+            float desiredY = Mathf.Max(playableCenter.y, effMaxY - _cam.orthographicSize);
+            float minY = effMinY + _cam.orthographicSize;
+            float maxY = effMaxY - _cam.orthographicSize;
+            _centerY = (minY <= maxY) ? Mathf.Clamp(desiredY, minY, maxY) : (effMinY + effMaxY) * 0.5f;
 
             transform.position = BasePosition;
         }
 
         private float ClampCenterX(float desiredX, float camHalfW)
         {
-            float minX = backgroundMinX + camHalfW;
-            float maxX = backgroundMaxX - camHalfW;
+            float effMinX = EffectiveMinX;
+            float effMaxX = EffectiveMaxX;
+            if (effMaxX <= effMinX + 0.5f) { effMinX = backgroundMinX; effMaxX = backgroundMaxX; }
+            float minX = effMinX + camHalfW;
+            float maxX = effMaxX - camHalfW;
             if (minX <= maxX) return Mathf.Clamp(desiredX, minX, maxX);
-            return (backgroundMinX + backgroundMaxX) * 0.5f;
+            return (effMinX + effMaxX) * 0.5f;
         }
 
         public void PlayIntroPan(Action onComplete)
@@ -109,7 +185,7 @@ namespace PlantTouchZombie.Gameplay
 
         private IEnumerator IntroPanCoroutine(Action onComplete)
         {
-            // Clamp both startX and endX so neither edge of the 14-unit background ever exposes void.
+            // Clamp both startX and endX with edgeMargin so neither edge ever exposes void during or after intro pan.
             float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
             float camHalfW = _cam.orthographicSize * aspect;
             float endX = ClampCenterX(playableCenter.x, camHalfW);
@@ -133,6 +209,150 @@ namespace PlantTouchZombie.Gameplay
             transform.position = BasePosition;
             _panRoutine = null;
             onComplete?.Invoke();
+        }
+
+        private void LogDiagnosticOnce()
+        {
+            if (_loggedDiagnostic || !Application.isPlaying || _cam == null) return;
+            _loggedDiagnostic = true;
+            float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            float halfH = _cam.orthographicSize;
+            float halfW = halfH * aspect;
+            Rect sa = Screen.safeArea;
+            int cutouts = Screen.cutouts != null ? Screen.cutouts.Length : 0;
+            Debug.Log(
+                $"[Camera] screen={Screen.width}x{Screen.height} safeArea=({sa.x:F0},{sa.y:F0},{sa.width:F0},{sa.height:F0}) " +
+                $"cutouts={cutouts} aspect={aspect:F4} ortho={halfH:F3} center=({_currentCenterX:F3},{_centerY:F3}) " +
+                $"view=[{_currentCenterX - halfW:F3},{_currentCenterX + halfW:F3},{_centerY - halfH:F3},{_centerY + halfH:F3}] " +
+                $"bg=[{backgroundMinX:F3},{backgroundMaxX:F3},{backgroundMinY:F3},{backgroundTopY:F3}] " +
+                $"margin={edgeMargin:F2} bgRenderer={(backgroundRenderer != null && backgroundRenderer.sprite != null ? backgroundRenderer.sprite.name : "fallback")}");
+        }
+
+        private void BuildDefensiveEdgeFill(SpriteRenderer bg)
+        {
+            if (bg == null || bg.sprite == null || bg.sprite.texture == null) return;
+            if (_edgeFillGroup != null) Destroy(_edgeFillGroup);
+
+            _edgeFillGroup = new GameObject("_DefensiveEdgeFill");
+            _edgeFillGroup.hideFlags = HideFlags.DontSave;
+            _edgeFillGroup.transform.SetParent(bg.transform, false);
+
+            Texture2D src = bg.sprite.texture;
+            Texture2D readable = CopyReadableDownsampled(src, 64, 64);
+            if (readable == null) return;
+
+            try
+            {
+                int w = readable.width;
+                int h = readable.height;
+                Color[] leftCol = new Color[h];
+                Color[] rightCol = new Color[h];
+                Color[] bottomRow = new Color[w];
+                Color[] topRow = new Color[w];
+                Color avgSum = Color.black;
+                int avgCount = 0;
+
+                for (int y = 0; y < h; y++)
+                {
+                    leftCol[y] = readable.GetPixel(0, y);
+                    rightCol[y] = readable.GetPixel(w - 1, y);
+                    avgSum += leftCol[y] + rightCol[y];
+                    avgCount += 2;
+                }
+                for (int x = 0; x < w; x++)
+                {
+                    bottomRow[x] = readable.GetPixel(x, 0);
+                    topRow[x] = readable.GetPixel(x, h - 1);
+                    avgSum += bottomRow[x] + topRow[x];
+                    avgCount += 2;
+                }
+                if (_cam != null && avgCount > 0)
+                {
+                    Color avg = avgSum / avgCount;
+                    avg.a = 1f;
+                    _cam.backgroundColor = avg;
+                }
+
+                Bounds b = bg.bounds;
+                int order = bg.sortingOrder - 1;
+                const float pad = 3.5f;
+                Vector3 invScale = new Vector3(
+                    Mathf.Abs(bg.transform.lossyScale.x) > 1e-4f ? 1f / bg.transform.lossyScale.x : 1f,
+                    Mathf.Abs(bg.transform.lossyScale.y) > 1e-4f ? 1f / bg.transform.lossyScale.y : 1f,
+                    1f);
+
+                SpawnEdgeStrip("FillLeft", MakeStripSprite(1, h, leftCol),
+                    new Vector3(b.min.x - pad * 0.5f, b.center.y, 0f),
+                    new Vector3(pad * invScale.x, (b.size.y + pad * 2f) * invScale.y, 1f), order);
+                SpawnEdgeStrip("FillRight", MakeStripSprite(1, h, rightCol),
+                    new Vector3(b.max.x + pad * 0.5f, b.center.y, 0f),
+                    new Vector3(pad * invScale.x, (b.size.y + pad * 2f) * invScale.y, 1f), order);
+                SpawnEdgeStrip("FillBottom", MakeStripSprite(w, 1, bottomRow),
+                    new Vector3(b.center.x, b.min.y - pad * 0.5f, 0f),
+                    new Vector3((b.size.x + pad * 2f) * invScale.x, pad * invScale.y, 1f), order);
+                SpawnEdgeStrip("FillTop", MakeStripSprite(w, 1, topRow),
+                    new Vector3(b.center.x, b.max.y + pad * 0.5f, 0f),
+                    new Vector3((b.size.x + pad * 2f) * invScale.x, pad * invScale.y, 1f), order);
+            }
+            finally
+            {
+                Destroy(readable);
+            }
+        }
+
+        private void SpawnEdgeStrip(string name, Sprite sprite, Vector3 worldPos, Vector3 targetLocalScale, int sortingOrder)
+        {
+            var go = new GameObject(name);
+            go.hideFlags = HideFlags.DontSave;
+            go.transform.SetParent(_edgeFillGroup.transform, false);
+            go.transform.position = worldPos;
+            Vector3 spSize = sprite != null ? sprite.bounds.size : Vector3.one;
+            go.transform.localScale = new Vector3(
+                targetLocalScale.x / Mathf.Max(1e-4f, spSize.x),
+                targetLocalScale.y / Mathf.Max(1e-4f, spSize.y),
+                1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = sortingOrder;
+        }
+
+        private static Sprite MakeStripSprite(int w, int h, Color[] pixels)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            tex.SetPixels(pixels);
+            tex.Apply(false, true);
+            var sp = Sprite.Create(tex, new Rect(0, 0, w, h), Vector2.one * 0.5f, 1f, 0, SpriteMeshType.FullRect);
+            sp.hideFlags = HideFlags.HideAndDontSave;
+            return sp;
+        }
+
+        private static Texture2D CopyReadableDownsampled(Texture2D src, int w, int h)
+        {
+            var rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
+            var prev = RenderTexture.active;
+            try
+            {
+                Graphics.Blit(src, rt);
+                RenderTexture.active = rt;
+                var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                tex.Apply(false, false);
+                return tex;
+            }
+            catch
+            {
+                return null;
+            }
+            finally
+            {
+                RenderTexture.active = prev;
+                RenderTexture.ReleaseTemporary(rt);
+            }
         }
     }
 }

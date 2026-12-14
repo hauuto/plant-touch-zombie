@@ -131,7 +131,7 @@ namespace PlantTouchZombie.Gameplay
             {
                 if (GetLaneTerrain(l) != LaneTerrain.Water) continue;
                 var pad = new GameObject($"PoolLilyPad_Lane{l}");
-                pad.transform.position = new Vector3(laneLayout.plantX + 0.08f, laneLayout.GetHeroY(l, true) - 0.02f, 0f);
+                pad.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetHeroY(l, true) - 0.02f, 0f);
                 pad.transform.localScale = new Vector3(0.78f, 0.78f, 1f);
                 var sr = pad.AddComponent<SpriteRenderer>();
                 sr.sprite = padSprite;
@@ -302,6 +302,10 @@ namespace PlantTouchZombie.Gameplay
                     backgroundRenderer.sprite = _currentLevel.mapTheme;
                 else
                     backgroundRenderer.sprite = _currentLevel.isNight ? nightBackground : dayBackground;
+
+                var cam = Camera.main;
+                var fitter = cam != null ? cam.GetComponent<CameraFitter2D>() : null;
+                if (fitter != null) fitter.BindBackground(backgroundRenderer);
             }
 
             // Reset lawn plants & economy

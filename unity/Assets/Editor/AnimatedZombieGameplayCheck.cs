@@ -348,8 +348,12 @@ namespace PlantTouchZombie.EditorTools
                             Mathf.Abs(hero.transform.position.y - game.laneLayout.GetLaneY(row)) < .01f, "Return to grass");
                     else
                     {
+                        float expectedPadY = game.laneLayout.GetHeroY(row, true) - 0.02f;
                         Require(pad && pad.activeInHierarchy && Mathf.Abs(hero.transform.position.y - pad.transform.position.y) < .05f &&
-                            Mathf.Abs(pad.transform.position.y - (row == 2 ? -.31f : -1.06f)) < .08f, "Pool placement " + index + "/" + row);
+                            Mathf.Abs(hero.transform.position.x - pad.transform.position.x) <= .05f &&
+                            Mathf.Abs(pad.transform.position.y - expectedPadY) < .06f &&
+                            pad.transform.position.y > LaneLayout.PoolWaterWorldMinY &&
+                            pad.transform.position.y < LaneLayout.PoolWaterWorldMaxY, "Pool placement " + index + "/" + row);
                         Capture($"lily-{index}-{row}.png");
                     }
                 }
