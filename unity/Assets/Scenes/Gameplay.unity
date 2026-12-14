@@ -2240,7 +2240,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantTouchZombie.Input.TouchDrawCanvas
   gameManager: {fileID: 568049175}
   mainCamera: {fileID: 1657612001}
-  recognizerMode: 0
+  recognizerMode: 3
   httpRecognizer: {fileID: 806882277}
   sentisRecognizer: {fileID: 806882276}
   lineWidth: 0.12

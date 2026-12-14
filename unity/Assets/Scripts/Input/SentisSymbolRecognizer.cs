@@ -29,6 +29,8 @@ namespace PlantTouchZombie.Input
         public event Action<float[]> OnDiagnosticInput;
         public event Action<float[], float> OnDiagnosticOutput;
 #endif
+        /// <summary>Optional: only these canonical symbol ids may win (set by the two-tier recognizer).</summary>
+        public Func<string, bool> CandidateFilter { get; set; }
         public string InitializationError { get; private set; }
         public string ActiveBackend { get; private set; }
         private string[] _modelClassSlugs;
@@ -308,6 +310,22 @@ namespace PlantTouchZombie.Input
                         bestProb = probsOut[i];
                         bestIdx = i;
                     }
+                }
+
+                // Two-tier mode: restrict the choice to symbols currently on screen and renormalise
+                // over them (the kNN out-of-distribution check below still guards against scribbles).
+                var filter = CandidateFilter;
+                if (filter != null)
+                {
+                    int cIdx = -1; float cBest = -1f, cSum = 0f;
+                    for (int i = 0; i < probsOut.count; i++)
+                    {
+                        string id = SymbolSlugMapper.FromModelClassIndex(i, _modelClassSlugs);
+                        if (string.IsNullOrEmpty(id) || !filter(id)) continue;
+                        cSum += probsOut[i];
+                        if (probsOut[i] > cBest) { cBest = probsOut[i]; cIdx = i; }
+                    }
+                    if (cIdx >= 0 && cSum > 1e-6f) { bestIdx = cIdx; bestProb = cBest / cSum; }
                 }
 
                 float knnDist = distOut[0];

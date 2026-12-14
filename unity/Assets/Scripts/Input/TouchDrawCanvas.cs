@@ -10,7 +10,9 @@ namespace PlantTouchZombie.Input
     {
         SentisOnDevice,
         HttpPredict,
-        SimpleFallback
+        SimpleFallback,
+        /// <summary>Tiny distilled CNN first (instant), DINOv2 only when unsure. Both limited to on-screen symbols.</summary>
+        TwoTier
     }
 
     /// <summary>
@@ -28,6 +30,7 @@ namespace PlantTouchZombie.Input
         public RecognizerMode recognizerMode = RecognizerMode.HttpPredict;
         public HttpSymbolRecognizer httpRecognizer;
         public SentisSymbolRecognizer sentisRecognizer;
+        public TwoTierSymbolRecognizer twoTierRecognizer;
 
         [Header("Drawing Style")]
         public float lineWidth = 0.12f;
@@ -90,6 +93,13 @@ namespace PlantTouchZombie.Input
             if (mainCamera == null) mainCamera = Camera.main;
             if (httpRecognizer == null) httpRecognizer = GetComponent<HttpSymbolRecognizer>();
             if (sentisRecognizer == null) sentisRecognizer = GetComponent<SentisSymbolRecognizer>();
+            if (recognizerMode == RecognizerMode.TwoTier)
+            {
+                twoTierRecognizer = GetComponent<TwoTierSymbolRecognizer>();
+                if (twoTierRecognizer == null) twoTierRecognizer = gameObject.AddComponent<TwoTierSymbolRecognizer>();
+                twoTierRecognizer.fallback = sentisRecognizer;
+                twoTierRecognizer.IsOnScreen = id => gameManager != null && gameManager.HasTargetFor(id);
+            }
 
             _trailMaterial = new Material(Shader.Find("Sprites/Default"));
             var first = GetComponent<LineRenderer>();
@@ -295,6 +305,10 @@ namespace PlantTouchZombie.Input
             if (RecognizerOverride != null) return RecognizerOverride;
             switch (recognizerMode)
             {
+                case RecognizerMode.TwoTier:
+                    if (twoTierRecognizer != null) return twoTierRecognizer;
+                    if (sentisRecognizer != null) return sentisRecognizer;
+                    break;
                 case RecognizerMode.SentisOnDevice:
                     if (sentisRecognizer != null) return sentisRecognizer;
                     break;
