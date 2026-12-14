@@ -108,3 +108,89 @@
 - `SymbolSlugMapper.cs:13–40` cần bảng 20 lớp theo thứ tự trên, xác thực đúng thứ tự metadata và ánh xạ `6 → six`. `SentisSymbolRecognizer.cs:52` kiểm tra thứ tự qua mapper.
 - `LaneCommandInput.cs:26` cần ánh xạ `six` sang chỉ số làn 5. `SymbolDatabase.cs:56` cần nhận `six` là lệnh làn để loại khỏi nhóm ký hiệu zombie.
 - `AiStrokeGameplayCheck.cs:101–112` và `SymbolSlugMapperSelfTest.cs:44–49` cần thêm kiểm tra thứ tự 20 lớp và replay số 6 ở map 3 và 4. CX-16 chỉ chuẩn bị mô hình và số đo.
+
+## CX-17 · Nét ngón tay thật của Hậu
+
+**PASS tiêu chí CX-17.** Hậu là người duy nhất vẽ dữ liệu mới. Huấn luyện dùng cả ảnh cũ của bốn người, MNIST, ảnh tổng hợp và phần phát triển của Hậu.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Công cụ LAN | ĐÃ CHẠY. Bind 0.0.0.0:18200 và lưu ngoài repo |
+| Smoke test | ĐÃ CHẠY. POST mẫu giả 6, I và gach ở thư mục thử riêng |
+| Raster | 224×224, bbox vuông đệm 12%, stamp tròn bán kính 3 px, nội suy DDA, ngưỡng điểm 8 px. Tọa độ màn hình được đảo trục Y cho Unity. Tần suất lấy mẫu Pointer Events có thể khác điện thoại trong game. |
+| Dữ liệu thật mới | ĐÃ CHẠY. Giữ riêng khoảng 20% theo lớp, seed cố định. LOPO chính kiểm trên 532 ảnh cũ và giữ toàn bộ ảnh của một người khỏi huấn luyện fold tương ứng. |
+| Thứ tự lớp | 2, 3, 4, 5, 6, E, I, L, M, N, V, gach, gon_song, hexagon, sam, sao, tam_giac, tim, tron, vuong |
+| SHA-256 ứng viên CX-17 | 8770f25455297b1f3bfde0d41cb46246e226599c04b2addeea90515a13960fc3 |
+| SHA-256 ứng viên CX-16 lưu dưới tên final20_v4_mnist_only.joblib | e7f1f04026d1592238fb5102fd7473b7f894c3ca115bbe3164366e800f9ac0fa |
+| Nhiệt độ, ngưỡng xác suất và khoảng cách | 0.72904913, 0.97993743, 0.20655541 |
+| Thời gian trong script | 107.5 giây |
+| ONNX SHA-256 | 5bbd4eb1ccdaf4fb9f58ac1ac484508c8c68e25d7bc22220918b5210e9fcea27 |
+| Kiểm ONNX | PASS · 200/200 top-1 · sai lệch xác suất 1.64e-05 · 106,373,384 byte |
+
+### Tiêu chí duyệt
+
+- **PASS** · a. LOPO -0,5 điểm.
+- **PASS** · b. Mỗi lớp mất tối đa một ảnh đúng.
+- **PASS** · c. Recall 6 trên nét ngón tay ≥80%.
+- **PASS** · d. Tối đa hai ảnh thật bị đoán thành 6.
+- **PASS** · e. Không có ca LOPO sai được chấp nhận.
+- **PASS** · f. Hiệu chuẩn lại nhiệt độ và ngưỡng.
+
+| Chỉ số | Baseline 19 lớp | CX-16 | CX-17 |
+|---|---:|---:|---:|
+| LOPO trên 532 ảnh | 99.06% | 98,87% | 99.06% |
+| Độ phủ LOPO | 93.05% | 94,36% | 94.17% |
+| LOPO sai được chấp nhận | 0 | 0 | 0 |
+| Ảnh LOPO lớp khác → 6 | 0 | 1 | 1 |
+| Mô phỏng số 6 | 0/9 | 0/9 | 0/9 |
+
+### Tập kiểm nét ngón tay
+
+| Lớp | Đã lưu | Học chính | Kiểm | CX-16 | CX-17 | CX-17 tính cả từ chối | LOPO phụ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 6 | 61 | 48 | 13 | 7.69% | 100.00% | 100.00% | 7.69% |
+| 1_flag | 54 | 0 | 11 | 54.55% | 81.82% | 36.36% | 90.91% |
+| 2 | 20 | 16 | 4 | 100.00% | 100.00% | 100.00% | 100.00% |
+| 3 | 20 | 16 | 4 | 100.00% | 100.00% | 100.00% | 100.00% |
+| 4 | 20 | 16 | 4 | 75.00% | 100.00% | 100.00% | 75.00% |
+| 5 | 20 | 16 | 4 | 100.00% | 100.00% | 100.00% | 100.00% |
+| I | 20 | 16 | 4 | 100.00% | 100.00% | 100.00% | 100.00% |
+| gach | 20 | 16 | 4 | 100.00% | 100.00% | 100.00% | 100.00% |
+
+- Độ phủ tập kiểm nét ngón tay 85.42%. Recall tính cả từ chối xem mẫu bị từ chối là chưa nhận đúng.
+- LOPO phụ dùng mô hình bỏ toàn bộ ảnh Hậu để đánh giá nét điện thoại giữ lại.
+- 5-fold trong 80% phát triển: 144 mẫu đủ điều kiện. 2 93.75%, 3 100.00%, 4 100.00%, 5 100.00%, 6 100.00%, I 100.00%, gach 100.00%
+- Chưa kiểm chứng bằng người khác. Tập nét ngón tay mới chỉ có một người vẽ.
+
+#### Ma trận nhầm lẫn nét ngón tay
+
+**Top-1**
+
+| Thật → dự đoán | 2 | 3 | 4 | 5 | 6 | I | gach | sam | tim | tron | Khác |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 4 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 5 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 6 | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
+| I | 0 | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 2 |
+| gach | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
+
+**Bật từ chối**
+
+| Thật → dự đoán | 2 | 3 | 4 | 5 | 6 | I | gach | sam | tim | tron | rejected | Khác |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 4 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 5 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 6 | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| I | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 7 | 0 |
+| gach | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
+
+- Số 1 có cờ ở lượt chính: I=9, N=2.
+
+#### Sweep số 1 có cờ
+
+- Nét có cờ giữ lại, phân bố top-1 trước → sau: I=9, N=2 → I=11.
+- Recall LOPO trước → sau: I 100.00% → 100.00%, gach 100.00% → 100.00%, L 100.00% → 100.00%, V 100.00% → 100.00%, N 100.00% → 100.00%.

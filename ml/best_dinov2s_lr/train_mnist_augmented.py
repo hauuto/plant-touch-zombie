@@ -4,6 +4,7 @@ from collections import Counter
 import hashlib
 from importlib.metadata import version
 import json
+import math
 from pathlib import Path
 import random
 import subprocess
@@ -213,12 +214,34 @@ def calibrate(logits, truth, labels, distances, ink):
                 ece_before=float(ece(softmax_T(logits), target)), ece_after=float(ece(calibrated, target)))
 
 
+def phone_report(clf, reference, reject, phone_test):
+    x, y, ink, original_labels = phone_test
+    labels = sorted(set(clf.classes_) | set(y))
+    probabilities = softmax_T(clf.decision_function(x), reject["temperature"])
+    pred = clf.classes_[probabilities.argmax(1)]
+    distance = knn_dist(l2n(x), l2n(reference), 5)
+    accepted = ((ink >= MIN_INK_PX) & (distance <= reject["dist_thr"]) &
+                (probabilities.max(1) >= reject["prob_thr"]))
+    accepted_pred = np.where(accepted, pred, "rejected")
+    return dict(labels=labels, matrix=confusion_matrix(y, pred, labels=labels).tolist(),
+                accepted_labels=[*labels, "rejected"],
+                accepted_matrix=confusion_matrix(y, accepted_pred, labels=[*labels, "rejected"]).tolist(),
+                coverage=float(accepted.mean()),
+                recall={str(c): float((pred[original_labels == c] == y[original_labels == c]).mean())
+                        for c in sorted(set(original_labels))},
+                recall_with_reject={
+                    str(c): float((accepted_pred[original_labels == c] == y[original_labels == c]).mean())
+                    for c in sorted(set(original_labels))},
+                by_source={str(c): dict(Counter(pred[original_labels == c])) for c in set(original_labels)})
+
+
 def evaluate(real, y, ink, folds, extra, extra_y, extra_weights, probe_features, probe_rows,
-             tests, normalize_reference, true_six=None):
+             tests, normalize_reference, true_six=None, phone=None, include_phone_flag=False, phone_cv_seed=None):
     labels = sorted(set(y) | set(extra_y))
     views = real.shape[1]
     dist = np.empty(len(y), dtype=np.float64)
     logits = np.empty((len(y), len(labels)))
+    auxiliary = None
     def train(train_x, train_y, train_weight):
         x = np.concatenate([train_x, extra])
         target = np.concatenate([train_y, extra_y])
@@ -235,7 +258,12 @@ def evaluate(real, y, ink, folds, extra, extra_y, extra_weights, probe_features,
             valid_six = six_features[in_training]
             train_x = np.concatenate([train_x, valid_six])
             train_y = np.r_[train_y, np.repeat("6", len(valid_six))]
+        if phone is not None:
+            if "hau" not in set(phone["groups"][test_idx]):
+                train_x, train_y = append_phone(train_x, train_y, phone, include_phone_flag)
         clf, ref = train(train_x, train_y, np.ones(len(train_x)))
+        if phone is not None and "hau" in set(phone["groups"][test_idx]):
+            auxiliary = (clf, ref)
         test_x = real[test_idx, 0]
         logits[test_idx] = clf.decision_function(test_x)
         dist[test_idx] = knn_dist(l2n(test_x), l2n(ref), 5)
@@ -248,6 +276,8 @@ def evaluate(real, y, ink, folds, extra, extra_y, extra_weights, probe_features,
         six_features = true_six[0]
         full_real = np.concatenate([full_real, six_features])
         full_labels = np.r_[full_labels, np.repeat("6", len(six_features))]
+    if phone is not None:
+        full_real, full_labels = append_phone(full_real, full_labels, phone, include_phone_flag)
     clf, ref = train(full_real, full_labels, np.ones(len(full_real)))
     probe_result = [dict(case=name, expected=label, width_px=px, predicted=str(p))
                     for (name, label, px, _), p in zip(probe_rows, clf.predict(probe_features))]
@@ -261,7 +291,91 @@ def evaluate(real, y, ink, folds, extra, extra_y, extra_weights, probe_features,
                           if matrix[i].sum()}, probes=probe_result, holdout=holdout,
                   digits_correct=sum(r["expected"] in "23456" and r["predicted"] == r["expected"]
                                      for r in probe_result), real_predicted_six=int((pred == "6").sum()))
+    if phone is not None:
+        result["phone_holdout"] = phone_report(clf, ref, reject, phone["test"])
+        result["phone_aux_lopo"] = phone_report(*auxiliary, reject, phone["test"])
+        if phone_cv_seed is not None:
+            result["phone_training_cv"] = phone_training_cv(real, y, phone, train, phone_cv_seed)
     return result, clf, l2n(ref) if normalize_reference else ref
+
+
+def append_phone(x, y, phone, include_flag):
+    use = (phone["source"] != "1_flag") | include_flag
+    views = phone["train"][use]
+    labels = np.where(phone["source"][use] == "1_flag", "I", phone["source"][use])
+    return np.concatenate([x, views.reshape(-1, x.shape[1])]), np.r_[y, np.repeat(labels, views.shape[1])]
+
+
+def phone_training_cv(real, y, phone, fit, seed):
+    """Cross-validate the 80% development partition without using any primary holdout samples."""
+    views = phone["train"]
+    source = phone["source"]
+    counts = Counter(source)
+    eligible = np.flatnonzero([label != "1_flag" and counts[label] >= 5 for label in source])
+    if not len(eligible):
+        return {"reason": "Cần ít nhất 5 mẫu trong phần huấn luyện của một lớp"}
+    sparse = np.flatnonzero([label != "1_flag" and counts[label] < 5 for label in source])
+    old = real.reshape(-1, real.shape[2])
+    old_y = np.repeat(y, real.shape[1])
+    predicted = np.empty(len(eligible), dtype=np.result_type(y.dtype, source.dtype))
+    folds = StratifiedKFold(5, shuffle=True, random_state=seed)
+    for train_idx, test_idx in folds.split(views[eligible], source[eligible]):
+        idx = np.r_[eligible[train_idx], sparse]
+        x = np.concatenate([old, views[idx].reshape(-1, old.shape[1])])
+        labels = np.r_[old_y, np.repeat(source[idx], views.shape[1])]
+        clf, _ = fit(x, labels, np.ones(len(x)))
+        predicted[test_idx] = clf.predict(views[eligible[test_idx], 0])
+    truth = source[eligible]
+    return {"n": len(truth), "recall": {str(c): float((predicted[truth == c] == c).mean())
+                                         for c in sorted(set(truth))}}
+
+
+def phone_data(args, cfg, groups, encode_images):
+    if set(groups) != {"hau", "dai", "khoi", "vy"}:
+        raise ValueError("--self-data cần đúng bốn ID người vẽ cho LOPO")
+    rng = np.random.default_rng(args.seed)
+    train, test, train_y, test_y, counts = [], [], [], [], {}
+    for label in ("6", "1_flag", "2", "3", "4", "5", "I", "gach"):
+        paths = [p for p in sorted((args.self_data / label).glob("*.png"))
+                 if p.stem.isdecimal() and (args.self_data / "strokes" / label / (p.stem + ".json")).is_file()]
+        if len(paths) < 2:
+            if label == "6":
+                raise ValueError("Cần ít nhất hai mẫu số 6 hoàn chỉnh để chia tập kiểm")
+            counts[label] = dict(train=0, test=0, skipped=len(paths))
+            continue
+        split = math.ceil(len(paths) * .2)
+        shuffled = rng.permutation(len(paths))
+        test.extend(read_image(paths[i]) for i in shuffled[:split])
+        train.extend(read_image(paths[i]) for i in shuffled[split:])
+        test_y.extend([label] * split)
+        train_y.extend([label] * (len(paths) - split))
+        counts[label] = dict(train=len(paths) - split, test=split)
+    phone_cfg = {**cfg, "preprocess": {"enabled": False}}
+    inference = build_transforms(phone_cfg, False)
+    augment = build_transforms(phone_cfg, True)
+    features = [encode_images(train, inference)]
+    for _ in range(args.aug_copies):
+        features.append(encode_images(train, augment))
+    test_y = np.asarray(test_y)
+    return dict(groups=groups, source=np.asarray(train_y), train=np.stack(features, axis=1),
+                counts=counts, images=test, transform=inference,
+                test=(encode_images(test, inference), np.where(test_y == "1_flag", "I", test_y),
+                      np.asarray([ink_pixels(image) for image in test]), test_y))
+
+
+def phone_gate(result, baseline):
+    def correct(run, label):
+        idx = run["classes"].index(label)
+        return run["matrix"][idx][idx]
+    return {
+        "a. LOPO -0,5 điểm": result["accuracy"] >= baseline["accuracy"] - .005,
+        "b. Mỗi lớp mất tối đa một ảnh đúng": all(correct(result, c) >= correct(baseline, c) - 1 for c in CLASSES),
+        "c. Recall 6 trên nét ngón tay ≥80%": result["phone_holdout"]["recall"]["6"] >= .8,
+        "d. Tối đa hai ảnh thật bị đoán thành 6": result["real_predicted_six"] <= 2,
+        "e. Không có ca LOPO sai được chấp nhận": result["reject"]["accepted_errors"] == 0,
+        "f. Hiệu chuẩn lại nhiệt độ và ngưỡng": all(math.isfinite(result["reject"][key])
+                                                   for key in ("temperature", "prob_thr", "dist_thr")),
+    }
 
 
 def gate(result, baseline):
@@ -312,6 +426,10 @@ def arguments():
     parser.add_argument("--synthetic", type=Path)
     parser.add_argument("--extra-real-six", type=Path, help="Ảnh lớp 6 theo thư mục người; dùng khi fit cuối")
     parser.add_argument("--extra-real-one", type=Path, help="Ảnh số 1 theo thư mục người, gộp I")
+    parser.add_argument("--self-data", type=Path, help="Thư mục collect_strokes chứa PNG và JSON của Hậu")
+    parser.add_argument("--self-flag-sweep", action="store_true", help="Đo riêng lượt bổ sung 1_flag vào I")
+    parser.add_argument("--self-5fold", action="store_true", help="5-fold trên phần 80% phát triển của Hậu")
+    parser.add_argument("--previous-candidate", type=Path, default=HERE / "final20_v4_mnist_only.joblib")
     parser.add_argument("--mnist-per-class", type=int, default=150)
     parser.add_argument("--mnist-weight", type=float, default=.5)
     parser.add_argument("--one-per-class", type=int, default=0)
@@ -328,6 +446,8 @@ def arguments():
     args = parser.parse_args()
     if not args.dry_run and not args.data:
         parser.error("--data bắt buộc khi chạy thật")
+    if (args.self_flag_sweep or args.self_5fold) and not args.self_data:
+        parser.error("--self-flag-sweep và --self-5fold cần --self-data")
     if args.mnist_per_class < 1 or args.mnist_weight <= 0 or args.aug_copies < 0 or args.batch_size < 1:
         parser.error("Số mẫu, trọng số và batch phải hợp lệ")
     return args
@@ -350,7 +470,7 @@ def main():
     probe_rows = probes(args.fixtures)
     groups, layout, counts = [], {}, {}
     if args.dry_run:
-        rows = [(label, f"dry_{person}") for person in range(4) for label in CLASSES]
+        rows = [(label, person) for person in ("dai", "hau", "khoi", "vy") for label in CLASSES]
         raw = [Image.fromarray(np.uint8(rng.random((224, 224)) * 255)).convert("RGB") for _ in rows]
         y, groups = map(np.asarray, zip(*rows))
         backbone, device = None, "cpu"
@@ -386,6 +506,7 @@ def main():
         protocol = "4-fold phân tầng do thiếu ID người vẽ"
     print(protocol, [len(test) for _, test in folds], flush=True)
     ink = np.asarray([ink_pixels(image) for image in raw])
+    phone = phone_data(args, cfg, groups, encode_images) if args.self_data else None
     audit = {} if args.dry_run else audit_lines(raw, y, args.out)
     digit_masks = [ink_mask(im) for im, c in zip(raw, y) if c in "2345I"]
     target = float(np.clip(np.median([width(mask) for mask in digit_masks]), 4, 8))
@@ -460,7 +581,18 @@ def main():
                   old_feature_norm=[] if old is None else [float(norm.min()), float(norm.max())],
                   real_six_training_count=0 if true_six is None else len(true_six[0]),
                   baseline=baseline, runs=runs)
+    if phone is not None:
+        report["self_counts"] = phone["counts"]
+        if args.previous_candidate.is_file():
+            previous = joblib.load(args.previous_candidate)
+            old_predictions = previous["clf"].predict(probe_features)
+            report["previous20"] = dict(
+                phone_holdout=phone_report(previous["clf"], previous["train_feats"], previous["reject"], phone["test"]),
+                probes=[dict(case=name, expected=label, width_px=px, predicted=str(pred))
+                        for (name, label, px, _), pred in zip(probe_rows, old_predictions)])
     modes = ["mnist", "synth", "both"] if "synth6" in pools else ["mnist"]
+    if phone is not None and "both" in modes:
+        modes = ["both"]
     levels = [args.mnist_per_class]
     if args.sweep:
         levels = sorted(set(levels + [0, 50, 150, 400]))
@@ -471,8 +603,15 @@ def main():
         settings.extend((args.mnist_per_class, mode, n, False) for n in (0, 50, 150))
         if "synthI" in pools:
             settings.extend((args.mnist_per_class, mode, n, True) for n in (50, 150))
-    for count, mode, ones, synth_one in dict.fromkeys(settings):
-        key = f"{mode}:2-5={count}:I={ones}" + (":synthI" if synth_one else "")
+    phone_flag_setting = None
+    if phone is not None and args.self_flag_sweep and "1_flag" in phone["source"]:
+        mode = "both" if "both" in modes else "mnist"
+        phone_flag_setting = (args.mnist_per_class, mode, 0, False)
+    scheduled = [(*setting, False) for setting in dict.fromkeys(settings)]
+    if phone_flag_setting is not None:
+        scheduled.append((*phone_flag_setting, True))
+    for count, mode, ones, synth_one, phone_flag in scheduled:
+        key = f"{mode}:2-5={count}:I={ones}" + (":synthI" if synth_one else "") + (":selfFlag" if phone_flag else "")
         print("Fit", key, flush=True)
         samples = {label: pools[label][:count] for label in "2345"}
         sources = []
@@ -487,8 +626,9 @@ def main():
         extra_y = np.concatenate([np.repeat(label, len(array)) for label, array in samples.items()])
         result, clf, reference = evaluate(real, y, ink, folds, x, extra_y,
                                           np.full(len(x), args.mnist_weight), probe_features,
-                                          probe_rows, tests, normalize_reference, true_six)
-        result["gate"] = gate(result, baseline)
+                                          probe_rows, tests, normalize_reference, true_six, phone, phone_flag,
+                                          args.seed if args.self_5fold and not phone_flag and not ones else None)
+        result["gate"] = phone_gate(result, baseline) if phone is not None else gate(result, baseline)
         result["sample_counts"] = {label: len(array) for label, array in samples.items()}
         runs[key] = result
         verdict = "PASS" if all(result["gate"].values()) else "FAIL"
@@ -496,7 +636,11 @@ def main():
         safe_one = not ones or all(result["gate"].values())
         rank = (verdict == "PASS", sum(result["gate"].values()), result["accuracy"],
                 result["digits_correct"], result["holdout"]["mnist6"]["accuracy"])
-        if safe_one and (best is None or rank > best[0]):
+        if phone is not None:
+            # Rank using old-set LOPO only. Phone holdout remains a final evaluation.
+            rank = (sum(passed for name, passed in result["gate"].items() if not name.startswith("c.")),
+                    result["accuracy"], -result["real_predicted_six"])
+        if safe_one and not phone_flag and (best is None or rank > best[0]):
             best = (rank, key, result, clf)
             if not args.dry_run:
                 checkpoint = old.copy()
@@ -520,9 +664,16 @@ def main():
         write_reports(args.out, report)
     if args.export_onnx and not args.dry_run:
         try:
-            parity_indices = np.linspace(0, len(raw) - 1, min(200, len(raw)), dtype=int)
+            phone_images = [] if phone is None else phone["images"][:100]
+            legacy_count = min(200 - len(phone_images), len(raw))
+            parity_indices = np.linspace(0, len(raw) - 1, legacy_count, dtype=int)
+            parity_images = [test_transform(raw[i]) for i in parity_indices]
+            parity_features = real[parity_indices, 0]
+            if phone_images:
+                parity_images.extend(phone["transform"](image) for image in phone_images)
+                parity_features = np.concatenate([parity_features, phone["test"][0][:len(phone_images)]])
             report["onnx"] = onnx_check(args, path, best[3], best[2]["reject"]["temperature"],
-                                        [test_transform(raw[i]) for i in parity_indices], real[parity_indices, 0])
+                                        parity_images, parity_features)
         except (RuntimeError, subprocess.CalledProcessError) as error:
             report["onnx"] = {"passed": False, "error": str(error)}
         report["seconds"] = time.monotonic() - started
@@ -563,6 +714,19 @@ def write_reports(out, report):
     lines.extend(f"- {'PASS' if passed else 'FAIL'} — {name}" for name, passed in chosen["gate"].items())
     lines.extend(["", f"- Thời gian {report['seconds']:.1f} giây.",
                   f"- ONNX {report.get('onnx', 'NOT RUN')}."])
+    if "phone_holdout" in chosen:
+        lines.extend(["", "## Nét ngón tay của Hậu", "",
+                      "| Lớp | Học | Kiểm | Recall | Recall tính cả từ chối | LOPO phụ |",
+                      "|---|---:|---:|---:|---:|---:|"])
+        phone = chosen["phone_holdout"]
+        aux = chosen["phone_aux_lopo"]
+        for label, counts in report["self_counts"].items():
+            if label in phone["recall"]:
+                lines.append(f"| {label} | {0 if label == '1_flag' else counts['train']} | {counts['test']} | "
+                             f"{phone['recall'][label]:.2%} | {phone['recall_with_reject'][label]:.2%} | "
+                             f"{aux['recall'][label]:.2%} |")
+        lines.extend(["", "LOPO phụ loại toàn bộ ảnh của Hậu khỏi tập huấn luyện của fold dùng để đo nét mới.",
+                      "Nét ngón tay chỉ từ một người. Chưa kiểm chứng bằng người khác."])
     (out / "report_mnist.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
