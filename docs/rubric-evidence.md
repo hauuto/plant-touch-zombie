@@ -79,6 +79,7 @@ Các số liệu phản ánh thời điểm chụp và sẽ thay đổi.
 | AG-27 | [evidence/ag27/](evidence/ag27/) |
 | AG-28 | [evidence/ag28/](evidence/ag28/) |
 | AG-31 | [evidence/ag31/](evidence/ag31/) |
+| AG-33 (Docker cục bộ; phần VM chờ quyền SSH) | [evidence/ag33-cloud-docker/](evidence/ag33-cloud-docker/) |
 | Cloud Console | [cloud-dashboard.md](cloud-dashboard.md) |
 | Checklist điện thoại | [phone-test-checklist.md](phone-test-checklist.md) |
 | Kịch bản demo | [demo-script.md](demo-script.md) |
