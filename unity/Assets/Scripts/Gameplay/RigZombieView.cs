@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 using PlantTouchZombie.Data;
@@ -31,6 +31,9 @@ namespace PlantTouchZombie.Gameplay
         string action;
         Vector3 launch;
         Clip clip;
+        public Color FrostTint { get; internal set; } = Color.white;
+        internal bool UseCombatTint { get; set; }
+        private Color PoseTint => UseCombatTint ? Body.color : FrostTint;
 
         SpriteRenderer Layer(string label, int z)
         {
@@ -392,7 +395,7 @@ namespace PlantTouchZombie.Gameplay
             }
             root.localPosition = offset;
             root.localRotation = Quaternion.Euler(0,0,angle);
-            Color tint = dead ? Color.white : Body.color;
+            Color tint = dead ? Color.white : PoseTint;
             tint.a = 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.33f,2.02f,age));
             if (sinking)
                 tint.a *= 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(contact + .32f, contact + .78f, age));

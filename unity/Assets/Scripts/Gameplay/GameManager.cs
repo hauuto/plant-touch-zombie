@@ -131,7 +131,7 @@ namespace PlantTouchZombie.Gameplay
             {
                 if (GetLaneTerrain(l) != LaneTerrain.Water) continue;
                 var pad = new GameObject($"PoolLilyPad_Lane{l}");
-                pad.transform.position = new Vector3(laneLayout.plantX + 0.08f, laneLayout.GetHeroY(l, true) - 0.02f, 0f);
+                pad.transform.position = new Vector3(laneLayout.plantX, laneLayout.GetHeroY(l, true) - 0.02f, 0f);
                 pad.transform.localScale = new Vector3(0.78f, 0.78f, 1f);
                 var sr = pad.AddComponent<SpriteRenderer>();
                 sr.sprite = padSprite;
@@ -154,6 +154,7 @@ namespace PlantTouchZombie.Gameplay
 
         private void Start()
         {
+            UI.LaneSelectButtons.Attach(this);
             _loadCatalogMaps = levels.Count == 0;
             if (_loadCatalogMaps)
             {
@@ -302,6 +303,10 @@ namespace PlantTouchZombie.Gameplay
                     backgroundRenderer.sprite = _currentLevel.mapTheme;
                 else
                     backgroundRenderer.sprite = _currentLevel.isNight ? nightBackground : dayBackground;
+
+                var cam = Camera.main;
+                var fitter = cam != null ? cam.GetComponent<CameraFitter2D>() : null;
+                if (fitter != null) fitter.BindBackground(backgroundRenderer);
             }
 
             // Reset lawn plants & economy
@@ -342,6 +347,7 @@ namespace PlantTouchZombie.Gameplay
                     pc.SetMapScaleMultiplier(PlantController.PoolMapLargePlantScaleMultiplier);
                 }
                 pc.SetLane(lane, water);
+                pc.FitVisualToWaterLane(laneLayout, lane, water);
                 var heroSlot = plantObj.AddComponent<SupportPlant>();
                 heroSlot.Init(SupportPlantKind.Hero, lane, 0, 0, _plantCtx);
                 heroSlot.OnDied += slot => {
@@ -747,6 +753,7 @@ namespace PlantTouchZombie.Gameplay
                 bool water = GetLaneTerrain(lane) == LaneTerrain.Water;
                 plant.SlideToLane(lane, laneLayout.GetHeroY(lane, water), plan.slideDuration,
                     laneLayout.GetSortingOrderForLane(lane, 5), water);
+                plant.FitVisualToWaterLane(laneLayout, lane, water);
             }
             if (AudioManager.Instance != null) AudioManager.Instance.PlayLaneCommandSfx();
         }

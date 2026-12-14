@@ -329,6 +329,9 @@ namespace PlantTouchZombie.Input
                 onResult?.Invoke(new RecognitionResult
                 {
                     symbolId = canonicalId,
+                    diagnosticTopThree = Debug.isDebugBuild
+                        ? RecognitionDiagnostics.TopThree(probsOut.count, i => probsOut[i], i => _modelClassSlugs[i])
+                        : null,
                     confidence = bestProb,
                     isValid = string.IsNullOrEmpty(reason),
                     rejectReason = reason,

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using PlantTouchZombie.Data;
 
@@ -67,7 +67,7 @@ namespace PlantTouchZombie.Gameplay
         public void DentBucket()
         {
             dentedBucket = true;
-            PoseClassic(Body.color);
+            PoseClassic(PoseTint);
         }
 
         void PoseClassic(Color tint)

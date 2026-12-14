@@ -175,9 +175,10 @@ namespace PlantTouchZombie.Editor
                         for (int col = 0; col < 9; col++)
                         {
                             float wx = -4.05f + col * 0.80f;
+                            float wy = LaneLayout.GetLaneFeetYForMap(5, l, wx);
                             int px = Mathf.Clamp(Mathf.RoundToInt((wx + W / (2f * ppu)) * ppu), 0, W - 1);
                             // Unity Texture2D.GetPixel uses bottom-left Y=0
-                            int py = Mathf.Clamp(Mathf.RoundToInt((roofY[l] + H / (2f * ppu)) * ppu), 0, H - 1);
+                            int py = Mathf.Clamp(Mathf.RoundToInt((wy + H / (2f * ppu)) * ppu), 0, H - 1);
                             Color32 c = tex.GetPixel(px, py);
                             bool isRoof = c.r >= 75 && (c.r - c.b) >= 25 && c.g <= c.r + 5;
                             if (isRoof) onRoof++;

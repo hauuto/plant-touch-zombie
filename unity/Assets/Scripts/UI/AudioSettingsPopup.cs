@@ -270,6 +270,11 @@ namespace PlantTouchZombie.UI
         private void OnDestroy()
         {
             GameAudioSettings.Changed -= RefreshUI;
+            if (_isOpen && _pauseOnOpen)
+            {
+                Time.timeScale = _previousTimeScale;
+                _isOpen = false;
+            }
         }
 
         private void RefreshUI()
