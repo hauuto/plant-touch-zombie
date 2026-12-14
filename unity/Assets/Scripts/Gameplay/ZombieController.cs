@@ -174,6 +174,8 @@ namespace PlantTouchZombie.Gameplay
         private float _loseLineX;
         private float _slowMultiplier = 1f;
         private float _slowTimer = 0f;
+        private ZombieFrost _frost;
+        private int _frostOrder;
         private float _hitFlashTimer = 0f;
         private float _symbolPopTimer = 0f;
         private bool _hasThrownImps = false;
@@ -216,6 +218,15 @@ namespace PlantTouchZombie.Gameplay
 
         public bool IsInPool => _laneTerrain == LaneTerrain.Water && _laneLayout != null &&
             transform.position.x >= _laneLayout.poolLeftX && transform.position.x <= _laneLayout.poolRightX;
+
+        // Walking uses the feet. A fatal forward fall can reach the water before the feet do.
+        internal bool FallsInPool => _laneTerrain == LaneTerrain.Water && _laneLayout &&
+            (RuntimeMovementTerrain == ZombieMovementTerrain.Water || Data.zombieType == ZombieType.Balloon) &&
+            transform.position.x >= _laneLayout.poolLeftX &&
+            transform.position.x <= _laneLayout.poolRightX + .56f * Data.visualScale;
+        internal bool WaterImpact { get; private set; }
+        internal float PoolLandingX => Mathf.Clamp(transform.position.x,
+            _laneLayout.poolLeftX + .26f, _laneLayout.poolRightX - .34f);
 
         public void SetLaneTerrain(LaneTerrain terrain, LaneLayout layout = null)
         {
@@ -357,6 +368,7 @@ namespace PlantTouchZombie.Gameplay
             _symbolProvider = symbolProvider;
             IsAlive = true;
             CombatClosed = false;
+            _frostOrder = sortingOrder + 1;
             IsPendingDeath = false;
             ArmorDropped = false;
             _newspaperBroken = false;
@@ -565,6 +577,7 @@ namespace PlantTouchZombie.Gameplay
 
         private void ShowImpact(int amount, bool direct)
         {
+            WaterImpact = IsInPool || (amount >= CurrentHp && FallsInPool);
             if (_faceView == null) return;
             _faceView.DropHead();
             // Legacy sprites bake the equipment into every pose. Keep the old head snapshot
@@ -688,13 +701,26 @@ namespace PlantTouchZombie.Gameplay
 
         public void ApplySlow(float speedMultiplier, float duration)
         {
-            if (!IsAlive) return;
+            if (!IsAlive || CombatClosed || duration <= 0f) return;
             _slowMultiplier = Mathf.Min(_slowMultiplier, speedMultiplier);
             _slowTimer = duration;
+            if (!_frost) _frost = ZombieFrost.Create(this, _frostOrder);
+            _frost.Refresh();
+        }
+
+        private void ClearSlow()
+        {
+            _slowTimer = 0f;
+            _slowMultiplier = 1f;
+            if (!_frost) return;
+            _frost.gameObject.SetActive(false);
+            if (_bodyRenderer) _bodyRenderer.color = Color.white;
+            if (_faceView is AnimatedZombieView animated) animated.Animation.FrostTint = Color.white;
         }
 
         private void Die()
         {
+            ClearSlow();
             ActiveThrow = null;
             IsAlive = false;
             PendingIncomingDamage = 0;
@@ -829,14 +855,15 @@ namespace PlantTouchZombie.Gameplay
                 _slowTimer -= Time.deltaTime;
                 if (_slowTimer <= 0f) _slowMultiplier = 1f;
             }
+            var frostTint = _frost && _frost.gameObject.activeSelf ? _frost.Tick() : Color.white;
+            if (_faceView is AnimatedZombieView animated) animated.Animation.FrostTint = frostTint;
             if (_hitFlashTimer > 0f) _hitFlashTimer -= Time.deltaTime;
 
             if (_bodyRenderer != null)
             {
                 if (_hitFlashTimer > 0f) _bodyRenderer.color = new Color(1f, 0.7f, 0.7f, 1f);
                 else if (IsWindingUp) _bodyRenderer.color = Color.Lerp(Color.white, new Color(1f, 0.55f, 0.5f), Mathf.PingPong(Time.time * 4f, 1f));
-                else if (_slowTimer > 0f) _bodyRenderer.color = new Color(0.55f, 0.85f, 1f, 1f);
-                else _bodyRenderer.color = Color.white;
+                else _bodyRenderer.color = frostTint;
             }
 
             StepSpecialTimersForTest(Time.deltaTime);
@@ -959,6 +986,7 @@ namespace PlantTouchZombie.Gameplay
 
         internal void EndCombat(bool entering)
         {
+            ClearSlow();
             ActiveThrow = null;
             CombatClosed = true;
             IsEating = false;

@@ -25,6 +25,7 @@ namespace PlantTouchZombie.AnimationSample
         public int startingSymbol;
         public int sortingOrder;
         public Color normalColor = Color.white;
+        public Color FrostTint { get; set; } = Color.white;
         public float PlaybackRate { get; private set; } = 1f;
         public bool IsDead { get; private set; }
         public bool IsAttacking { get; private set; }
@@ -212,7 +213,8 @@ namespace PlantTouchZombie.AnimationSample
 
         void SetColor(float alpha, Color? tint = null)
         {
-            Color c = tint ?? normalColor; c.a *= alpha; bodyRenderer.color = c; headRenderer.color = headArt ? c*headArt.SkinTint : c;
+            Color c = tint ?? (normalColor * FrostTint);
+            c.a *= alpha; bodyRenderer.color = c; headRenderer.color = headArt ? c*headArt.SkinTint : c;
             if (neckRenderer) neckRenderer.color = c;
             symbolRenderer.color = new Color(1, 1, 1, alpha);
         }
