@@ -14,18 +14,6 @@ namespace PlantTouchZombie.Gameplay
         public bool IsFrozen => _freezeRemaining > 0f;
         public bool CanShootNow => !IsSliding && !IsFrozen && !IsDazed;
         public float heroScale = 1.28f;
-        /// <summary>
-        /// Scale multiplier applied to tall catapult plants (MelonPult, CabbagePult) on Pool maps (Maps 3 & 4)
-        /// where water lane spacing is 0.80 wu, keeping adjacent-lane vertical overlap <= 35% while strictly
-        /// preserving size order: MelonPult > CabbagePult > Repeater > Peashooter.
-        /// </summary>
-        public const float PoolMapLargePlantScaleMultiplier = 0.78f;
-
-        public static bool IsLargePlantType(PlantType type)
-        {
-            return type == PlantType.MelonPult || type == PlantType.CabbagePult;
-        }
-
         public void SetMapScaleMultiplier(float multiplier)
         {
             heroScale = 1.28f * Mathf.Clamp(multiplier, 0.5f, 1.5f);
@@ -65,6 +53,8 @@ namespace PlantTouchZombie.Gameplay
         private GameObject _shadowVisual;
         private bool _onWater;
         private float _waterY;
+        internal LaneLayout Board { get; set; }
+        float PadLift => Board && Board.Pads[CurrentLane] ? Board.Pads[CurrentLane].Offset : PoolLilyPad.Lift(CurrentLane);
         private GameObject _iceVisual;
         private SpriteRenderer[] _sporeSmoke;
         private static Sprite _sporePuff;
@@ -122,9 +112,9 @@ namespace PlantTouchZombie.Gameplay
         }
 
         /// <summary>
-        /// Fits tall/asymmetric hero plants (e.g., MelonPult, LobShroom) strictly inside their own
-        /// water lane Y band and pool left X bound on Maps 3 and 4 without disturbing smaller plants
-        /// that already fit or moving the plant's logical transform off the lily pad.
+        /// Seats the plant on its lily pad at its normal size (same as on land): the root footprint
+        /// (lowest part of the sprite) is centred on the pad. Leaves and launchers may overhang.
+        /// Only the visual pivot moves; the logical transform stays on the lane.
         /// </summary>
         public void FitVisualToWaterLane(LaneLayout layout, int lane, bool onWaterLane)
         {
@@ -135,52 +125,47 @@ namespace PlantTouchZombie.Gameplay
             if (!onWaterLane || layout == null || (lane != 2 && lane != 3) || _sr == null || _sr.sprite == null)
                 return;
 
-            // Measure at clean baseline scale (no breathing squash/sway)
+            // Measure the first idle frame at clean baseline scale (no breathing squash/sway).
+            if (_animator != null && _animator.runtimeAnimatorController != null) _animator.Update(0f);
             Vector3 savedScale = transform.localScale;
             Quaternion savedRot = transform.localRotation;
             Vector3 savedPos = transform.position;
             transform.localScale = Vector3.one * heroScale;
             transform.localRotation = Quaternion.identity;
-            transform.position = new Vector3(layout.plantX, layout.GetHeroY(lane, true), 0f);
+            Vector2 root = new Vector2(layout.plantX, layout.GetHeroY(lane, true));
+            transform.position = root;
 
-            LaneLayout.GetWaterLaneBoundsY(lane, out float laneMinY, out float laneMaxY);
-            const float margin = 0.03f;
-            const float bobHeadroom = 0.045f; // PoolLilyPad.Lift amplitude 0.019 + breathing + sway
-            float safeMinY = laneMinY + margin + bobHeadroom;
-            float safeMaxY = laneMaxY - margin - bobHeadroom;
-            float availH = Mathf.Max(0.2f, safeMaxY - safeMinY);
-
-            float padCenterX = layout.plantX;
-            float minLeftX = layout.poolLeftX + margin + 0.025f; // >= poolLeftX + 0.03 even with sway
-            float maxHalfW = Mathf.Max(0.15f, padCenterX - minLeftX);
-            float availW = maxHalfW * 2f;
-
-            Bounds b = _sr.bounds;
-            float breathPad = 1.06f;
-            float scaleY = (b.size.y * breathPad > availH) ? (availH / (b.size.y * breathPad)) : 1f;
-            float scaleX = (b.size.x * breathPad > availW) ? (availW / (b.size.x * breathPad)) : 1f;
-            float fitScale = Mathf.Min(1f, Mathf.Min(scaleX, scaleY));
-
-            _visualPivot.localScale = Vector3.one * fitScale;
-            b = _sr.bounds;
-
-            // Align visual center X to padCenterX (within <=0.05) and keep minX >= minLeftX
-            float targetCenterX = padCenterX;
-            float minAllowedCenterX = minLeftX + b.extents.x;
-            if (targetCenterX < minAllowedCenterX)
-                targetCenterX = Mathf.Min(padCenterX + 0.045f, minAllowedCenterX);
-            float dx = targetCenterX - b.center.x;
-
-            // Center vertically inside [safeMinY, safeMaxY] biased slightly toward bottom (+0.06) so top never clips
-            float targetMinY = Mathf.Clamp(laneMinY + 0.06f, safeMinY, Mathf.Max(safeMinY, safeMaxY - b.size.y));
-            float dy = targetMinY - b.min.y;
-
-            float invScale = heroScale > 1e-4f ? 1f / heroScale : 1f;
-            _visualPivot.localPosition = new Vector3(dx * invScale, dy * invScale, 0f);
+            if (SpriteOpaque.TryMeasureBase(_visualPivot, out Rect foot))
+            {
+                Rect pad = GetLilyPadRect(layout, lane);
+                Vector2 target = new Vector2(pad.center.x, pad.yMin + pad.height * PadSeatHeight);
+                _visualPivot.localPosition = (Vector3)((target - new Vector2(foot.center.x, foot.yMin)) / heroScale);
+            }
 
             transform.localScale = savedScale;
             transform.localRotation = savedRot;
             transform.position = savedPos;
+        }
+
+        /// <summary>Height of the plant's base on the pad, as a fraction of the pad from its lower edge.</summary>
+        public const float PadSeatHeight = 0.35f;
+
+        /// <summary>Visible rectangle of the fixed lily pad on a water lane.</summary>
+        public static Rect GetLilyPadRect(LaneLayout layout, int lane)
+        {
+            Vector2 position = layout.GetLilyPadPosition(lane);
+            var assets = PvZWaterAssets.Instance;
+            if (assets != null && assets.lilyPad != null)
+            {
+                var probe = new GameObject("PadProbe") { hideFlags = HideFlags.HideAndDontSave };
+                probe.transform.position = position;
+                probe.transform.localScale = Vector3.one * LaneLayout.LilyPadScale;
+                probe.AddComponent<SpriteRenderer>().sprite = assets.lilyPad;
+                bool measured = SpriteOpaque.TryMeasure(probe.transform, out Rect rect, out _);
+                if (Application.isPlaying) Destroy(probe); else DestroyImmediate(probe);
+                if (measured) return rect;
+            }
+            return new Rect(position.x - 0.36f, position.y - 0.28f, 0.72f, 0.56f);
         }
 
         public void SlideToLane(int targetLane, float targetY, float duration, int sortingOrder, bool targetOnWaterLane)
@@ -218,7 +203,7 @@ namespace PlantTouchZombie.Gameplay
                 _slideRemaining = Mathf.Max(0f, _slideRemaining - dt);
                 float u = _slideDuration > 0f ? 1f - (_slideRemaining / _slideDuration) : 1f;
                 var p = transform.position;
-                p.y = Mathf.Lerp(_slideStartY, _slideTargetY + (_onWater ? PoolLilyPad.Lift(CurrentLane) : 0f), u);
+                p.y = Mathf.Lerp(_slideStartY, _slideTargetY + (_onWater ? PadLift : 0f), u);
                 transform.position = p;
             }
             if (_freezeRemaining > 0f)
@@ -374,7 +359,7 @@ namespace PlantTouchZombie.Gameplay
             if (_onWater && !IsSliding)
             {
                 var p = transform.position;
-                p.y = _waterY + PoolLilyPad.Lift(CurrentLane);
+                p.y = _waterY + PadLift;
                 transform.position = p;
             }
 
@@ -413,6 +398,16 @@ namespace PlantTouchZombie.Gameplay
             {
                 foreach (var target in targets)
                     if (target != null && target.IsTargetable) _cabbage.Enqueue(target, onProjectileImpact, traceCastId);
+                return;
+            }
+
+            if (Data.plantType == PlantType.Repeater && Data.damage >= 2)
+            {
+                var target = targets.Find(z => z && z.IsTargetable);
+                if (_animator && _animator.runtimeAnimatorController) _animator.Play("Shoot", 0, 0f);
+                int first = Data.damage / 2;
+                ShootPea(target, onProjectileImpact, traceCastId, first);
+                StartCoroutine(SecondPea(target, onProjectileImpact, traceCastId, Data.damage - first));
                 return;
             }
 
@@ -455,6 +450,41 @@ namespace PlantTouchZombie.Gameplay
                 var proj = projObj.AddComponent<Projectile>();
                 proj.Launch(Data, target, onProjectileImpact, traceCastId);
             }
+        }
+
+        // The cast reserves the entire burst. Release the second half if the plant
+        // disappears or the original target becomes unavailable before launch.
+        private readonly List<(ZombieController target, int damage)> _queuedPeas = new();
+        private IEnumerator SecondPea(ZombieController target, Action<Projectile, ZombieController, PlantData> impact,
+            int cast, int damage)
+        {
+            _queuedPeas.Add((target, damage));
+            yield return new WaitForSeconds(.15f);
+            if (!_queuedPeas.Remove((target, damage)) || !target) yield break;
+            if (!target.IsTargetable || !CanShootNow)
+            {
+                target.ClearPendingDamage(damage);
+                yield break;
+            }
+            ShootPea(target, impact, cast, damage);
+        }
+
+        private void OnDisable()
+        {
+            foreach (var shot in _queuedPeas)
+                if (shot.target) shot.target.ClearPendingDamage(shot.damage);
+            _queuedPeas.Clear();
+        }
+
+        private void ShootPea(ZombieController target, Action<Projectile, ZombieController, PlantData> impact,
+            int cast, int damage)
+        {
+            var muzzle = MuzzlePosition;
+            if (JuiceManager.Instance) JuiceManager.Instance.SpawnMuzzleFlash(muzzle, new Color(.58f,1,.38f,.95f));
+            if (AudioManager.Instance && Data.shootSfx) AudioManager.Instance.PlaySfx(Data.shootSfx);
+            var pea = new GameObject("Projectile_Repeater").AddComponent<Projectile>();
+            pea.transform.position = muzzle;
+            pea.Launch(Data, target, impact, cast, damage);
         }
     }
 }

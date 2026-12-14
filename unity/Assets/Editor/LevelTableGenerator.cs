@@ -108,7 +108,7 @@ namespace PlantTouchZombie.Editor
 
             UpsertPlant("Repeater", PlantType.Repeater, "Đậu đôi", pea,
                 damage: 2, maxTargets: 1, style: ProjectileStyle.Straight, flight: 0f,
-                laneBound: false, extraSplash: 0, splashDmg: 0, adjSplash: 0, tint: new Color(0.85f, 1f, 0.75f, 1f));
+                laneBound: false, extraSplash: 0, splashDmg: 0, adjSplash: 0, tint: Color.white);
             UpsertPlant("CabbagePult", PlantType.CabbagePult, "Bắp cải", pea,
                 damage: 1, maxTargets: 1, style: ProjectileStyle.Lob, flight: 0.7f,
                 laneBound: false, extraSplash: 0, splashDmg: 0, adjSplash: 0, tint: new Color(0.75f, 1f, 0.65f, 1f));
@@ -192,6 +192,14 @@ namespace PlantTouchZombie.Editor
                 asset.shootSfx = visualSource.shootSfx;
                 asset.impactSfx = visualSource.impactSfx;
                 asset.specialSfx = visualSource.specialSfx;
+            }
+
+            if (type == PlantType.Repeater)
+            {
+                asset.defaultSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Plants/Repeater/Frames/Pea_79.png");
+                asset.animatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Animations/Repeater/Repeater.controller");
+                asset.animateVisualTransform = true;
+                asset.muzzleOffsets = new[] { new Vector2(.29f,.37f) };
             }
 
             if (isNew) AssetDatabase.CreateAsset(asset, path);
@@ -302,8 +310,9 @@ namespace PlantTouchZombie.Editor
                         ? new List<int>(row.activeLanes)
                         : new List<int>();
 
-                    asset.laneTerrain = new LaneTerrain[5];
-                    for (int lane = 0; lane < 5; lane++)
+                    int laneCount = PlantTouchZombie.Gameplay.LaneLayout.GetLaneCountForMap(asset.mapIndex);
+                    asset.laneTerrain = new LaneTerrain[laneCount];
+                    for (int lane = 0; lane < laneCount; lane++)
                     {
                         string tName = (row.laneTerrain != null && lane < row.laneTerrain.Count)
                             ? row.laneTerrain[lane]

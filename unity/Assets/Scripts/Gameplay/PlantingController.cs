@@ -108,7 +108,7 @@ namespace PlantTouchZombie.Gameplay
             foreach (var h in _highlights) if (h != null) h.gameObject.SetActive(false);
             if (!show || _layout == null) return;
             int i = 0;
-            for (int lane = 0; lane < LaneLayout.LaneCount; lane++)
+            for (int lane = 0; lane < _layout.ActiveLaneCount; lane++)
             {
                 for (int col = 0; col < _layout.columnCount; col++)
                 {

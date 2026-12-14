@@ -60,7 +60,8 @@ namespace PlantTouchZombie.Data
             return string.Equals(id, "two", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(id, "three", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(id, "four", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(id, "five", StringComparison.OrdinalIgnoreCase);
+                || string.Equals(id, "five", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(id, "six", StringComparison.OrdinalIgnoreCase);
         }
 
         public static List<SymbolEntry> FilterPoolForStage(List<SymbolEntry> pool, bool excludeLaneCommandI)

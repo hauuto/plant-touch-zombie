@@ -26,13 +26,15 @@ namespace PlantTouchZombie.Gameplay
         public int TraceId { get; private set; }
         public bool IsLob => _isLob;
         public bool HasHit => _hasHit;
+        public int Damage { get; private set; }
 
         public void Launch(
             PlantData plantData,
             ZombieController target,
             Action<Projectile, ZombieController, PlantData> onImpact,
-            int traceCastId = 0)
+            int traceCastId = 0, int? damage = null)
         {
+            Damage = damage ?? (plantData ? plantData.damage : 0);
             TraceCastId = traceCastId;
             TraceId = GameplayTrace.NextId();
             _plantData = plantData;
@@ -49,7 +51,7 @@ namespace PlantTouchZombie.Gameplay
             GameplayTrace.Record(new GameplayTrace.Entry
             {
                 kind = "projectile_launch", castId = TraceCastId, projectileId = TraceId,
-                damage = plantData != null ? plantData.damage : 0,
+                damage = Damage,
                 source = plantData != null ? plantData.plantType.ToString() : "None",
                 before = GameplayTrace.Snapshot(target)
             });
@@ -78,7 +80,7 @@ namespace PlantTouchZombie.Gameplay
             if (_target && !_target.IsPendingDeath && (_target.PastDefense || _target.CombatClosed))
             {
                 _hasHit = true;
-                if (_plantData) _target.ClearPendingDamage(_plantData.damage);
+                _target.ClearPendingDamage(Damage);
                 if (Application.isPlaying) Destroy(gameObject);
                 return;
             }

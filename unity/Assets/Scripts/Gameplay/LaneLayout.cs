@@ -4,20 +4,27 @@ namespace PlantTouchZombie.Gameplay
 {
     public class LaneLayout : MonoBehaviour
     {
-        public const int LaneCount = 5;
+        public const int StandardLaneCount = 5;
+        public const int PoolLaneCount = 6;
+        /// <summary>Largest lane count of any map; size of per-lane arrays and UI pools.</summary>
+        public const int MaxLaneCount = PoolLaneCount;
+
+        public static int GetLaneCountForMap(int mapIndex)
+            => mapIndex == 3 || mapIndex == 4 ? PoolLaneCount : StandardLaneCount;
+
+        /// <summary>Lane count of the map last passed to ApplyForMap.</summary>
+        public int ActiveLaneCount { get; private set; } = StandardLaneCount;
 
         /// <summary>Default 5-row lawn lane feet Y (Maps 1, 2: 5 rows in y_px=80..580).</summary>
         public static readonly float[] StandardLaneFeetY = { 1.35f, 0.35f, -0.65f, -1.65f, -2.65f };
 
         /// <summary>
-        /// Pool-calibrated 5-lane feet Y for Maps 3 and 4 (1400x600 @ 100 PPU, map3_pool_day / map4_pool_night):
-        /// Measured water rectangle sits at y_px=299..463 -> world Y in [-1.63, -0.01] (0.81 wu per water lane).
-        /// Row 0 grass [1.37..2.36]->1.50, Row 1 grass [0.37..1.37]->0.55 (0.19 wu above top stone rim [0.02..0.36]),
-        /// Row 2 water [-0.82..-0.01]->-0.72 (keeps DuckyTube ring fully inside water),
-        /// Row 3 water [-1.63..-0.82]->-1.47 (0.75 spacing, fully inside lower water band),
-        /// Row 4 grass [-2.97..-1.69]->-2.50 (minimizes torso overlap on water and stays >=0.35 above 2.222:1 camera bottom).
+        /// 6-lane feet Y for Maps 3 and 4 (1560x650 @ 100 PPU, background top edge at world Y = 3).
+        /// Rows on the art (pixel y): grass 64..170, grass 170..263, water 299..381, water 381..463,
+        /// grass 465..547, grass 547..629. Water lanes are 2 and 3; feet there keep the DuckyTube ring
+        /// centred on the lily pad.
         /// </summary>
-        public static readonly float[] PoolMapLaneFeetY = { 1.50f, 0.55f, -0.70f, -1.50f, -2.50f };
+        public static readonly float[] PoolMapLaneFeetY = { 1.42f, 0.50f, -0.70f, -1.50f, -2.35f, -3.15f };
 
         /// <summary>
         /// Roof-calibrated 5-lane feet Y at col 0 (x=-4.05) for Map 5 (03_Roof_Day / 04_Roof_Night 1400x600 @ 100 PPU).
@@ -28,12 +35,23 @@ namespace PlantTouchZombie.Gameplay
 
         public const float PoolWaterWorldMinY = -1.63f;
         public const float PoolWaterWorldMaxY = -0.01f;
+        /// <summary>Lily pads sit right of the hero column so they do not touch the left pool wall.</summary>
+        // Floating rigs draw this much lower in the pool, centring the duck ring on the water row.
+        public const float WaterSwimmerDrop = 0.237f;
+        public const float LilyPadOffsetX = 0.13f;
+        public const float LilyPadOffsetY = -0.02f;
+        public const float LilyPadScale = 0.90f;
+        /// <summary>World Y of every lawn background's top edge; taller art extends downwards.</summary>
+        public const float BackgroundTopWorldY = 3f;
+        /// <summary>Vertical range the camera must show on 6-lane maps (top-lane head to below lane 6 feet).</summary>
+        public const float PoolViewMinY = -3.42f;
+        public const float PoolViewMaxY = 2.78f;
 
         public int ActiveMapIndex { get; private set; } = 1;
 
         [Header("Lawn World Coordinates (1400x600 @ 100 PPU). Measured tiles: 80x100 px, 9 cols from x=255px, 5 rows from y=80px")]
-        [Tooltip("Feet Y positions for lanes 0 (top) to 4 (bottom), updated per map via ApplyForMap().")]
-        public float[] laneFeetY = new float[LaneCount] { 1.35f, 0.35f, -0.65f, -1.65f, -2.65f };
+        [Tooltip("Feet Y positions for lanes 0 (top) to bottom, updated per map via ApplyForMap().")]
+        public float[] laneFeetY = new float[StandardLaneCount] { 1.35f, 0.35f, -0.65f, -1.65f, -2.65f };
 
         /// <summary>
         /// Smooth elevation offset (world Y) along Map 5's pitched roof surface relative to col 0 (x = -4.05):
@@ -66,7 +84,7 @@ namespace PlantTouchZombie.Gameplay
         public static float GetLaneFeetYForMap(int mapIndex, int laneIndex, float worldX)
         {
             float[] arr = GetLaneFeetYForMap(mapIndex);
-            int clamped = Mathf.Clamp(laneIndex, 0, LaneCount - 1);
+            int clamped = Mathf.Clamp(laneIndex, 0, arr.Length - 1);
             float baseY = arr[clamped];
             return mapIndex == 5 ? baseY + GetRoofElevationOffset(worldX) : baseY;
         }
@@ -75,8 +93,9 @@ namespace PlantTouchZombie.Gameplay
         {
             ActiveMapIndex = mapIndex > 0 ? mapIndex : 1;
             float[] src = GetLaneFeetYForMap(ActiveMapIndex);
-            if (laneFeetY == null || laneFeetY.Length != LaneCount) laneFeetY = new float[LaneCount];
-            for (int i = 0; i < LaneCount; i++) laneFeetY[i] = src[i];
+            ActiveLaneCount = GetLaneCountForMap(ActiveMapIndex);
+            if (laneFeetY == null || laneFeetY.Length != ActiveLaneCount) laneFeetY = new float[ActiveLaneCount];
+            for (int i = 0; i < ActiveLaneCount; i++) laneFeetY[i] = src[i];
         }
 
         public float plantX = -4.05f;
@@ -86,7 +105,14 @@ namespace PlantTouchZombie.Gameplay
 
         // Water surface in the day/night backgrounds (pixels 254..958 at 100 PPU).
         public float poolLeftX = -4.46f;
+        internal readonly PoolLilyPad[] Pads = new PoolLilyPad[MaxLaneCount];
         public float poolRightX = 2.58f;
+
+
+        // Authored shark poses extend farther behind the rider (tail) than in front (splash).
+        public float SharkCenterX(float x, float scale) =>
+            Mathf.Clamp(x, poolLeftX + 1.55f * scale, poolRightX - 1.68f * scale);
+
         // The lily pad pivots at its centre. Split the measured water band [PoolWaterWorldMaxY..PoolWaterWorldMinY]
         // into two equal lanes so pads and water-lane plants sit at the exact centre of water rows 2 and 3.
         public float GetHeroY(int lane, bool water)
@@ -94,6 +120,10 @@ namespace PlantTouchZombie.Gameplay
             if (!water || (lane != 2 && lane != 3)) return GetLaneFeetY(lane, plantX);
             return Mathf.Lerp(PoolWaterWorldMaxY, PoolWaterWorldMinY, lane == 2 ? 0.25f : 0.75f);
         }
+
+        /// <summary>Transform position of the fixed lily pad of a water lane.</summary>
+        public Vector3 GetLilyPadPosition(int lane)
+            => new Vector3(plantX + LilyPadOffsetX, GetHeroY(lane, true) + LilyPadOffsetY, 0f);
 
         public static void GetWaterLaneBoundsY(int lane, out float minY, out float maxY)
         {
@@ -125,7 +155,7 @@ namespace PlantTouchZombie.Gameplay
         {
             lane = -1; col = -1;
             float best = float.MaxValue;
-            for (int l = 0; l < LaneCount; l++)
+            for (int l = 0; l < ActiveLaneCount; l++)
             {
                 float d = Mathf.Abs(world.y - GetTileCenterY(l));
                 if (d < best) { best = d; lane = l; }
@@ -146,7 +176,7 @@ namespace PlantTouchZombie.Gameplay
 
         public float GetLaneY(int laneIndex)
         {
-            int clamped = Mathf.Clamp(laneIndex, 0, LaneCount - 1);
+            int clamped = Mathf.Clamp(laneIndex, 0, laneFeetY.Length - 1);
             return laneFeetY[clamped];
         }
 
@@ -169,7 +199,7 @@ namespace PlantTouchZombie.Gameplay
         public int GetSortingOrderForLane(int laneIndex, int offset = 0)
         {
             // Lower lanes (higher index) render in front of upper lanes
-            return (Mathf.Clamp(laneIndex, 0, LaneCount - 1) + 1) * 20 + offset;
+            return (Mathf.Clamp(laneIndex, 0, ActiveLaneCount - 1) + 1) * 20 + offset;
         }
     }
 }

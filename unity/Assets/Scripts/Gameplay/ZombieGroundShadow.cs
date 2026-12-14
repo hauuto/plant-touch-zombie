@@ -11,6 +11,7 @@ namespace PlantTouchZombie.Gameplay
         ZombieController owner;
         SpriteRenderer oval;
         float width, deathAge;
+        int groundOrder;
         RigZombieView imp;
 
         internal static void Attach(ZombieController zombie, int sortingOrder)
@@ -32,7 +33,8 @@ namespace PlantTouchZombie.Gameplay
             };
             shadow.oval = child.AddComponent<SpriteRenderer>();
             shadow.oval.sprite = DropMotion.SoftOval();
-            shadow.oval.sortingOrder = sortingOrder - 2;
+            shadow.groundOrder = sortingOrder - 2;
+            shadow.oval.sortingOrder = shadow.groundOrder;
             shadow.LateUpdate();
         }
 
@@ -50,7 +52,8 @@ namespace PlantTouchZombie.Gameplay
 
             var host = owner.transform;
             var pos = host.position;
-            float ground = owner.GroundY;
+            float ground = owner.GroundY + owner.PadHeight;
+            oval.sortingOrder = groundOrder + (owner.OnLilyPad ? 1 : 0);
             float lift = Mathf.Clamp01((pos.y - owner.GroundY) / 1.4f);
             if (imp && imp.Playing == "thrown")
             {
@@ -72,6 +75,8 @@ namespace PlantTouchZombie.Gameplay
             alpha *= 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(.04f,.35f,owner.EntryProgress));
             var scale = host.lossyScale;
             pos.y = ground + (water ? .055f : .015f);
+            if (water && (owner.Data.zombieType == ZombieType.DuckyTube || owner.Data.zombieType == ZombieType.Snorkel))
+                pos.y -= LaneLayout.WaterSwimmerDrop;
             transform.SetPositionAndRotation(pos, Quaternion.identity);
             transform.localScale = new Vector3(spread / Mathf.Max(.01f, Mathf.Abs(scale.x)),
                 Mathf.Min(.47f, spread * .315f) / Mathf.Max(.01f, Mathf.Abs(scale.y)), 1);

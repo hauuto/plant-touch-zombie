@@ -13,17 +13,11 @@ namespace PlantTouchZombie.UI
         public const float BoardWidth = 1300f;
         public const float BoardHeight = 920f;
 
-        // Content area inside board (leaves dedicated StatsBar between buttons and cards)
+        // Content area inside board
         public const float ContentAnchorMinX = 0.04f;
         public const float ContentAnchorMaxX = 0.96f;
-        public const float ContentAnchorMinY = 0.31f;
+        public const float ContentAnchorMinY = 0.15f;
         public const float ContentAnchorMaxY = 0.92f;
-
-        // Stats detail strip inside board (between bottom action buttons and PickerContent)
-        public const float StatsAnchorMinX = 0.04f;
-        public const float StatsAnchorMaxX = 0.96f;
-        public const float StatsAnchorMinY = 0.15f;
-        public const float StatsAnchorMaxY = 0.30f;
 
         // Bottom action buttons band inside board
         public const float BottomButtonsY = 32f;
@@ -31,23 +25,27 @@ namespace PlantTouchZombie.UI
 
         public const float SelectedCardScale = 1.0f;
 
+        // Keep the 1-6 card proportions in both two-row layouts.
+        private const float BaseWidth = 310f;
+        private const float BaseHeight = 390f;
+
         // Pair mode (3-5, 3-6): 2 labeled rows
-        public const float PairHeaderHeight = 36f;
+        public const float PairHeaderHeight = 42f;
         public const float PairHeaderToRowSpacing = 8f;
-        public const float PairCardWidth = 160f;
-        public const float PairCardHeight = 198f;
-        public const float PairRowHeight = 204f;
-        public const float PairCardSpacingX = 24f;
+        public const float PairCardWidth = BaseWidth * .64f;
+        public const float PairCardHeight = BaseHeight * .64f;
+        public const float PairRowHeight = PairCardHeight + 6f;
+        public const float PairCardSpacingX = GridSpacingX;
         public const float PairInterGroupGap = 22f;
 
         // Single-pick grid mode (1-6, 5-5, 5-6)
-        public const float GridCardWidth = 204f;
-        public const float GridCardHeight = 252f;
+        public const float GridCardWidth = BaseWidth * .76f;
+        public const float GridCardHeight = BaseHeight * .76f;
         public const float GridSpacingX = 40f;
         public const float GridSpacingY = 22f;
 
         public static Vector2 GridCardSize(int count) => count <= 3
-            ? new Vector2(310f, 390f)
+            ? new Vector2(BaseWidth, BaseHeight)
             : new Vector2(GridCardWidth, GridCardHeight);
 
         public struct NamedRect
@@ -65,31 +63,19 @@ namespace PlantTouchZombie.UI
                 BoardHeight);
         }
 
-        public static bool ShowStats(int map, int stage) => map != 1 || stage != 6;
-        public static float ContentBottom(bool showStats) => showStats ? ContentAnchorMinY : StatsAnchorMinY;
-
-        public static Rect GetContentRect(Rect boardRect, bool showStats = true)
+        public static Rect GetContentRect(Rect boardRect)
         {
             float x = boardRect.x + boardRect.width * ContentAnchorMinX;
             float w = boardRect.width * (ContentAnchorMaxX - ContentAnchorMinX);
-            float y = boardRect.y + boardRect.height * ContentBottom(showStats);
-            float h = boardRect.height * (ContentAnchorMaxY - ContentBottom(showStats));
-            return new Rect(x, y, w, h);
-        }
-
-        public static Rect GetStatsPanelRect(Rect boardRect)
-        {
-            float x = boardRect.x + boardRect.width * StatsAnchorMinX;
-            float w = boardRect.width * (StatsAnchorMaxX - StatsAnchorMinX);
-            float y = boardRect.y + boardRect.height * StatsAnchorMinY;
-            float h = boardRect.height * (StatsAnchorMaxY - StatsAnchorMinY);
+            float y = boardRect.y + boardRect.height * ContentAnchorMinY;
+            float h = boardRect.height * (ContentAnchorMaxY - ContentAnchorMinY);
             return new Rect(x, y, w, h);
         }
 
         public static Rect GetBottomButtonsBandRect(Rect boardRect)
         {
-            float x = boardRect.x + boardRect.width * StatsAnchorMinX;
-            float w = boardRect.width * (StatsAnchorMaxX - StatsAnchorMinX);
+            float x = boardRect.x + boardRect.width * ContentAnchorMinX;
+            float w = boardRect.width * (ContentAnchorMaxX - ContentAnchorMinX);
             return new Rect(x, boardRect.y + BottomButtonsY, w, BottomButtonsHeight);
         }
 
@@ -109,10 +95,6 @@ namespace PlantTouchZombie.UI
             Rect content = GetContentRect(board);
 
             // Total vertical stack height inside VerticalLayoutGroup (MiddleCenter)
-            // Elements: Header1 (42), spacing (10), Row1 (240), spacing (10), Spacer (18), spacing (10), Header2 (42), spacing (10), Row2 (240)
-            // Total gap between Row1 and Header2 = PairInterGroupGap + 2 * PairHeaderToRowSpacing? No:
-            // In MainMenuController, VerticalLayoutGroup spacing = PairHeaderToRowSpacing (10),
-            // and Spacer has preferredHeight = PairInterGroupGap - PairHeaderToRowSpacing (18), so visual gap Row1->Header2 = 10+18+10 = 38px.
             float spacerH = Mathf.Max(0f, PairInterGroupGap - PairHeaderToRowSpacing);
             float totalH = PairHeaderHeight + PairHeaderToRowSpacing + PairRowHeight
                 + PairHeaderToRowSpacing + spacerH + PairHeaderToRowSpacing
@@ -158,12 +140,11 @@ namespace PlantTouchZombie.UI
             float canvasWidth,
             float canvasHeight,
             int cardCount,
-            int selectedIndex = -1,
-            bool showStats = true)
+            int selectedIndex = -1)
         {
             var result = new List<NamedRect>();
             Rect board = GetBoardRect(canvasWidth, canvasHeight);
-            Rect content = GetContentRect(board, showStats);
+            Rect content = GetContentRect(board);
 
             int cols = cardCount <= 3 ? Mathf.Max(1, cardCount) : 4;
             int rows = Mathf.CeilToInt((float)cardCount / cols);

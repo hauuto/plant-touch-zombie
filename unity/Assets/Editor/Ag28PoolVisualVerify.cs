@@ -73,21 +73,27 @@ namespace PlantTouchZombie.EditorTools
                                 go.transform.position = new Vector3(layout.plantX, layout.GetHeroY(lane, true), 0f);
                                 var pc = go.AddComponent<PlantController>();
                                 pc.Initialize(pd, layout.GetSortingOrderForLane(lane, 5));
-                                if (PlantController.IsLargePlantType(pd.plantType))
-                                    pc.SetMapScaleMultiplier(PlantController.PoolMapLargePlantScaleMultiplier);
                                 pc.SetLane(lane, true);
 
                                 Bounds before = pc.MainRenderer.bounds;
+                                Rect padRect = PlantController.GetLilyPadRect(layout, lane);
                                 pc.FitVisualToWaterLane(layout, lane, true);
                                 Bounds after = pc.MainRenderer.bounds;
+                                SpriteOpaque.TryMeasure(go.transform.Find("VisualPivot"), out Rect seen, out Vector2 centroid);
 
                                 LaneLayout.GetWaterLaneBoundsY(lane, out float lMinY, out float lMaxY);
                                 float mBottom = after.min.y - lMinY;
                                 float mTop = lMaxY - after.max.y;
                                 float mLeft = after.min.x - layout.poolLeftX;
-                                float dxCenter = Mathf.Abs(after.center.x - layout.plantX);
+                                float dxCenter = Mathf.Abs(after.center.x - (layout.plantX + LaneLayout.LilyPadOffsetX));
 
-                                bool ok = mBottom >= 0.029f && mTop >= 0.029f && mLeft >= 0.029f && dxCenter <= 0.051f;
+                                // CD-01: normal size; judged on the plant's root footprint sitting on the pad.
+                                SpriteOpaque.TryMeasureBase(go.transform.Find("VisualPivot"), out Rect foot);
+                                dxCenter = Mathf.Abs(foot.center.x - padRect.center.x);
+                                mBottom = foot.yMin - padRect.yMin;
+                                mTop = lMaxY - seen.yMax;
+                                mLeft = seen.xMin - padRect.xMin;
+                                bool ok = dxCenter <= 0.03f && mBottom >= 0.2f * padRect.height && mBottom <= 0.5f * padRect.height;
                                 if (!ok) allFit = false;
                                 sb.AppendLine($"  {pd.plantType} L{lane}: before=({before.min.x:F3}..{before.max.x:F3}, {before.min.y:F3}..{before.max.y:F3}) after=({after.min.x:F3}..{after.max.x:F3}, {after.min.y:F3}..{after.max.y:F3}) margins(B={mBottom:F3},T={mTop:F3},L={mLeft:F3}) |dxCenter|={dxCenter:F3}");
                             }
@@ -95,7 +101,7 @@ namespace PlantTouchZombie.EditorTools
                         }
                     }
                     Debug.Log("[AG28_WATER_FIT_TABLE]\n" + sb.ToString());
-                    Check("C1_WaterPlantBoundsFit", allFit, "MelonPult & LobShroom fit strictly inside water row Y and poolLeftX+0.03 on lanes 2 & 3");
+                    Check("C1_WaterPlantBoundsFit", allFit, "Water plants keep normal size and are seated on their pads on lanes 2 & 3");
                 }
                 finally { UnityEngine.Object.DestroyImmediate(layoutGo); }
             }
@@ -120,11 +126,19 @@ namespace PlantTouchZombie.EditorTools
                         float topMargin = fitter.backgroundTopY - vTop;
                         for (int m = 1; m <= 5; m++)
                         {
-                            float lane4Y = LaneLayout.GetLaneFeetYForMap(m)[4];
+                            bool six = LaneLayout.GetLaneCountForMap(m) == LaneLayout.PoolLaneCount;
+                            fitter.backgroundMinX = six ? -7.8f : -7f; fitter.backgroundMaxX = six ? 7.8f : 7f;
+                            fitter.backgroundMinY = six ? -3.5f : -3f;
+                            fitter.SetRequiredVerticalRange(six ? LaneLayout.PoolViewMinY : float.NaN, six ? LaneLayout.PoolViewMaxY : float.NaN);
+                            fitter.ApplyFitForAspect(aspect);
+                            vBot = fitter.BasePosition.y - cam.orthographicSize;
+                            vTop = fitter.BasePosition.y + cam.orthographicSize;
+                            topMargin = fitter.backgroundTopY - vTop;
+                            float lane4Y = LaneLayout.GetLaneFeetYForMap(m)[LaneLayout.GetLaneCountForMap(m) - 1];
                             float clearance = lane4Y - vBot;
                             bool ok = clearance >= 0.199f && topMargin >= 0.149f;
                             if (!ok) allClear = false;
-                            sb.AppendLine($"  {rName,-8} Map{m}: lane4Feet={lane4Y:F2} viewBottom={vBot:F3} clearance={clearance:F3} viewTop={vTop:F3} topMargin={topMargin:F3}");
+                            sb.AppendLine($"  {rName,-8} Map{m}: lastLaneFeet={lane4Y:F2} viewBottom={vBot:F3} clearance={clearance:F3} viewTop={vTop:F3} topMargin={topMargin:F3}");
                         }
                     }
                     Debug.Log("[AG28_BOTTOM_CLEARANCE_TABLE]\n" + sb.ToString());
@@ -162,7 +176,8 @@ namespace PlantTouchZombie.EditorTools
 
             // C4: PoolMapLaneFeetY[4] == -2.50f and Maps 1,2,5 unchanged
             {
-                bool ok = Mathf.Approximately(LaneLayout.PoolMapLaneFeetY[4], -2.50f)
+                bool ok = Mathf.Approximately(LaneLayout.PoolMapLaneFeetY[4], -2.35f)
+                    && Mathf.Approximately(LaneLayout.PoolMapLaneFeetY[5], -3.15f)
                     && Mathf.Approximately(LaneLayout.StandardLaneFeetY[4], -2.65f)
                     && Mathf.Approximately(LaneLayout.RoofMapLaneFeetY[4], -2.70f);
                 Check("C4_PoolLane4AndRegressionMaps", ok,
@@ -316,6 +331,7 @@ namespace PlantTouchZombie.EditorTools
             gm.waveSpawner.SpawnExtraZombie(duck, 2, new Vector3(0.2f, gm.laneLayout.GetLaneY(2), 0f));
             var zDuck3 = gm.waveSpawner.SpawnExtraZombie(duck, 3, new Vector3(1.0f, gm.laneLayout.GetLaneY(3), 0f));
             var zBasic4 = gm.waveSpawner.SpawnExtraZombie(basic, 4, new Vector3(0.6f, gm.laneLayout.GetLaneY(4), 0f));
+            gm.waveSpawner.SpawnExtraZombie(basic, 5, new Vector3(-0.4f, gm.laneLayout.GetLaneY(5), 0f));
             yield return WaitReal(0.25f);
 
             // Measure lane 4 zombie water overlap
@@ -368,7 +384,7 @@ namespace PlantTouchZombie.EditorTools
                     if (btn3 != null) btn3.onClick.Invoke();
                     yield return WaitReal(0.55f);
                     Debug.Log($"[AG28_LANE_BTN_CLICK] {prefix} btnCount={btnCount} movedLane={waterPlant.CurrentLane} (expected 2)");
-                    if (btnCount != 5 || waterPlant.CurrentLane != 2)
+                    if (btnCount != 6 || waterPlant.CurrentLane != 2)
                         Debug.LogError($"[AG28_FAIL] {prefix} lane button click failed: btnCount={btnCount}, movedLane={waterPlant.CurrentLane}");
                 }
                 else
@@ -397,7 +413,7 @@ namespace PlantTouchZombie.EditorTools
             float mB = b.min.y - lMinY;
             float mT = lMaxY - b.max.y;
             float mL = b.min.x - layout.poolLeftX;
-            float dx = Mathf.Abs(b.center.x - layout.plantX);
+            float dx = Mathf.Abs(b.center.x - (layout.plantX + LaneLayout.LilyPadOffsetX));
             Debug.Log($"[AG28_BOUNDS] {tag} ({plant.Data?.plantType}) bounds=({b.min.x:F3}..{b.max.x:F3}, {b.min.y:F3}..{b.max.y:F3}) waterY=[{lMinY:F2},{lMaxY:F2}] margins(B={mB:F3},T={mT:F3},L={mL:F3}) |dx|={dx:F3}");
             if (mB < 0.025f || mT < 0.025f || mL < 0.025f || dx > 0.055f)
                 Debug.LogError($"[AG28_FAIL] {tag} bounds out of water lane!");

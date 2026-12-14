@@ -14,7 +14,7 @@ namespace PlantTouchZombie.Editor
         [MenuItem("PlantTouchZombie/Tests/Frost and lane controls")]
         public static void Run()
         {
-            for (int number = 1; number <= LaneLayout.LaneCount; number++)
+            for (int number = 1; number <= LaneLayout.MaxLaneCount; number++)
                 Check(LaneCommandInput.TryParseLaneCommand(LaneSelectButtons.SymbolForButton(number), true, out var lane)
                     && lane == number - 1, "Lane button " + number);
             Check(!LaneSelectButtons.ShouldShow(false, true, false), "Hide outside mushroom stages");

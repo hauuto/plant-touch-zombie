@@ -48,6 +48,14 @@ namespace PlantTouchZombie.EditorTools
                 }
             };
         }
+        // The catapult arm lives under the plant visual, so search the whole hierarchy.
+        static Transform FindLoadedCabbage(Transform plant)
+        {
+            foreach (var part in plant.GetComponentsInChildren<SpriteRenderer>(true))
+                if (part.name == "Loaded cabbage") return part.transform;
+            return null;
+        }
+
         [MenuItem("PlantTouchZombie/Check Animated Zombie Gameplay")]
         public static void Run()
         {
@@ -81,13 +89,72 @@ namespace PlantTouchZombie.EditorTools
         }
         [Serializable] class Result { public bool passed; public string error; public string scope = "Classic A/B/Olive, 170 collar anchors, split bucket, layered heads, gear and passenger transitions, 18 x 2 direct sequences, special hits, 6 supplied rigs, 47 clip bindings, damage threshold checks at 1/2 HP, 30 stage wave rosters, 17 rigs with symbol and hit checks, Basic in real Gameplay, 5 lanes, 15 symbols, walk, slow, attack, head snapshots, death. Android not tested."; }
         static void Require(bool ok, string message) { if (!ok) throw new Exception(message); }
+        static IEnumerator CheckRepeater(MethodInfo spawn)
+        {
+            StartCheckedLevel(15);
+            game.StopAllCoroutines();
+            game.waveSpawner.StartLevel(game.levels[15], game.laneLayout, game.impZombieData,
+                _ => game.symbolDatabase.GetById("circle"));
+            game.waveSpawner.StopSpawning();
+            yield return null;
+            var plant = UnityEngine.Object.FindObjectsByType<PlantController>()
+                .Single(p => p.Data.plantType == PlantType.Repeater);
+            var hit = typeof(GameManager).GetMethod("HandleProjectileImpact", PrivateInstance);
+            var cone = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/Conehead.asset");
+            var z = (ZombieController)spawn.Invoke(game.waveSpawner,
+                new object[]{cone,1,new Vector3(.15f,game.laneLayout.GetLaneY(1),0)});
+            z.enabled = false;
+            var targets = new System.Collections.Generic.List<ZombieController>{z};
+            int fps = Time.captureFramerate;
+            try
+            {
+                Time.captureFramerate = 40;
+                var body = plant.MainRenderer;
+                yield return null;
+                Require(body.sprite.name.StartsWith("Pea_"), "Repeater idle art");
+                Capture("repeater-idle.png");
+                int impacts = 0;
+                void Impact(Projectile p, ZombieController target, PlantData data)
+                {
+                    Require(p.Damage == 1 && target == z && p.TraceCastId == 123, "Repeater target or damage");
+                    hit.Invoke(game,new object[]{p,target,data});
+                    impacts++;
+                    Require(z.CurrentHp == 3-impacts && z.PendingIncomingDamage == 2-impacts, "Repeater damage timing");
+                }
+                z.AddPendingDamage(plant.Data.damage);
+                plant.FireAtTargets(targets, Impact, 123);
+                for (int i=0;i<32;i++)
+                {
+                    yield return null;
+                    if (i==2) Require(UnityEngine.Object.FindObjectsByType<Projectile>().Count(p=>p.TraceCastId==123)==1,"First pea");
+                    if (i==8)
+                    {
+                        Require(UnityEngine.Object.FindObjectsByType<Projectile>().Count(p=>p.TraceCastId==123)==2 &&
+                            z.CurrentHp==3 && z.PendingIncomingDamage==2, "Second pea before impact");
+                        Capture("repeater-burst.png");
+                    }
+                }
+                Require(impacts==2 && plant.Data.damage==2, "Incomplete repeater burst");
+                z.AddPendingDamage(2);
+                plant.FireAtTargets(targets, (p,t,d)=>hit.Invoke(game,new object[]{p,t,d}),124);
+                plant.Daze(.3f);
+                for (int i=0;i<9;i++) yield return null;
+                Require(z.PendingIncomingDamage==1, "Interrupted burst retained its second pea");
+                for (int i=0;i<12;i++) yield return null;
+                Require(!z.IsAlive && z.PendingIncomingDamage==0, "Interrupted burst lost first pea");
+            }
+            finally { Time.captureFramerate = fps; }
+            game.waveSpawner.ClearAllZombies();
+            yield return null;
+        }
+
         static IEnumerator CheckFireSplash(MethodInfo spawn)
         {
             var fire = AssetDatabase.LoadAssetAtPath<PlantData>("Assets/Data/Plants/FirePeashooter.asset");
             var cone = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/Conehead.asset");
             var door = AssetDatabase.LoadAssetAtPath<ZombieData>("Assets/Data/Zombies/ScreenDoor.asset");
             var impact = typeof(GameManager).GetMethod("HandleProjectileImpact", BindingFlags.Instance | BindingFlags.NonPublic);
-            game.StartLevel(14);
+            StartCheckedLevel(14);
             game.StopAllCoroutines();
             game.waveSpawner.StartLevel(game.levels[14],game.laneLayout,game.impZombieData,
                 _ => game.symbolDatabase.GetById("circle"));
@@ -104,7 +171,7 @@ namespace PlantTouchZombie.EditorTools
                 .Single(p => p.Data.plantType == PlantType.CabbagePult);
             var raft = game.PoolLilyPads.Single(p => p.name == "PoolLilyPad_Lane3").transform;
             var victim = Target(cone,1,2);
-            var loaded = cabbage.transform.Find("Basket/Loaded cabbage");
+            var loaded = FindLoadedCabbage(cabbage.transform);
             Require(loaded && loaded.GetComponent<SpriteRenderer>().enabled,"Missing loaded cabbage");
             int fps = Time.captureFramerate;
             try
@@ -122,7 +189,7 @@ namespace PlantTouchZombie.EditorTools
                     Capture($"cabbage/{i:D3}.png");
                     if (i == 3) Require(loaded.parent && victim.CurrentHp==3,"Cabbage left early");
                     if (i == 10) Require(!loaded.parent && loaded.GetComponent<Projectile>() && victim.CurrentHp==3,"Basket release");
-                    if (i == 21) Require(cabbage.transform.Find("Basket/Loaded cabbage") && victim.CurrentHp==3,"Reload / early hit");
+                    if (i == 21) Require(FindLoadedCabbage(cabbage.transform) && victim.CurrentHp==3,"Reload / early hit");
                     yield return null;
                 }
                 Require(impacts==1 && victim.CurrentHp==2,"Cabbage impact");
@@ -266,6 +333,8 @@ namespace PlantTouchZombie.EditorTools
             while (defeat.MoveNext()) yield return defeat.Current;
             var fireCheck = CheckFireSplash(spawn);
             while (fireCheck.MoveNext()) yield return fireCheck.Current;
+            var repeaterCheck = CheckRepeater(spawn);
+            while (repeaterCheck.MoveNext()) yield return repeaterCheck.Current;
             var types = new System.Collections.Generic.HashSet<ZombieData>();
             var duckChecks = new System.Collections.Generic.List<string>{"level,lane,spawn,arm_layers,remaining_hp"};
             for (int levelIdx = 0; levelIdx < game.levels.Count; levelIdx++)
@@ -351,7 +420,7 @@ namespace PlantTouchZombie.EditorTools
                     {
                         float expectedPadY = game.laneLayout.GetHeroY(row, true) - 0.02f;
                         Require(pad && pad.activeInHierarchy && Mathf.Abs(hero.transform.position.y - pad.transform.position.y) < .05f &&
-                            Mathf.Abs(hero.transform.position.x - pad.transform.position.x) <= .05f &&
+                            Mathf.Abs(pad.transform.position.x - hero.transform.position.x - LaneLayout.LilyPadOffsetX) <= .05f &&
                             Mathf.Abs(pad.transform.position.y - expectedPadY) < .06f &&
                             pad.transform.position.y > LaneLayout.PoolWaterWorldMinY &&
                             pad.transform.position.y < LaneLayout.PoolWaterWorldMaxY, "Pool placement " + index + "/" + row);
@@ -366,6 +435,34 @@ namespace PlantTouchZombie.EditorTools
                     var view = z.GetComponent<RigZombieView>();
                     view.SetWalking(true);
                     return view;
+                }
+                foreach (var swimmerData in new[]{duck,types.Single(d=>d.zombieType==ZombieType.Snorkel)})
+                {
+                    var pad = game.PoolLilyPads.Single(p=>p.name=="PoolLilyPad_Lane2");
+                    float rim = pad.GetComponent<SpriteRenderer>().bounds.max.x;
+                    var z = (ZombieController)spawn.Invoke(game.waveSpawner,new object[]{swimmerData,2,
+                        new Vector3(rim+.35f,game.laneLayout.GetLaneY(2),0)});
+                    z.enabled = false;
+                    var padView = z.GetComponent<RigZombieView>();
+                    padView.SetWalking(true);
+                    yield return null;
+                    Require(z.IsInPool && padView.Playing=="swim","Expected approach by water");
+                    z.transform.position += Vector3.left*.22f;
+                    z.StepSpecialTimersForTest(.01f);
+                    yield return null;
+                    Require(!z.IsSubmerged && z.IsInPool,"Surface beside pad");
+                    z.transform.position += Vector3.left*.36f;
+                    z.StepSpecialTimersForTest(.01f);
+                    yield return null;
+                    Require(!z.IsInPool && padView.Playing=="walk" && z.IsTargetable,"Stand on pad");
+                    float settlePad = Time.time + .4f;
+                    while (Time.time < settlePad) yield return null;
+                    Require(pad.transform.position.y < game.laneLayout.GetHeroY(2,true)-.045f,"Pad did not lower");
+                    z.transform.position = new Vector3(game.laneLayout.poolLeftX-.1f,z.transform.position.y);
+                    yield return null;
+                    Require(!z.IsInPool && padView.Playing=="walk","Return to bank");
+                    game.waveSpawner.ClearAllZombies();
+                    yield return null;
                 }
                 var bank = At(3.35f,2);
                 Require(!UnityEngine.Object.FindObjectsByType<WaterSplashEffect>().Any(
@@ -509,8 +606,10 @@ namespace PlantTouchZombie.EditorTools
                     Require(rig.Sign.enabled && Quaternion.Angle(rig.Sign.transform.rotation, Quaternion.identity)<.1f,"Tilted or missing " + rig.name);
                     var z = rig.GetComponent<ZombieController>();
                     var shadow = z.transform.Find("Ground shadow").GetComponent<SpriteRenderer>();
+                    float expectedShadowY = z.Data != null && z.Data.zombieType == ZombieType.BossShark
+                        ? z.transform.position.y : game.laneLayout.GetLaneY(2);
                     Require(shadow.enabled && shadow.sprite && shadow.color.a > .1f &&
-                        Mathf.Abs(shadow.transform.position.y - game.laneLayout.GetLaneY(2)) < .08f, "Ground shadow " + z.name);
+                        Mathf.Abs(shadow.transform.position.y - expectedShadowY) < .08f, "Ground shadow " + z.name);
                     z.SetExternalSymbolHidden(true);
                     Require(!rig.Sign.enabled,"Fog " + rig.name);
                     z.SetExternalSymbolHidden(false);
@@ -535,7 +634,11 @@ namespace PlantTouchZombie.EditorTools
                             z.transform.position = new Vector3(1,z.transform.position.y,0);
                             z.SetLaneTerrain(LaneTerrain.Water,game.laneLayout);
                         }
-                        else z.StepSpecialTimersForTest(6.1f);
+                        else
+                        {
+                            z.SetLaneTerrain(LaneTerrain.Water, game.laneLayout);
+                            z.StepSpecialTimersForTest(6.1f);
+                        }
                         yield return null;
                         Require(z.IsSubmerged && !rig.Sign.enabled, "Dive " + rig.name);
                         int hp = z.CurrentHp;
@@ -814,6 +917,7 @@ namespace PlantTouchZombie.EditorTools
             var mode = canvas.renderMode;
             var originalCamera = canvas.worldCamera;
             float distance = canvas.planeDistance;
+            int overlayOrder = canvas.sortingOrder;
             int losses = 0;
             void Lost() => losses++;
             game.OnGameOver += Lost;
@@ -824,6 +928,8 @@ namespace PlantTouchZombie.EditorTools
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = Camera.main;
                 canvas.planeDistance = 1;
+                // Match Gameplay's overlay canvas when capturing through the camera.
+                canvas.sortingOrder = 500;
                 foreach (int level in new[]{0,6,12,18,24})
                 {
                     StartCheckedLevel(level); game.StopAllCoroutines();
@@ -853,13 +959,30 @@ namespace PlantTouchZombie.EditorTools
                     game.OnSymbolRecognized("circle");
                     Require(!game.IsPlaying && game.EnteringHouse && !z.IsSymbolVisible && hits==0 &&
                         !hud.gameOverPanel.activeSelf && losses==before,"Combat continued past defense");
+                    var pane = GameObject.Find("House entrance/Sliding glass");
+                    bool pool = game.CurrentMapIndex == 3 || game.CurrentMapIndex == 4;
+                    Require((pane != null) == pool, "Wrong patio door on level " + level);
+                    var mesh = pane ? pane.GetComponent<MeshFilter>().sharedMesh : null;
+                    var closed = mesh ? mesh.vertices : null;
+                    bool opened = false, closing = false, sliding = false;
                     int frame=0;
                     while(game.EnteringHouse && frame<240)
                     {
                         yield return null;
+                        if (mesh)
+                        {
+                            var v = mesh.vertices;
+                            Require(v[1] == closed[1] && v[3] == closed[3] && pane.transform.localRotation == Quaternion.identity,
+                                "Fixed glass or rail moved");
+                            float fraction = (v[0].x - closed[0].x) / (closed[1].x - closed[0].x);
+                            sliding |= !opened && fraction > .2f && fraction < .8f;
+                            opened |= fraction > .99f && v[2] == v[3];
+                            closing |= opened && fraction < .1f;
+                        }
                         if (level==0 || frame%6==0) Capture($"entry-{level}-{frame:D3}.jpg");
                         frame++;
                     }
+                    Require(!pool || (sliding && opened && closing), "Incomplete patio slide on level " + level);
                     Require(frame >= 90 && !game.EnteringHouse && losses==before+1 && hud.gameOverPanel.activeSelf &&
                         !z.gameObject.activeSelf,"Defeat did not finish "+level);
                     yield return null;
@@ -874,6 +997,7 @@ namespace PlantTouchZombie.EditorTools
                 canvas.renderMode = mode;
                 canvas.worldCamera = originalCamera;
                 canvas.planeDistance = distance;
+                canvas.sortingOrder = overlayOrder;
                 hud.gameOverPanel.SetActive(false);
             }
         }

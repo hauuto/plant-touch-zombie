@@ -7,8 +7,10 @@ namespace PlantTouchZombie.Gameplay
     {
         public static float SpawnX(WaveSpawnEntry entry, LaneLayout layout)
         {
-            return entry.spawnMode == SpawnMode.MidField || entry.zombie.zombieType == ZombieType.Bungee
+            float x = entry.spawnMode == SpawnMode.MidField || entry.zombie.zombieType == ZombieType.Bungee
                 ? layout.GetColumnX(entry.spawnColumn) : layout.spawnX;
+            return entry.zombie.zombieType == ZombieType.BossShark
+                ? layout.SharkCenterX(x, entry.zombie.visualScale) : x;
         }
 
         // First expected arrival at the defense line, before combat or temporary slows.

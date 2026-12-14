@@ -403,3 +403,7 @@ Asset lấy từ https://github.com/FregD156/PvZ_Assets, giảng viên cho phép
 Mô hình **không** tính: zombie bị cây chặn và dừng lại để ăn (làm game dễ hơn mô hình); chi phí định tuyến nấm chỉ là hệ số ước lượng 30% và 15%, chưa đo; việc người chơi chọn sai mục tiêu ở map 3 khi đọc sai địa hình; thời gian học của người chơi.
 
 Đây là mô hình ngân sách để loại các màn bất khả thi và dựng đường cong độ khó, không phải bản thay thế cho chơi thử.
+
+## Cập nhật CD-01 — hồ bơi 6 làn
+
+Map 3 và 4 có 6 làn: hai làn cỏ, hai làn nước, hai làn cỏ. Thay đổi này thay cho mô tả "5 làn ở mọi map" phía trên. Map 1, 2 và 5 giữ 5 làn. Số lượng zombie mỗi màn không đổi.

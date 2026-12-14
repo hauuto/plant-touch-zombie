@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using PlantTouchZombie.Data;
+using PlantTouchZombie.Gameplay;
 using PlantTouchZombie.Input;
 using UnityEditor;
 using UnityEngine;
@@ -93,12 +96,12 @@ namespace PlantTouchZombie.Editor
                 SymbolSlugMapper.FromModelClassIndex(100) == null;
             Check("C5_OutOfRangeIndexNull", oobOk, "-1, 19, 100 -> null");
 
-            // C6: Every mapped output ID matches backend ^[A-Za-z]{1,16}$
+            // C6: Every mapped output ID matches backend ^[A-Za-z]{1,16}$ (all 20 classes)
             bool regexOk = true;
             string badId = "";
-            for (int i = 0; i < SymbolSlugMapper.ModelClassSlugs.Length; i++)
+            for (int i = 0; i < SymbolSlugMapper.ModelClassSlugs20.Length; i++)
             {
-                string id = SymbolSlugMapper.FromModelClassIndex(i);
+                string id = SymbolSlugMapper.FromModelClassIndex(i, SymbolSlugMapper.ModelClassSlugs20);
                 if (string.IsNullOrEmpty(id) || !BackendIdRegex.IsMatch(id))
                 {
                     regexOk = false;
@@ -106,7 +109,42 @@ namespace PlantTouchZombie.Editor
                     break;
                 }
             }
-            Check("C6_AllIdsMatchBackendRegex", regexOk, regexOk ? "19/19 match ^[A-Za-z]{1,16}$" : $"failed={badId}");
+            Check("C6_AllIdsMatchBackendRegex", regexOk, regexOk ? "20/20 match ^[A-Za-z]{1,16}$" : $"failed={badId}");
+
+            // C7: Supported 15-, 19- and 20-class orders accepted; wrong/shuffled orders rejected; "6" -> "six"
+            string[] expected20 =
+            {
+                "2", "3", "4", "5", "6",
+                "E", "I", "L", "M", "N", "V",
+                "gach", "gon_song", "hexagon", "sam", "sao",
+                "tam_giac", "tim", "tron", "vuong"
+            };
+            string[] badOrder = (string[])expected20.Clone();
+            badOrder[0] = "6"; badOrder[4] = "2";
+            bool orders20Ok =
+                SymbolSlugMapper.IsSupportedClassOrder(SymbolSlugMapper.LegacyModelClassSlugs) &&
+                SymbolSlugMapper.IsSupportedClassOrder(SymbolSlugMapper.ModelClassSlugs19) &&
+                SymbolSlugMapper.IsSupportedClassOrder(SymbolSlugMapper.ModelClassSlugs20) &&
+                SymbolSlugMapper.IsSupportedClassOrder(expected20) &&
+                !SymbolSlugMapper.IsSupportedClassOrder(badOrder) &&
+                !SymbolSlugMapper.IsSupportedClassOrder(new[] { "2", "3" }) &&
+                SymbolSlugMapper.ToCanonicalId("6") == "six" &&
+                SymbolSlugMapper.FromModelClassIndex(4, SymbolSlugMapper.ModelClassSlugs20) == "six";
+            Check("C7_Supported15_19_20OrdersAndSix", orders20Ok, "15/19/20 accepted, shuffled rejected, 6->six");
+
+            // C8: "six" excluded from zombie symbol pools and ignored on 5-lane maps, active on 6-lane mushroom maps
+            bool digitFilterOk = SymbolDatabase.IsLaneCommandDigit("six");
+            var pool = new List<SymbolEntry> { new SymbolEntry { id = "six" }, new SymbolEntry { id = "circle" } };
+            SymbolDatabase.FilterPoolForStage(pool, excludeLaneCommandI: true);
+            bool sixFiltered = pool.Count == 1 && pool[0].id == "circle";
+            bool ignoredOn5Lane = !LaneCommandInput.TryParseLaneCommand("six", true, out _, 5);
+            bool activeOn6Lane = LaneCommandInput.TryParseLaneCommand("six", true, out int lane6, 6) && lane6 == 5;
+            var move6 = LaneCommandInput.PlanLaneMove(new[] { 1, 3 }, 5, 6);
+            var swap6 = LaneCommandInput.PlanLaneMove(new[] { 1, 5 }, 5, 6);
+            bool plan6Ok = !move6.isNoOp && move6.movedPlantIndex == 1 && move6.targetLane == 5
+                && !swap6.isNoOp && swap6.swappedPlantIndex == 1 && swap6.movedPlantIndex == 0;
+            Check("C8_SixLaneCommand5vs6Lanes", digitFilterOk && sixFiltered && ignoredOn5Lane && activeOn6Lane && plan6Ok,
+                $"digitFilter={digitFilterOk}, filtered={sixFiltered}, ignored5={ignoredOn5Lane}, active6={activeOn6Lane}, plan6={plan6Ok}");
 
             sb.AppendLine($"SUMMARY: {pass}/{total} PASS");
             Debug.Log($"[SymbolSlugMapperSelfTest] SUMMARY: {pass}/{total} PASS");

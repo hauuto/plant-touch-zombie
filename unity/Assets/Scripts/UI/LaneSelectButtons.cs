@@ -6,8 +6,8 @@ namespace PlantTouchZombie.UI
 {
     public sealed class LaneSelectButtons : MonoBehaviour
     {
-        private readonly RectTransform[] buttons = new RectTransform[LaneLayout.LaneCount];
-        private readonly Text[] labels = new Text[LaneLayout.LaneCount];
+        private readonly RectTransform[] buttons = new RectTransform[LaneLayout.MaxLaneCount];
+        private readonly Text[] labels = new Text[LaneLayout.MaxLaneCount];
         private GameManager game;
         private GameObject surface;
 
@@ -90,12 +90,16 @@ namespace PlantTouchZombie.UI
             float left = safe.xMin + half + 4f * dp;
             float top = safe.yMax - half;
             float bottom = safe.yMin + half;
-            float spacing = Mathf.Min(size + 2f * dp, Mathf.Max(0f, (top - bottom) / (buttons.Length - 1)));
+            float spacing;
+            int count = layout.ActiveLaneCount;
+            spacing = Mathf.Min(size + 2f * dp, Mathf.Max(0f, (top - bottom) / (count - 1)));
+            for (int i = 0; i < buttons.Length; i++)
+                if (buttons[i].gameObject.activeSelf != (i < count)) buttons[i].gameObject.SetActive(i < count);
             float nextTop = top;
-            for (int lane = 0; lane < buttons.Length; lane++)
+            for (int lane = 0; lane < count; lane++)
             {
                 var point = camera.WorldToScreenPoint(new Vector3(layout.loseLineX, layout.GetLaneY(lane) + .35f, 0f));
-                float y = Mathf.Clamp(point.y, bottom + (buttons.Length - 1 - lane) * spacing, nextTop);
+                float y = Mathf.Clamp(point.y, bottom + (count - 1 - lane) * spacing, nextTop);
                 nextTop = y - spacing;
                 buttons[lane].anchorMin = buttons[lane].anchorMax = new Vector2(left / Screen.width, y / Screen.height);
                 buttons[lane].anchoredPosition = Vector2.zero;

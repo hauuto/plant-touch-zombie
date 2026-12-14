@@ -133,12 +133,12 @@ namespace PlantTouchZombie.EditorTools
                 var extras = new List<GameObject>();
                 int[] cols = { 0, 4, 8 };
                 PlantType[] rowPlants = (m == 3 || m == 4)
-                    ? new[] { PlantType.Peashooter, PlantType.StraightShroom, PlantType.CabbagePult, PlantType.MelonPult, PlantType.Peashooter }
+                    ? new[] { PlantType.Peashooter, PlantType.StraightShroom, PlantType.CabbagePult, PlantType.MelonPult, PlantType.Peashooter, PlantType.Repeater }
                     : new[] { PlantType.Peashooter, PlantType.Repeater, PlantType.CabbagePult, PlantType.MelonPult, PlantType.Peashooter };
 
                 foreach (int col in cols)
                 {
-                    for (int l = 0; l < LaneLayout.LaneCount; l++)
+                    for (int l = 0; l < gm.laneLayout.ActiveLaneCount; l++)
                     {
                         PlantData pd = catalog != null ? catalog.FindPlant(rowPlants[l]) : null;
                         if (pd == null) continue;
@@ -146,8 +146,6 @@ namespace PlantTouchZombie.EditorTools
                         go.transform.position = gm.laneLayout.GetCellPosition(l, col);
                         var pc = go.AddComponent<PlantController>();
                         pc.Initialize(pd, gm.laneLayout.GetSortingOrderForLane(l, 6));
-                        if ((m == 3 || m == 4) && PlantController.IsLargePlantType(pd.plantType))
-                            pc.SetMapScaleMultiplier(PlantController.PoolMapLargePlantScaleMultiplier);
                         extras.Add(go);
                     }
                 }
@@ -228,8 +226,8 @@ namespace PlantTouchZombie.EditorTools
                 }
             }
 
-            // Draw cell boxes and red feet dots for all 5 lanes x 9 columns
-            for (int l = 0; l < LaneLayout.LaneCount; l++)
+            // Draw cell boxes and red feet dots for every lane x 9 columns
+            for (int l = 0; l < layout.ActiveLaneCount; l++)
             {
                 for (int col = 0; col < layout.columnCount; col++)
                 {

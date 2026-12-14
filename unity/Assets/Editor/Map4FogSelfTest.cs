@@ -140,8 +140,8 @@ namespace PlantTouchZombie.Editor
                     float covX = Mathf.Max(0f, Mathf.Min(b.max.x, spawnX) - Mathf.Max(b.min.x, visibleMaxX));
                     float widthRatio = reqWidth > 0f ? covX / reqWidth : 0f;
 
-                    float laneMinY = LaneLayout.PoolMapLaneFeetY[4]; // -2.20
-                    float laneMaxY = LaneLayout.PoolMapLaneFeetY[0]; // +1.35
+                    float laneMinY = LaneLayout.PoolMapLaneFeetY[5]; // lane 6
+                    float laneMaxY = LaneLayout.PoolMapLaneFeetY[0]; // lane 1
                     float reqHeight = laneMaxY - laneMinY;
                     float covY = Mathf.Max(0f, Mathf.Min(b.max.y, laneMaxY) - Mathf.Max(b.min.y, laneMinY));
                     float heightRatio = reqHeight > 0f ? covY / reqHeight : 0f;

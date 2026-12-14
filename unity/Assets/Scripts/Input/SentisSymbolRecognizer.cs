@@ -10,7 +10,7 @@ namespace PlantTouchZombie.Input
 {
     /// <summary>
     /// On-device offline recognizer using Unity Inference Engine (Sentis) with the
-    /// fused DINOv2-small classifier + kNN OOD ONNX model (15 or 19 metadata classes).
+    /// fused DINOv2-small classifier + kNN OOD ONNX model (15, 19, or 20 metadata classes).
     /// Schedules inference over multiple frames and reads GPU results asynchronously.
     /// </summary>
     public class SentisSymbolRecognizer : MonoBehaviour, ISymbolRecognizer
@@ -50,7 +50,7 @@ namespace PlantTouchZombie.Input
             try { metadata = JsonUtility.FromJson<Metadata>(modelMetadata.text); }
             catch (Exception exception) { InitializationError = "Invalid model metadata: " + exception.Message; return false; }
             if (metadata == null || metadata.img_size != 224 || !SymbolSlugMapper.IsSupportedClassOrder(metadata.classes))
-            { InitializationError = "Model metadata must describe 224x224 input and a supported 15- or 19-class order."; return false; }
+            { InitializationError = "Model metadata must describe 224x224 input and a supported 15-, 19- or 20-class order."; return false; }
             _modelClassSlugs = (string[])metadata.classes.Clone();
             if (useModelRejectionThresholds)
             {

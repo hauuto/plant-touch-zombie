@@ -45,12 +45,13 @@ def generate():
         "star": [line(star)],
         "hexagon": [line(hexagon)],
     }
-    # Synthetic polyline paths for lane-command digits 2..5 (NOT real human handwriting)
+    # Synthetic polyline paths for lane-command digits 2..6 (NOT real human handwriting)
     digit_shapes = {
         "two": [line([(0.2,0.28),(0.35,0.12),(0.65,0.12),(0.8,0.28),(0.75,0.45),(0.2,0.88),(0.82,0.88)], 8)],
         "three": [line([(0.22,0.15),(0.75,0.15),(0.75,0.45),(0.38,0.5),(0.78,0.58),(0.78,0.85),(0.22,0.85)], 8)],
         "four": [line([(0.62,0.12),(0.18,0.62),(0.85,0.62)], 8), line([(0.65,0.12),(0.65,0.88)], 10)],
         "five": [line([(0.78,0.14),(0.25,0.14),(0.25,0.46),(0.72,0.46),(0.8,0.66),(0.7,0.86),(0.22,0.86)], 8)],
+        "six": [line([(0.72,0.14),(0.45,0.16),(0.26,0.36),(0.22,0.66),(0.34,0.86),(0.62,0.88),(0.78,0.72),(0.72,0.52),(0.46,0.48),(0.24,0.60)], 8)],
     }
     def case(name, expected, strokes, target=None):
         return {"name": name, "expectedId": expected, "targetId": target or expected or "dash",

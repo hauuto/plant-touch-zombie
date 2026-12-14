@@ -41,7 +41,7 @@ def main():
     shared = json.loads((root / "shared/symbols.json").read_text(encoding="utf-8"))["symbols"]
     slugs = ["gach", "I", "tron", "gon_song", "V", "L", "tim", "tam_giac", "N", "sam", "M", "vuong", "E", "sao", "hexagon"]
     canonical = dict(zip(slugs, (entry["id"] for entry in shared)))
-    canonical.update({"2": "two", "3": "three", "4": "four", "5": "five"})
+    canonical.update({"2": "two", "3": "three", "4": "four", "5": "five", "6": "six"})
     rows = []
     for case in report["cases"]:
         tensor_path = args.run_dir / "rasters" / (case["name"] + ".f32")

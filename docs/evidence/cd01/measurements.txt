@@ -1,0 +1,82 @@
+[CD01][PASS] 3-1_setup: lanes=6 pads=2 heroLanes=1,3
+[CD01][PASS] 3-1_MelonPult_L4: base dx=0.014 height=0.36 of pad; base width=0.83 pad width=0.86; size=1.54x1.24
+[CD01][PASS] AllPlants_SnowPea: base dx=0.019 height=0.32 of pad; base width=0.65 pad width=0.86
+[CD01][PASS] AllPlants_Threepeater: base dx=0.026 height=0.30 of pad; base width=0.63 pad width=0.86
+[CD01][PASS] AllPlants_FirePeashooter: base dx=0.018 height=0.32 of pad; base width=0.65 pad width=0.86
+[CD01][PASS] AllPlants_Repeater: base dx=0.007 height=0.32 of pad; base width=0.67 pad width=0.86
+[CD01][PASS] AllPlants_CabbagePult: base dx=0.014 height=0.32 of pad; base width=0.75 pad width=0.86
+[CD01][PASS] AllPlants_MelonPult: base dx=0.013 height=0.31 of pad; base width=0.83 pad width=0.86
+[CD01][PASS] AllPlants_StraightShroom: base dx=0.005 height=0.32 of pad; base width=0.59 pad width=0.86
+[CD01][PASS] AllPlants_LobShroom: base dx=0.008 height=0.32 of pad; base width=0.55 pad width=0.86
+[CD01][PASS] 3-1_ring_L3: ringCentreY=-0.407 centroidY=-0.459 padCentreY=-0.407 dy=0.000 whole=[-0.67,0.39]
+[CD01][PASS] 3-1_ring_L4: ringCentreY=-1.220 centroidY=-1.272 padCentreY=-1.217 dy=-0.003 whole=[-1.47,-0.53]
+[CD01][INFO] 3-1_land_L1: feetY=1.42 visibleY=[1.37,2.78] waterOverlap=0.00 feetAboveViewBottom=4.84
+[CD01][INFO] 3-1_land_L2: feetY=0.50 visibleY=[0.45,1.78] waterOverlap=0.00 feetAboveViewBottom=3.92
+[CD01][INFO] 3-1_land_L5: feetY=-2.35 visibleY=[-2.40,-1.10] waterOverlap=0.53 feetAboveViewBottom=1.07
+[CD01][INFO] 3-1_land_L6: feetY=-3.15 visibleY=[-3.20,-1.78] waterOverlap=0.00 feetAboveViewBottom=0.27
+[CD01][INFO] 3-1_extra_Snorkel_L3: visible y=[-0.69,-0.29] centre=-0.493 padCentreY=-0.407
+[CD01][INFO] 3-1_extra_BossShark_L4: visible y=[-1.77,-0.20] centre=-0.983 padCentreY=-1.217
+[CD01][INFO] 3-1_snorkelSurfaced submerged=False
+[CD01][INFO] 3-1_surfaced_Snorkel_L3: visible y=[-0.63,0.34] centre=-0.143 padCentreY=-0.407
+[CD01][PASS] 3-2_setup: lanes=6 pads=2 heroLanes=1,3
+[CD01][PASS] 3-2_MelonPult_L4: base dx=-0.002 height=0.34 of pad; base width=0.76 pad width=0.86; size=1.42x1.26
+[CD01][PASS] 3-2_ring_L3: ringCentreY=-0.417 centroidY=-0.468 padCentreY=-0.407 dy=-0.010 whole=[-0.67,0.30]
+[CD01][PASS] 3-2_ring_L4: ringCentreY=-1.220 centroidY=-1.272 padCentreY=-1.217 dy=-0.003 whole=[-1.49,-0.49]
+[CD01][INFO] 3-2_land_L1: feetY=1.42 visibleY=[1.37,2.79] waterOverlap=0.00 feetAboveViewBottom=4.84
+[CD01][INFO] 3-2_land_L2: feetY=0.50 visibleY=[0.45,1.81] waterOverlap=0.00 feetAboveViewBottom=3.92
+[CD01][INFO] 3-2_land_L5: feetY=-2.35 visibleY=[-2.40,-1.06] waterOverlap=0.57 feetAboveViewBottom=1.07
+[CD01][INFO] 3-2_land_L6: feetY=-3.15 visibleY=[-3.20,-1.82] waterOverlap=0.00 feetAboveViewBottom=0.27
+[CD01][PASS] 3-3_setup: lanes=6 pads=2 heroLanes=1,3
+[CD01][PASS] 3-3_CabbagePult_L4: base dx=-0.001 height=0.34 of pad; base width=0.69 pad width=0.86; size=1.29x1.15
+[CD01][PASS] 3-3_ring_L3: ringCentreY=-0.419 centroidY=-0.470 padCentreY=-0.407 dy=-0.011 whole=[-0.68,0.31]
+[CD01][PASS] 3-3_ring_L4: ringCentreY=-1.221 centroidY=-1.273 padCentreY=-1.217 dy=-0.004 whole=[-1.48,-0.52]
+[CD01][INFO] 3-3_land_L1: feetY=1.42 visibleY=[1.37,2.73] waterOverlap=0.00 feetAboveViewBottom=4.84
+[CD01][INFO] 3-3_land_L2: feetY=0.50 visibleY=[0.45,1.87] waterOverlap=0.00 feetAboveViewBottom=3.92
+[CD01][INFO] 3-3_land_L5: feetY=-2.35 visibleY=[-2.40,-1.00] waterOverlap=0.63 feetAboveViewBottom=1.07
+[CD01][INFO] 3-3_land_L6: feetY=-3.15 visibleY=[-3.20,-1.88] waterOverlap=0.00 feetAboveViewBottom=0.27
+[CD01][PASS] 4-1_setup: lanes=6 pads=2 heroLanes=1,3
+[CD01][PASS] 4-1_LobShroom_L4: base dx=-0.002 height=0.34 of pad; base width=0.50 pad width=0.86; size=0.76x0.79
+[CD01][PASS] 4-1_ring_L3: ringCentreY=-0.414 centroidY=-0.466 padCentreY=-0.407 dy=-0.007 whole=[-0.67,0.34]
+[CD01][PASS] 4-1_ring_L4: ringCentreY=-1.216 centroidY=-1.267 padCentreY=-1.217 dy=0.002 whole=[-1.47,-0.49]
+[CD01][INFO] 4-1_land_L1: feetY=1.42 visibleY=[1.37,2.68] waterOverlap=0.00 feetAboveViewBottom=4.84
+[CD01][INFO] 4-1_land_L2: feetY=0.50 visibleY=[0.45,1.77] waterOverlap=0.00 feetAboveViewBottom=3.92
+[CD01][INFO] 4-1_land_L5: feetY=-2.35 visibleY=[-2.40,-0.98] waterOverlap=0.65 feetAboveViewBottom=1.07
+[CD01][INFO] 4-1_land_L6: feetY=-3.15 visibleY=[-3.20,-1.92] waterOverlap=0.00 feetAboveViewBottom=0.27
+[CD01][INFO] 4-1_extra_Snorkel_L3: visible y=[-0.69,-0.30] centre=-0.495 padCentreY=-0.407
+[CD01][INFO] 4-1_extra_BossShark_L4: visible y=[-1.72,-0.19] centre=-0.958 padCentreY=-1.217
+[CD01][INFO] 4-1_snorkelSurfaced submerged=False
+[CD01][INFO] 4-1_surfaced_Snorkel_L3: visible y=[-0.66,0.34] centre=-0.158 padCentreY=-0.407
+[CD01][PASS] 4-2_setup: lanes=6 pads=2 heroLanes=1,3
+[CD01][PASS] 4-2_LobShroom_L4: base dx=-0.003 height=0.34 of pad; base width=0.50 pad width=0.86; size=0.76x0.79
+[CD01][PASS] 4-2_ring_L3: ringCentreY=-0.421 centroidY=-0.473 padCentreY=-0.407 dy=-0.014 whole=[-0.68,0.29]
+[CD01][PASS] 4-2_ring_L4: ringCentreY=-1.213 centroidY=-1.265 padCentreY=-1.217 dy=0.004 whole=[-1.47,-0.44]
+[CD01][INFO] 4-2_land_L1: feetY=1.42 visibleY=[1.37,2.67] waterOverlap=0.00 feetAboveViewBottom=4.84
+[CD01][INFO] 4-2_land_L2: feetY=0.50 visibleY=[0.45,1.79] waterOverlap=0.00 feetAboveViewBottom=3.92
+[CD01][INFO] 4-2_land_L5: feetY=-2.35 visibleY=[-2.40,-1.01] waterOverlap=0.62 feetAboveViewBottom=1.07
+[CD01][INFO] 4-2_land_L6: feetY=-3.15 visibleY=[-3.20,-1.89] waterOverlap=0.00 feetAboveViewBottom=0.27
+[CD01][PASS] 4-4_setup: lanes=6 pads=2 heroLanes=1,3
+[CD01][PASS] 4-4_LobShroom_L4: base dx=-0.003 height=0.34 of pad; base width=0.50 pad width=0.86; size=0.76x0.79
+[CD01][PASS] 4-4_ring_L3: ringCentreY=-0.418 centroidY=-0.470 padCentreY=-0.407 dy=-0.011 whole=[-0.67,0.30]
+[CD01][PASS] 4-4_ring_L4: ringCentreY=-1.216 centroidY=-1.268 padCentreY=-1.217 dy=0.001 whole=[-1.47,-0.51]
+[CD01][INFO] 4-4_land_L1: feetY=1.42 visibleY=[1.37,2.72] waterOverlap=0.00 feetAboveViewBottom=4.84
+[CD01][INFO] 4-4_land_L2: feetY=0.50 visibleY=[0.45,1.76] waterOverlap=0.00 feetAboveViewBottom=3.92
+[CD01][INFO] 4-4_land_L5: feetY=-2.35 visibleY=[-2.40,-1.01] waterOverlap=0.62 feetAboveViewBottom=1.07
+[CD01][INFO] 4-4_land_L6: feetY=-3.15 visibleY=[-3.20,-1.78] waterOverlap=0.00 feetAboveViewBottom=0.27
+[CD01][PASS] 1-1_fiveLanes: lanes=5 bgY=0.00 ortho=2.850 camY=-0.050
+[CD01][PASS] 5-1_fiveLanes: lanes=5 bgY=0.00 ortho=2.850 camY=-0.050
+[CD01][PASS] 3-1_sameLaneHit: L1=hit L2=hit L3=hit L4=hit L5=hit L6=hit 
+[CD01][PASS] 4-1_move1_LobShroom_L4: base dx=-0.004 height=0.35 of pad; base width=0.52 pad width=0.86; size=0.79x0.85
+[CD01][PASS] 4-1_move2_LobShroom_L4: base dx=-0.004 height=0.36 of pad; base width=0.51 pad width=0.86; size=0.79x0.83
+[CD01][PASS] 4-1_move3_StraightShroom_L3: base dx=-0.003 height=0.36 of pad; base width=0.56 pad width=0.86; size=0.79x0.83
+[CD01][PASS] 4-1_move3_LobShroom_L4: base dx=-0.003 height=0.36 of pad; base width=0.52 pad width=0.86; size=0.80x0.83
+[CD01][PASS] 4-1_move4_StraightShroom_L4: base dx=-0.001 height=0.36 of pad; base width=0.57 pad width=0.86; size=0.80x0.82
+[CD01][PASS] 4-1_move4_LobShroom_L3: base dx=-0.002 height=0.36 of pad; base width=0.53 pad width=0.86; size=0.82x0.83
+[CD01][PASS] 4-1_move5_LobShroom_L3: base dx=-0.002 height=0.36 of pad; base width=0.53 pad width=0.86; size=0.81x0.80
+[CD01][PASS] 4-1_move6_LobShroom_L3: base dx=0.002 height=0.36 of pad; base width=0.55 pad width=0.86; size=0.84x0.82
+[CD01][PASS] 4-1_sameLaneHit: L1=hit L2=hit L3=hit L4=hit L5=hit L6=hit 
+[CD01][PASS] 4-1_laneButtons: activeButtons=6, expected=6
+[CD01][PASS] 4-1_flaggedOneMovesToLane1: heroLanes=6,1, screen=2800x1260
+[CD01][PASS] 2-3_sameLaneHit: L1=hit L2=hit L3=hit L4=hit L5=hit 
+[CD01][PASS] 2-3_laneButtons: activeButtons=5, expected=5
+[CD01][PASS] 2-3_flaggedOneMovesToLane1: heroLanes=5,1, screen=2800x1260
+[CD01] consoleErrors=0 failures=0

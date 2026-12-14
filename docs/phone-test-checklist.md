@@ -1,6 +1,6 @@
 # Checklist kiểm thử trên điện thoại Android (dành cho Khôi)
 
-Dùng checklist này cho bản APK build từ vòng **AG-28** (`plant-touch-zombie-2026-12-14-ag28.apk`, nhánh `antigravity/ag28-pool-visual`, sửa hiển thị cây làn nước gọn trong 1 lá sen, hạ zombie làn 4 và hoàn thiện nút làn/camera/cloud/audio).
+Dùng checklist này cho bản APK build từ vòng **AG-31** (`plant-touch-zombie-2026-12-14-ag31.apk`, nhánh `antigravity/ag31-merge-vyx-apk`, gộp `origin/vyx` + hồ bơi 6 làn CD-01 + mô hình ONNX 20 lớp CX-17).
 
 ## 0. Chuẩn bị trước khi test
 - [ ] Cài đặt APK lên điện thoại Android (ghi lại: Mẫu máy, phiên bản Android, RAM, tần số quét màn hình).
@@ -54,12 +54,19 @@ Vẽ từng ký hiệu 3 lần trên màn có **Nấm thẳng / Nấm cầu** (v
 - [ ] **Hiệu ứng băng trên Rig zombie**: Dùng Đậu băng ở màn hồ (`3-2`) → `DuckyTube` / `Football` (dạng Rig) phủ xanh rõ kèm bông tuyết và sương dưới chân.
 - [ ] **5 nút chọn làn ở màn có nấm (`2-1`, `4-1`)**: Hiện đủ 5 nút `1..5` dọc mép trái khi đang chơi (ẩn khi tạm dừng hoặc màn không có nấm); bấm từng nút di chuyển cây Nấm sang đúng làn tương ứng.
 
-## 7. Kiểm tra đồng bộ server Azure
+## 7. Kiểm tra gộp Vỹ + 6 làn + mô hình 20 lớp (mới ở AG-31)
+- [ ] **Nút Next/Tiếp**: Thắng màn `1-5` rồi bấm **Tiếp/Next** → phải mở màn **chọn cây** cho màn `1-6` (tương tự trước `3-5`, `3-6`, `5-5`, `5-6`); bấm **Tiếp/Next** sang màn không chọn cây (ví dụ `1-1` → `1-2`) thì vào thẳng gameplay.
+- [ ] **Hồ bơi 6 làn (Map 3 & Map 4)**: Màn `3-1` và `4-1` đủ 6 làn (2 cỏ trên, 2 nước, 2 cỏ dưới); màn `4-1` hiện đủ **6 nút chọn làn `1..6`** dọc mép trái.
+- [ ] **Lệnh làn bằng nét vẽ (20 lớp + 1 có cờ)**: Ở màn nấm `4-1`, thử vẽ **`1` có cờ, `2`, `3`, `4`, `5`, `6`** để đổi làn (6 nút làn làm phương án dự phòng); ở màn nấm 5 làn `2-1`, vẽ **`6`** phải **không làm gì** (không đổi điểm, combo, lỗi hay di chuyển nấm).
+- [ ] **Zombie vịt & ống thở trên lá sen / dưới nước**: Quan sát `DuckyTube` và `Snorkel` bơi giữa hồ (làn 3–4) và leo lên lá sen (`OnLilyPad`) không bị lệch độ cao hay chìm bất thường.
+- [ ] **Màn Boss Cá Mập (`3-6`)**: Quan sát `BossShark` bơi, lặn và nổi đúng băng nước hồ.
+
+## 8. Kiểm tra đồng bộ server Azure
 - [ ] Chơi xong ít nhất 1 lượt thắng và 1 lượt thua.
 - [ ] Nhờ Hậu chạy kiểm tra `/stats/overview` trên Azure VM để xác nhận `runs`, `wins`, và thống kê ký hiệu (`symbols`) đã tăng đúng số lượt vừa chơi.
 - [ ] *(Lưu ý bảo mật)*: Bản APK thử nghiệm có nhúng `api_config.json`, **chỉ chia sẻ nội bộ trong nhóm (gửi riêng cho Khôi)**, tuyệt đối không đăng lên GitHub hay nhóm chung.
 
-## 8. Cách báo kết quả
+## 9. Cách báo kết quả
 
 Khi gặp lỗi hoặc sau khi test xong từng phần, gửi lại theo mẫu ngắn sau:
 
@@ -70,3 +77,10 @@ Khi gặp lỗi hoặc sau khi test xong từng phần, gửi lại theo mẫu n
 - Kết quả: <Đạt / Lỗi — mô tả ngắn thực tế thấy gì>
 - Ảnh / video: <đính kèm ảnh chụp màn hình hoặc clip ngắn>
 ```
+
+## CD-01 — kiểm tra trên điện thoại (chưa thực hiện)
+
+1. Map 3 và 4: đủ 6 làn trong khung hình, không có viền đen.
+2. Map 4: đủ 6 nút làn, bấm được, không che HUD.
+3. Map 2 và 4: vẽ số 1 có cờ, nấm chuyển về làn 1.
+4. Cây trên lá sen: kích thước như màn thường, gốc cây nằm trên lá.
