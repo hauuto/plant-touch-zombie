@@ -154,6 +154,7 @@ namespace PlantTouchZombie.Gameplay
 
         private void Start()
         {
+            UI.LaneSelectButtons.Attach(this);
             _loadCatalogMaps = levels.Count == 0;
             if (_loadCatalogMaps)
             {

@@ -12,6 +12,7 @@ namespace PlantTouchZombie.Input
         public string rejectReason;
         public float oodDistance;
         public float inferenceMs;
+        internal string diagnosticTopThree;
     }
 
     public interface ISymbolRecognizer

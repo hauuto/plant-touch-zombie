@@ -353,10 +353,21 @@ namespace PlantTouchZombie.Input
             _isRecognizing = true;
             int generation = _generation;
             bool completed = false;
+            float diagnosticStart = Debug.isDebugBuild ? Time.realtimeSinceStartup : 0f;
             Action<RecognitionResult> complete = res =>
             {
                 if (completed) return;
                 completed = true;
+                if (Debug.isDebugBuild)
+                {
+                    string top = res.diagnosticTopThree;
+                    if (string.IsNullOrEmpty(top))
+                        top = string.IsNullOrEmpty(res.symbolId) ? "-" : RecognitionDiagnostics.Candidate(res.symbolId, res.confidence);
+                    string accepted = res.isValid && !string.IsNullOrEmpty(res.symbolId)
+                        ? RecognitionDiagnostics.SafeSlug(res.symbolId) : "reject";
+                    float ms = res.inferenceMs > 0f ? res.inferenceMs : (Time.realtimeSinceStartup - diagnosticStart) * 1000f;
+                    Debug.Log(System.FormattableString.Invariant($"[AI] top3={top} accepted={accepted} strokes={gesture.strokes.Count} ms={ms:F1}"));
+                }
                 if (raster != null) Destroy(raster);
                 if (this == null || generation != _generation)
                 {
